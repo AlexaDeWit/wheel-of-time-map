@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { Way } from '../../core/ways';
 import { THINGS, type Thing } from '../../kits/streets/things';
-import { boxes, keepers, laySteps, paves, stonesOfDistrict, thingsIn } from './laying';
+import { boxes, keepers, laySteps, paves, reached, stonesOfDistrict, thingsIn } from './laying';
 import { madeOf, stonesIn } from './paved';
 import { planTown, type Part, type Setting } from './plan';
 import { Walkable, walkOf } from './spot';
@@ -85,6 +85,16 @@ describe('the markets of Abila and Tear', () => {
       const near = [...things].sort((a, b) => a.x - b.x);
       near.forEach((a, i) => { for (let j = i + 1; j < near.length && near[j].x - a.x < 3; j++) expect(Math.hypot(near[j].x - a.x, near[j].z - a.z), `${a.name} ${near[j].name}`).toBeGreaterThan(Math.min((THINGS[a.name] as Thing).deep, (THINGS[near[j].name] as Thing).deep) * 0.5); });
     }
+  });
+  it('reach every corner of a great square that nobody sells in, and show the pattern in its paving', () => {
+    const p = place({ id: 'tar-valon', type: 'city', culture: 'tar-valon' }), town = planTown(p, { roads: [0, 2.5], blocked: () => false }), laying = all(laySteps(p, { ...town, streets: [] }, () => false))!, bare = laying.squares.filter((q) => q.bare !== undefined), asked = new Set<string>();
+    reached(laying, 275, (x, z) => asked.add(`${Math.floor(x / 1100)}/${Math.floor(z / 1100)}`));
+    expect(bare.length).toBe(5);
+    for (const { x, z, w, d } of bare) for (const u of [-0.49, 0, 0.49]) for (const v of [-0.49, 0, 0.49]) expect(asked).toContain(`${Math.floor((x + u * w) / 1100)}/${Math.floor((z + v * d) / 1100)}`);
+    expect(laying.things.filter((t) => bare.some((q) => Math.abs(q.x - t.x) < q.w / 2 && Math.abs(q.z - t.z) < q.d / 2))).toEqual([]);
+    const shades = all(stonesOfDistrict(laying, { x0: 300, z0: 300, x1: 900, z1: 900 }, town)).map((s) => s.shade), dark = shades.filter((s) => s < 0.5).length;
+    expect(dark).toBeGreaterThan(40);
+    expect(dark).toBeLessThan(shades.length * 0.25);
   });
   it('stand on stones inside the walls of Tear, with mud outside', () => {
     const paved = tear.town.streets.filter((s) => s.way === Way.Paved), dirt = tear.town.streets.filter((s) => s.way === Way.Dirt), out = (s: { pts: readonly (readonly [number, number])[] }) => Math.hypot(...s.pts[s.pts.length >> 1]);

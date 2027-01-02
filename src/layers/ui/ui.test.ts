@@ -118,6 +118,7 @@ describe('what is new', () => {
 describe('going there', () => {
   it('offers the streets only where there are some', () => {
     expect(['city', 'stedding', 'farm', 'peak', 'waygate', 'inn'].map((type) => hasStreets(f(place('A', { type }))))).toEqual([true, true, true, false, false, false]);
+    expect(hasStreets(f(place('Shayol Ghul', { type: 'peak' })))).toBe(true);
   });
 });
 

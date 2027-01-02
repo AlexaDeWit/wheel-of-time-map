@@ -17,7 +17,7 @@ import { STONES_SEEN, Use, type P2 } from './basics';
 import type { Cell } from './close';
 import { PAVING } from './kits';
 import { isGround, runs } from './paint';
-import { BROAD, LIVES, peopleOf, SQUARE, stonesIn } from './paved';
+import { BROAD, lightOf, LIVES, peopleOf, SQUARE, stonesIn } from './paved';
 import { boxOf, inRing, over, toRing } from './grown';
 import { setOut } from './market';
 import { off, type Part, type Street, type Town } from './plan';
@@ -34,7 +34,7 @@ const CELL = 128;
 
 /** A stretch of a street without a break. */
 interface Stretch { way: Line; /** The same and on over both ends, which the land rounds off: there its stones lie up to those of the next. */ laid: Line; width: number; seed: number; stones: Stones | null; street: Street; /** The corners it lies within. */ box: readonly [x0: number, z0: number, x1: number, z1: number] }
-interface Square { x: number; z: number; turn: number; w: number; d: number; /** Null for bare earth. */ stones: Stones | null; seed: number; /** Its edge, if it isn't a plain square. */ ring?: readonly P2[] }
+interface Square { x: number; z: number; turn: number; w: number; d: number; /** Null for bare earth. */ stones: Stones | null; seed: number; /** Its edge, if it isn't a plain square. */ ring?: readonly P2[]; /** As in Part. */ bare?: number }
 /** Something that stands by a street. `turn` has its front look at the middle of it. */
 export interface Fixture extends Omit<Beside, 's' | 'side'> { /** Feet above the ground that it stands on. */ up: number }
 /** All of it for one town. */
@@ -67,8 +67,8 @@ class Near {
   }
 }
 
-/** Whole squares and streets: what is where, and what stands by them. `solid` says where houses are. */
-export function* laySteps(place: Place, town: Town, solid: (x: number, z: number, room: number) => boolean): Generator<void, Laying | undefined> {
+/** Whole squares and streets: what is where, and what stands by them. `solid` says where houses are. In an `empty` town nobody sells anything. */
+export function* laySteps(place: Place, town: Town, solid: (x: number, z: number, room: number) => boolean, empty = false): Generator<void, Laying | undefined> {
   const people = peopleOf(place);
   if (!people || !LIVES.has(place.status)) return undefined;
   const stretches: Stretch[] = [], squares: Square[] = [], things: Fixture[] = [];
@@ -95,8 +95,8 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   yield* near.fill();
   const chief = stonesIn(place, SQUARE);
   // Large stones for a great square. Small ones would be too many to draw.
-  if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, stones: { ...chief, kerb: undefined, drain: undefined, ...(Math.min(p.w, p.d) > 260 && { kind: 'block' }) }, seed: hashText(`${place.id} square ${p.x | 0}`) });
-  if (town.urban) for (const m of town.markets ?? []) { const q = boxOf(m.ring); squares.push({ ...q, w: q.long, d: q.wide, ring: m.ring, stones: chief && { ...chief, kerb: undefined, drain: undefined, ...(q.wide > 260 && { kind: 'block' as const }) }, seed: hashText(`${place.id} market ${q.x | 0}`) }); }
+  if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, bare: p.bare, stones: { ...chief, kerb: undefined, drain: undefined, ...(p.bare !== undefined && { wear: 0 }), ...(Math.min(p.w, p.d) > 260 && { kind: 'block' }) }, seed: hashText(`${place.id} square ${p.x | 0}`) });
+  if (town.urban) for (const m of town.markets ?? []) { const q = boxOf(m.ring); squares.push({ ...q, w: q.long, d: q.wide, ring: m.ring, stones: m.way !== Way.Paved ? null : chief && { ...chief, kerb: undefined, drain: undefined, ...(q.wide > 260 && { kind: 'block' as const }) }, seed: hashText(`${place.id} market ${q.x | 0}`) }); }
   const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
   const kept = (x: number, z: number, room: number) => named.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 + room && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 + room);
   const stand = (way: Line, width: number, seed: number, life: 'trade' | 'home' | 'none', busy: number, lit: boolean, stones: Stones | null, clear: (x: number, z: number) => boolean, only?: -1) => {
@@ -121,19 +121,19 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   }
   for (const q of squares) {
     yield;
-    if (q.ring) continue;
+    if (q.ring || q.bare !== undefined) continue;
     const c = Math.cos(q.turn), s = Math.sin(q.turn), put = (u: number, v: number): P2 => [q.x + u * c - v * s, q.z + u * s + v * c], u = q.w / 2 - 30, v = q.d / 2 - 30; // stalls stand with their backs to the edge, 12 ft from it, and none reaches into a corner
     if (Math.min(u, v) < 26) continue;
     for (const [i, [a, b]] of ([[[-u, -v], [u, -v]], [[u, -v], [u, v]], [[u, v], [-u, v]], [[-u, v], [-u, -v]]] as const).entries()) stand(new Line([put(...a), put(...b)], 20), 36, q.seed + i, 'trade', 0.45, false, q.stones, (x, z) => !near.on(x, z, () => CROSSING), -1);
   }
-  return { near, people, stretches, squares, things };
+  return { near, people, stretches, squares, things: empty ? things.filter((t) => !SOLD_FROM.has(t.name) && t.name !== 'sedan') : things };
 }
 const within = (q: Square, x: number, z: number, more: number): boolean => { if (q.ring) return Math.hypot(x - q.x, z - q.z) < (q.w + q.d) / 2 + more && (inRing(q.ring, x, z) ? more >= 0 || toRing(q.ring, x, z) > -more : more > 0 && toRing(q.ring, x, z) < more); const c = Math.cos(q.turn), s = Math.sin(q.turn); return Math.abs((x - q.x) * c + (z - q.z) * s) < q.w / 2 + more && Math.abs((z - q.z) * c - (x - q.x) * s) < q.d / 2 + more; };
 
 /** Calls back with points all over what has stones, and with each thing: a part of town that has nothing else needs a district for them. */
 export function reached({ stretches, squares, things }: Laying, step: number, at: (x: number, z: number, thing: boolean) => void) {
   for (const { way, width, stones } of stretches) if (stones) for (const s of way.steps(step)) for (const u of [-0.45, 0.45]) { const p = way.beside(s, u * width); at(p.x, p.z, false); }
-  for (const q of squares) if (q.stones) { if (q.ring) for (const [x, z] of over(q.ring, step)) at(x, z, false); else at(q.x, q.z, false); }
+  for (const q of squares) if (q.stones) { if (q.ring) for (const [x, z] of over(q.ring, step)) at(x, z, false); else { const c = Math.cos(q.turn), s = Math.sin(q.turn), n = Math.ceil(q.w / step), m = Math.ceil(q.d / step); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = (i / n - 0.5) * (q.w - 4), v = (j / m - 0.5) * (q.d - 4); at(q.x + u * c - v * s, q.z + u * s + v * c, false); } } }
   for (const t of things) at(t.x, t.z, true);
 }
 /** Is this over a moat? The gates bring their own bridges. */
@@ -168,7 +168,7 @@ export function* thingsIn({ people, things }: Laying, { x0, z0, x1, z1 }: Cell):
 }
 
 /** The stones of one district. A street is laid in the same way for each district that it runs through, and each keeps its own. */
-export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0, x1, z1 }: Cell, town: Pick<Town, 'blocked' | 'named' | 'pits'>): Generator<void, Part[]> {
+export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0, x1, z1 }: Cell, town: Pick<Town, 'blocked' | 'named' | 'pits' | 'lanes'>): Generator<void, Part[]> {
   const out: Part[] = [], away = (x: number, z: number) => x < x0 || x >= x1 || z < z0 || z >= z1 || town.blocked(x, z) || dug(town, x, z);
   const take = (placed: readonly Placed[]) => { for (const { as: _, foot: __, ...p } of placed) out.push({ ...p, /* one for the whole town where a style picks the dye by it */ seed: p.mat.includes('|') ? undefined : 0.5, use: Use.Wall, rises: true, seen: Math.min(STONES_SEEN, (p.seen ?? 1) * NEARER) }); };
   for (const [i, { way, laid, width, stones, seed, box, street }] of stretches.entries()) {
@@ -189,10 +189,15 @@ export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0
     take(b.parts);
   }
   for (const q of squares) {
-    const b = Raise.from('streets', parts, common, q.seed), c = Math.cos(q.turn), s = Math.sin(q.turn), named = town.named ?? [];
-    if (!q.stones || q.x + q.w + q.d < x0 || q.x - q.w - q.d > x1 || q.z + q.w + q.d < z0 || q.z - q.w - q.d > z1) continue;
+    const b = Raise.from('streets', parts, common, q.seed), c = Math.cos(q.turn), s = Math.sin(q.turn), named = town.named ?? [], wide = (Math.abs(c) * q.w + Math.abs(s) * q.d) / 2, deep = (Math.abs(s) * q.w + Math.abs(c) * q.d) / 2;
+    if (!q.stones || q.x + wide < x0 || q.x - wide > x1 || q.z + deep < z0 || q.z - deep > z1) continue;
     yield;
-    field(b.from(q.x, 0, q.z, q.turn), 0, 0, q.w - 4, q.d - 4, q.stones, (u, v) => { const x = q.x + u * c - v * s, z = q.z + u * s + v * c; return away(x, z) || (q.ring && (!inRing(q.ring, x, z) || squares.some((o) => !o.ring && within(o, x, z, 0)))) || named.some((p) => Math.abs((x - p.x) * Math.cos(p.turn) + (z - p.z) * Math.sin(p.turn)) < p.w / 2 && Math.abs((z - p.z) * Math.cos(p.turn) - (x - p.x) * Math.sin(p.turn)) < p.d / 2); });
+    if (q.bare) { // a row of stones runs straight out from the centre, whatever shape the square has
+      const e = Math.cos(q.bare), f = Math.sin(q.bare), out = q.x * e + q.z * f, side = (2 * Math.ceil((Math.hypot(q.w, q.d) / 2 + Math.abs(q.z * e - q.x * f)) / KINDS.block.w) + 1) * KINDS.block.w;
+      field(b.from(out * e, 0, out * f, q.bare), 0, 0, side, side, q.stones, (u, v) => { const x = (out + u) * e - v * f, z = (out + u) * f + v * e; return away(x, z) || !within(q, x, z, -2); });
+    } else field(b.from(q.x, 0, q.z, q.turn), 0, 0, q.w - 4, q.d - 4, q.stones, (u, v) => { const x = q.x + u * c - v * s, z = q.z + u * s + v * c; return away(x, z) || (q.ring && (!inRing(q.ring, x, z) || squares.some((o) => !o.ring && within(o, x, z, 0)))) || named.some((p) => Math.abs((x - p.x) * Math.cos(p.turn) + (z - p.z) * Math.sin(p.turn)) < p.w / 2 && Math.abs((z - p.z) * Math.cos(p.turn) - (x - p.x) * Math.sin(p.turn)) < p.d / 2); });
+    // A pattern in the paving is a lane of other stones that lies over it: see tower-grounds.ts.
+    for (const { pts, width, stone } of q.bare === undefined ? [] : town.lanes) if (stone !== undefined) for (const p of b.parts) if (pts.some((to, i) => i && off(p.x, p.z, pts[i - 1], to) < width / 2)) p.shade *= stone / (lightOf(q.stones) ?? 1);
     take(b.parts);
   }
   return out;

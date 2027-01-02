@@ -3,8 +3,8 @@ import type { House, Raise, Plot, Say } from '../format';
 import { BOOK, FILL, along, entry, finish, funnel, hip, house, proud, SIDES, spread } from './build';
 import { GRAY, GREENISH, PLASTER, RED, ORANGE, ROOFS, ROSE, ROSY, WHITE, WOOD, tone } from './stuffs';
 
-const STONES = [WHITE, WHITE, WHITE, GRAY, GRAY, ROSY, ROSY, GREENISH] as const;
-const CITY: Say[] = [BOOK.stone, BOOK.tiles, FILL.slats, FILL.arches, FILL.chimneys, FILL.size];
+export const STONES = [WHITE, WHITE, WHITE, GRAY, GRAY, ROSY, ROSY, GREENISH] as const;
+export const CITY: Say[] = [BOOK.stone, BOOK.tiles, FILL.slats, FILL.arches, FILL.chimneys, FILL.size];
 
 /** By the docks: great doors, few windows, and a beam to lift loads to the upper floor. */
 function warehouse(b: Raise, p: Plot) {
@@ -32,7 +32,7 @@ function farm(b: Raise, p: Plot) {
   const x = (b.rng() < 0.5 ? -1 : 1) * (w / 2 + 7), g = b.between(13, 17); b.tree(x, 3, g, { kind: 'olive' });
   back.put('firewood', WOOD, xs[0], 0, 0.5, { size: [5.5, 3.6, undefined] });
 }
-const fits = { w: [28, 42], deep: [26, 34], storeys: [2, 4], pitch: [0.38, 0.44], roofs: ROOFS } as const;
+export const fits = { w: [28, 42], deep: [26, 34], storeys: [2, 4], pitch: [0.38, 0.44], roofs: ROOFS } as const;
 export const houses: House[] = [
   { id: 'illian-fine-house', name: 'Fine house', weight: 4, quarter: ['inner'], shape: 'hip', bodies: STONES, ...fits, w: [36, 52], deep: [30, 40], storeys: [3, 4], says: [...CITY, BOOK.finish, FILL.balcony, { what: 'Many carry an open turret on the roof.', basis: 'guess', why: 'From the water the city seems all towers and palaces. This is a small man’s share of that, and a cool place to sit.' }], build: (b, p) => house(b, p, { finish: 'polished', balcony: true, turret: b.rng() < 0.6 }) },
   { id: 'illian-fine-row', name: 'Fine house in a row', weight: 3, quarter: ['inner'], bodies: STONES, ...fits, storeys: [3, 4], says: [...CITY, BOOK.finish, FILL.balcony], build: (b, p) => house(b, p, { finish: 'polished', balcony: true }) },

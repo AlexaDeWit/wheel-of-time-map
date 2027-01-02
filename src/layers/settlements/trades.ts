@@ -32,7 +32,7 @@ export function* employ(town: Pick<Town, 'homes' | 'radius' | 'streets' | 'marke
   const rng = seeded(seed), R = town.radius, all = town.homes.filter((h) => !h.was && !h.hall), plain = all.filter((h) => h.dress?.quarter !== 'inner'), open = plain.length ? plain : all, houses = open.reduce((n, h) => n + h.count, 0);
   if (!open.length) return;
   /** Is a broad street before the door, and is there water near? Looked up once for each row. */
-  const broad = cells(town.streets.filter((s) => s.width >= 26).map((s) => s.pts), 90), wet = cells(town.lanes.filter((l) => l.way === Way.Water).map((l) => l.pts), 180), [mx, mz] = middle(town.markets?.[0]?.ring);
+  const broad = cells(town.streets.filter((s) => s.width >= 26).map((s) => s.pts), 90), wet = cells(town.lanes.filter((l) => l.way === Way.Water).map((l) => l.pts), 180), [mx, mz] = middle(town.markets?.find((m) => m.chief)?.ring);
   yield;
   const look = [] as { h: Home; wide: number; deep: number; rim: number; road: number; water: number; market: number }[];
   for (const [n, h] of open.entries()) {

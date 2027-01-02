@@ -4,13 +4,13 @@ import { BRICK, PLASTER, TEAL, TILE } from './stuffs';
 import { signs, type House, type Plot, type Raise, type Say } from '../format';
 
 type Sides = ReturnType<Raise['walls']>;
-const WHITE: Say = { what: 'White plaster covers the brick, as it does all over the city.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }, { book: 'WH', ch: 16 }] };
+export const WHITE: Say = { what: 'White plaster covers the brick, as it does all over the city.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }, { book: 'WH', ch: 16 }] };
 const FLAT: Say = { what: 'The flat roof behind its low wall is laid with tiles, and a trap door leads out to it.', basis: 'inferred', src: [{ book: 'ACoS', ch: 23 }, { book: 'ACoS', ch: 30 }], why: 'Told of one house and of one inn by the river.' };
-const ARCHED: Say = { what: 'Doors and windows open under large pointed arches, and the windows close with louvered shutters.', basis: 'book', src: [{ book: 'LoC', ch: 13 }, { book: 'LoC', ch: 47 }] };
+export const ARCHED: Say = { what: 'Doors and windows open under large pointed arches, and the windows close with louvered shutters.', basis: 'book', src: [{ book: 'LoC', ch: 13 }, { book: 'LoC', ch: 47 }] };
 const OURS: Say = { what: 'Sizes, the mouldings, and which house has what.', basis: 'guess', why: 'So that neighbours differ.' };
 
 /** Which of its four walls stand free, and how long each is. */
-const free = (p: Plot, s: Sides) => ([[s.front, p.w, true], [s.back, p.w, true], [s.left, p.deep, p.place === 'alone' || p.place === 'left'], [s.right, p.deep, p.place === 'alone' || p.place === 'right']] as const).filter((x) => x[2]);
+export const free = (p: Plot, s: Sides) => ([[s.front, p.w, true], [s.back, p.w, true], [s.left, p.deep, p.place === 'alone' || p.place === 'left'], [s.right, p.deep, p.place === 'alone' || p.place === 'right']] as const).filter((x) => x[2]);
 
 /** Tiles over a large flat roof, or a court, in squares of up to 40 ft. */
 export function paved(b: Raise, mat: Mat, w: number, d: number, y: number, shade: number, x = 0, z = 0) {
@@ -19,7 +19,7 @@ export function paved(b: Raise, mat: Mat, w: number, d: number, y: number, shade
 }
 
 /** One block with a lid, which is all that the plain house has, and the roof that people use on top of it. */
-function shell(b: Raise, p: Plot, { wall = 3.2, shade = 0.95, dull = 1 } = {}): Sides {
+export function shell(b: Raise, p: Plot, { wall = 3.2, shade = 0.95, dull = 1 } = {}): Sides {
   const { w, deep, h } = p, s = b.walls(w, deep);
   b.put('block', p.body, 0, 0, 0, { size: [w, h, deep], as: 'walls', shade: dull });
   paved(b, p.roof, w - 0.6, deep - 0.6, h, shade);
@@ -32,7 +32,7 @@ function each(p: Plot, wide: number, pace: number, put: (floor: number, i: numbe
   for (let k = 0; k < p.storeys; k++) for (let i = 0; i < many; i++) put(k, i, ((i + 0.5) / many - 0.5) * wide * 0.96, wide / many - 1, many);
 }
 /** Shuttered windows on every free wall, with the front's ground floor and whatever `skip` names left to the caller. */
-function windows(b: Raise, p: Plot, s: Sides, skip: (floor: number, i: number, many: number) => boolean, big = 1) {
+export function windows(b: Raise, p: Plot, s: Sides, skip: (floor: number, i: number, many: number) => boolean, big = 1) {
   const one = p.h / p.storeys, tall = Math.min(8.3, one * 0.72) * big, sill = one * (0.14 + (1 - big) * 0.6), mat = b.rng() < 0.65 ? PLASTER : 'wood', shade = mat === 'wood' ? 1.35 : 1;
   each(p, p.w, 8.5, (k, i, x, room, many) => { if (!skip(k, i, many)) s.front.put('window', mat, x, k * one + sill, 0.1, { size: [Math.min(4.6, room) * big, tall, undefined], shade }); });
   const back = Math.floor(b.rng() * 2);
@@ -40,19 +40,19 @@ function windows(b: Raise, p: Plot, s: Sides, skip: (floor: number, i: number, m
   for (const [side] of free(p, s).slice(2)) for (let k = 0; k < p.storeys; k++) side.put('window', mat, b.pick([-0.2, 0, 0.2]) * p.deep, k * one + sill + one * 0.1, 0.1, { size: [4.2, tall * 0.82, undefined], shade });
 }
 /** What stands on the roof. */
-function aloft(b: Raise, p: Plot) {
+export function aloft(b: Raise, p: Plot) {
   b.put('hatch', 'wood', p.w * b.between(-0.25, 0.25), p.h + 0.2, -p.deep * 0.2);
   if (b.rng() < 0.45) b.put('jar', BRICK, p.w * 0.36, p.h + 0.2, p.deep * b.between(-0.3, 0.3), { shade: b.between(0.95, 1.25) });
   if (b.rng() < 0.35) b.put('bench', 'wood', p.w * b.between(-0.2, 0.2), p.h + 0.2, p.deep * 0.3, { size: [5, undefined, undefined] });
 }
 /** The front door, near the middle. */
-function entry(b: Raise, p: Plot, s: Sides): { at: number; x: number; many: number } {
+export function entry(b: Raise, p: Plot, s: Sides): { at: number; x: number; many: number } {
   const many = Math.max(2, Math.floor(p.w / 8.5)), at = many > 2 ? 1 + Math.floor(b.rng() * (many - 2)) : b.rng() < 0.5 ? 0 : 1, x = ((at + 0.5) / many - 0.5) * p.w * 0.96;
   s.front.put('door', 'wood', x, 0.3, 0.1, { size: [undefined, Math.min(9, p.h / p.storeys - 0.9), undefined], shade: b.between(0.9, 1.25) }).put('steps', PLASTER, x, -0.8, 0.1, { size: [5.6, undefined, 2], shade: 0.92 });
   return { at, x, many };
 }
 
-const CITY = { w: [22, 38], deep: [24, 34], shape: 'flat', bodies: [PLASTER], roofs: [PLASTER] } as const;
+export const CITY = { w: [22, 38], deep: [24, 34], shape: 'flat', bodies: [PLASTER], roofs: [PLASTER] } as const;
 export const houses: House[] = [
   {
     id: 'ebou-dar-house', name: 'White house with a balcony', weight: 4, quarter: ['city'], ...CITY, storeys: [3, 4],

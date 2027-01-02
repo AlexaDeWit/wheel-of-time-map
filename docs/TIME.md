@@ -26,6 +26,7 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 - **Anything else in a town**: ask `stateOf('<subject>', b.set.now)` in its plan. Draw on every chance number as before, so that nothing else moves.
 - **The ground itself**: a hole goes in `src/core/hollows.ts`, and opens when its place is `gone`. The terrain makes the tiles that it touches again, and the sea stays out of it however deep it is. Ask `floorFt()` for the ground that one can come down to, never `Math.max(0, elevFt())`.
 - **The ground, in any other way**: a `Form` in `src/core/reshape/`, which gets the state of its subject and can have a lake. Rhuidean's valley is one. See "Ground that changes" in [ENGINE.md](ENGINE.md).
+- **A landmark**, or a part of one: name its subjects in `dated`. Shayol Ghul has four. See "Landmarks" in [ENGINE.md](ENGINE.md).
 - **Another layer**: ask `stateOf('<subject>', story.now)` and listen with `story.on()`.
 
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
@@ -63,19 +64,32 @@ What the books say, in order:
 | KoD 13 | Heavy rain at Caemlyn, and rain in Tear and Tar Valon. | KoD 13, 18, 20, 24, 35 |
 | TGS 0 | The land is brown again, seed doesn't sprout, and cloud covers it all. | TGS prologue, 1, 8, 30, 32 |
 | ToM 1 | Leaves come, but yellow, and fruit withers. From ToM 33 the sky is open round Caemlyn. | ToM 1, 17, 33, 44, 47 |
-| AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The clouds burn away in AMoL 48. The Mora runs dry at Merrilor from AMoL 37 to 42. | AMoL 1, 7, 13, 16, 37, 43, 48, epilogue |
+| AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The Mora runs dry at Merrilor from AMoL 37 to 42. The clouds burn away in AMoL 48, and by the epilogue Thakan'dar is green. | AMoL 1, 7, 13, 16, 37, 43, 48, epilogue |
 
 Much of it is inferred. The books show a few places at a time and we let all the Westlands follow. Snow gives way to rain between Abila, Malden and So Habor, which are white, and Far Madding, which has only patches of it. The winter of the opening is milder towards the southern sea. Lands beyond the Westlands stay as they are, because the books hardly ever give their weather. Oaks are bare in winter, though a later book counts them among the evergreens (TPoD 23). How wide the mud lies along a river is ours, and so is the distance that hunger reaches round Cairhien. Nobody tells when the land grew green after the Last Battle, so the map leaves it brown.
 
 Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours. Storms and the harsh winds of the cemaros aren't drawn yet, and neither is the rain on the road to Caemlyn in the first book, which comes and goes within a few chapters.
+
+## Towns that burn or empty
+
+Give the place a subject of its own id in `changes.ts`, and say in `FATES` in `src/story/towns.ts` what each of its states does:
+
+- `burnt` is the share of houses that are lost, and `where` keeps that to the south of town or round its square. The same houses are lost on every visit.
+- With `walls`, stone houses stand on as roofless walls, black with soot, as in Taien, Eianrod and Malden (TFoH 20, 31, CoT 9). Without it little more than hearths is left, as in Sidon.
+- `is` is what the place is meanwhile. Nobody walks or trades in an abandoned, ruined or destroyed town, and its card says so.
+- `smoke` raises a few columns over the town. Give the state after it a turn of its own, or the town smokes for ever.
+
+Named buildings burn with their town by the same share, unless they have a subject of their own or stand in `OUTLASTS`. Walls, gates and bridges stay. A state `burnt` without a line in `FATES` is burnt to the ground.
+
+Shares, smoke and how long it lasts are ours, and so is which houses burn, except in Malden and Whitebridge.
 
 ## What still needs a date
 
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
 - **Ground:** Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
-- **Towns:** Taien (TFoH 20), Selean (TFoH 24), Samara (TFoH 47), Salidar (TFoH 26, LoC 52), Amador (ACoS 26), Malden (KoD 28), Maradon and its palace (ToM 32), Emond's Field growing into a town (LoC prologue, WH 26), Fal Dara and Fal Moran (AMoL 13), Caemlyn in the Last Battle.
-- **Buildings:** the Sun Palace under scaffolding (CoT prologue), the Kin's farm (TPoD 6), Whitebridge's square (EotW 28).
+- **Towns:** Emond's Field growing into a town (LoC prologue, WH 26), Amador under the Seanchan (ACoS 26, 30), the Stag and Lion at twice its size, farms burned round Selean (TFoH 23) and in Shienar (AMoL 13), the other towns of Kandor (ToM epilogue, AMoL 9).
+- **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
 - **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.

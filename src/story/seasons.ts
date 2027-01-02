@@ -32,6 +32,7 @@ const ROUND: Record<string, { is: State; kind: Patch['kind']; miles: number; /**
   'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 }, 'falme-sky': { is: 'gray', kind: 'gray', miles: 30 },
   // The Mora for some miles up from the ford. The Erinin below it runs as ever.
   'mora-dammed': { is: 'dry', kind: 'drained', miles: 9.05, by: [4.6, 5.5] },
+  'thakandar-war': { is: 'bloom', kind: 'green', miles: 11 },
 };
 export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number; by?: readonly [number, number] }[] =>
   Object.entries(ROUND).filter(([id, r]) => stateOf(id, now) === r.is).map(([id, { kind, miles, by }]) => ({ place: SUBJECTS[id].place, kind, miles, ...(by && { by }) }));

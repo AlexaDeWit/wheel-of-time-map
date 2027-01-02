@@ -4,7 +4,7 @@ import { Biome } from '../../contracts';
 import type { House, Plot, Raise, Say } from '../format';
 import { chimney, dormer, free, lamp, lowEaves, porch, slope, stones } from '../borderland/build';
 
-const SAYS: Say[] = [
+export const SAYS: Say[] = [
   { what: 'The roof is steep, in big wooden shingles, and comes down almost to the ground, so that little wall is seen.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'TGH', ch: 3 }] },
   { what: 'Tall stone chimneys, set at an angle so that snow does not pile up behind them.', basis: 'book', src: [{ book: 'TGH', ch: 1 }, { book: 'TGH', ch: 3 }] },
   { what: 'A lamp burns by the door all night, since every street and alley is lit.', basis: 'inferred', src: [{ book: 'EotW', ch: 47 }, { book: 'TGH', ch: 3 }], why: 'The book says the streets are lit, not where the lamps hang.' },
@@ -18,7 +18,7 @@ const SAYS: Say[] = [
 const SHOP: Say = { what: 'Shopkeepers are out under the awnings of their shops.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] };
 
 /** Also for farms, where it is part of something larger (`part`) and no town's plain house turns into it. */
-export function house(b: Raise, p: Plot, { shop = false, part = false } = {}) {
+export function house(b: Raise, p: Plot, { shop = false, part = false, bare = false }: { shop?: boolean; part?: boolean; /** Leaves the ground before it to a trade. */ bare?: boolean } = {}) {
   const { w, deep, h, rise, body, roof, storeys } = p, walls = part ? undefined : 'walls', top = part ? undefined : 'roof', R = { w, deep, h, rise }, shade = roof === 'wood' ? b.between(1.1, 1.3) : 1;
   b.put('body', body, 0, 0, 0, { size: [w, h, deep], as: walls, seen: 0 });
   b.roof('shingles', roof, { w, deep, rise, up: h, as: top, place: p.place, shade }).gables(body, { w, deep, rise, up: h, as: top });
@@ -48,11 +48,12 @@ export function house(b: Raise, p: Plot, { shop = false, part = false } = {}) {
   if (shop) {
     const cloth = b.pick(CLOTH);
     sides.front.put('awning', cloth, spare, 4.6, slope(R).out(8) + 0.4, { size: [Math.min(11, w / many - 0.5), 4, 6] }).put('table', 'wood', spare, 0, edge + 2.4, { size: [6, undefined, 2.5] }).put('barrel', 'wood', spare + 4.4, 0, edge + 1.6);
-  } else if (b.rng() < 0.5) sides.front.put('bench', 'wood', spare, 0, z, { size: [5, undefined, undefined] });
+  } else if (!bare && b.rng() < 0.5) sides.front.put('bench', 'wood', spare, 0, z, { size: [5, undefined, undefined] });
   if (b.rng() < 0.7) sides.back.put('firewood', 'wood', at(many - 1 - backDoor === backDoor ? 0 : many - 1 - backDoor), 0, edge - 0.4, { size: [7, 3.5, undefined] });
+  return { sides, spare, edge, many };
 }
-const CLOTH: Mat[] = [`sail|${Biome.Desert}`, `sail|${Biome.Beach}`, `sail|${Biome.Rock}`];
-const fits = { w: [28, 60], deep: [24, 34], storeys: [1, 2], pitch: [1.25, 1.42], roofs: ['wood', 'wood', SLATE], says: SAYS } as const;
+export const CLOTH: Mat[] = [`sail|${Biome.Desert}`, `sail|${Biome.Beach}`, `sail|${Biome.Rock}`];
+export const fits = { w: [28, 60], deep: [24, 34], storeys: [1, 2], pitch: [1.25, 1.42], roofs: ['wood', 'wood', SLATE], says: SAYS } as const;
 
 export const houses: House[] = [
   { id: 'stone-house', name: 'Stone house', weight: 6, bodies: ['stone'], ...fits, build(b, p) { house(b, p); } },

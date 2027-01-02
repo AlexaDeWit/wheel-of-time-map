@@ -8,17 +8,17 @@ export const TRADES: readonly Trade[] = [['trade-knife', 'metal', 0.9], ['trade-
 type Lot = Omit<Plot, 'body' | 'roof'>;
 const middle = (p: Lot, n: number, i: number) => ((i + 0.5) / n - 0.5) * (p.w - 1.5);
 /** On which floors, and how, a dwelling differs. */
-interface Ways { as?: boolean; /** A shop on the ground floor, with what its sign shows. */ trade?: Trade; /** Where its door is: -1 or 1. */ side?: number; deepEaves?: boolean; chimney?: readonly number[]; hatch?: boolean }
+interface Ways { as?: boolean; /** A shop on the ground floor, with what its sign shows. */ trade?: Trade; /** Where its door is: -1 or 1. */ side?: number; deepEaves?: boolean; chimney?: readonly number[]; hatch?: boolean; /** Gables that go up in steps. */ stepped?: boolean; /** No window on the street floor: something else stands beside the door. */ bare?: boolean }
 
 /** A house or shop on a narrow street. Only its front has windows. */
-export function dwelling(b: Raise, p: Lot, { as = false, trade, side = b.pick([-1, 1]), deepEaves = p.storeys < 3, chimney, hatch = b.rng() < 0.5 }: Ways = {}): Walls {
-  const o: Hall = { ...p, as, eaves: deepEaves, shade: GRAY * b.between(0.93, 1.08) }, walls = hall(b, o), { front, back } = walls, floor = p.h / p.storeys, n = Math.max(2, Math.floor(p.w / 8)), at = side * (p.w / 2 - 4.4), tone = b.between(0.85, 1.35);
+export function dwelling(b: Raise, p: Lot, { as = false, trade, side = b.pick([-1, 1]), deepEaves = p.storeys < 3, chimney, hatch = b.rng() < 0.5, stepped = false, bare = false }: Ways = {}): Walls {
+  const o: Hall = { ...p, as, eaves: deepEaves, stepped, shade: GRAY * b.between(0.93, 1.08) }, walls = hall(b, o), { front, back } = walls, floor = p.h / p.storeys, n = Math.max(2, Math.floor(p.w / 8)), at = side * (p.w / 2 - 4.4), tone = b.between(0.85, 1.35);
   entry(front, at, { foot: 0.5, high: Math.min(1, (floor - (p.storeys === 1 ? 2 : 0.9)) / 9.2), tone });
   if (trade) {
     const room = p.w - 9.4, wide = Math.min(11, room), many = room > 17 ? 2 : 1; for (let i = 0; i < many; i++) front.put('shop-window', 'wood', -side * (p.w / 2 - 0.9 - (room * (i + 0.5)) / many), 0, 0.2, { size: [Math.min(wide, room / many - 0.5), Math.min(8.1, floor - 1), undefined], shade: tone });
     hang(front, at - side * 4.1, Math.min(floor + 0.4, p.h - 4.9), [trade], 'wood');
   }
-  const skip = (k: number, i: number) => !k && (!!trade || Math.abs(middle(p, n, i) - at) < 6);
+  const skip = (k: number, i: number) => !k && (!!trade || bare || Math.abs(middle(p, n, i) - at) < 6);
   rows(front, o, n, { skip, pairs: (k) => p.storeys < 3 && !trade && k === 0 && p.w / n > 9.4 });
   for (let k = 1; k < p.storeys; k++) front.bays('band', STONE, p.w, k * floor - 0.4, { z: 0.14, shade: GRAY * 1.1, seen: 3 });
   backDoor(back, side * p.w * 0.25);
@@ -48,11 +48,11 @@ function store(b: Raise, p: Plot) {
   if (b.rng() < 0.6) walls.front.put('crates', 'wood', x - 10, 0, 0.8); trap(walls.back, o, 0);
 }
 
-const CROWDED: Say = { what: 'Shops and houses, mostly of two storeys, line narrow, twisting streets. Some are hard against each other and some leave a little alley.', basis: 'book', src: book(33) };
-const EAVES: Say = { what: 'The roofs of low houses reach far out, and people shelter from the rain below them.', basis: 'book', src: book(32, 33) };
+export const CROWDED: Say = { what: 'Shops and houses, mostly of two storeys, line narrow, twisting streets. Some are hard against each other and some leave a little alley.', basis: 'book', src: book(33) };
+export const EAVES: Say = { what: 'The roofs of low houses reach far out, and people shelter from the rain below them.', basis: 'book', src: book(32, 33) };
 const HATCH: Say = { what: 'The trapdoor in the slates is for whoever mends them.', basis: 'inferred', src: book(33), why: 'Zeram’s roof has one, with metal round it to keep the water out, and Rand expected it.' };
-const YARD: Say = { what: 'Round the three markets where foreigners may trade are tall houses of bankers, slate-roofed inns, warehouses, stables and wagon yards, all mixed together and all of stone.', basis: 'book', src: book(22) };
-const both = { bodies: [STONE], roofs: [SLATE], pitch: [0.5, 0.58] as const };
+export const YARD: Say = { what: 'Round the three markets where foreigners may trade are tall houses of bankers, slate-roofed inns, warehouses, stables and wagon yards, all mixed together and all of stone.', basis: 'book', src: book(22) };
+export const both = { bodies: [STONE], roofs: [SLATE], pitch: [0.5, 0.58] as const };
 export const houses: House[] = [
   { ...both, id: 'far-madding-house', name: 'House in Far Madding', weight: 5, quarter: ['city'], w: [22, 32], deep: [26, 32], storeys: [1, 2], says: [SAYS.stone, CROWDED, EAVES, SAYS.blind, HATCH, SAYS.windows, SAYS.sizes], build: house },
   {
