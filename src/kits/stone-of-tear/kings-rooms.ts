@@ -15,7 +15,7 @@ const BED = { x: [X - 27, X + 27], z: [-188, Z - APO - 1] } as const;
 
 export const kings: Inside = {
   says: [
-    { what: 'The anteroom is round and more than fifty paces across. A hundred gilded lamps on golden chains light its ring of redstone columns, and the floor is black marble streaked with gold, laid so that it looks like one slab.', basis: 'book', src: [{ book: 'TSR', ch: 3 }] },
+    { what: 'The anteroom is round and more than fifty paces across. A hundred gilded lamps on golden chains light its ring of redstone columns, and veins of gold run through the black marble of the floor, laid so that it looks like one slab.', basis: 'book', src: [{ book: 'TSR', ch: 3 }] },
     { what: 'These were the king’s rooms before Artur Hawkwing, and they stood empty from then until Tear gave them to Rand.', basis: 'book', src: [{ book: 'TSR', ch: 3 }] },
     { what: 'Everything in the bedchamber is gilded or set with gems. Five people could sleep in the bed. The draperies are scarlet silk with golden eagles, and the narrow windows look west over the river.', basis: 'book', src: [{ book: 'TSR', ch: 2 }, { book: 'TSR', ch: 7 }] },
     { what: 'On the mantel two silver wolves with rubies for eyes pull down a golden stag.', basis: 'book', src: [{ book: 'TSR', ch: 2 }] },
@@ -26,8 +26,8 @@ export const kings: Inside = {
     r.room({ id: 'river-corridor', part: 'river', name: 'A corridor of the Stone', x: [133, 148], z: [-120, 183], y: [0, 18], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
     r.room({ id: 'anteroom', part: 'kings', spot: [X, Z + 60, Math.PI], name: 'The kings’ anteroom', plan: Array.from({ length: N }, (_, i) => { const a = ((i + 0.5) / N) * 2 * Math.PI; return [X + R * Math.cos(a), Z + R * Math.sin(a)] as const; }), y: [0, 38], floor: { mat: BLACK, shade: 0.34, size: 5 }, walls: seamless(0.95, 4.8), ceiling: seamless(0.86, 5) });
     r.room({ id: 'bedchamber', part: 'kings', spot: [X, BED.z[1] - 6, Math.PI], name: 'The king’s bedchamber', x: BED.x, z: BED.z, y: [0, 21], floor: worn(3.4, 0.9), walls: { mat: MARBLE, shade: 0.9, size: 4 }, ceiling: { mat: MARBLE, shade: 0.84, size: 5 } });
-    r.door({ at: [24.5, 192], turn: -Math.PI / 2, w: 9, h: 13, y: 0, mat: STONE, shade: 0.9, trim: STONE });
-    r.door({ at: [140.5, 183.5], turn: 0, w: 10, h: 14, y: 0, mat: STONE, shade: 0.9, trim: STONE });
+    r.door({ at: [24.5, 192], turn: -Math.PI / 2, w: 9, h: 13, y: 0, mat: STONE, shade: 0.9 });
+    r.door({ at: [140.5, 183.5], turn: 0, w: 10, h: 14, y: 0, mat: STONE, shade: 0.9 });
     r.door({ at: [148.5, Z], turn: -Math.PI / 2, w: 12, h: 18, y: 0, mat: STONE, shade: 0.9, trim: GILT });
     r.door({ at: [X, Z - APO - 0.5], turn: 0, w: 8, h: 14, y: 0, mat: MARBLE, trim: GILT });
     for (const u of [-20, -10, 0, 10, 20]) r.window({ at: [X + u, -190], turn: Math.PI, w: 3.4, h: 10.4, y: 3.6, out: 10.1, mat: MARBLE, panes: [2, 4] });
@@ -43,7 +43,7 @@ export const kings: Inside = {
 
     // The anteroom.
     const k = r.on('anteroom');
-    k.put('floor-veins', GOLD, X, 0, Z, { size: [88, undefined, 88], shade: 1.1 });
+    k.put('floor-veins', GOLD, X, 0.02, Z, { size: [88, 0.06, 88], shade: 1.1 });
     for (let i = 0; i < 12; i++) {
       const t = ((i + 0.5) / 12) * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
       k.put('redstone-column', COLUMN, X + 46 * c, 0, Z + 46 * s, { size: [6.4, 38, 6.4], turn: t, shade: 1.15 });

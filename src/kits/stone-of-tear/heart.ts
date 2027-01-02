@@ -1,6 +1,6 @@
 // The Heart of the Stone, and the way down to it from the door on the terrace.
 //
-// From the books: a great vaulted chamber, a forest of polished redstone columns ten feet thick that run off in rows into the shadows,
+// From the books: a great vaulted chamber, columns of polished redstone, ten feet through, in rows that end in shadow,
 // and among them, under a dome far overhead, the open floor where the High Lords stood in a ring. Golden lamps hang on golden chains. The
 // floorstones are pale and worn. And the sword: in the air, then driven into the floor, then gone. Ours: every other measure, how many
 // columns there are, the vaults between them, and the stair.
@@ -25,10 +25,10 @@ export const heart: Inside = {
     const { half, floor, spring } = HALL;
     r.room({ id: 'guard-hall', part: 'door', spot: [0, 198, Math.PI], name: 'The guard hall', x: [-24, 24], z: [176, 202], y: [0, 26], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
     r.room({ id: 'great-stair', part: 'door', name: 'The great stair', x: [-13, 13], z: [124, 174], y: [floor, 24], floor: worn(4), walls: seamless(0.9), ceiling: seamless(0.8) });
-    r.room({ id: 'heart', part: 'heart', spot: [0, 30, Math.PI], name: 'The Heart of the Stone', x: [-half, half], z: [-half, half], y: [floor, spring], vault: { rise: groinsRise(VAULT), groins: VAULT }, floor: worn(7.33, 1.02), walls: seamless(0.86, 7.5), ceiling: seamless(0.9, 4) });
+    r.room({ id: 'heart', part: 'heart', spot: [0, 17, Math.PI], name: 'The Heart of the Stone', x: [-half, half], z: [-half, half], y: [floor, spring], vault: { rise: groinsRise(VAULT), groins: VAULT }, floor: worn(7.33, 1.02), walls: seamless(1.25, 7.5), ceiling: seamless(1.5, 4) });
     r.door({ at: [0, 204], turn: 0, w: 9, h: 15, y: 0, out: 4.2, mat: STONE, shade: 0.8, leaf: { part: 'great-door-leaf', mat: 'wood', shade: 1.1, out: 1.4, size: [9, 15] } });
-    r.door({ at: [0, 175], turn: 0, w: 14, h: 18, y: 0, mat: STONE, shade: 0.9, trim: STONE });
-    r.door({ at: [0, 122.5], turn: 0, w: 12, h: 31, y: floor, mat: STONE, shade: 0.9, trim: STONE });
+    r.door({ at: [0, 175], turn: 0, w: 14, h: 18, y: 0, mat: STONE, shade: 0.9 });
+    r.door({ at: [0, 122.5], turn: 0, w: 12, h: 31, y: floor, mat: STONE, shade: 0.9 });
     r.climb({ x: [-13, 13], z: [133, 174], y: [floor, 0], up: '+z', mat: FLOOR, shade: 0.92 });
 
     // The hall over the stair, where Defenders kept the door.
@@ -45,6 +45,7 @@ export const heart: Inside = {
     for (const u of [-44, 0, 44]) for (const v of [-66, 66]) { hung(r, h, u, v, floor, 64.6, 19, 5.5); hung(r, h, v, u, floor, 64.6, 19, 5.5); }
     for (const z of [88, 110]) hung(r, h, 0, z, floor, 64.6, 22, 3.6, 1.1);
     for (const [x, z] of [[-88, -88], [88, -88], [-88, 88], [88, 88], [-110, 0], [110, 0], [0, -110]] as const) hung(r, h, x, z, floor, 64.6, 17, 3.2, 1.1);
+    for (const u of [-27, 27]) for (const v of [-27, 27]) r.light(u, floor + 84, v, 16); // what all those lamps send up into the dome
     for (const u of [-22, 22]) for (const v of [-49, 49]) { stand(r, h, u, v, floor, 2); stand(r, h, v, u, floor, 2); }
 
     // Callandor, where the story has it.

@@ -268,6 +268,9 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
       if (top && (room.sky || room.vault)) continue;
       const look = top ? room.ceiling : room.floor, y = top ? hi : lo, long = look.across ? z1 - z0 : x1 - x0, deep = look.across ? x1 - x0 : z1 - z0;
       const holes = plan.wells.filter((w) => Math.abs(w.y[top ? 0 : 1] - y) < 0.3);
+      // One plain sheet close behind, as specks of light show through the joints of many small pieces.
+      const all: [number, number][][] = room.plan ? (holes.length ? [] : [c.map(([x, z]): [number, number] => [x, z])]) : holes.reduce((l, w) => without(l, [w.x[0], w.z[0], w.x[1], w.z[1]]), [[x0, z0, x1, z1] as Rect]).map(([a, e, f, g]) => [[a, g], [f, g], [f, e], [a, e]]);
+      for (const shape of all) flat(look.mat, lit, (top ? shape.reverse() : shape).map(([x, z]): P3 => [x, top ? y + 0.05 : y - 0.05, z]), [0, top ? -1 : 1, 0], (look.shade ?? 1) * 0.8);
       if (look.lay === 'diamonds') { // squares on their corners, cut off at the walls
         const d = look.size ?? 2, mats = look.mats ?? [look.mat];
         for (let i = 0; i <= (x1 - x0) / d + 1; i++) for (let j = 0; j <= ((z1 - z0) / d) * 2 + 2; j++) {
@@ -320,6 +323,7 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     for (let i = 0; i < c.length; i++) {
       const p = c[i], q = c[(i + 1) % c.length], long = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / long, uz = (q[1] - p[1]) / long, into: P3 = [uz, 0, -ux]; // the room is on its left
       const holes = [...r.doors, ...r.windows].flatMap((h): Rect[] => { const k = h.y < hi && h.y + h.h > lo ? cut(h, p, q) : null; return k ? [[k.from, h.y - lo, k.to, h.y + h.h - lo]] : []; });
+      for (const [a, v0, f, v1] of holes.reduce((l, h) => without(l, h), [[0, 0, long, hi - lo] as Rect])) { const at = (u: number, v: number): P3 => [p[0] + ux * u - into[0] * 0.05, lo + v, p[1] + uz * u - into[2] * 0.05]; flat(room.walls.mat, lit, [at(f, v0), at(a, v0), at(a, v1), at(f, v1)], round ?? into, (room.walls.shade ?? 1) * 0.8); }
       for (const [tile, tone, which] of tiles(long, hi - lo, room.walls, i + 11)) {
         let list = [tile];
         for (const h of holes) list = without(list, h);

@@ -1,13 +1,13 @@
 // The small gate at the foot of the Stone by the river, and what lies behind it: the guardroom, the cells, and deeper still the Great Holding.
 // Its y = 0 is the quay, and the gate faces the water. All the rest is inside the rock.
 //
-// From the books: a small gate not far from the river, for thief-catchers who bring prisoners; a door of iron bars with a lock as big as
-// a man's head; a guardroom with irons on its walls; rough wooden doors along a corridor lit by rush torches; and below the dungeons a
+// From the books: a small gate not far from the river, for thief-catchers who bring prisoners; a door of iron bars with an
+// enormous lock; a guardroom with irons on its walls; rough wooden doors along a corridor lit by rush torches; and below the dungeons a
 // narrow hallway with doors gone to rot, and filthy rooms full of crates, barrels and shapes under canvas. Ours: every measure, how many
 // cells there are, and that one stair joins it all.
 import type { Building, Raise } from '../format';
 import type { Inside, Rooms } from '../rooms';
-import { BLACK, CANVAS, FLOOR, GOLD, IRON, IVORY, OLD, Q, REDSTONE, rough, RUSH, seamless, SILVER, STONE, STRAW, TO, torch } from './stuffs';
+import { BLACK, CANVAS, FLOOR, GOLD, IRON, IVORY, OLD, Q, REDSTONE, rough, RUSH, seamless, SILVER, STONE, STRAW, TO, torch, greyed, greyRooms } from './stuffs';
 
 /** The floors: of the cells, and of the Great Holding. */
 const DUNGEON = -16, HOLDING = -40;
@@ -17,7 +17,7 @@ const CELLS = [-78, -92, -106, -120, -134] as const, OPEN: readonly (readonly [z
 
 const inside: Inside = {
   says: [
-    { what: 'Thief-catchers bring their prisoners in by a small gate near the river. Past a door of iron bars, with a lock as big as a man’s head, lies the guardroom.', basis: 'book', src: [{ book: 'TDR', ch: 54 }, { book: 'TDR', ch: 55 }] },
+    { what: 'Thief-catchers bring their prisoners in from the river, by a small gate. Past a door of iron bars with an enormous lock lies the guardroom.', basis: 'book', src: [{ book: 'TDR', ch: 54 }, { book: 'TDR', ch: 55 }] },
     { what: 'The cells are bare stone behind doors of rough wood. Somebody has scratched a plea for death into one of the walls.', basis: 'book', src: [{ book: 'TDR', ch: 55 }, { book: 'TSR', ch: 5 }] },
     { what: 'The Great Holding lies deeper than the dungeons: a row of filthy, crowded rooms behind rotten doors. No place but the White Tower has more things of the One Power, and the Tairens can’t bear to look at them.', basis: 'book', src: [{ book: 'TSR', ch: 6 }, { book: 'TSR', ch: 9 }] },
     { what: 'Among the crates stands a tall doorframe of twisted redstone.', basis: 'book', src: [{ book: 'TSR', ch: 6 }, { book: 'TSR', ch: 15 }] },
@@ -44,6 +44,7 @@ const inside: Inside = {
     r.climb({ x: [-4, 4], z: [-181, -142.8], y: [HOLDING, DUNGEON], up: '+z', mat: STONE, shade: 0.66 });
 
     passage(r); guardroom(r); cells(r); holding(r);
+    greyRooms(r);
   },
 };
 
@@ -115,6 +116,7 @@ export const riverGate: Building = {
     for (const s of [-1, 1]) b.from(s * 22, 0, 6, s > 0 ? -Q : Q).bays('merlons', STONE, 40, 34, { z: -2.6, size: [undefined, 7.5, 2.6], seen: 0 });
     front.put('door-frame', STONE, 0, 0, 0, { size: [9, 12.2, 1.4], seen: 0 }).put('great-door-to-rooms', WOOD, 0, 0, 0, { size: [4.8, 8, 0.1], seen: 0, shade: 0.95 });
     for (const x of [-15, 15]) front.put('arrowslit', STONE, x, 12, 0, { seen: 2 });
+    greyed(b);
   },
   inside,
 };

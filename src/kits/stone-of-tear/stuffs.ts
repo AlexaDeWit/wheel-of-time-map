@@ -6,7 +6,9 @@ import type { Finish, Rooms } from '../rooms';
 
 export { CRYSTAL, FLOOR, GILT, GOLD, IVORY, REDSTONE } from '../power/stuffs';
 import { GILT, GOLD, REDSTONE } from '../power/stuffs';
-export const STONE: Mat = 'stone', IRON: Mat = `metal|${Biome.BlastedLands}`, SILVER: Mat = `metal|${Biome.Ice}`, MARBLE: Mat = 'whitestone', BLACK: Mat = DARK, CANVAS: Mat = `sail|${Biome.Steppe}`, OLD: Mat = `wood|${Biome.BlastedLands}`, STRAW: Mat = `leaf|${Biome.Desert}`, RUSH: Mat = `wood|${Biome.Steppe}`;
+/** The Stone is gray. This is the whitest stone there is, seen through so much gray. */
+export const GREY = 0.54;
+export const STONE: Mat = `stone|${Biome.Ice}`, IRON: Mat = `metal|${Biome.BlastedLands}`, SILVER: Mat = `metal|${Biome.Ice}`, MARBLE: Mat = 'whitestone', BLACK: Mat = DARK, CANVAS: Mat = `sail|${Biome.Ice}`, OLD: Mat = `wood|${Biome.BlastedLands}`, STRAW: Mat = `leaf|${Biome.Desert}`, RUSH: Mat = `wood|${Biome.Steppe}`;
 export const Q = Math.PI / 2;
 /** Which way a thing looks whose back is to that wall, in a building that faces +z. */
 export const TO = { back: 0, front: Math.PI, east: Q, west: -Q } as const;
@@ -30,3 +32,11 @@ export const tapestry = (at: Raise, x: number, up: number, field: Mat, woven: Ma
 /** A torch of rushes on a wall. `at` has its back to it, and `x` and `z` are where that is in the building. */
 export const torch = (r: Rooms, b: Raise, x: number, z: number, turn: number, floor: number, strength = 1.3) => { b.from(x, 4.2, z, turn).put('rush-torch', RUSH, 0, 0, 0, { shade: 0.9 }).put('torch-flame', 'glow', 0, 2.75, 1.02); r.light(x - 1.9 * Math.sin(turn), floor + 7.9, z + 1.9 * Math.cos(turn), strength); };
 export { REDSTONE as COLUMN };
+
+/** Makes all gray that is of the Stone's own stuff. Call it last, as it changes what is there. */
+export function greyed(b: { parts: readonly { mat: Mat; shade: number }[] }): void { for (const p of b.parts) if (p.mat === STONE) p.shade *= GREY; }
+export function greyRooms(r: Rooms): void {
+  greyed(r.b);
+  for (const o of [...r.doors, ...r.windows, ...r.stairs]) if (o.mat === STONE) o.shade = (o.shade ?? 1) * GREY;
+  for (const o of r.rooms) for (const f of [o.floor, o.walls, o.ceiling]) if (f.mat === STONE) f.shade = (f.shade ?? 1) * GREY;
+}

@@ -1,11 +1,10 @@
 // The top of the Stone, over the Heart: the block that holds the hall with its dome, the round tower of the kings' anteroom, and
 // Rand's rooms looking down on the river. Its y = 0 is the terrace before the great door, which faces the city. The halls within are in
 // heart.ts and kings-rooms.ts. What the whole Stone looks like is src/landmarks/stone-of-tear.
-import { PAVING } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { heart, HALL } from './heart';
 import { KINGS, kings } from './kings-rooms';
-import { STONE } from './stuffs';
+import { greyed, greyRooms, STONE } from './stuffs';
 
 /** A block of the Stone with battlements on the sides named: f(ront), k (back), l(eft), r(ight). */
 function keep(b: Raise, x0: number, x1: number, z0: number, z1: number, top: number, sides: string, shade = 1) {
@@ -19,7 +18,7 @@ function keep(b: Raise, x0: number, x1: number, z0: number, z1: number, top: num
 }
 
 export const citadel: Building = {
-  id: 'heart-of-the-stone', name: 'The Heart of the Stone', place: 'tear-city', ground: [480, 440], sign: null,
+  id: 'heart-of-the-stone', name: 'The Heart of the Stone', place: 'tear-city', ground: [630, 440], sign: null,
   says: [
     { what: 'The Stone is a single gray mass without a joint in it, made with the One Power.', basis: 'book', src: [{ book: 'TDR', ch: 48 }, { book: 'TDR', ch: 54 }] },
     { what: 'The Heart of the Stone lies under a great dome.', basis: 'book', src: [{ book: 'TDR', ch: 55 }] },
@@ -42,7 +41,7 @@ export const citadel: Building = {
     for (let i = 0; i < 44; i++) { const a = (i / 44) * 2 * Math.PI; round.from(-87.6 * Math.sin(a), 50, 87.6 * Math.cos(a), a).put('merlons', STONE, 0, 0, 0, { size: [12.5, 7.5, 2.4], seen: 0 }); }
     const own = keep(b, x - 36, x + 36, -200, -124, 36, 'klr', 1.01);
     for (const u of [-20, -10, 0, 10, 20]) own.back.put('window-frame', STONE, u, 2.6, 0, { seen: 2 });
-    b.put('box', PAVING, 0, -0.4, 262, { size: [330, 0.4, 104], seen: 0, shade: 0.9 });
+    greyed(b);
   },
-  inside: { says: [...heart.says, ...kings.says], build(r, now) { heart.build(r, now); kings.build(r, now); } },
+  inside: { says: [...heart.says, ...kings.says], build(r, now) { heart.build(r, now); kings.build(r, now); greyRooms(r); } },
 };

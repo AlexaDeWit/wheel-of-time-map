@@ -51,8 +51,8 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
     // What one sees at once: with a building in parts, only those within two doors.
     for (const near of Object.values(plan.sees)) {
       const drawn = skins.filter((s) => near.includes(s.part));
-      expect(drawn.length).toBeLessThan(48);
-      expect(drawn.reduce((n, s) => n + s.at.length / 9, 0)).toBeLessThan(130_000);
+      expect(drawn.length).toBeLessThan(72);
+      expect(drawn.reduce((n, s) => n + s.at.length / 9, 0)).toBeLessThan(200_000);
     }
     for (const s of skins) for (const v of s.at) if (!Number.isFinite(v)) throw new Error(`${s.mat} has a corner nowhere`);
   });
