@@ -16,11 +16,11 @@ export interface Rig { masts: readonly Mast[]; /** The spar out over the bow. */
 const TURN = 0.8, along: V = [Math.sin(TURN), 0, Math.cos(TURN)], ahead: V = [Math.cos(TURN), 0, -Math.sin(TURN)];
 const add = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], mix = (a: V, b: V, t: number): V => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 /** A round spar that gets thinner from a to b. */
-export const spar = (m: Model, a: V, b: V, r0: number, r1: number, n: number) => {
+export const spar = (m: Model, a: V, b: V, r0: number, r1: number, n: number, ends: 'both' | 'first' | 'last' | 'none' = n > 3 ? 'both' : 'none') => {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, e = d.map((v) => v / l), f = Math.abs(e[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
   const u = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], k = Math.hypot(...u), U = u.map((v) => v / k), W = [e[1] * U[2] - e[2] * U[1], e[2] * U[0] - e[0] * U[2], e[0] * U[1] - e[1] * U[0]];
   const p = (c: V, r: number, i: number): V => { const q = (i / n) * TAU, x = Math.cos(q) * r, y = Math.sin(q) * r; return [c[0] + U[0] * x + W[0] * y, c[1] + U[1] * x + W[1] * y, c[2] + U[2] * x + W[2] * y]; };
-  for (let i = 0; i < n; i++) { m.quad(p(a, r0, i), p(a, r0, i + 1), p(b, r1, i + 1), p(b, r1, i)); if (n > 3) m.tri(a, p(a, r0, i + 1), p(a, r0, i)).tri(b, p(b, r1, i), p(b, r1, i + 1)); }
+  for (let i = 0; i < n; i++) { m.quad(p(a, r0, i), p(a, r0, i + 1), p(b, r1, i + 1), p(b, r1, i)); if (ends === 'both' || ends === 'first') m.tri(a, p(a, r0, i + 1), p(a, r0, i)); if (ends === 'both' || ends === 'last') m.tri(b, p(b, r1, i), p(b, r1, i + 1)); }
 };
 const line = (m: Model, a: V, b: V, r = 0.14) => spar(m, a, b, r, r, 3);
 const on = (k: Mast, y: number): V => [k.x - (k.lean * y) / k.h, y, 0];
@@ -72,7 +72,7 @@ export const sailsOf = (h: Hull, r: Rig) => (m: Model, rich: boolean) => {
 };
 /** Every sail rolled up on its yard. */
 export const furledOf = (r: Rig) => (m: Model, rich: boolean) => {
-  const n = rich ? 10 : 1, g = rich ? 7 : 3, roll = (a: V, b: V, fat: number) => { for (let i = 0; i < n; i++) { const f = (t: number) => fat * (rich ? 0.5 + 0.5 * Math.sin(Math.PI * (0.08 + 0.84 * t)) + 0.14 * (Math.round(t * n) % 2) : 0.85); m.at(0.94 + 0.1 * (i % 2)); spar(m, mix(a, b, i / n), mix(a, b, (i + 1) / n), f(i / n), f((i + 1) / n), g); } };
+  const n = rich ? 10 : 1, g = rich ? 7 : 3, roll = (a: V, b: V, fat: number) => { for (let i = 0; i < n; i++) { const f = (t: number) => fat * (rich ? 0.5 + 0.5 * Math.sin(Math.PI * (0.08 + 0.84 * t)) + 0.14 * (Math.round(t * n) % 2) : 0.85); m.at(0.94 + 0.1 * (i % 2)); spar(m, mix(a, b, i / n), mix(a, b, (i + 1) / n), f(i / n), f((i + 1) / n), g, !rich ? 'none' : i === 0 ? 'first' : i === n - 1 ? 'last' : 'none'); } };
   for (const k of r.masts) {
     for (const [, to, , head] of k.square ?? []) { const c = add(add(on(k, k.h * to), ahead, k.r + 0.8), [0, -k.r * 0.9, 0]); roll(add(c, along, -head * 0.97), add(c, along, head * 0.97), k.r * 1.1); }
     if (k.slant) { const [a, b] = yardOf(k), low: V = [0, -k.r * 0.7, 0]; roll(add(a, low), add(b, low), k.r * 1.05); }

@@ -9,7 +9,9 @@ import { Meeting } from './giveway';
 import { PACES, Timetable, type Spot, type Trip } from './timetable';
 import { wayfarers } from './stretches';
 import { atOnce } from './track';
-import { LONG, TEAMS, WHEEL, cartOr } from './rigs';
+import { LAMP, LONG, RIDERS, TEAMS, WHEEL, cartOr, riderOf } from './rigs';
+import { KINDS, hookOf } from './kinds';
+import { cutsOf } from './hulls';
 import { teamsOf } from './teams';
 
 const flat = { elevFt: () => 0 }, a = {} as Stand, b = {} as Stand;
@@ -102,6 +104,25 @@ describe('the shapes', () => {
     }
     expect(plain.at.length).toBeLessThan(rich.at.length / 2.5);
   });
+});
+
+/** Feet from a point to the nearest corner of a shape. */
+const near = (at: Float32Array, [x, y, z]: readonly number[], which = (_: number) => true) => { let n = Infinity; for (let i = 0; i < at.length; i += 3) if (which(i)) n = Math.min(n, Math.hypot(at[i] - x, at[i + 1] - y, at[i + 2] - z)); return n; };
+describe('lanterns and riders', () => {
+  it('hang every lantern from something', () => {
+    for (const team of TEAMS) if (LAMP[team]) expect(near(teamsOf(team)[0].at, LAMP[team]), team).toBeLessThan(0.15);
+    for (const kind of KINDS) { const { x, y } = hookOf(kind); expect(near(cutsOf(kind).hull[0].at, [x, y, 0]), kind).toBeLessThan(0.25); }
+  });
+  it('give with the gait, but keep the feet in the stirrups and the hands still', () => {
+    for (const team of RIDERS) {
+      const { at, move } = teamsOf(team)[0], body = (i: number) => move[i] === 3, far = (i: number) => Math.hypot(move[i + 1], move[i + 2]);
+      let head = 0, foot = 0;
+      for (let i = 0; i < at.length; i += 3) if (body(i)) { if (at[i + 1] > 8.2) head = Math.max(head, far(i)); if (at[i + 1] < 4) foot = Math.max(foot, far(i)); }
+      expect(head, team).toBeGreaterThan(0.05); expect(head, team).toBeLessThan(0.4); expect(foot, team).toBeLessThan(0.02);
+      expect(near(at, [1.25, 6.85, 0], body), team).toBeLessThan(0.45);
+    }
+  });
+  it('dress riders alike for the same seed, and in every dress', () => { expect(new Set(Array.from({ length: 50 }, (_, i) => riderOf(i / 50))).size).toBe(RIDERS.length); expect(TEAMS).toContain(riderOf(1)); });
 });
 
 const dir = process.env.BAKE;
