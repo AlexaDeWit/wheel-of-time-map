@@ -146,11 +146,12 @@ export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0
     const bed = (KINDS[stones.kind].w + KINDS[stones.kind].d) / 4;
     for (const [from, to, part] of open(laid, width / 2 - inside(width, kerb), over)) {
       if (to - from < 10) continue;
-      const left = (x: number, z: number, edge: boolean) => away(x, z) || way.off(x, z) > width / 2 - (edge ? 0 : 2) || (part && over(x, z, edge ? 0.5 : bed)) || (edge && near.on(x, z, (k) => (k > i ? 0 : null)));
-      // Trees stand down the middle of some, though not where it comes to its end in the middle of town.
-      const [ex, ez] = street.pts[street.pts.length - 1], q = laid.at(laid.length), last = street.open && Math.hypot(q.x - ex, q.z - ez) < width ? laid.length - width * (0.5 + CLEAR_END) : laid.length, cut = Math.min(to, Math.max(from, last));
-      if (cut - from > 10) pave(b, laid.part(from, cut), width, street.open ? { ...stones, drain: undefined, open: street.open } : stones, left);
-      if (to - cut > 10) pave(b, laid.part(cut, to), width, stones, left);
+      const left = (x: number, z: number, edge: boolean) => away(x, z) || way.off(x, z) > width / 2 - (edge ? 0 : 2) || (part && over(x, z, edge ? 0.5 : -bed)) || (edge && near.on(x, z, (k) => (k > i ? 0 : null)));
+      // Trees stand down the middle of some, though not where it comes to an end inside the town.
+      const short = (s: number, [x, z]: P2) => { const q = laid.at(s); return Math.hypot(q.x - x, q.z - z) < width ? width * (0.5 + CLEAR_END) : 0; }, { pts, open: trees } = street, n0 = b.parts.length;
+      const a = trees && !street.gate ? short(0, pts[0]) : 0, z = laid.length - (trees ? short(laid.length, pts[pts.length - 1]) : 0);
+      for (const [s0, s1, planted] of [[from, Math.min(a, to), false], [Math.max(from, a), Math.min(to, z), !!trees], [Math.max(from, z), to, false]] as const) if (s1 - s0 > 8) pave(b, laid.part(s0, s1), width, planted ? { ...stones, drain: undefined, open: trees } : stones, left);
+      if (part) for (const p of b.parts.slice(n0)) p.up -= 0.09; // under the edge of those that they run into
       yield;
     }
     take(b.parts);
