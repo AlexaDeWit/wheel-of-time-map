@@ -114,6 +114,8 @@ const build = {
   /** The pear or turnip dome of the south, drawn up to a point. */
   onion: () => new Sheet().lathe([[0.42, -0.05], [0.56, 0.16], [0.58, 0.3], [0.46, 0.48], [0.22, 0.64], [0.07, 0.78], [0, 1]], 10),
   dome: () => new Sheet().lathe([[0.52, -0.08], ...ring(0, Math.PI / 2, 0.52, 4).map(([r, y]): [number, number] => [r, y * 1.92])], 10),
+  /** Plain wall along x, for a town whose gates come from the kits. What to stand behind on top is another. */
+  rampart: () => new Sheet().box(-0.51, -0.5, 0.51, 0.5, FOOT, 1),
   /** Curtain wall along x, with a walk behind the parapet. */
   curtain: () => new Sheet().box(-0.51, -0.5, 0.51, 0.5, FOOT, 0.86).box(-0.51, 0.3, 0.51, 0.62, 0.7, 1),
   /** Tall timber boxes set askew on each other, as in Bandar Eban. */
