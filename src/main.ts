@@ -26,10 +26,10 @@ function tell(text: string, again = false) {
 function showStill() {
   const box = document.createElement('div');
   box.className = 'still';
-  box.innerHTML = `<img src="${import.meta.env.BASE_URL}still.jpg" alt="The world of the Wheel of Time as a woven globe, with the golden Wheel rising behind it.">
+  box.innerHTML = `<img src="${import.meta.env.BASE_URL}still.jpg" alt="The world seen from far above, woven in thread, with the golden Wheel rising behind it.">
     <div><h1>The world of the Wheel of Time</h1>
-    <p>This is only a picture: your browser can’t fly the map yet. Try an up-to-date Chrome or Edge, Safari 26, or Firefox on Windows or a newer Mac. Some devices can’t fly it at all.</p>
-    <p>An unofficial fan project. <a href="https://github.com/AlexaDeWit/wheel-of-time-map">See how it’s made</a></p></div>`;
+    <p>You are looking at a picture, because this browser can’t fly the map. An up-to-date Chrome or Edge can, and so can Safari 26, and Firefox on Windows or a newer Mac. A few devices can’t manage it in any browser.</p>
+    <p>This is an unofficial fan map. <a href="https://github.com/AlexaDeWit/wheel-of-time-map">See how it’s made</a></p></div>`;
   root.append(box);
 }
 
@@ -46,14 +46,14 @@ if (left) try { sessionStorage.setItem(KEY, JSON.stringify({ when: left.when }))
 /** Starts over at the same spot, once. If it happens again within a minute, it leaves that to the reader. */
 function startOver() {
   const map = window.__map;
-  if (!map || (left && Date.now() - left.when < 60_000)) return tell('The map lost the graphics card and stopped.', true);
+  if (!map || (left && Date.now() - left.when < 60_000)) return tell('Your device took its graphics card back, and the map had to stop.', true);
   const { camera, space, terrain } = map.ctx, { pos, headingDeg, altitudeMiles } = map.flight;
   const above = camera.position.y - space.toScene(pos, standingFt(terrain, pos)).y;
   // No ground is loaded yet when the map comes back. So in the air, height counts from the sea. On foot the ground
   // lifts the camera as it comes in, and height counts from there.
   const clear = above < 30 / FEET_PER_MILE ? above : altitudeMiles;
   try { sessionStorage.setItem(KEY, JSON.stringify({ when: Date.now(), spot: [pos, clear, headingDeg, camera.rotation.x * 180 / Math.PI] } satisfies Left)); }
-  catch { return tell('The map lost the graphics card and stopped.', true); } // without a note it could start over for ever
+  catch { return tell('Your device took its graphics card back, and the map had to stop.', true); } // without a note it could start over for ever
   if (recorder) { recorder.loseCard(); return; } // the report says so
   const go = () => { if (!document.hidden) location.reload(); };
   document.addEventListener('visibilitychange', go);
@@ -61,7 +61,7 @@ function startOver() {
 }
 
 // A tab left open over a publish asks for files that are gone.
-addEventListener('vite:preloadError', () => tell('Part of the map could not load. There may be a newer version.', true));
+addEventListener('vite:preloadError', () => tell('Part of the map didn’t arrive. There may be a newer version of it.', true));
 
 // ?record measures how smoothly the map moves on this device. It has to listen in before the map starts.
 const asked = new URLSearchParams(location.search).get('record'), recorder = asked === null ? null : await import('./recorder');
@@ -75,6 +75,6 @@ startApp(root, startOver, { times: recorder !== null }).then(
   },
   (e) => {
     if (e instanceof NoWebGPU) showStill();
-    else { console.error(e); tell('The map could not start.', true); }
+    else { console.error(e); tell('The map couldn’t start. Loading the page again often helps.', true); }
   },
 );

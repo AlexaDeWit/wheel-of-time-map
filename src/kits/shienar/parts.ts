@@ -37,7 +37,7 @@ const ramp = (m: Model, rich: boolean) => {
   m.at(0.9).quad(at(1, -6, r1), at(1, -6, r0 - 3), at(1, high, r0 - 3), at(1, high, r1)).quad(at(1, high, r1), at(1, high, r1 - wall), at(1, high + 6.5, r1 - wall), at(1, high + 6.5, r1));
   m.at(0.9).quad(at(0, -6, r1 - wall), at(0, -6, r1), at(0, 6.5, r1), at(0, 6.5, r1 - wall));
   // The landing ends in a wall too.
-  for (const s of [1, -1]) { const t = s > 0 ? 1 : 0.992, q = [at(t, high, r1 - wall), at(t, high, r0 - 2), at(t, high + 6.5, r0 - 2), at(t, high + 6.5, r1 - wall)]; m.at(s > 0 ? 0.95 : 0.78); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+  for (const s of [1, -1]) { const t = s > 0 ? 1 : 0.992, q = [at(t, high, r1 - wall), at(t, high, r0 - 2), at(t, high + 6.5, r0 - 2), at(t, high + 6.5, r1 - wall)]; m.at(s > 0 ? 0.95 : 0.78); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   m.at(1.08).quad(at(1, high + 6.5, r0 - 2), at(0.992, high + 6.5, r0 - 2), at(0.992, high + 6.5, r1 - wall), at(1, high + 6.5, r1 - wall));
 };
 

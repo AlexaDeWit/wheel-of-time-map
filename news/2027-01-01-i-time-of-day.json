@@ -1,3 +1,4 @@
 {
-  "note": "The clock button beside the search chooses the time of day and holds it there, or lets time pass."
+  "note": "The clock beside the search turns the day to any hour you like, and holds it there until you let it go.",
+  "release": 25
 }

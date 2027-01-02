@@ -1,6 +1,6 @@
 # Places, buildings and what to build next
 
-What the novels say about where the story happens, and what it would take to build it. `tools/check/test_structures.py` keeps the files honest.
+These files hold what the novels say about where the story happens, and what it would take to build it. They are the shopping list, and the kits in `src/kits` are what has been built from it. `tools/check/test_structures.py` keeps the files honest.
 
 | File | What is in it |
 | --- | --- |
@@ -16,7 +16,7 @@ What the novels say about where the story happens, and what it would take to bui
 
 ## Rules
 
-- Our own words. Never copy a sentence from a book.
+- Write in our own words, as [VOICE.md](VOICE.md) asks. Never copy a sentence from a book.
 - A line of looks has `basis`, `src` and, unless the basis is `book`, a `why`. They mean what they do in [PEOPLES.md](PEOPLES.md).
 - `place` is an id from `world/skeleton/places.json`. Use `near` when the thing has no place of its own.
 - Every inn and tavern has a `sign`. If the books don't describe it, its basis is `guess`, and its card must say so.
@@ -27,7 +27,7 @@ What the novels say about where the story happens, and what it would take to bui
 
 A building's value is the weight of the scenes in it, plus twice its `worth`. An ordinary house gets the scenes in the streets around it. The order takes the people whose kit gives the most value for each new part, counts those parts as made, and asks again. Within a kit, buildings with few unique pieces come first. Palaces and other one-offs are listed by value.
 
-It is advice. Look in `src/kits` and `src/landmarks` first for what already exists, and keep to "Systems before detail" in [BUILD.md](BUILD.md).
+Take it as advice. Look in `src/kits` and `src/landmarks` first for what already exists, and mend what "Systems before detail" in [BUILD.md](BUILD.md) lists before you add more.
 
 ## Everything left to build
 
@@ -35,7 +35,7 @@ It is advice. Look in `src/kits` and `src/landmarks` first for what already exis
 
 - When something stands, set its `state` to `map` and its `level`, and write in `next` what would raise it one step. Delete a `next` once it is done. An item with `builds` gets its state from the script.
 - Then run `node tools/order/to_build.mjs`, which recounts the kits against the map and rewrites the page. No check insists on a fresh page.
-- A level is the result of looking at the thing on the map, not of finishing the code.
+- Give a level only after you have looked at the thing on the map.
 - An item with a `basis` is partly or wholly ours, and its card must say so. Jobs that start with `needs-` hold what no book tells of and every town needs.
 
 ## Gaps

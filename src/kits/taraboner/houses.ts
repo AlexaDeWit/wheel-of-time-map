@@ -4,7 +4,7 @@ import { signs, type House, type Plot, type Raise, type Say } from '../format';
 import { OURS, TWIN, WHITE, LACE, book, domed, free, gabled, lamp, line, paved, rug, spread, window, worn, type Sides } from './build';
 import { AMBER, BLUE, BOARD, BRICK, CREAM, CRIMSON, DARK, GREEN, INDIGO, PLASTER, RED, SILK } from './stuffs';
 
-const FLAT: Say = { what: 'A flat roof.', basis: 'book', src: book(['TSR', 11]) };
+const FLAT: Say = { what: 'The roof is flat.', basis: 'book', src: book(['TSR', 11]) };
 const BLIND: Say = { what: 'No window looks on the street.', basis: 'book', src: book(['TSR', 11]) };
 const SHAFT: Say = { what: 'Light comes down a shaft in the middle and through small openings at the back.', basis: 'guess', why: 'A house with no window to the street needs its light from somewhere. Old towns round the Mediterranean solve it with an inner court.' };
 const ROOF: Say = { what: 'People use the roof: a trap door, jars, washing, and rugs out to air.', basis: 'guess', why: 'The books leave the roofs empty. Rugs are what Tarabon is known for.' };
@@ -45,7 +45,7 @@ export const houses: House[] = [
   },
   {
     id: 'tanchico-grilled-house', name: 'House with grilled windows', weight: 3, quarter: ['city', 'inner'], ...CITY, w: [26, 40], deep: [28, 36], storeys: [2, 3],
-    says: [WHITE, FLAT, TWIN, { what: 'Nothing but the door near the ground, and fanciful iron over the windows further up.', basis: 'inferred', src: book(['TSR', 39], ['TSR', 38]), why: 'Told of the Three Plum Court. A merchant’s court has no window but on the upper floor, and the small house that Egeanin lives in has iron on a window to its yard.' }, ROOF, OURS],
+    says: [WHITE, FLAT, TWIN, { what: 'There is nothing but the door near the ground, and fanciful iron covers the windows further up.', basis: 'inferred', src: book(['TSR', 39], ['TSR', 38]), why: 'Told of the Three Plum Court. A merchant’s court has no window but on the upper floor, and the small house that Egeanin lives in has iron on a window to its yard.' }, ROOF, OURS],
     build(b, p) {
       const s = shell(b, p, 3), one = p.h / p.storeys, n = Math.max(2, Math.floor(p.w / 10)), at = Math.floor(b.rng() * n), h = Math.min(8, one * 0.74);
       entry(s.front, spread(n, p.w)[at], one); behind(p, s); lamp(s.front, spread(n, p.w)[at] + 4.4, 5.6);
@@ -56,7 +56,7 @@ export const houses: House[] = [
   },
   {
     id: 'tanchico-shop', name: 'Shop, locked up', weight: 2, quarter: ['outer', 'city'], ...CITY, w: [24, 36], deep: [26, 34], storeys: [1, 2],
-    says: [WHITE, FLAT, { what: 'Iron grilles over the doors of shops. Near the Great Circle they have been locked for good.', basis: 'book', src: book(['TSR', 46]) }, { what: 'A sign with a loom or a cup, and here and there a shop that is still open, under an awning.', basis: 'guess', why: 'The books describe no shop sign there.' }, TWIN, OURS],
+    says: [WHITE, FLAT, { what: 'Iron grilles cover the doors of shops. Near the Great Circle they have been locked for good.', basis: 'book', src: book(['TSR', 46]) }, { what: 'A sign with a loom or a cup, and here and there a shop that is still open, under an awning.', basis: 'guess', why: 'The books describe no shop sign there.' }, TWIN, OURS],
     build(b, p) {
       const s = shell(b, p), one = p.h / p.storeys, e = b.rng() < 0.5 ? -1 : 1, x = -e * p.w * 0.17, wide = Math.min(12, p.w * 0.44), open = b.rng() < 0.3;
       s.front.put('opening', PLASTER, x, 0, 0.1, { size: [wide, Math.min(one - 0.5, 10.4), undefined] });
@@ -70,7 +70,7 @@ export const houses: House[] = [
   },
   {
     id: 'tanchico-stable', name: 'Stable', weight: 1, quarter: ['outer', 'city'], ...CITY, w: [30, 44], deep: [26, 34], storeys: [1, 1],
-    says: [{ what: 'White plaster with large patches of brick showing, and big doors. Straw over a dirt floor.', basis: 'book', src: book(['TSR', 11]) }, { what: 'A flat roof.', basis: 'guess', why: 'Like its neighbours.' }, OURS],
+    says: [{ what: 'Large patches of brick show through the white plaster, and the doors are big. Straw covers a dirt floor.', basis: 'book', src: book(['TSR', 11]) }, { what: 'The roof is flat.', basis: 'guess', why: 'Like its neighbours.' }, OURS],
     build(b, p) {
       const s = shell(b, p, 2), n = p.w > 36 ? 2 : 1;
       for (const x of spread(n, p.w)) { s.front.put('opening', PLASTER, x, 0, 0.1, { size: [12.4, Math.min(10.2, p.h - 0.4), undefined] }); for (const e of [-1, 1]) s.front.put('box', 'wood', x + e * 5.1, 0.1, 0.55, { size: [3.6, 8, 0.4], shade: 0.95 }); }
@@ -80,7 +80,7 @@ export const houses: House[] = [
   },
   {
     id: 'tanchico-mansion', name: 'Mansion under a dome', weight: 4, quarter: ['inner'], ...CITY, w: [48, 66], deep: [40, 54], storeys: [2, 3],
-    says: [{ what: 'Almost as many pointed domes as towers rise over the city, and some are gilded.', basis: 'book', src: book(['TSR', 11]) }, { what: 'Palaces and the larger buildings are of stone, still white, with fine cracks all through them.', basis: 'book', src: book(['TSR', 11]) }, TWIN, { ...LACE, basis: 'inferred', why: 'Told of the Panarch’s Palace.' }, { what: 'One dome over the hall of each great house.', basis: 'guess', why: 'The books tell of domes everywhere, but not what stands beneath them.' }, OURS],
+    says: [{ what: 'Almost as many pointed domes as towers rise over the city, and some are gilded.', basis: 'book', src: book(['TSR', 11]) }, { what: 'Palaces and the larger buildings are of stone, still white, with fine cracks all through them.', basis: 'book', src: book(['TSR', 11]) }, TWIN, { ...LACE, basis: 'inferred', why: 'Told of the Panarch’s Palace.' }, { what: 'Each great house has one dome over its hall.', basis: 'guess', why: 'The books tell of domes everywhere, but not what stands beneath them.' }, OURS],
     build(b, p) {
       const s = shell(b, p, 3.6), one = p.h / p.storeys, n = Math.max(3, Math.floor(p.w / 12) | 1), mid = (n - 1) / 2, h = Math.min(8.2, one * 0.74), xs = spread(n, p.w);
       entry(s.front, 0, one, 1.1); for (const e of [-5, 5]) lamp(s.front, e, 5.8);
@@ -99,7 +99,7 @@ function village(id: string, name: string, weight: number, size: Pick<House, 'w'
   return {
     id, name, weight, quarter: ['village'], shape: 'gable', pitch: [0.4, 0.5], bodies: [BOARD], roofs: [RED, GREEN, BLUE], ...size,
     says: [
-      { what: 'Wooden, under tile in red, green or blue. This is how the village of Serana is built, far from the coast.', basis: 'book', src: book(['KoD', 'prologue']) },
+      { what: 'The houses are wooden, under tile in red, green or blue. This is how the village of Serana is built, far from the coast.', basis: 'book', src: book(['KoD', 'prologue']) },
       { what: 'Fires burn under laundry kettles behind the houses, and the chimneys smoke at breakfast.', basis: 'book', src: book(['KoD', 'prologue']) },
       ...(isInn ? [INN, { what: 'The sign shows a cup.', basis: 'guess', why: 'None of these inns is named.' } satisfies Say] : []),
       { what: 'Rugs hang on frames behind some houses.', basis: 'guess', why: 'Tarabon sells rugs to the whole world, and somebody weaves them.' },

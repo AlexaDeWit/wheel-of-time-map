@@ -14,7 +14,7 @@ export const camp: Forms = {
     const n = rich ? 10 : 1, line = rich ? LINE : [LINE[0], LINE[1], LINE[3], LINE[4], LINE[5]] as const;
     const at = (i: number, j: number): V => { const [z, y] = line[j], k = rich && i % n && y > 0 ? 0.5 * (chance(i, j + 3) - 0.5) : 0; return [-BAY / 2 + (BAY * i) / n, y + k, z + k]; };
     for (let i = 0; i < n; i++) for (let j = 1; j < line.length; j++) { m.at(rich ? 0.88 + 0.22 * chance(i, j + 20) : 1); m.quad(at(i, j), at(i + 1, j), at(i + 1, j - 1), at(i, j - 1)); }
-    for (const e of [0, n]) for (let j = 1; j < line.length - 1; j++) { const a: V = [at(e, 0)[0], 0, 0], p = at(e, j), q = at(e, j - 1); m.at(0.9); if (e) m.tri(a, p, q); else m.tri(a, q, p); }
+    for (const e of [0, n]) for (let j = 1; j < line.length - 1; j++) { const a: V = [at(e, 0)[0], 0, 0], p = at(e, j), q = at(e, j - 1); m.at(0.9); if (e) m.tri(a, q, p); else m.tri(a, p, q); }
   }),
   /** Sharpened stakes along its breast, slanting out. */
   stakes: form([BAY, 10, 10], (m, rich) => {

@@ -19,7 +19,7 @@ const crossbow = (m: Model, rich: boolean) => {
   for (const s of [-1, 1]) { const [p, q, o, e] = [bow(s), at(0, -1.9, 0.42), at(0, -1.9, 0.5), at(0, -2, 0.45)]; if (rich) m.at(1.3).beam(p, q, 0.07, 0.07, false); else m.at(1.3).tri(p, q, o).tri(p, o, e).tri(p, o, q); } // drawn
   m.at(1.25).beam(at(0, -1.9, 0.45), at(0, 4.3, 0.45), 0.14, 0.14, rich); // a quarrel like a spear
   if (rich) {
-    m.at(0.45).beam(at(0, 4.2, 0.45), at(0, 4.9, 0.45), 0.24, 0.1); for (const s of [-1, 1]) m.at(0.9).quad(at(0, -1.8, 0.45), at(s * 0.3, -1.8, 0.62), at(s * 0.3, -1, 0.62), at(0, -0.8, 0.45)).quad(at(0, -0.8, 0.45), at(s * 0.3, -1, 0.62), at(s * 0.3, -1.8, 0.62), at(0, -1.8, 0.45));
+    m.at(0.45).beam(at(0, 4.2, 0.45), at(0, 4.9, 0.45), 0.24, 0.1); for (const s of [-1, 1]) m.at(0.9).quad(at(0, -1.8, 0.45), at(s * 0.3, -1.8, 0.62), at(s * 0.3, -1, 0.62), at(0, -0.8, 0.45)).quad(at(s * 0.3, -1, 0.62), at(s * 0.3, -1.8, 0.62), at(0, -1.8, 0.45), at(0, -0.8, 0.45));
     m.at(0.7).beam([-1, 3.9, -3.6], [1, 3.9, -3.6], 0.36, 0.36); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = (k * Math.PI) / 3; m.at(1).beam([s * 1.1, 3.9 - 0.9 * Math.sin(a), -3.6 - 0.9 * Math.cos(a)], [s * 1.1, 3.9 + 0.9 * Math.sin(a), -3.6 + 0.9 * Math.cos(a)], 0.13, 0.13); }
   }
 };

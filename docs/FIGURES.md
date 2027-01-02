@@ -53,7 +53,7 @@ On the live map, `dressed(folk)` in `src/people/dresser.ts` has the shapes and t
 
 ## What they cost
 
-The graphics card bends the figures, so a walker costs the page a few numbers a frame. A look is at most 9,000 triangles close by, 2,400 across a street and 500 from afar, and the tests hold it to that. Half of the looks are below 6,100, 1,400 and 300.
+The graphics card bends the figures, so a walker costs the page a few numbers a frame. A look is at most 10,200 triangles close by, 2,400 across a street and 500 from afar, and the tests hold it to that. Half of the looks are below 6,100, 1,400 and 300.
 
 | In view, high tier | Triangles | Draw calls | Page's own work |
 | --- | --- | --- | --- |

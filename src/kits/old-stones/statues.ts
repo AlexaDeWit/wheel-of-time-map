@@ -7,10 +7,10 @@ const WHO = { what: 'The face.', basis: 'guess', why: 'No features are told beyo
 export const kings: Building = {
   id: 'river-kings', name: 'The kings and queens above the Arinelle', place: 'river-kings', ground: [560, 210], sign: null,
   says: [
-    { what: 'Kings and queens a hundred feet high stand carved in the bluffs on both sides of the Arinelle for half a mile. All wear crowns, no two are alike, and the river laps at their feet.', basis: 'book', src: src(['EotW', 24]) },
+    { what: 'For half a mile the bluffs on both sides of the Arinelle are carved into kings and queens, each a hundred feet high. All of them wear crowns, no two are alike, and the river laps at their feet.', basis: 'book', src: src(['EotW', 24]) },
     { what: 'Wind and rain have worn the oldest, at the north end, almost smooth. Further south the faces still show.', basis: 'book', src: src(['EotW', 24]) },
     { what: 'The robes, and the hands on a sword that stands on its point.', basis: 'guess', why: 'How they stand is not told. Rulers on tombs and seals often hold a sword like this.' },
-    { what: 'Seven of them.', basis: 'guess', why: 'This is a stretch of about five hundred feet. The row goes on for half a mile.' }, WHO,
+    { what: 'That there are seven of them here.', basis: 'guess', why: 'This is a stretch of about five hundred feet. The row goes on for half a mile.' }, WHO,
   ],
   build(b) {
     for (let i = 0; i < 7; i++) b.put('wild-cliff', BARE, (i - 3) * 80, 0, -60, { seen: 0, shade: 0.86 }); b.put('strip', RIVER, 0, 0.3, 44, { size: [560, 0.1, 116], seen: 0, shade: 0.9 }); const old = ['worn', 'worn', 'b', '', 'b', '', ''];
@@ -72,7 +72,7 @@ export const head: Building = {
   says: [
     { what: 'In forested hills somewhere between Caemlyn and Salidar the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.', basis: 'book', src: src(['LoC', 34]) },
     { what: 'Whether the rest of him is still below, nobody in the story asks.', basis: 'inferred', src: src(['LoC', 34]), why: 'The scene passes it by in a line.' },
-    { what: 'His size.', basis: 'guess', why: 'Enormous is all that is told. This head is sixteen feet high.' }, WHO,
+    { what: 'How big he is.', basis: 'guess', why: 'Enormous is all that is told. This head is sixteen feet high.' }, WHO,
   ],
   build(b) { hill(b.from(0, 0, -18), 130, 12, 110, TURF, 1.3); const at = b.from(0, 3, 4, 0.15), k = 1.9; at.put('wild-shoulders', STONE, 0, 0, 0, { size: [39 * 1.15, 19 * 1.1, 19.5 * 1.15], seen: 0, shade: GRAY }).put('wild-head-grim', STONE, 0, 15.4, 0.6, { size: [8.6 * k, 10.2 * k, 10 * k], seen: 0, shade: GRAY * 1.08 }); for (const [x, z] of [[-24, 8], [22, 10], [30, -6], [-32, -4], [6, 15]] as const) bramble(b, x, z, 4); at.from(-15, 0, 9.5).put('creeper', 'leaf', 0, 0, 0, { size: [9, 11, undefined], seen: 0, shade: 0.8 }); wood(b, 165, 145, 40, (x, z) => Math.hypot(x, z) > 42 && !(z > -10 && Math.abs(x) < 62), { low: 44, high: 72 }); grass(b, 160, 140, 70, (x, z) => Math.hypot(x, z) > 26, TURF, (x, z) => mound(x, z + 18, 130, 12, 110) - 0.2); blocks(b, 90, 80, 12, { big: 3.6, free: (x, z) => Math.hypot(x, z) > 28 }); },
 };

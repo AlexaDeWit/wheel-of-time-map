@@ -5,8 +5,8 @@ import { KEYS, open, spread, type Side } from '../toman-head/build';
 import { BLUE, DRIFT, PALE, WOOD } from '../toman-head/mats';
 
 export const SAYS: Record<'plaster' | 'thatch' | 'rest', Say> = {
-  plaster: { what: 'White plaster over stone, like almost every building on the plain.', basis: 'book', src: [{ book: 'TGH', ch: 29 }] },
-  thatch: { what: 'A roof of thatch.', basis: 'guess', why: 'No roof there is described. The plain is open grassland with straw at hand, and when the Whitecloaks come houses burn in columns of smoke.' },
+  plaster: { what: 'White plaster covers the stone here, as it does on almost every building of the plain.', basis: 'book', src: [{ book: 'TGH', ch: 29 }] },
+  thatch: { what: 'The roof is thatched.', basis: 'guess', why: 'No roof there is described. The plain is open grassland with straw at hand, and when the Whitecloaks come houses burn in columns of smoke.' },
   rest: { what: 'One storey, where the plaster has worn through, sloping props against some walls, and shutters in different paints.', basis: 'guess', why: 'The book gives the walls alone. The rest is what such a house needs, and lets neighbours differ.' },
 };
 const PAINTS: readonly Mat[] = [WOOD, DRIFT, BLUE];

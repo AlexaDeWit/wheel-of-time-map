@@ -4,7 +4,7 @@ import { signs, type Building, type Raise, type Say } from '../format';
 import { book, chimneys, house, rows, SIZES, spot, stable, wagon, type Main } from './build';
 import { BROWN, COPPER, DARK, DEEP, GROUND, LANE, LEAFY, STONE, TAN, YELLOW } from './stuffs';
 
-const CHIMNEY: Say = { what: 'Deep gray stone under tan tile, with one great chimney.', basis: 'inferred', src: book('TGS', 27), why: 'So are the houses of the town. The inn’s own walls are not described.' };
+const CHIMNEY: Say = { what: 'The house is deep gray stone under tan tile, with one great chimney.', basis: 'inferred', src: book('TGS', 27), why: 'So are the houses of the town. The inn’s own walls are not described.' };
 /** The chimney on the gable: a broad foot outside the wall, and the stack above it. */
 function hearth(b: Raise, m: Main, side: 'left' | 'right') {
   b.walls(m.w, m.deep)[side].put('breast', STONE, 0, 0, 0, { size: [undefined, Math.max(10.6, m.h + 1), undefined], shade: DEEP * 1.03, seen: 0 });
@@ -13,11 +13,11 @@ function hearth(b: Raise, m: Main, side: 'left' | 'right') {
 
 const gelding: Building = {
   id: 'tipsy-gelding', name: 'The Tipsy Gelding', place: 'hinderstap', ground: [96, 84],
-  sign: { what: 'No sign hangs outside. A board carved with a drunken horse stands in one of the windows.', basis: 'book', src: book('TGS', 27) },
+  sign: { what: 'No sign hangs outside. A board carved with a drunken horse is in one of the windows.', basis: 'book', src: book('TGS', 27) },
   says: [
-    { what: 'Low-roofed, and more a tavern than an inn, three streets from the centre in the back west corner of the town.', basis: 'book', src: book('TGS', 27) },
-    { what: 'No glass in any window, no lanterns outside, and a post to tie a horse to.', basis: 'book', src: book('TGS', 27) },
-    { what: 'A wagon stands in the street before it, and casks of ale are rolled out to fill it.', basis: 'book', src: book('TGS', 27) },
+    { what: 'Low-roofed, it is closer to a tavern than to an inn, and lies three streets from the centre, in the town’s back west corner.', basis: 'book', src: book('TGS', 27) },
+    { what: 'There is no glass in any window and no lantern outside. There is a post to tie a horse to.', basis: 'book', src: book('TGS', 27) },
+    { what: 'A wagon waits in the street before it, and casks of ale are rolled out to fill it.', basis: 'book', src: book('TGS', 27) },
     CHIMNEY,
     { what: 'The lean shed for casks at its end.', basis: 'guess', why: 'A tavern that can sell its ale by the wagon load has to keep it somewhere.' },
     SIZES,
@@ -45,12 +45,12 @@ const gelding: Building = {
 
 const tobrad: Building = {
   id: 'hinderstap-good-inn', name: 'Master Tobrad’s inn', place: 'hinderstap', ground: [112, 158],
-  sign: { what: 'Two lit lanterns.', basis: 'guess', why: 'Neither its name nor its sign is told. Two bright lanterns do burn before it.' },
+  sign: { what: 'Two lanterns are lit.', basis: 'guess', why: 'Neither its name nor its sign is told. Two bright lanterns do burn before it.' },
   says: [
     { what: 'Two storeys at the end of the main street, with whitewashed walls, clean glass windows, and two bright lanterns out front before night has fallen.', basis: 'book', src: book('TGS', 27, ['TGS', 28]) },
     { what: 'Behind it lie a back door to the kitchens with a lantern beside it, soft ground, stables, and a path that leads north out of the yard to the hills.', basis: 'book', src: book('TGS', 28) },
-    { what: 'A bathing chamber on the upper floor.', basis: 'book', src: book('TGS', 28) },
-    { what: 'Tan tile and a great chimney, and a second for the baths.', basis: 'inferred', src: book('TGS', 27), why: 'The roofs of the town are tan and its chimneys large, and baths need fires of their own.' },
+    { what: 'The upper floor has a bathing chamber.', basis: 'book', src: book('TGS', 28) },
+    { what: 'It has tan tile and a great chimney, and a second one for the baths.', basis: 'inferred', src: book('TGS', 27), why: 'The roofs of the town are tan and its chimneys large, and baths need fires of their own.' },
     SIZES,
   ],
   build(b) {
@@ -72,12 +72,12 @@ const tobrad: Building = {
 
 const fist: Building = {
   id: 'shaken-fist', name: 'The Shaken Fist', place: 'trustair', ground: [92, 132],
-  sign: { what: 'A raised fist.', basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' },
+  sign: { what: 'A raised fist is on the sign.', basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' },
   says: [
-    { what: 'An inn in Trustair. Whoever has seen one of two hunted young men can earn a reward there.', basis: 'book', src: book('TGS', 28) },
-    { what: 'Two travellers call it a fine inn, the nicest of the three in the town.', basis: 'book', src: book('TGS', 34) },
-    { what: 'Barrels at the back, for salted trout.', basis: 'inferred', src: book('TGS', 34), why: 'Trout from its small lake, salted, is the town’s main trade.' },
-    { what: 'Deep gray stone, tan tile and a great chimney.', basis: 'guess', why: 'Hinderstap, in the same hills, builds like this. Trustair’s houses are not described.' },
+    { what: 'In this inn in Trustair, whoever has seen one of two hunted young men can earn a reward.', basis: 'book', src: book('TGS', 28) },
+    { what: 'Two travellers speak well of it. Of the town’s three inns, they say, it is the nicest.', basis: 'book', src: book('TGS', 34) },
+    { what: 'At the back are barrels for salted trout.', basis: 'inferred', src: book('TGS', 34), why: 'Trout from its small lake, salted, is the town’s main trade.' },
+    { what: 'It is deep gray stone under tan tile, with a great chimney.', basis: 'guess', why: 'Hinderstap, in the same hills, builds like this. Trustair’s houses are not described.' },
     SIZES,
   ],
   build(b) {

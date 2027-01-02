@@ -41,10 +41,10 @@ const stagAndLion: Building = {
     { what: 'Behind it is a stableyard with a huge stable, whose broad doors are arched. The kitchen has a way out to the yard, and open gates lead from the yard to a crowded street.', basis: 'book', src: book('EotW', 13, ['EotW', 15]) },
     { what: 'Lan brings the travellers in through the back fence, as high as a head. One length of it is a hidden gate, with its latch on the yard side. He lifts that with his dagger.', basis: 'book', src: book('EotW', 13) },
     { what: 'Rand sleeps at the back on the fourth floor, under the eaves, where one small window looks down on the yard.', basis: 'book', src: book('EotW', 14) },
-    { what: 'The bath chamber has walls of stone and a tiled floor that falls to a drain. Twelve tall copper tubs stand in a ring, each with a stool. Iron cauldrons heat along one wall, and a fire burns across from them.', basis: 'book', src: book('EotW', 14) },
+    { what: 'The bath chamber has walls of stone and a tiled floor that falls to a drain. Twelve tall copper tubs make a ring, each with a stool. Iron cauldrons heat along one wall, and a fire burns across from them.', basis: 'book', src: book('EotW', 14) },
     { what: 'Much of the house is timber.', basis: 'inferred', src: book('EotW', 17, ['TGH', 24]), why: 'A wall in the hall is wooden, and the inn burns down on the night the travellers flee.' },
     { what: 'The ground floor is stone outside, with plaster between the timbers above it.', basis: 'guess', why: 'The outer walls are never described. Only the bath chamber is said to be stone.' },
-    { what: 'A roof of tile.', basis: 'inferred', src: book('EotW', 13), why: 'The whole town is roofed in slate and tile.' },
+    { what: 'The roof is tiled.', basis: 'inferred', src: book('EotW', 13), why: 'The whole town is roofed in slate and tile.' },
     { what: 'The bath chamber stands as a wing on the yard.', basis: 'guess', why: 'The book leads there through a hall, and does not say where it lies.' },
     { what: 'Its exact size, and where most of its doors, windows and chimneys stand.', basis: 'guess', why: 'The books place only a few of them.' },
   ],
@@ -100,8 +100,8 @@ const minersRest: Building = {
   sign: unsigned('A pick and a hammer that lean on a full mug.'),
   says: [
     { what: 'A rough place in Baerlon. Min served at table there for a short while, until her aunts found out and put an end to it.', basis: 'book', src: book('LoC', 41) },
-    { what: 'A roof of slate.', basis: 'inferred', src: book('EotW', 13), why: 'All the roofs of the town are slate and tile.' },
-    { what: 'Two floors of logs on stone, patched with boards, and one stout door.', basis: 'guess', why: 'Nothing of the house is told. The town has its wall of logs, and its miners are said to be rough.' },
+    { what: 'The roof is slate.', basis: 'inferred', src: book('EotW', 13), why: 'All the roofs of the town are slate and tile.' },
+    { what: 'It is two floors of logs on stone, patched with boards, with one stout door.', basis: 'guess', why: 'Nothing of the house is told. The town has its wall of logs, and its miners are said to be rough.' },
     { what: 'An ore cart and a rack for picks by the door.', basis: 'guess', why: 'Those who drink here work the mines.' },
     SIZES,
   ],
@@ -163,7 +163,7 @@ const caemlynGate: Building = {
     { what: 'A little square house of stone for the guard stands against the wall by the gate. Three sleepy Watchmen come out of it at night.', basis: 'book', src: book('EotW', 17) },
     { what: 'A big wheel lifts the thick bar from the gates, and a crank with a ratchet swings them outward without a sound.', basis: 'book', src: book('EotW', 17) },
     { what: 'The gates are shut from sunset to sunrise. Here they stand open.', basis: 'book', src: book('EotW', 13, ['EotW', 17]) },
-    { what: 'The same leaves and straps as the quiet gate.', basis: 'inferred', src: book('EotW', 13), why: 'Only that gate is described.' },
+    { what: 'It has the same leaves and straps as the quiet gate.', basis: 'inferred', src: book('EotW', 13), why: 'Only that gate is described.' },
     { what: 'How wide it is, its towers, and where the wheel and the crank stand.', basis: 'guess', why: 'The books give neither measures nor a plan.' },
   ],
   build(all) {
@@ -227,13 +227,13 @@ const TOWN: Say[] = [
   { what: 'Every roof is slate or tile. None is thatch.', basis: 'book', src: book('EotW', 13, ['EotW', 15]) },
   { what: 'There are shops in every street, with their goods on tables under awnings. Most of the broad streets are paved with flagstones. Others are mud after rain, and narrow lanes wind between them.', basis: 'book', src: book('EotW', 15) },
   { what: 'Windows have shutters that are closed at night, and hundreds of chimneys smoke. Few houses are much bigger than those of Emond’s Field.', basis: 'book', src: book('EotW', 13, ['EotW', 15], ['EotW', 17]) },
-  { what: 'Logs over a stone ground floor, or stone to the roof.', basis: 'guess', why: 'The walls are never told. The town is ringed with logs and lives by its mines, so it has both.' },
+  { what: 'The houses are logs over a stone ground floor, or stone to the roof.', basis: 'guess', why: 'The walls are never told. The town is ringed with logs and lives by its mines, so it has both.' },
   { what: 'One to three storeys, and where the doors, windows and woodpiles are.', basis: 'guess', why: 'The book does not count the floors.' },
 ];
 const DRAB: Say[] = [
   { what: 'The houses are dull and wooden, and packed close, with slim passages between them. Some were once whitewashed, but that has faded, and the boards are worn by the weather.', basis: 'book', src: book('EotW', 32) },
   { what: 'The shutters are heavy and have been closed for years. Rust has locked their hinges.', basis: 'book', src: book('EotW', 32) },
-  { what: 'Roofs of slate and tile, one or two storeys.', basis: 'guess', why: 'The book does not say. Baerlon has such roofs, but villages on the same road are thatched.' },
+  { what: 'The roofs are slate and tile, over one storey or two.', basis: 'guess', why: 'The book does not say. Baerlon has such roofs, but villages on the same road are thatched.' },
 ];
 export const northHouses: House[] = [
   { id: 'baerlon-house', name: 'House in Baerlon', weight: 4, quarter: [], bodies: ['wood', 'wood', 'stone'], roofs: [SLATE, TILE], w: [24, 40], deep: [24, 32], storeys: [2, 2], pitch: [0.5, 0.6], says: TOWN, build: townHouse },

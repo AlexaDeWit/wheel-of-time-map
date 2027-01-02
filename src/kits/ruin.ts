@@ -6,6 +6,7 @@ import { common } from './common';
 import { Biome } from '../contracts';
 import { WORN, type Mat } from '../layers/settlements/kits';
 import { Raise, type CultureKit, type Land, type Placed } from './format';
+import { backOf } from './backs';
 
 /** `empty`: left a few winters ago. `fallen`: roofless, its walls coming down. `buried`: for centuries, under forest. */
 export type Decay = 'empty' | 'fallen' | 'buried';
@@ -136,7 +137,10 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
       continue;
     }
     if (state === 'empty') {
-      if (roofs.has(p.shape) ? chance(0.16) : LOOSE.has(name) && chance(0.8)) continue; // holes in the roof, and the yard is bare
+      if (roofs.has(p.shape) ? chance(0.16) : LOOSE.has(name) && chance(0.8)) { // the roof is stripped to its dark boards in places, and the yard is bare
+        if (roofs.has(p.shape)) if (!/^(tiles|slates|thatch|shingles|shakes|planks|low)(-|$)/.test(name) || /hip/.test(name)) out.push(dull(p, 0.5)); else b.put('gable', 'wood', p.x, p.up + p.h * 0.06 - 0.5, p.z, { size: [p.w / 1.06, p.h / 1.06, p.d / 1.2], turn: p.turn, seen: 0, shade: 0.5 }); // the size of the plain gable, without what it hangs over
+        continue;
+      }
       if (!grow.gardens && WATERED.test(name)) continue;
       out.push(dull(p, 0.86));
       if (mass && p.h > 5 && p.up - floor < 1) for (const wall of Object.values(here.walls(p.w, p.d))) if (chance(0.75)) grow.climb(wall, rng() * 10 - 5, 0.3, [11, Math.min(13, p.h)]);
@@ -215,5 +219,5 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
     for (let k = 1; k > 0.3; k -= 0.2) { const q = { ...p, w: p.w * k, h: Math.max(0.8, p.h * k), d: p.d * k }; if (rests(q)) return [q]; }
     return [];
   });
-  return [...out, ...lain];
+  return state === 'empty' ? [...out, ...lain] : [...out, ...lain].flatMap((p) => [p, ...backOf(p)]);
 }

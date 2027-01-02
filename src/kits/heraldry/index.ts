@@ -7,7 +7,7 @@ const all = Object.keys(ARMS) as Bearer[], ACROSS = 6;
 const one = (id: Bearer): Building => ({
   id: `banner-${id}`, name: armsOf(id).name, place: null, ground: [60, 30], sign: null,
   says: [armsOf(id).what, { what: 'The drawing, and how the banner is cut.', basis: 'guess', why: 'The books say what is on it, and not how it is drawn.' }],
-  build(b) { b.put('block', 'stone', 14, 0, -2, { size: [20, 22, 3], seen: 0 }); hang(b, id, 9, 4, -0.4, 15); carve(b, id, 'whitestone', 19, 7, -0.4, armsOf(id).size ? 4 : 8); fly(b, id, -24, 0, 0, 12, { staff: 30 }); },
+  build(b) { b.put('block', 'stone', 15, 0, -2, { size: [26, 22, 3], seen: 0 }); hang(b, id, 9, 4, -0.4, 15); carve(b, id, 'whitestone', 19, 7, -0.4, armsOf(id).size ? 4 : 8); fly(b, id, -24, 0, 0, 12, { staff: 30 }); },
 });
 const wall: Building = {
   id: 'banner-all', name: 'All the banners', place: null, ground: [200, 40], sign: null, says: [{ what: 'They never flew side by side.', basis: 'guess', why: 'A page of samples.' }],

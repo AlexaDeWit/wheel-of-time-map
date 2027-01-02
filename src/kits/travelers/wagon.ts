@@ -16,7 +16,7 @@ const wagon = (fine: Form['fine'], plain: Form['plain'], keep?: number): Form =>
 
 /** A piece on a side, which leans, from `a` to `b` out of it. */
 function onSide(m: Model, s: number, x0: number, x1: number, y0: number, y1: number, a: number, b: number) {
-  const p = (x: number, y: number, t: number): V => [x, y, s * (out(y) + t)], q = (i: V, j: V, k: V, l: V) => { if (s > 0) m.quad(i, j, k, l); else m.quad(l, k, j, i); };
+  const p = (x: number, y: number, t: number): V => [x, y, s * (out(y) + t)], q = (i: V, j: V, k: V, l: V) => { if (s > 0) m.quad(i, j, k, l); else m.quad(k, j, i, l); };
   q(p(x0, y0, b), p(x1, y0, b), p(x1, y1, b), p(x0, y1, b));
   if (b - a < 0.02) return;
   q(p(x0, y1, b), p(x1, y1, b), p(x1, y1, a), p(x0, y1, a)); q(p(x0, y0, a), p(x1, y0, a), p(x1, y0, b), p(x0, y0, b));
@@ -35,7 +35,7 @@ function box(m: Model, rich: boolean) {
       const z = (t: number, y: number) => (-1 + 2 * t) * out(Math.min(EAVE, y)), a = i / k, b = (i + 1) / k, x = s * (L + 0.05), mid = (a + b) / 2;
       m.at(rich ? 0.92 + 0.12 * chance(i, s + 9) : 0.98);
       const p: V[] = [[x, FLOOR, z(a, FLOOR)], [x, FLOOR, z(b, FLOOR)], [x, EAVE, z(b, EAVE)], [x, EAVE, z(a, EAVE)]];
-      if (s > 0) m.quad(p[3], p[2], p[1], p[0]); else m.quad(p[0], p[1], p[2], p[3]);
+      if (s > 0) m.quad(p[2], p[1], p[0], p[3]); else m.quad(p[0], p[1], p[2], p[3]);
       const up = (t: number): V => [x, top(z(t, EAVE)), z(t, EAVE)], g: V[] = rich ? [p[3], p[2], up(b), up(a)] : [p[3], p[2], up(mid)];
       if (g.length > 3) { if (s > 0) m.quad(g[3], g[2], g[1], g[0]); else m.quad(g[0], g[1], g[2], g[3]); } else if (s > 0) m.tri(g[2], g[1], g[0]); else m.tri(g[0], g[1], g[2]);
     }
@@ -51,7 +51,7 @@ function trim(m: Model, rich: boolean, windows: boolean) {
     if (rich) for (let i = 0; i < 6; i++) { // carved panels under the rail: a lozenge in each
       const x = -L + 0.4 + (i + 0.5) * ((2 * L - 0.8) / 6), y = 4.95, p = (dx: number, dy: number, o: number): V => [x + dx, y + dy, s * (out(y + dy) + o)];
       const ring: P[] = [[0.9, 0], [0, 0.75], [-0.9, 0], [0, -0.75]];
-      m.at(1.08); ring.forEach(([ax, ay], j) => { const [bx, by] = ring[(j + 1) % 4], q = [p(ax, ay, 0.16), p(bx, by, 0.16), p(bx * 0.62, by * 0.62, 0.2), p(ax * 0.62, ay * 0.62, 0.2)]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); });
+      m.at(1.08); ring.forEach(([ax, ay], j) => { const [bx, by] = ring[(j + 1) % 4], q = [p(ax, ay, 0.16), p(bx, by, 0.16), p(bx * 0.62, by * 0.62, 0.2), p(ax * 0.62, ay * 0.62, 0.2)]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); });
     }
     if (windows) for (const x of WINDOWS) {
       const w = WIN.wide / 2, { low, high } = WIN;
@@ -64,13 +64,13 @@ function trim(m: Model, rich: boolean, windows: boolean) {
     const n = rich ? 15 : 1, one = 17.2 / n; // the eaves board
     for (let i = 0; i < n; i++) {
       const x0 = -8.5 + i * one, x1 = x0 + one, y = EAVE + 0.2, z = s * (OVER + 0.06), q: V[] = [[x0, y - 0.35, z], [x1, y - 0.35, z], [x1, y, z], [x0, y, z]];
-      m.at(rich && i % 2 ? 0.94 : 1.06); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]);
+      m.at(rich && i % 2 ? 0.94 : 1.06); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
       if (rich) { const d: V = [(x0 + x1) / 2, y - 0.75, z]; if (s > 0) m.tri(d, q[1], q[0]); else m.tri(d, q[0], q[1]); }
     }
     const k = rich ? 10 : 2, x = s > 0 ? 8.72 : -8.52; // and its curved ends
     for (let i = 0; i < k; i++) {
       const a = -OVER + (2 * OVER * i) / k, b = a + (2 * OVER) / k, h = 0.45, q: V[] = [[x, top(a) - h, a], [x, top(b) - h, b], [x, top(b) + 0.12, b], [x, top(a) + 0.12, a]];
-      m.at(rich && i % 2 ? 0.95 : 1.05); if (s > 0) m.quad(q[3], q[2], q[1], q[0]); else m.quad(q[0], q[1], q[2], q[3]);
+      m.at(rich && i % 2 ? 0.95 : 1.05); if (s > 0) m.quad(q[2], q[1], q[0], q[3]); else m.quad(q[0], q[1], q[2], q[3]);
       if (rich) { const d: V = [x, (q[0][1] + q[1][1]) / 2 - 0.42, (a + b) / 2]; if (s > 0) m.tri(q[0], q[1], d); else m.tri(d, q[1], q[0]); }
     }
     if (rich) { for (const z of [-out(7), out(7) - 0.35]) { m.at(1); onEnd(m, s, z, z + 0.35, FLOOR, EAVE + 0.3, 0.05, 0.22); } m.at(1); onEnd(m, s, -out(4), out(4), FLOOR - 0.1, FLOOR + 0.3, 0.05, 0.25); }
@@ -95,7 +95,7 @@ function rims(m: Model, rich: boolean) {
   for (const s of [1, -1]) for (const [x, r] of WHEELS) {
     const n = rich ? 22 : 7, z = s * 4.05, w = 0.15, lo = r - 0.33;
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, ring = (o: number, q: number, e: number) => rimAt(x, r, z + s * o, e, q), face = (p: V[], tone: number) => { m.at(tone); if (s > 0) m.quad(p[0], p[1], p[2], p[3]); else m.quad(p[3], p[2], p[1], p[0]); };
+      const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, ring = (o: number, q: number, e: number) => rimAt(x, r, z + s * o, e, q), face = (p: V[], tone: number) => { m.at(tone); if (s > 0) m.quad(p[0], p[1], p[2], p[3]); else m.quad(p[2], p[1], p[0], p[3]); };
       face([ring(w, lo, a), ring(w, r, a), ring(w, r, b), ring(w, lo, b)], 1.04);
       if (!rich) { if (r > 2.5) face([ring(w, r, b), ring(w, r, a), ring(-w, r, a), ring(-w, r, b)].reverse(), 0.8); continue; }
       face([ring(-w, lo, b), ring(-w, r, b), ring(-w, r, a), ring(-w, lo, a)], 0.85); face([ring(w, r, a), ring(-w, r, a), ring(-w, r, b), ring(w, r, b)], 0.7); face([ring(w, lo, b), ring(-w, lo, b), ring(-w, lo, a), ring(w, lo, a)], 0.7);
@@ -108,7 +108,7 @@ const spokes = (odd: number) => (m: Model, rich: boolean) => {
   for (const s of [1, -1]) for (const [x, r] of WHEELS) for (let i = odd; i < SPOKES; i += 2) {
     const a = ((i + 0.5) / SPOKES) * TAU, z = s * 4.05;
     if (rich) m.at(0.95).beam(rimAt(x, r, z, a, 0.3), rimAt(x, r, z, a, r - 0.28), 0.2, 0.2, false);
-    else { const d = 0.11, c = Math.cos(a), e = Math.sin(a), q: V[] = [[x + e * d, r - c * d, z + s * 0.1], [x + c * (r - 0.3) + e * d, r + e * (r - 0.3) - c * d, z + s * 0.1], [x + c * (r - 0.3) - e * d, r + e * (r - 0.3) + c * d, z + s * 0.1], [x - e * d, r + c * d, z + s * 0.1]]; m.at(0.96); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+    else { const d = 0.11, c = Math.cos(a), e = Math.sin(a), q: V[] = [[x + e * d, r - c * d, z + s * 0.1], [x + c * (r - 0.3) + e * d, r + e * (r - 0.3) - c * d, z + s * 0.1], [x + c * (r - 0.3) - e * d, r + e * (r - 0.3) + c * d, z + s * 0.1], [x - e * d, r + c * d, z + s * 0.1]]; m.at(0.96); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   }
 };
 function gear(m: Model, rich: boolean) {
@@ -140,7 +140,7 @@ function curtains(m: Model, rich: boolean) {
     m.at(0.12); onSide(m, s, x - w, x + w, low, high, 0.09, 0.09);
     for (const e of [-1, 1]) for (let k = 0; k < 4; k++) { // drawn aside, and narrower below
       const a = e * (w - (k * w * 0.94) / 4), b = e * (w - ((k + 1) * w * 0.94) / 4), lo = low + 0.05, hi = high, p = (t: number, y: number): V => [x + e * w + (t - e * w) * (y > lo + 0.5 ? 1 : 0.62), y, s * (out(y) + 0.12 + 0.05 * (k % 2))];
-      m.at(k % 2 ? 0.94 : 1.08); const q = [p(a, lo), p(b, lo), p(b, hi), p(a, hi)]; if (s * e < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]);
+      m.at(k % 2 ? 0.94 : 1.08); const q = [p(a, lo), p(b, lo), p(b, hi), p(a, hi)]; if (s * e < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
     }
   }
 }
@@ -209,7 +209,7 @@ function cageBed(m: Model, rich: boolean) {
 const onEdge = (m: Model, s: number, x: number, low: number, half: number) => m.at(1.12).box(x - 0.2, low - 0.15, s > 0 ? half : -half - 0.06, x + 0.2, low + 0.2, s > 0 ? half + 0.06 : -half);
 function cageBars(m: Model, rich: boolean) {
   const { low, high, half, long } = CAGE, n = rich ? 21 : 9;
-  for (const s of [-1, 1]) { for (let i = 0; i < n; i++) { const x = -long + 0.5 + ((2 * long - 1) * (i + 0.5)) / n, z = s * (half - 0.15), w = rich ? 0.06 : 0.05; if (rich) m.at(1).box(x - w, low + 0.35, z - w, x + w, high, z + w, 'tb'); else { const q: V[] = [[x - w, low + 0.35, z], [x + w, low + 0.35, z], [x + w, high, z], [x - w, high, z]]; m.at(0.95).quad(q[0], q[1], q[2], q[3]).quad(q[3], q[2], q[1], q[0]); } } if (rich) for (const y of [5.2, 7.9]) m.at(0.9).beam([-long, y, s * (half - 0.15)], [long, y, s * (half - 0.15)], 0.2, 0.16, false); }
+  for (const s of [-1, 1]) { for (let i = 0; i < n; i++) { const x = -long + 0.5 + ((2 * long - 1) * (i + 0.5)) / n, z = s * (half - 0.15), w = rich ? 0.06 : 0.05; if (rich) m.at(1).box(x - w, low + 0.35, z - w, x + w, high, z + w, 'tb'); else { const q: V[] = [[x - w, low + 0.35, z], [x + w, low + 0.35, z], [x + w, high, z], [x - w, high, z]]; m.at(0.95).quad(q[0], q[1], q[2], q[3]).quad(q[2], q[1], q[0], q[3]); } } if (rich) for (const y of [5.2, 7.9]) m.at(0.9).beam([-long, y, s * (half - 0.15)], [long, y, s * (half - 0.15)], 0.2, 0.16, false); }
 }
 export const cage: Forms = {
   'cage-bed': both(cageBed), 'cage-bars': both(cageBars, 0.3),

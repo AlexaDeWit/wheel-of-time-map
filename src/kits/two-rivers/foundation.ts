@@ -25,9 +25,9 @@ const book = [{ book: 'EotW' as const, ch: 1 }];
 export const foundation: Building = {
   id: 'winespring-foundation', name: 'The old foundation and its oak', place: 'emonds-field', ground: [176, 176], sign: null,
   says: [
-    { what: 'The stones of a building much larger than the inn, and far older. People in the village say that an inn has stood by the Winespring Water for two thousand years.', basis: 'book', src: [...book, { book: 'TFoH', ch: 25 }] },
+    { what: 'These stones are left from a building much larger than the inn, and far older. People in the village say that an inn has stood by the Winespring Water for two thousand years.', basis: 'book', src: [...book, { book: 'TFoH', ch: 25 }] },
     { what: 'A huge, spreading oak grows from the middle. Its bole is thirty paces round, and its branches are as thick as a man.', basis: 'book', src: book },
-    { what: 'Tables and benches stand under the branches, where people sit of an afternoon to watch a game of bowls.', basis: 'book', src: [...book, { book: 'TSR', ch: 29 }] },
+    { what: 'There are tables and benches under the branches, where people sit of an afternoon to watch a game of bowls.', basis: 'book', src: [...book, { book: 'TSR', ch: 29 }] },
     { what: 'How long and wide the foundation is, one wall across it, and where it has fallen.', basis: 'guess', why: 'The books only call it much larger than the inn. People sit on its edge and jump down from it, so it stands low.' },
     { what: 'How tall the oak is, and how its roots run.', basis: 'guess', why: 'Taken from the oldest oaks of England, made larger to fit the bole.' },
   ],

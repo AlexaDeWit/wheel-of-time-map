@@ -6,12 +6,12 @@ import { BLUE, CLAY, CUT, DRIFT, GOLD, INK, PALE, ROSE, SKIN, STONE, WOOD } from
 
 export const villageInn: Building = {
   id: 'toman-head-empty-village-inn', name: 'The inn of the empty village', place: null, ground: [196, 176],
-  sign: { what: 'A woman juggling stars. It bears no name.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
+  sign: { what: 'A woman juggles stars. The sign bears no name.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
   says: [
-    { what: 'It stands on a paved square at the top of the hill the village covers, round a circle of stone walls.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
+    { what: 'The village covers a hill, and at the top of it is a paved square round a circle of stone walls. The inn is there.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
     { what: 'Three larger buildings stood along one side of the square. They are shown whole; when Rand comes they are heaps of black rubble.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
     SAYS.flat,
-    { what: 'A big fireplace at each end of a common room with a tiled floor, and bedrooms above.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
+    { what: 'The common room has a tiled floor and a big fireplace at each end, and the bedrooms are above.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
     { what: 'So it has two storeys and a great chimney at either end.', basis: 'inferred', src: [{ book: 'TGH', ch: 41 }], why: 'Rand climbs the stairs to bed, and rain drums on the roof over him.' },
     { what: 'The circle is a fold, chest high, with a way in, where beasts are kept on market days.', basis: 'guess', why: 'The book does not say what the walls are for.' },
     SAYS.same, SAYS.clay, SAYS.small,

@@ -72,7 +72,8 @@ function ring(m: Model, rich: boolean) {
 const broad = pitched(PANTILE, [14, 27, 48]);
 
 export const laterParts: Forms = {
-  'tiles-broad': broad.bay, 'tiles-broad-end': broad.end,
+  'tiles-broad': { ...broad.bay, plain: (m) => m.lined(broad.bay.plain as (m: Model) => void) }, // it stands without a gable on the inn that is half built
+  'tiles-broad-end': broad.end,
   'sick-window': oldWall(LEAN, 0, 'window'), 'sick-door': oldWall(LEAN, 0, 'door'), 'sick-torn': oldWall(LEAN, 0, 'torn'),
   'sick-back': oldWall(-LEAN, 0, 'window'), 'sick-back-torn': oldWall(-LEAN, 0, 'torn'), 'sick-back-door': oldWall(-LEAN, 0, 'door'),
   'sick-end': oldWall(0, LEAN, 'torn'), 'sick-end-in': oldWall(0, -LEAN, 'window'),
@@ -86,10 +87,10 @@ export const laterParts: Forms = {
         m.at(0.82 + 0.3 * chance(i * 3 + s, k + 76)).quad(on(a, t1 + e(i), s, 0.7), on(b, t1 + e(i + 1), s, 0.7), on(b, t0, s, 0.6), on(a, t0, s, 0.6));
         m.at(0.5).quad(on(a, t0, s, -0.3), on(b, t0, s, -0.3), on(b, t1 + e(i + 1), s, -0.2), on(a, t1 + e(i), s, -0.2));
         if (k === K - 1) m.at(0.6).quad(on(a, 1 + e(i), s, -0.2), on(b, 1 + e(i + 1), s, -0.2), on(b, 1 + e(i + 1), s, 0.7), on(a, 1 + e(i), s, 0.7));
-        for (const [x, f] of [[-6, 1], [6, -1]] as const) if (i === 0) { const q = [on(x, t0, s, -0.3), on(x, t1, s, -0.2), on(x, t1, s, 0.7), on(x, t0, s, 0.6)]; m.at(0.62); if (f > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+        for (const [x, f] of [[-6, 1], [6, -1]] as const) if (i === 0) { const q = [on(x, t0, s, -0.3), on(x, t1, s, -0.2), on(x, t1, s, 0.7), on(x, t0, s, 0.6)]; m.at(0.62); if (f > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
       }
     },
-    plain: (m) => { const on = (x: number, t: number, s: number, o: number): V => { const y = 11.2 * (1 - t) - (Math.abs(x) < 1 ? 1.1 : 0) + o; return [s * x + LEAN * y, y, s * 14 * t]; }; for (const s of [1, -1]) for (const [a, b] of [[-6, 0], [0, 6]]) m.at(0.96).quad(on(a, 1.03, s, 0.7), on(b, 1.03, s, 0.7), on(b, 0, s, 0.6), on(a, 0, s, 0.6)).at(0.5).quad(on(a, 0, s, -0.3), on(b, 0, s, -0.3), on(b, 1.03, s, -0.2), on(a, 1.03, s, -0.2)).at(0.6).quad(on(a, 1.03, s, -0.2), on(b, 1.03, s, -0.2), on(b, 1.03, s, 0.7), on(a, 1.03, s, 0.7)); },
+    plain: (m) => { const on = (x: number, t: number, s: number, o: number): V => { const y = 11.2 * (1 - t) - (Math.abs(x) < 1 ? 1.1 : 0) + o; return [s * x + LEAN * y, y, s * 14 * t]; }; for (const s of [1, -1]) for (const [a, b] of [[-6, 0], [0, 6]]) m.at(0.96).quad(on(a, 1.03, s, 0.7), on(b, 1.03, s, 0.7), on(b, 0, s, 0.6), on(a, 0, s, 0.6)).at(0.5).quad(on(a, 0, s, -0.3), on(b, 0, s, -0.3), on(b, 1.03, s, -0.2), on(a, 1.03, s, -0.2)).at(0.6).quad(on(a, 1.03, s, -0.2), on(b, 1.03, s, -0.2), on(b, 1.03, s, 0.7), on(a, 1.03, s, 0.7)); for (const s of [1, -1]) for (const x of [-6, 6]) { const q = [on(x, 0, s, -0.3), on(x, 1.03, s, -0.2), on(x, 1.03, s, 0.7), on(x, 0, s, 0.6)]; m.at(0.62); if (x < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } },
   },
   /** What is left of a roof over an open room: a few rafters, some of them fallen in. */
   'sick-rafters': {

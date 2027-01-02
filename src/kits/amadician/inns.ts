@@ -3,7 +3,7 @@ import { signs, type Building, type Raise } from '../format';
 import { DARK, GREEN, RED, SLATE, THATCH, TILE } from './mats';
 import { at, balcony, book, CARVED, chimneys, door, house, lamp, line, rows, SIDES, SIZES, stable, stoneFence, unsigned, YARD, yardGate, type Main, type Walls } from './shell';
 
-const VILLAGE = { what: 'Stone under thatch.', basis: 'inferred', src: book('TFoH', 13), why: 'Sienda is called a village of stone and thatch. The inn’s own roof is not described.' } as const;
+const VILLAGE = { what: 'The house is stone under thatch.', basis: 'inferred', src: book('TFoH', 13), why: 'Sienda is called a village of stone and thatch. The inn’s own roof is not described.' } as const;
 
 /** The stairs up the back of an inn: two narrow flights of stone with a landing between them, to a door at `up`. */
 function backStairs(wall: Raise, x: number, up: number) {
@@ -51,13 +51,13 @@ const truth: Building = {
 
 const lancer: Building = {
   id: 'kings-lancer', name: 'The King’s Lancer', place: 'sienda', ground: [120, 150],
-  sign: { what: 'A soldier who charges with his lance lowered. It has been torn down, and leans against the wall beside the hole.', basis: 'book', src: book('TFoH', 13) },
+  sign: { what: 'A soldier charges with his lance lowered. The sign has been torn down, and leans against the wall beside the hole.', basis: 'book', src: book('TFoH', 13) },
   says: [
-    { what: 'The first of Sienda’s two inns on the way in from Amador.', basis: 'book', src: book('TFoH', 13) },
+    { what: 'Of Sienda’s two inns, this is the first on the way in from Amador.', basis: 'book', src: book('TFoH', 13) },
     { what: 'A hole gapes in its stone wall where the front door was. One of Valan Luca’s boar-horses did it, a day before, and workmen are mending it.', basis: 'book', src: book('TFoH', 13, ['TFoH', 17]) },
     VILLAGE,
     { what: 'The scaffold, the heap of stones and the new timber.', basis: 'guess', why: 'The workmen need something like them.' },
-    { what: 'Two storeys, with a stable and a yard behind.', basis: 'guess', why: 'The other inn has them.' },
+    { what: 'It has two storeys, with a stable and a yard behind.', basis: 'guess', why: 'The other inn has them.' },
     SIZES,
   ],
   build(b) {
@@ -94,14 +94,14 @@ function named(b: Raise, wooden: boolean, shows: Shows): Walls {
   for (const s of [-1, 1]) w.front.put('bench', 'wood', s * 21, 0, 1.8);
   return w;
 }
-const AMADOR = { what: 'Stone below and carved wood above, under red tile.', basis: 'guess', why: 'Borrowed from the merchant’s house described in Amador. The inn itself is only named.' } as const;
+const AMADOR = { what: 'The house is stone below and carved wood above, under red tile.', basis: 'guess', why: 'Borrowed from the merchant’s house described in Amador. The inn itself is only named.' } as const;
 
 const ford: Building = {
   id: 'bellon-ford-inn', name: 'The Bellon Ford Inn', place: 'bellon', ground: [100, 140], sign: unsigned('A rider up to the stirrups in water.'),
   says: [
-    { what: 'In Bellon, on a muddy stream called the Gaean River, some twenty miles beyond Amador.', basis: 'book', src: book('TFoH', 13) },
-    { what: 'Larger than the village inn of the night before, with a private dining room.', basis: 'book', src: book('TFoH', 13) },
-    { what: 'Stone under thatch, two storeys.', basis: 'guess', why: 'The villages of this country are stone and thatch. The inn is not described.' },
+    { what: 'The inn is in Bellon, some twenty miles beyond Amador, on a muddy stream called the Gaean River.', basis: 'book', src: book('TFoH', 13) },
+    { what: 'It is larger than the village inn of the night before, and has a private dining room.', basis: 'book', src: book('TFoH', 13) },
+    { what: 'It has two storeys of stone under thatch.', basis: 'guess', why: 'The villages of this country are stone and thatch. The inn is not described.' },
     SIZES,
   ],
   build: (b) => void named(b, false, [['ford-horse', DARK, 1.5], ['ford-rider', RED, 1.3], ['ford-water', 'metal', 0.9]]),

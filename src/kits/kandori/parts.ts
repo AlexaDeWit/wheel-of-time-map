@@ -110,22 +110,22 @@ const SPAN = 50, DECK = 30, WIDE = 32, RADIUS = 19, SPRING = 7, UP = 17;
 const span = (m: Model, n: number, rich: boolean) => {
   const p = (i: number, more = 0): [number, number] => { const a = (i / n) * Math.PI; return [-(RADIUS + more) * Math.cos(a), SPRING + (UP + more) * Math.sin(a)]; }, x = SPAN / 2, z = WIDE / 2;
   for (const s of [1, -1]) {
-    const face = (a: [number, number], b: [number, number], c: [number, number], d: [number, number]) => { const q = [a, b, c, d].map(([u, v]): V => [u, v, s * z]); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); };
+    const face = (a: [number, number], b: [number, number], c: [number, number], d: [number, number]) => { const q = [a, b, c, d].map(([u, v]): V => [u, v, s * z]); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); };
     m.at(1); face([-x, -1], [-RADIUS, -1], [-RADIUS, SPRING], [-x, SPRING]); face([RADIUS, -1], [x, -1], [x, SPRING], [RADIUS, SPRING]); face([-x, SPRING], [-RADIUS, SPRING], [-RADIUS, DECK], [-x, DECK]); face([RADIUS, SPRING], [x, SPRING], [x, DECK], [RADIUS, DECK]);
     for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1); face(a, b, [b[0], DECK], [a[0], DECK]); }
     if (rich) {
       for (let i = 0; i < n; i++) { // the ring of wedges
         const a = p(i + 0.05), b = p(i + 0.95), c = p(i + 0.95, 2.5 + 0.5 * (i % 2)), d = p(i + 0.05, 2.5 + 0.5 * (i % 2)), o = s * (z + 0.35), q = [a, b, c, d].map(([u, v]): V => [u, v, o]), r = [a, b, c, d].map(([u, v]): V => [u, v, s * z]);
-        m.at(1.06 + 0.07 * (i % 2)); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]);
-        m.at(1.1); if (s > 0) m.quad(q[3], q[2], r[2], r[3]); else m.quad(r[3], r[2], q[2], q[3]);
+        m.at(1.06 + 0.07 * (i % 2)); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
+        m.at(1.1); if (s > 0) m.quad(q[3], q[2], r[2], r[3]); else m.quad(r[2], q[2], q[3], r[3]);
       }
-      for (let j = 0; j < 9; j++) { const y = j * 3.1, long = 8 + 9 * chance(j, 4); for (const k of [-1, 1]) { const u0 = k > 0 ? x - 5.6 : -x, a: [number, number] = [u0 + 0.15, y + 0.15], b: [number, number] = [u0 + 5.4, y + 2.9]; if (long && y < 27) { m.at(0.95 + 0.12 * chance(j, k + 9)); const o = s * (z + 0.2); if (s > 0) m.quad([a[0], a[1], o], [b[0], a[1], o], [b[0], b[1], o], [a[0], b[1], o]); else m.quad([a[0], b[1], o], [b[0], b[1], o], [b[0], a[1], o], [a[0], a[1], o]); } } }
+      for (let j = 0; j < 9; j++) { const y = j * 3.1, long = 8 + 9 * chance(j, 4); for (const k of [-1, 1]) { const u0 = k > 0 ? x - 5.6 : -x, a: [number, number] = [u0 + 0.15, y + 0.15], b: [number, number] = [u0 + 5.4, y + 2.9]; if (long && y < 27) { m.at(0.95 + 0.12 * chance(j, k + 9)); const o = s * (z + 0.2); if (s > 0) m.quad([a[0], a[1], o], [b[0], a[1], o], [b[0], b[1], o], [a[0], b[1], o]); else m.quad([b[0], b[1], o], [b[0], a[1], o], [a[0], a[1], o], [a[0], b[1], o]); } } }
     }
     m.at(1.08).box(-x, DECK - 1.6, s > 0 ? z : -z - 0.7, x, DECK, s > 0 ? z + 0.7 : -z, s > 0 ? 'klr' : 'flr'); // a string course under the parapet
   }
   for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1); m.at(0.5 + 0.1 * (i % 2)).quad([b[0], b[1], z], [a[0], a[1], z], [a[0], a[1], -z], [b[0], b[1], -z]); }
   for (const s of [1, -1]) { const u = s * RADIUS, q: V[] = [[u, -1, -s * z], [u, -1, s * z], [u, SPRING, s * z], [u, SPRING, -s * z]]; m.at(0.62).quad(q[0], q[1], q[2], q[3]); }
-  m.at(1).quad([-x, DECK, z], [x, DECK, z], [x, DECK, -z], [-x, DECK, -z]);
+  m.at(1).quad([-x, DECK, z], [x, DECK, z], [x, DECK, -z], [-x, DECK, -z]).at(0.9).quad([x, -1, z], [x, -1, -z], [x, DECK, -z], [x, DECK, z]).quad([-x, -1, -z], [-x, -1, z], [-x, DECK, z], [-x, DECK, -z]); // and the ends it rests on
 };
 /** Parapet of the bridge: waist high, with a coping. */
 const rail = (m: Model, rich: boolean) => {
@@ -158,7 +158,7 @@ const ring: Form = { size: [1, 1.2, 0.5], stretch: 1.3, fine: (m) => { m.at(0.8)
 const column: Form = { size: [1.9, 11, 1.9], stretch: [1.4, 1.4, 1.4], fine: (m) => m.at(1).lathe([[0.95, 0], [0.95, 0.6], [0.7, 0.9], [0.62, 1.2], [0.56, 9.5], [0.66, 9.7], [0.62, 9.9], [0.95, 10.5], [0.95, 11], [0, 11]], 12, [0.9, 1.05, 0.9, 1, 1, 1.1, 0.85, 1.05, 1]), plain: (m) => m.at(0.98).lathe([[0.75, 0], [0.6, 1.2], [0.6, 9.6], [0.95, 11]], 6) };
 /** A bay of lean-to roof over a porch. It falls from the wall, 4 up, to its front edge. */
 const lean = (m: Model, rich: boolean) => { // the front half of a little pitched roof
-  const n = rich ? 5 : 1, c = 7; if (!rich) { m.at(0.93).quad([-4, 0, 9.5], [4, 0, 9.5], [4, 4, 0], [-4, 4, 0]).at(0.5).quad([-4, 0, 0], [4, 0, 0], [4, 0, 9.5], [-4, 0, 9.5]); return; }
+  const n = rich ? 5 : 1, c = 7; if (!rich) { m.at(0.93).quad([-4, 0, 9.5], [4, 0, 9.5], [4, 4, 0], [-4, 4, 0]).at(0.5).quad([-4, 0, 0], [4, 0, 0], [4, 0, 9.5], [-4, 0, 9.5]).at(0.6).tri([4, 0, 9.5], [4, 0, 0], [4, 4, 0]).tri([-4, 0, 0], [-4, 0, 9.5], [-4, 4, 0]); return; }
   m.at(0.5).quad([-4, 0, 0], [4, 0, 0], [4, 0, 9.5], [-4, 0, 9.5]);
   for (let k = 0; k < n; k++) for (let i = 0; i < c; i++) {
     const a = k / n, b = (k + 1) / n, x0 = -4 + (i * 8) / c, x1 = x0 + 8 / c, mid = x0 + 5 / c, at = (x: number, t: number, l: number): V => [x, 4 * (1 - t) + l * 0.92, 9.5 * t + l * 0.38], tone = 1 + 0.1 * (chance(i, k + 70) - 0.5);
@@ -169,7 +169,7 @@ const lean = (m: Model, rich: boolean) => { // the front half of a little pitche
 /** A chair in a box, for two to sit face to face, and the poles that four men carry it by. */
 const sedan = (m: Model, rich: boolean) => {
   m.at(1).box(-2.9, 0.7, -1.6, 2.9, 6, 1.6).at(0.8).quad([-2.9, 6, 1.6], [2.9, 6, 1.6], [2.3, 6.9, 0], [-2.3, 6.9, 0]).quad([2.9, 6, -1.6], [-2.9, 6, -1.6], [-2.3, 6.9, 0], [2.3, 6.9, 0]).tri([2.9, 6, 1.6], [2.9, 6, -1.6], [2.3, 6.9, 0]).tri([-2.9, 6, -1.6], [-2.9, 6, 1.6], [-2.3, 6.9, 0]);
-  for (const s of [1, -1]) for (const x of [-1.7, 1.7]) { const q: V[] = [[x - 0.75, 3.2, s * 1.66], [x + 0.75, 3.2, s * 1.66], [x + 0.75, 5.4, s * 1.66], [x - 0.75, 5.4, s * 1.66]]; m.at(0.25); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+  for (const s of [1, -1]) for (const x of [-1.7, 1.7]) { const q: V[] = [[x - 0.75, 3.2, s * 1.66], [x + 0.75, 3.2, s * 1.66], [x + 0.75, 5.4, s * 1.66], [x - 0.75, 5.4, s * 1.66]]; m.at(0.25); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   if (!rich) return;
   for (const s of [1, -1]) for (const [x0, y0, x1, y1] of [[-2.9, 0.7, 2.9, 1], [-2.9, 5.7, 2.9, 6.05], [-2.9, 2.6, 2.9, 2.85], [-0.55, 1, 0.55, 5.7]]) m.at(1.15).box(x0 - 0.05, y0, s > 0 ? 1.6 : -1.75, x1 + 0.05, y1, s > 0 ? 1.75 : -1.6);
 };

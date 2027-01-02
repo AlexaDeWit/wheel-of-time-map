@@ -42,9 +42,9 @@ const cote: Form = {
     for (const s of [-1, 1]) m.at(0.98).box(s * 2.4 - 0.55, 2.8, -1.05, s * 2.4 + 0.55, 6.8, 1.05, 'b');
     const n = 6, A = (i: number, r: number, z: number): V => [r * Math.cos((i / n) * Math.PI), 6.8 + r * 0.92 * Math.sin((i / n) * Math.PI), z]; // the arch, and the little gable over it
     for (let i = 0; i < n; i++) { const top = (x: number) => 10.7 - Math.abs(x) * 1.15, o = (k: number, z: number): V => { const x = 2.95 * Math.cos((k / n) * Math.PI); return [x, top(x), z]; }; m.at(1).quad(A(i, 1.85, 1.05), o(i, 1.05), o(i + 1, 1.05), A(i + 1, 1.85, 1.05)).quad(A(i + 1, 1.85, -1.05), o(i + 1, -1.05), o(i, -1.05), A(i, 1.85, -1.05)).at(0.7).quad(A(i, 1.85, -1.05), A(i, 1.85, 1.05), A(i + 1, 1.85, 1.05), A(i + 1, 1.85, -1.05)); }
-    for (const s of [1, -1]) { const a: V = [s * 3.25, 7, 1.3], b: V = [s * 3.25, 7, -1.3], c: V = [0, 11, -1.3], d: V = [0, 11, 1.3]; m.at(1.12); if (s > 0) m.quad(a, b, c, d); else m.quad(d, c, b, a); m.at(0.8).beam([s * 3.2, 6.9, 1.2], [0, 10.85, 1.2], 0.3, 0.25).beam([s * 3.2, 6.9, -1.2], [0, 10.85, -1.2], 0.3, 0.25); }
+    for (const s of [1, -1]) { const a: V = [s * 3.25, 7, 1.3], b: V = [s * 3.25, 7, -1.3], c: V = [0, 11, -1.3], d: V = [0, 11, 1.3]; m.at(1.12); if (s > 0) m.quad(a, b, c, d); else m.quad(c, b, a, d); m.at(0.8).beam([s * 3.2, 6.9, 1.2], [0, 10.85, 1.2], 0.3, 0.25).beam([s * 3.2, 6.9, -1.2], [0, 10.85, -1.2], 0.3, 0.25); }
   },
-  plain: (m) => { m.at(0.97).box(-3.1, -1, -1.2, 3.1, 2.8, 1.2, 'b'); for (const s of [-1, 1]) m.box(s * 2.4 - 0.55, 2.8, -1.05, s * 2.4 + 0.55, 7, 1.05, 'bt'); m.at(1).quad([-1.9, 8.4, 1.1], [1.9, 8.4, 1.1], [0.2, 10.9, 1.1], [-0.2, 10.9, 1.1]).quad([1.9, 8.4, -1.1], [-1.9, 8.4, -1.1], [-0.2, 10.9, -1.1], [0.2, 10.9, -1.1]); for (const s of [1, -1]) { const a: V = [s * 3.25, 7, 1.3], b: V = [s * 3.25, 7, -1.3], c: V = [0, 11, -1.3], d: V = [0, 11, 1.3]; m.at(1.1); if (s > 0) m.quad(a, b, c, d); else m.quad(d, c, b, a); } },
+  plain: (m) => { m.at(0.97).box(-3.1, -1, -1.2, 3.1, 2.8, 1.2, 'b'); for (const s of [-1, 1]) m.box(s * 2.4 - 0.55, 2.8, -1.05, s * 2.4 + 0.55, 7, 1.05, 'bt'); m.at(1).quad([-1.9, 8.4, 1.1], [1.9, 8.4, 1.1], [0.2, 10.9, 1.1], [-0.2, 10.9, 1.1]).quad([1.9, 8.4, -1.1], [-1.9, 8.4, -1.1], [-0.2, 10.9, -1.1], [0.2, 10.9, -1.1]); for (const s of [1, -1]) { const a: V = [s * 3.25, 7, 1.3], b: V = [s * 3.25, 7, -1.3], c: V = [0, 11, -1.3], d: V = [0, 11, 1.3]; m.at(1.1); if (s > 0) m.quad(a, b, c, d); else m.quad(c, b, a, d); } },
 };
 /** One open floor of a bell tower: piers at the corners, an arch on each side and a parapet between, with a sill all round. */
 const belfry: Form = {
@@ -62,7 +62,7 @@ const belfry: Form = {
   },
   plain: (m) => {
     m.at(1.05).box(-12.8, 0, -12.8, 12.8, 1, 12.8, 'b').box(-12.8, 19, -12.8, 12.8, 22, 12.8).at(0.97); for (const x of [-1, 1]) for (const z of [-1, 1]) m.box(x * 9.7 - 2.6, 1, z * 9.7 - 2.6, x * 9.7 + 2.6, 19, z * 9.7 + 2.6, 'tb');
-    for (let f = 0; f < 4; f++) { const c = [1, 0, -1, 0][f], s = [0, 1, 0, -1][f], at = (u: number, y: number, w: number): V => [u * c + w * s, y, -u * s + w * c]; m.at(1).quad(at(-7.2, 1, 11.8), at(7.2, 1, 11.8), at(7.2, 4.6, 11.8), at(-7.2, 4.6, 11.8)).at(0.8).quad(at(7.2, 1, 11), at(-7.2, 1, 11), at(-7.2, 4.6, 11), at(7.2, 4.6, 11)).at(0.98); for (const k of [-1, 1]) { const a = at(k * 7.3, 13, 12), b = at(k * 7.3, 19, 12), d = at(k * 2, 19, 12); if (k > 0) m.tri(a, b, d); else m.tri(a, d, b); } }
+    for (let f = 0; f < 4; f++) { const c = [1, 0, -1, 0][f], s = [0, 1, 0, -1][f], at = (u: number, y: number, w: number): V => [u * c + w * s, y, -u * s + w * c]; m.at(1).quad(at(-7.2, 1, 11.8), at(7.2, 1, 11.8), at(7.2, 4.6, 11.8), at(-7.2, 4.6, 11.8)).at(0.8).quad(at(7.2, 1, 11), at(-7.2, 1, 11), at(-7.2, 4.6, 11), at(7.2, 4.6, 11)).at(1.1).quad(at(-7.2, 4.6, 11.8), at(7.2, 4.6, 11.8), at(7.2, 4.6, 11), at(-7.2, 4.6, 11)).at(0.98); for (const k of [-1, 1]) { const a = at(k * 7.3, 13, 12), b = at(k * 7.3, 19, 12), d = at(k * 2, 19, 12); m.lined((m) => { if (k > 0) m.tri(a, b, d); else m.tri(a, d, b); }); } }
   },
 };
 
@@ -114,6 +114,8 @@ const cliff = (m: Model, nx: number, ny: number) => {
   const p = (i: number, j: number): V => [(i / nx - 0.5) * CW, (j / ny) * (CH + 3) - 3, rock(i / nx, j / ny)];
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const v = (j + 0.5) / ny, slope = rock((i + 0.5) / nx, j / ny) - rock((i + 0.5) / nx, (j + 1) / ny); m.at(0.94 + 0.06 * Math.sin(Math.floor(v * 7) * 2.3) + Math.max(-0.16, Math.min(0.18, slope * 0.03)) + (nx > 12 ? 0.05 * (chance(i, j) - 0.5) : 0)).quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)); }
   m.at(1.05); for (let i = 0; i < nx; i++) { const a = p(i, ny), b = p(i + 1, ny); m.quad(a, b, [b[0], CH, 0], [a[0], CH, 0]); }
+  for (const s of [1, -1]) for (let j = 0; j < ny; j++) { const a = p(s > 0 ? nx : 0, j), b = p(s > 0 ? nx : 0, j + 1), c: V = [b[0], b[1], 0], d: V = [a[0], a[1], 0]; m.at(0.85); if (s > 0) m.quad(a, d, c, b); else m.quad(b, c, d, a); } // its two sides
+  m.at(0.8).quad([CW / 2, -3, 0], [-CW / 2, -3, 0], [-CW / 2, CH, 0], [CW / 2, CH, 0]);
 };
 
 export const parts: Forms = {
@@ -123,5 +125,5 @@ export const parts: Forms = {
   ...some(kandor, ['slates', 'slates-end', 'ashlar-broad', 'tiles-low', 'tiles-low-end', 'ring']),
   'door-bell': doorBell, chime, 'hung-bell': hungBell, 'bell-cote': cote, belfry,
   'rose-blooms': blooms, 'flower-bed': bed, 'bed-flowers': flowers, 'rose-bush': bush, 'bush-blooms': bushBlooms,
-  frame, 'terrace-cliff': { size: [CW, CH, 11], stretch: [1.7, 1.5, 1.5], fine: (m) => cliff(m, 18, 21), plain: (m) => cliff(m, 6, 7) },
+  frame, 'terrace-cliff': { size: [CW, CH, 11], stretch: [1.7, 1.5, 1.5], fine: (m) => cliff(m, 18, 21), plain: (m) => cliff(m, 6, 6) },
 };

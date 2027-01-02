@@ -119,14 +119,14 @@ function cube(b: Raise, p: Plot) {
 }
 
 const MANALA: Say[] = [
-  { what: 'Stone under red or green tile.', basis: 'book', src: book('NS', 20) },
-  { what: 'Houses of two storeys under tile roofs, in the first village east of Canluum.', basis: 'book', src: book('NS', 19) },
+  { what: 'The houses are stone under red or green tile.', basis: 'book', src: book('NS', 20) },
+  { what: 'The first village east of Canluum has houses of two storeys under tile roofs.', basis: 'book', src: book('NS', 19) },
   { what: 'Solid shutters, painted, a lamp by the door, and wood stacked behind.', basis: 'guess', why: 'The Blight is a night’s run away, and the winters are long.' },
   SIZES,
 ];
 const CANLUUM: Say[] = [
   { what: 'Canluum is built of stone and brick, on paved streets that wind round high hills.', basis: 'book', src: book('NS', 15) },
-  { what: 'Roofs of many colours.', basis: 'inferred', src: book('NS', 17, ['NS', 22]), why: 'Its best inn has green tile, and Chachin has tile of every colour. Only the inns of its low quarter are said to have slate.' },
+  { what: 'The roofs are of many colours.', basis: 'inferred', src: book('NS', 17, ['NS', 22]), why: 'Its best inn has green tile, and Chachin has tile of every colour. Only the inns of its low quarter are said to have slate.' },
   LAMPS, TILES, SIZES,
 ];
 const roofs = [RED, GREEN], fits = { pitch: [0.72, 0.84] } as const;
@@ -135,7 +135,7 @@ export const houses: House[] = [
   { id: 'village-house', name: 'Village house', weight: 4, quarter: ['village'], ...fits, bodies: ['stone'], roofs, w: [26, 42], deep: [22, 28], storeys: [1, 2], says: MANALA, build(b, p) { village(b, p, false); } },
   { id: 'city-house', name: 'House in Canluum', weight: 4, quarter: ['city'], ...fits, bodies: [STONE, STONE, BRICK], roofs: [RED, GREEN, GREEN, BLUE, GOLD], w: [24, 42], deep: [24, 32], storeys: [2, 3], says: CANLUUM, build(b, p) { city(b, p, false); } },
   { id: 'city-shop', name: 'Shop in Canluum', weight: 4, quarter: ['city'], ...fits, bodies: [STONE, STONE, BRICK], roofs: [RED, GREEN, GREEN, BLUE, GOLD], w: [25, 36], deep: [24, 32], storeys: [2, 3], says: [...CANLUUM, { what: 'The hills round the city are full of gems, and its clockmakers are among the best there are.', basis: 'book', src: book('NS', 15) }, { what: 'Some hang out a clock or a cut stone for a sign.', basis: 'guess', why: 'Those are the two trades that the book praises.' }], build(b, p) { city(b, p, true); } },
-  { id: 'deeps-house', name: 'House in the Deeps', weight: 4, quarter: ['outer'], shape: 'hip', pitch: [0.42, 0.52], bodies: [STONE], roofs: [SLATE], w: [30, 40], deep: [28, 34], storeys: [2, 3], says: [{ what: 'The hollows by the north wall of Canluum are all shops, taverns, inns, stables and wagon yards, and have no palaces.', basis: 'book', src: book('NS', 16) }, { what: 'A cube of gray stone with a slate roof.', basis: 'inferred', src: book('NS', 16), why: 'That is how the book draws three inns in a row there.' }, LAMPS, SIZES], build: cube },
-  { id: 'poor-house', name: 'House inside Chachin’s first wall', weight: 5, quarter: ['outer'], ...fits, bodies: ['stone'], roofs: [RED, GREEN, BLUE, GOLD], w: [20, 32], deep: [22, 28], storeys: [2, 3], says: [{ what: 'Shabby stone under bright tile. Paint cracks on doors and window frames, and panes are broken.', basis: 'book', src: book('NS', 23) }, { what: 'Shopkeepers set out their goods on tables in front, and guard them with cudgels.', basis: 'book', src: book('NS', 23) }, LAMPS, SIZES], build: poor },
+  { id: 'deeps-house', name: 'House in the Deeps', weight: 4, quarter: ['outer'], shape: 'hip', pitch: [0.42, 0.52], bodies: [STONE], roofs: [SLATE], w: [30, 40], deep: [28, 34], storeys: [2, 3], says: [{ what: 'The hollows by the north wall of Canluum are all shops, taverns, inns, stables and wagon yards, and have no palaces.', basis: 'book', src: book('NS', 16) }, { what: 'The house is a cube of gray stone with a slate roof.', basis: 'inferred', src: book('NS', 16), why: 'That is how the book draws three inns in a row there.' }, LAMPS, SIZES], build: cube },
+  { id: 'poor-house', name: 'House inside Chachin’s first wall', weight: 5, quarter: ['outer'], ...fits, bodies: ['stone'], roofs: [RED, GREEN, BLUE, GOLD], w: [20, 32], deep: [22, 28], storeys: [2, 3], says: [{ what: 'The stone houses are shabby under bright tile. Paint cracks on doors and window frames, and panes are broken.', basis: 'book', src: book('NS', 23) }, { what: 'Shopkeepers set out their goods on tables in front, and guard them with cudgels.', basis: 'book', src: book('NS', 23) }, LAMPS, SIZES], build: poor },
   { id: 'tiled-house', name: 'Merchant’s house high in Chachin', weight: 5, quarter: ['inner'], ...fits, bodies: [GREEN, CREAM, GOLD, RED, BLUE], roofs: [RED, GREEN, BLUE], w: [36, 50], deep: [28, 34], storeys: [2, 3], says: [{ what: 'Merchants and bankers live up here. Bright tile covers their walls.', basis: 'book', src: book('NS', 22) }, { what: 'Glazed roof tiles of many colours shine in the noon sun.', basis: 'book', src: book('NS', 22) }, { what: 'Lozenges, on walls and roofs.', basis: 'guess', why: 'The book sees patterns only on the king’s palace, and does not say what they are.' }, LAMPS, { what: 'Balconies of iron and frames of white stone.', basis: 'guess', why: 'The palace has many balconies. Plain white keeps the colours apart.' }, SIZES], build: tiled },
 ];

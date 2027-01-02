@@ -13,7 +13,7 @@ const folk: Folk = {
       id: 'townsman', name: 'A man of Maderin', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['gray', 'brown', 'navy', 'charcoal'], c: ['graybrown', 'darkbrown'], d: ['rust', 'sky', 'mustard'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('c', { baggy: 0.05, to: 0.62 }).boots('leather').coat({ hem: 0.4, sleeves: { cuff: 'd' } }).hair('short'),
-      says: [book('A sober coat with just a touch of embroidery at the cuffs.', 'KoD 11')],
+      says: [book('The coat is sober, and only its cuffs have a little embroidery.', 'KoD 11')],
     },
     {
       id: 'workman', name: 'A workman', build: { frame: 'man', girth: 1.08 }, tall: [5.4, 6], weight: 2, moves: ['shoulder', 'walk'],

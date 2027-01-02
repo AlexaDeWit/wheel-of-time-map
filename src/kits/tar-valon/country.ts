@@ -24,10 +24,10 @@ function barn(b: Raise, w: number, deep: number, h: number, rise: number, more: 
 const farm: Building = {
   id: 'tar-valon-farm', name: 'A farm near Tar Valon', place: 'tar-valon', ground: [400, 360], sign: null,
   says: [
-    { what: 'The farms that feed Tar Valon cover most of the land: sprawling houses and tall barns of stone or brick among fields with stone walls.', basis: 'book', src: book('CoT', 16, ['KoD', 1]) },
+    { what: 'The farms that feed Tar Valon cover most of the land. Their houses sprawl and their barns are tall, all of stone or brick, among fields with stone walls.', basis: 'book', src: book('CoT', 16, ['KoD', 1]) },
     { what: 'Slate tops a house more often than thatch.', basis: 'book', src: book('CoT', 16) },
-    { what: 'Small woods stand between the farms, some of them cut over and over for poles.', basis: 'book', src: book('CoT', 16) },
-    { what: 'Cows, sheep and pigs.', basis: 'inferred', src: book('KoD', 1), why: 'Siuan names them as what every farmer has.' },
+    { what: 'Between the farms are small woods, some of them cut over and over for poles.', basis: 'book', src: book('CoT', 16) },
+    { what: 'The farm keeps cows, sheep and pigs.', basis: 'inferred', src: book('KoD', 1), why: 'Siuan names them as what every farmer has.' },
     { what: 'The house has grown by a wing at a time, round a yard with the barns across from it.', basis: 'guess', why: 'The books call such houses sprawling, and do not say how they came to be so.' },
     { what: 'Every size, and the plan of yard, pens and orchard.', basis: 'guess', why: 'No farm here is ever visited.' },
   ],
@@ -56,7 +56,7 @@ const farm: Building = {
 const dorlan: Building = {
   id: 'dorlan-house', name: 'A house in Dorlan', place: 'dorlan', ground: [150, 200], sign: null,
   says: [
-    { what: 'Gray stone under slate, with a cowbarn a little way behind. Fifteen of these make the whole village.', basis: 'book', src: book('CoT', 'prologue') },
+    { what: 'It is gray stone under slate, with a cowbarn a little way behind. Fifteen of these make the whole village.', basis: 'book', src: book('CoT', 'prologue') },
     { what: 'By custom Dorlan’s cheeses go to the White Tower, and nowhere else.', basis: 'book', src: book('CoT', 'prologue') },
     { what: 'Master Burlow, the mayor, has the largest house. It has an upper floor, shutters, a stout door with a stone step, and two rooms to spare.', basis: 'book', src: book('CoT', 'prologue') },
     { what: 'This is drawn as his.', basis: 'guess', why: 'It is the one house there that the story goes into.' },

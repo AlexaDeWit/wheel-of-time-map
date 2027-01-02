@@ -13,10 +13,10 @@ export const sunPalace: Building = {
   says: [
     say('A huge block of dark stone with square corners, at the very middle of the city and on its highest hill.', 'TFoH', 46),
     say('Stepped towers, and tall narrow windows high above the ground.', 'TFoH', 46),
-    { what: 'Its towers stand in squares one within another, the inner ones higher.', basis: 'book', src: [{ book: 'The World of Robert Jordan’s The Wheel of Time', ch: 'Cairhien' }, { book: 'TFoH', ch: 46 }] },
+    { what: 'Its towers make squares one within another, the inner ones higher.', basis: 'book', src: [{ book: 'The World of Robert Jordan’s The Wheel of Time', ch: 'Cairhien' }, { book: 'TFoH', ch: 46 }] },
     say('One climbs to it by a wide ramp at the end of the street, and enters by high doors of bronze. Inside is a great court, overlooked by balconies, with gray stairs on its far side.', 'TFoH', 46),
     say('The ceiling of the Grand Hall of the Sun is fifty paces up.', 'ACoS', 5),
-    { what: 'Gardens inside its walls, planted in strict squares and rectangles, with everything in them pruned to match.', basis: 'book', src: [{ book: 'The World of Robert Jordan’s The Wheel of Time', ch: 'Cairhien' }] },
+    { what: 'The gardens inside its walls are planted in strict squares and rectangles, with everything in them pruned to match.', basis: 'book', src: [{ book: 'The World of Robert Jordan’s The Wheel of Time', ch: 'Cairhien' }] },
     { what: 'The middle block, 170 feet high, holds that hall.', basis: 'inferred', src: [{ book: 'ACoS', ch: 5 }], why: 'A hall of that height needs a building at least so high, and the innermost square is the highest.' },
     { what: 'Here it is whole. Later part of it lies wrecked in scaffolding, some towers stop short and the Tower of the Risen Sun is gone.', basis: 'book', src: [{ book: 'CoT', ch: 'prologue' }] },
     { what: 'The tallest tower in the middle is taken to be the Tower of the Risen Sun.', basis: 'guess', why: 'The book says only that it fell. The name suits the first of them.' },
@@ -88,10 +88,10 @@ export const toplessTower: Building = {
   id: 'topless-towers', name: 'One of the Topless Towers', place: 'cairhien-city', ground: [290, 290],
   sign: null,
   says: [
-    { what: 'Giant spires, square in plan and propped by great buttresses. Each has a hill to itself, and together they form a strict pattern across the city.', basis: 'book', src: [{ book: 'CoT', ch: 'prologue' }, { book: 'ACoS', ch: 4 }, { book: 'TFoH', ch: 41 }] },
+    { what: 'Each of the giant spires has a hill to itself. They are square in plan, propped by great buttresses, and together they form a strict pattern across the city.', basis: 'book', src: [{ book: 'CoT', ch: 'prologue' }, { book: 'ACoS', ch: 4 }, { book: 'TFoH', ch: 41 }] },
     say('The buttresses are pierced by square arches.', 'LoC', 18),
     { what: 'Fire brought them down in the Aiel War. Two decades later masons are still at work on them, and wooden scaffolds cover them.', basis: 'book', src: [{ book: 'TGH', ch: 25 }, { book: 'LoC', ch: 18 }] },
-    { what: 'Jagged, unfinished tops.', basis: 'book', src: [{ book: 'The World of Robert Jordan’s The Wheel of Time', ch: 'Cairhien' }, { book: 'TGH', ch: 25 }] },
+    { what: 'Their tops are jagged and unfinished.', basis: 'book', src: [{ book: 'The World of Robert Jordan’s The Wheel of Time', ch: 'Cairhien' }, { book: 'TGH', ch: 25 }] },
     say('To Rand’s eye they have at least twenty times the height of the walls.', 'TFoH', 41),
     say('Even so they never rivalled the White Tower.', 'ACoS', 'prologue'),
     { what: 'This one is 570 feet high.', basis: 'inferred', src: [{ book: 'NS', ch: 4 }, { book: 'TFoH', ch: 41 }, { book: 'ACoS', ch: 'prologue' }], why: 'The White Tower has almost a hundred spans, near 600 feet. With walls of about 30 feet, twenty times comes to just under that.' },
@@ -206,7 +206,7 @@ export const library: Building = {
   says: [
     say('Room after room of books under high vaults.', 'LoC', 50),
     { what: 'The Aiel spared it on purpose when they burned the city, for they destroy no books.', basis: 'book', src: [{ book: 'TGH', ch: 16 }, { book: 'The World of Robert Jordan’s The Wheel of Time', ch: 'Cairhien' }] },
-    { what: 'Square stone with tall narrow windows.', basis: 'inferred', src: [{ book: 'ACoS', ch: 4 }], why: 'The whole city is built so. Only the inside of the library is told.' },
+    { what: 'It is square stone, with tall narrow windows.', basis: 'inferred', src: [{ book: 'ACoS', ch: 4 }], why: 'The whole city is built so. Only the inside of the library is told.' },
     { what: 'A walk of pillars along the front, and four plain blocks round a higher hall.', basis: 'guess', why: 'High vaults in many rooms suggest a hall with lower wings. Readers want light and shelter.' },
   ],
   build(g) {

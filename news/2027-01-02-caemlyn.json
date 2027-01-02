@@ -1,1 +1,3 @@
-{ "note": "Caemlyn is laid out as the novels have it, and from the Palace garden wall one looks down on the main street where Rand saw Logain brought in. The Waygate lies under a shop in the New City. The course of the streets is a guess.", "at": ["caemlyn", "caemlyn-waygate"] }
+{ "note": "Caemlyn is laid out as the novels describe it. From the garden wall of the Palace one looks down on the main street, where Rand saw Logain brought in, and a Waygate lies under a shop in the New City. We guessed where the streets run.", "at": ["caemlyn", "caemlyn-waygate"],
+  "release": 31
+}

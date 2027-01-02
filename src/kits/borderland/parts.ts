@@ -6,6 +6,7 @@
 // How a shingle roof and a wooden gallery are put together follows common old practice. The rest is ours.
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
+import { shutEaves } from '../roofs';
 
 /** Shingles laid in courses on a slope. `at(u, v, lift)`: u across in feet, v from 0 at the top to 1 at the eaves. */
 function course(m: Model, at: (u: number, v: number, lift: number) => V, courses: number, x0: number, x1: number, wide: number, key: number) {
@@ -30,7 +31,7 @@ const pitched = (m: Model, end: boolean, SW = 10, wide = 1.45, rows = 15) => {
   for (const s of [1, -1]) m.at(0.6).beam([SW / 2 + 0.2, SH + 1, 0], [SW / 2 + 0.2, -0.3, s * (SD / 2 + 0.2)], 1.5, 0.4);
   m.at(0.7).beam([SW / 2 + 0.2, SH - 0.6, 0], [SW / 2 + 0.2, SH + 3.4, 0], 0.5); // a finial where the boards cross
 };
-const pitchedPlain = (m: Model, SW = 10) => m.at(0.94).quad([-SW / 2, 0, SD / 2], [SW / 2, 0, SD / 2], [SW / 2, SH, 0], [-SW / 2, SH, 0]).quad([SW / 2, 0, -SD / 2], [-SW / 2, 0, -SD / 2], [-SW / 2, SH, 0], [SW / 2, SH, 0]).at(0.45).quad([-SW / 2, 0.02, -SD / 2], [SW / 2, 0.02, -SD / 2], [SW / 2, 0.02, SD / 2], [-SW / 2, 0.02, SD / 2]);
+const pitchedPlain = (m: Model, SW = 10) => shutEaves(m, SW, SH, SD).at(0.94).quad([-SW / 2, 0, SD / 2], [SW / 2, 0, SD / 2], [SW / 2, SH, 0], [-SW / 2, SH, 0]).quad([SW / 2, 0, -SD / 2], [-SW / 2, 0, -SD / 2], [-SW / 2, SH, 0], [SW / 2, SH, 0]).at(0.45).quad([-SW / 2, 0.02, -SD / 2], [SW / 2, 0.02, -SD / 2], [SW / 2, 0.02, SD / 2], [-SW / 2, 0.02, SD / 2]);
 
 const KH = 9, KD = 4;
 /** The roof going on down past the wall. Its top edge is at the back. */
@@ -38,7 +39,7 @@ const skirt = (m: Model, rich: boolean) => {
   const run = Math.hypot(KH, KD), nz = KH / run, ny = KD / run, x = SW / 2;
   if (rich) course(m, (u, v, l) => [u, KH * (1 - v) + l * ny, KD * v + l * nz], 5, -x, x, 1.45, 23);
   else m.at(0.94).quad([-x, 0, KD], [x, 0, KD], [x, KH, 0], [-x, KH, 0]);
-  m.at(0.45).quad([-x, 0, 0], [x, 0, 0], [x, 0, KD], [-x, 0, KD]).at(0.7).tri([x, 0, KD], [x, 0, 0], [x, KH, 0]).tri([-x, 0, 0], [-x, 0, KD], [-x, KH, 0]);
+  m.at(0.45).quad([-x, 0, 0], [x, 0, 0], [x, 0, KD], [-x, 0, KD]).at(0.7).quad([x, 0, 0], [-x, 0, 0], [-x, KH, 0], [x, KH, 0]).tri([x, 0, KD], [x, 0, 0], [x, KH, 0]).tri([-x, 0, 0], [-x, 0, KD], [-x, KH, 0]);
 };
 
 /** A small steep roof with its ridge along z and its gable, boarded, to the front. */
@@ -93,7 +94,7 @@ const HW = 10;
  *  at 4, and its boards end at 11.5, where a roof sits. */
 const hoarding = (m: Model, rich: boolean) => {
   const x = HW / 2, out = 6;
-  m.at(0.95).box(-x, 4, 0, x, 11.5, out, 'kbt').at(0.5).quad([-x, 4, 0], [x, 4, 0], [x, 4, out], [-x, 4, out]);
+  m.at(0.95).lined((o) => o.box(-x, 4, 0, x, 11.5, out, 'bt')).at(0.5).quad([-x, 4, 0], [x, 4, 0], [x, 4, out], [-x, 4, out]);
   for (const c of [-2.5, 2.5]) { // what is thrown from it goes through here
     m.at(0.85).beam([c, 0.3, 0.1], [c, 3.8, out - 0.6], 0.55, 0.55, false).at(0.14).quad([c - 0.9, 7.3, out + 0.13], [c + 0.9, 7.3, out + 0.13], [c + 0.9, 8.3, out + 0.13], [c - 0.9, 8.3, out + 0.13]);
   }

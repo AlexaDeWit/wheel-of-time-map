@@ -22,7 +22,7 @@ export const shore: Building[] = [
   {
     id: 'spray', name: 'Spray, Bayle Domon’s ship', place: null, ground: [140, 100], sign: null,
     says: [
-      { what: 'A river trader that also sails the coast. She is eighty feet long and broad in the beam, with two masts. The top of a mast is fifty feet above the water.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'EotW', ch: 24 }] },
+      { what: 'This river trader also sails the coast. She is eighty feet long, broad for her length, and has two masts. The top of a mast is fifty feet above the water.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'EotW', ch: 24 }] },
       { what: 'Triangular sails on booms, a tiller, and a shallow draft that takes her where large ships cannot follow.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 43 }] },
       { what: 'The captain’s cabin takes the whole width of the stern, and the bow is raised.', basis: 'book', src: [{ book: 'EotW', ch: 20 }, { book: 'EotW', ch: 24 }] },
       { what: 'A row of windows in the stern, and the step in the deck above the cabin.', basis: 'guess', why: 'The cabin lies down a short ladder. No window or raised deck is told of.' }, OURS,
@@ -32,17 +32,17 @@ export const shore: Building[] = [
   {
     id: 'river-runner', name: 'A slim river runner', place: null, ground: [160, 100], sign: null,
     says: [
-      { what: 'From the river off Aringill, Mat sees such a ship run north: long and narrow as a splinter, with a sharp bow and two triangular sails. Ahead of her is a wide one with a bluff bow and square sails.', basis: 'book', src: [{ book: 'TDR', ch: 40 }] },
-      RIVER, { what: 'A length of ninety feet.', basis: 'guess', why: 'No measure is given.' }, OURS,
+      { what: 'From the river off Aringill, Mat sees such a ship run north, long and narrow as a splinter, with a sharp bow and two triangular sails. Ahead of her is a wide one with a bluff bow and square sails.', basis: 'book', src: [{ book: 'TDR', ch: 40 }] },
+      RIVER, { what: 'She is ninety feet long.', basis: 'guess', why: 'No measure is given.' }, OURS,
     ],
     build(b) { water(b, 150, 90); afloat(b, 'runner', -4, 0, 0, { wood: GRAY, shade: 1.05, band: PAINT.white, sails: 'set', cloth: CANVAS }); },
   },
   {
     id: 'round-river-trader', name: 'The Darter of Jurene', place: null, ground: [130, 100], sign: null,
     says: [
-      { what: 'She is no darter but for her name. She is twice as wide as the Blue Crane, the last ship the three women took, with a bow as round as her captain.', basis: 'book', src: [{ book: 'TDR', ch: 39 }] },
-      { what: 'One mast with one square sail.', basis: 'inferred', src: [{ book: 'TDR', ch: 40 }, { book: 'TDR', ch: 33 }, { book: 'LoC', ch: 5 }], why: 'Wide ships with bluff bows carry square sails on the rivers, and many have one mast or two. Hers is not described.' },
-      { what: 'Seventy feet from end to end.', basis: 'guess', why: 'No measure is given.' }, OURS,
+      { what: 'She is no darter but for her name. She has double the width of the Blue Crane, the last ship the three women took, and her bow is as round as her captain.', basis: 'book', src: [{ book: 'TDR', ch: 39 }] },
+      { what: 'One square sail hangs from her one mast.', basis: 'inferred', src: [{ book: 'TDR', ch: 40 }, { book: 'TDR', ch: 33 }, { book: 'LoC', ch: 5 }], why: 'Wide ships with bluff bows carry square sails on the rivers, and many have one mast or two. Hers is not described.' },
+      { what: 'She measures seventy feet from end to end.', basis: 'guess', why: 'No measure is given.' }, OURS,
     ],
     build(b) { water(b, 120, 90); afloat(b, 'tub', 0, 0, 0, { wood: OAK, shade: 0.95, band: PAINT.blue, sails: 'set', cloth: FLAX }); },
   },
@@ -51,16 +51,16 @@ export const shore: Building[] = [
     says: [
       { what: 'A ship bound for Illian’s breakwater has three masts and something like a high rig, with every large sail square. She is squat, and wallows through the swells in fountains of spray.', basis: 'book', src: [{ book: 'KoD', ch: 22 }] },
       { what: 'That is how a Wavemistress of the Sea Folk sees her. Most other craft there are small, with triangular sails.', basis: 'book', src: [{ book: 'KoD', ch: 22 }] },
-      { what: 'A hundred and thirty feet long, with raised decks at both ends.', basis: 'guess', why: 'No measure is given.' }, OURS,
+      { what: 'She is a hundred and thirty feet long, with raised decks at both ends.', basis: 'guess', why: 'No measure is given.' }, OURS,
     ],
     build(b) { water(b, 190, 120); afloat(b, 'squat', 0, 0, 0, { wood: TARRED, shade: 1.9, band: PAINT.white, sails: 'set', cloth: FLAX }); },
   },
   {
     id: 'so-habor-barge', name: 'A grain barge of So Habor', place: null, ground: [140, 90], sign: null,
     says: [
-      { what: 'A broad barge with a bluff bow and no place for a mast. Men move her with sweeps.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
+      { what: 'The barge is broad, with a bluff bow and no place for a mast. Men move her with sweeps.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
       { what: 'Grain is covered for the journey, whatever the sign of the Golden Barge shows.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
-      { what: 'Eighty-five feet, four sweeps on a side, and the grain in sacks.', basis: 'guess', why: 'The book counts none of it.' }, OURS,
+      { what: 'She is eighty-five feet long, with four sweeps on a side, and carries the grain in sacks.', basis: 'guess', why: 'The book counts none of it.' }, OURS,
     ],
     build(b) {
       water(b, 130, 80); const at = afloat(b, 'barge', 0, 0, 0, { wood: BROWN, shade: 0.9, oars: true }); for (let i = 0; i < 22; i++) at.put('sacks', GRAIN, -24 + (i % 11) * 5, 0.9, i < 11 ? -5 : 5, { size: [6.6, 3.4, 5], turn: b.between(-0.2, 0.2), shade: b.between(0.85, 1.1) });
@@ -70,7 +70,7 @@ export const shore: Building[] = [
   {
     id: 'ebou-dar-harbour-boats', name: 'Harbour boats of Ebou Dar', place: 'ebou-dar', ground: [200, 130], sign: null,
     says: [
-      { what: 'Small boats without a mast take people out to the ships. Each has a high sharp peak in front and a low flat house at the back, and from one to three pairs of oars.', basis: 'book', src: [{ book: 'ACoS', ch: 13 }] },
+      { what: 'Small boats without a mast take people out to the ships. Each has a high sharp peak forward and a low flat house aft, and from one to three pairs of oars.', basis: 'book', src: [{ book: 'ACoS', ch: 13 }] },
       { what: 'The house has no windows. Carved scrollwork pierces its walls under the ceiling.', basis: 'book', src: [{ book: 'ACoS', ch: 13 }] },
       { what: 'Another is long and narrow, with some twenty oars to a side.', basis: 'book', src: [{ book: 'ACoS', ch: 13 }] },
       { what: 'Every length, and the paint on the houses.', basis: 'guess', why: 'The book gives no measure.' },
@@ -85,7 +85,7 @@ export const shore: Building[] = [
     says: [
       { what: 'Small fishing boats work along the edge of the marsh in Illian’s harbour. Two or three men drag nets on long poles that swing out from both sides.', basis: 'book', src: [{ book: 'TDR', ch: 41 }, { book: 'KoD', ch: 22 }] },
       { what: 'Long-legged birds wade in the tall marsh grass: small white cranes, larger blue ones, and crested birds in red and rose.', basis: 'book', src: [{ book: 'TDR', ch: 41 }] },
-      { what: 'Boats of twenty-five feet, sharp at both ends. The men are not shown.', basis: 'guess', why: 'The book says small, and no more.' },
+      { what: 'The boats are twenty-five feet long and sharp at both ends. The men are not shown.', basis: 'guess', why: 'The book says small, and no more.' },
     ],
     build(b) {
       water(b, 210, 140); reeds(b, 210, [-70, -30], 30);

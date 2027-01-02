@@ -1,1 +1,5 @@
-{"note": "The Blight festers, its trees tremble and lash out, and green lights drift over it after dark. The plants, trees and lights are from the books. How they move, and how far sick spots reach past the edge, is our guess.", "at": ["tarwins-gap", "seven-towers"]}
+{
+  "note": "The Blight is awake. Trees shiver there and lash out, and after dark green lights go drifting over the rot. The books have all of that, though we had to guess how it moves, and how far the sickness creeps past the edge.",
+  "at": ["tarwins-gap", "seven-towers"],
+  "release": 25
+}

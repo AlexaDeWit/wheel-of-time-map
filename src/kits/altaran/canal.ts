@@ -55,7 +55,7 @@ export const canal: Forms = {
       for (const s of [-1, 1]) m.at(0.6).beam([s * (w - 0.3), 3.2, z1], [s * (w - 0.3), lip - 0.6, tip - 0.6], 0.22);
       for (const s of [-1, 1]) m.at(0.7).box(s * (w - 0.35) - 0.2, 0, z1 - 0.3, s * (w - 0.35) + 0.2, SH, z1 + 0.1, 'tb');
     },
-    plain: (m) => { const w = SW / 2, z0 = -SD / 2 - 1.6, z1 = SD / 2 - 1.6; m.at(0.94).box(-w, 0, z0, w, SH + 0.25, z1, 'bf').at(0.28).quad([-w, 3.1, z1 - 1], [w, 3.1, z1 - 1], [w, SH, z1 - 1], [-w, SH, z1 - 1]).at(0.95).box(-w, 0, z1 - 1, w, 3.2, z1, 'kb').at(0.98).quad([-w, SH - 0.6, z1 + 4.5], [w, SH - 0.6, z1 + 4.5], [w, SH + 0.1, z1], [-w, SH + 0.1, z1]).at(0.6).quad([-w, SH, z1], [w, SH, z1], [w, SH - 0.8, z1 + 4.5], [-w, SH - 0.8, z1 + 4.5]).at(1.3).box(-2.3, 6.4, z1 + 4.4, 2.3, 8.5, z1 + 4.55); },
+    plain: (m) => { const w = SW / 2, z0 = -SD / 2 - 1.6, z1 = SD / 2 - 1.6; m.at(0.94).box(-w, 0, z0, w, SH + 0.25, z1, 'bf').at(0.28).quad([-w, 3.1, z1 - 1], [w, 3.1, z1 - 1], [w, SH, z1 - 1], [-w, SH, z1 - 1]).at(0.6).quad([w, 3.2, z1], [w, 3.2, z1 - 1], [w, SH, z1 - 1], [w, SH, z1]).quad([-w, 3.2, z1 - 1], [-w, 3.2, z1], [-w, SH, z1], [-w, SH, z1 - 1]).at(0.95).box(-w, 0, z1 - 1, w, 3.2, z1, 'kb').at(0.98).quad([-w, SH - 0.6, z1 + 4.5], [w, SH - 0.6, z1 + 4.5], [w, SH + 0.1, z1], [-w, SH + 0.1, z1]).at(0.6).quad([-w, SH, z1], [w, SH, z1], [w, SH - 0.8, z1 + 4.5], [-w, SH - 0.8, z1 + 4.5]).at(1.3).box(-2.3, 6.4, z1 + 4.4, 2.3, 8.5, z1 + 4.55); },
   },
   /** The timbers that carry a shop out over the water. Its top is at y = 5. */
   strut: {

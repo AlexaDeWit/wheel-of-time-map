@@ -20,9 +20,9 @@ export const stand: Building = {
   id: 'aiel-stand', name: 'A stand in the Waste', place: 'imre-stand', ground: [300, 250], sign: null,
   says: [
     { what: 'A small crude stone house against the foot of a tall butte, so like the rock that it is hard to see.', basis: 'book', src },
-    { what: 'Arrowslits for windows, one door of short narrow planks, and thornbushes rooted in the dirt on the roof.', basis: 'book', src },
-    { what: 'A second house as small stands on a ledge some twenty paces up. A deep crevice behind the lower one, with steps cut in it, is the only way there that can be seen.', basis: 'book', src },
-    { what: 'A spring fills a round pool less than two paces across at the back of the crevice.', basis: 'book', src },
+    { what: 'Its windows are arrowslits and its one door is of short narrow planks, and thornbushes have rooted in the dirt on the roof.', basis: 'book', src },
+    { what: 'A second house as small clings to a ledge some twenty paces up. A deep crevice behind the lower one, with steps cut in it, is the only way there that can be seen.', basis: 'book', src },
+    { what: 'At the back, the crevice holds a round pool less than two paces across, fed by a spring.', basis: 'book', src },
     { what: 'A hole in the roof lets out the smoke of an open hearth.', basis: 'book', src },
     { what: 'Long-haired white goats browse the tough grass and the thorns.', basis: 'book', src },
     { what: 'Other stands are much the same.', basis: 'book', src: [{ book: 'TSR', ch: 48 }] },

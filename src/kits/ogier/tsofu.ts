@@ -38,12 +38,12 @@ function ways(b: Raise): P[][] {
 export const tsofu: Building = {
   id: 'stedding-tsofu-town', name: 'Stedding Tsofu', place: 'stedding-tsofu', ground: [HALF * 2 + 260, HALF * 2 + 260], sign: null,
   says: [
-    { what: 'Grassy, flowering mounds lie scattered among the trees, and are houses. Several Great Trees grow right in the town, with a great deal of room between them.', basis: 'book', src: T35 },
+    { what: 'Grassy, flowering mounds lie scattered among the trees, and are houses. Several Great Trees grow right in the town, well apart from one another.', basis: 'book', src: T35 },
     { what: 'Paths cross the great roots on ramps of earth. But for the paths, only the open space around the stump tells town from forest.', basis: 'book', src: T35 },
-    { what: 'In the middle stands the stump of a Great Tree, nearly a hundred paces across, polished like a floor, with steps up to it.', basis: 'book', src: T35 },
+    { what: 'In the middle is the stump of a Great Tree, nearly a hundred paces across, polished like a floor, with steps up to it.', basis: 'book', src: T35 },
     { what: 'The largest mound, the hall of the Elders, is a hill almost at the foot of a Great Tree.', basis: 'book', src: T36 },
     SAYS.tree, SAYS.tall, SAYS.roots, SAYS.wood, SAYS.frames, SAYS.steps,
-    { what: 'No wall, no gate and no street. Where the mounds end, the town ends.', basis: 'inferred', src: [...T35, ...T36], why: 'Visitors notice that they have left only because there are no more mounds.' },
+    { what: 'It has no wall, no gate and no street. Where the mounds end, the town ends.', basis: 'inferred', src: [...T35, ...T36], why: 'Visitors notice that they have left only because there are no more mounds.' },
     { what: 'Where each house, path and tree stands, and how many there are. This is the middle of the town, not all of it.', basis: 'guess', why: 'No plan or number is given.' },
     SAYS.glass, SAYS.door, SAYS.bank, SAYS.size,
   ],

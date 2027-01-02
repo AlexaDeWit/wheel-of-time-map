@@ -78,28 +78,28 @@ function carved(b: Raise, p: Plot) {
 }
 
 const PLAIN: Say[] = [
-  { what: 'Simple houses of stone, under thatch more often than not, on narrow winding streets. Farmhouses are of stone and thatch too.', basis: 'book', src: book('TFoH', 17, ['TFoH', 8], ['ToM', 12]) },
+  { what: 'Simple houses of stone, under thatch more often than not, line narrow winding streets. The farmhouses are of stone and thatch too.', basis: 'book', src: book('TFoH', 17, ['TFoH', 8], ['ToM', 12]) },
   { what: 'A man keeps pigeons in a cote on his roof, and reaches them through a trapdoor.', basis: 'book', src: book('TFoH', 17) },
-  { what: 'The roofs that are not thatch are slate.', basis: 'inferred', src: book('TFoH', 8, ['TFoH', 17]), why: 'Mardecin has as many slate roofs as thatched, and the stable of an inn in Sienda is slated.' },
+  { what: 'The roofs that are not thatch are slate.', basis: 'inferred', src: book('TFoH', 8, ['TFoH', 17]), why: 'Slate and thatch share the roofs of Mardecin about equally, and an inn’s stable in Sienda has a slate roof.' },
   { what: 'Unworked stone, long lintels, shutters, benches and firewood.', basis: 'guess', why: 'Only the stone, the roofs and the simplicity are told.' },
 ];
 const MARDECIN: Say[] = [
-  { what: 'Every building in Mardecin is of brick or stone, and there are as many slate roofs as thatched.', basis: 'book', src: book('TFoH', 9, ['TFoH', 8]) },
-  { what: 'Houses and shops stand empty since the trade with Tarabon ended.', basis: 'book', src: book('TFoH', 9) },
-  { what: 'Small-paned shop windows.', basis: 'inferred', src: book('TFoH', 9), why: 'The dressmaker’s shop there has them.' },
+  { what: 'Every building in Mardecin is of brick or stone. Half have thatch and the others slate.', basis: 'book', src: book('TFoH', 9, ['TFoH', 8]) },
+  { what: 'Houses and shops have been empty since the trade with Tarabon ended.', basis: 'book', src: book('TFoH', 9) },
+  { what: 'The shop windows have small panes.', basis: 'inferred', src: book('TFoH', 9), why: 'The dressmaker’s shop there has them.' },
   { what: 'One or two storeys, the closed shutters and the doors.', basis: 'guess', why: 'The dressmaker lives above her shop. The other houses are not described so closely.' },
 ];
 const ABILA: Say[] = [
   { what: 'Many buildings in Abila rise four storeys, and every one of them is roofed with slate.', basis: 'book', src: book('TPoD', 30, ['WH', 1]) },
-  { what: 'Gray stone, and sometimes white mouldings.', basis: 'inferred', src: book('TPoD', 30), why: 'The merchant’s house where the Prophet stays has both.' },
-  { what: 'Brick for some of them.', basis: 'inferred', src: book('ToM', 12, ['TFoH', 9]), why: 'Almizar and Mardecin, towns of the same country, build in both.' },
+  { what: 'The stone is gray, and sometimes the mouldings are white.', basis: 'inferred', src: book('TPoD', 30), why: 'The merchant’s house where the Prophet stays has both.' },
+  { what: 'Some of them are brick.', basis: 'inferred', src: book('ToM', 12, ['TFoH', 9]), why: 'Almizar and Mardecin, towns of the same country, build in both.' },
   { what: 'The shops, the dormers and the doors.', basis: 'guess', why: 'The books tell of Abila’s paved streets, stone markets and watchtowers, and not of its house fronts.' },
 ];
 const AMADOR: Say[] = [
-  { what: 'Rich merchants copy the lords: a large wooden house with elaborate balconies and red tiles, on a base of stone.', basis: 'book', src: book('TFoH', 18) },
+  { what: 'Rich merchants copy the lords, with a large wooden house on a base of stone, all elaborate balconies and red tiles.', basis: 'book', src: book('TFoH', 18) },
   { what: 'Lords must build in wood by the king’s law, so that no house can be held against the king.', basis: 'book', src: book('TFoH', 13) },
   { what: 'Smaller houses in the same manner fill the better streets of Amador.', basis: 'guess', why: 'The books describe one merchant’s house there, and no ordinary street.' },
-  { what: 'Pigeon cotes on the roofs.', basis: 'book', src: book('TPoD', 8) },
+  { what: 'Pigeon cotes perch on the roofs.', basis: 'book', src: book('TPoD', 8) },
   { what: 'How the wood is carved.', basis: 'guess', why: 'The books say that it is, and never what it shows.' },
 ];
 

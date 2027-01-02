@@ -26,13 +26,13 @@ const folk: Folk = {
       id: 'sailmistress', name: 'A Sailmistress', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 0.6, moves: ['stand', 'walk'],
       dyes: { b: ['blue', 'green', 'yellow', 'crimson'], d: ['red', 'sky', 'gold'], hair: ['hairblack', 'hairgray', 'hairblack'] },
       wear: (t) => t.flesh().shirt('b', { hem: 0.56, sleeves: { loose: 0.1 } }).breeches('b', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('back').long(0.74).earrings('gold', { n: 2 }).noseChain('gold').chains('gold', { n: 2, low: 0.74, wide: 36 }),
-      says: [book('Brocaded silk, often in one color, several rings in each ear, and a fine chain from the nose ring to an earring, hung with small golden medallions.', 'TSR 19', 'ACoS 13')],
+      says: [book('Brocaded silk, often in one color, with several rings to an ear. A fine chain, hung with small golden medallions, runs from the nose ring to an earring.', 'TSR 19', 'ACoS 13')],
     },
     {
       id: 'cargomaster', name: 'A Cargomaster', build: { frame: 'man', girth: 1.12 }, tall: [5.5, 6], weight: 0.5, moves: ['stand', 'walk', 'talk'],
       dyes: { c: ['green', 'blue', 'crimson'], d: ['red', 'yellow'], hair: ['hairgray', 'hairblack'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('short').earrings('gold', { n: 2 }).chains('gold', { n: 3, low: 0.72, wide: 40 }),
-      says: [book('One has loose silk breeches, four gold rings in each ear, three heavy chains, and two curved knives in his sash.', 'TSR 19'), guess('The knives and half of the rings are left out.', 'They are too fine for these figures.')],
+      says: [book('One wears loose breeches of silk and carries two curved knives in his sash. He has three heavy chains, and eight gold rings, four to an ear.', 'TSR 19'), guess('The knives and half of the rings are left out.', 'They are too fine for these figures.')],
     },
     {
       id: 'porter', name: 'A hand with a load', build: { frame: 'man', girth: 1.08 }, tall: [5.5, 6.1], weight: 1.5, moves: ['shoulder'],

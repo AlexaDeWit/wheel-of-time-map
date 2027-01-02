@@ -57,7 +57,7 @@ export class Sheet {
     const at = (x: number, y: number, z: number): V[] => [[x, y - t, z + w], [x, y + t, z + w], [x, y + t, z - w], [x, y - t, z - w]];
     const p = at(ax, ay, az), q = at(bx, by, bz);
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(p[i], q[i], q[j], p[j]); }
-    return this.quad(p[3], p[2], p[1], p[0]).quad(q[0], q[1], q[2], q[3]);
+    return this.quad(p[0], p[1], p[2], p[3]).quad(q[3], q[2], q[1], q[0]);
   }
   /** `soft` rounds the light round the middle, for leaves, so that each layer reads as one band. */
   build(soft = false): BufferGeometry {
@@ -165,9 +165,9 @@ const build = {
   wheel: () => {
     const s = new Sheet(), n = 12, at = (i: number, r: number, z: number): V => { const a = (i / n) * 2 * Math.PI; return [r * Math.cos(a), 0.5 + r * Math.sin(a), z]; };
     for (let i = 0; i < n; i++) {
-      for (const z of [-0.42, 0.42]) s.quad(at(i, 0.36, z), at(i, 0.44, z), at(i + 1, 0.44, z), at(i + 1, 0.36, z)).quad(at(i + 1, 0.36, z), at(i + 1, 0.44, z), at(i, 0.44, z), at(i, 0.36, z));
-      s.quad(at(i, 0.34, -0.5), at(i, 0.5, -0.5), at(i, 0.5, 0.5), at(i, 0.34, 0.5)).quad(at(i, 0.34, 0.5), at(i, 0.5, 0.5), at(i, 0.5, -0.5), at(i, 0.34, -0.5));
-      if (i % 3 === 0) s.quad(at(i, 0, 0), at(i, 0.4, 0), at(i + 0.4, 0.4, 0), at(i + 3, 0.03, 0)).quad(at(i + 3, 0.03, 0), at(i + 0.4, 0.4, 0), at(i, 0.4, 0), at(i, 0, 0));
+      for (const z of [-0.42, 0.42]) s.quad(at(i, 0.36, z), at(i, 0.44, z), at(i + 1, 0.44, z), at(i + 1, 0.36, z)).quad(at(i + 1, 0.44, z), at(i, 0.44, z), at(i, 0.36, z), at(i + 1, 0.36, z));
+      s.quad(at(i, 0.34, -0.5), at(i, 0.5, -0.5), at(i, 0.5, 0.5), at(i, 0.34, 0.5)).quad(at(i, 0.5, 0.5), at(i, 0.5, -0.5), at(i, 0.34, -0.5), at(i, 0.34, 0.5));
+      if (i % 3 === 0) s.quad(at(i, 0, 0), at(i, 0.4, 0), at(i + 0.4, 0.4, 0), at(i + 3, 0.03, 0)).quad(at(i + 0.4, 0.4, 0), at(i, 0.4, 0), at(i, 0, 0), at(i + 3, 0.03, 0));
     }
     return s;
   },

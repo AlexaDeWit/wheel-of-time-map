@@ -9,7 +9,7 @@ import { MOMENTS, type V } from './rig';
 import type { Skin } from './shape';
 
 /** The most triangles that a figure may have, close by, across a street and from afar. */
-const MOST = [9000, 2400, 500];
+const MOST = [10_200, 2400, 500];
 const { table } = humanBones();
 /** Where a bone takes a point, as the card works it out. */
 const moved = (frame: Frame, move: MoveName, i: number, bone: number, [x, y, z]: V): V => {

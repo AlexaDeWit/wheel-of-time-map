@@ -31,7 +31,7 @@ export function granaryHall(b: Raise) {
 
 export const granary: Building = {
   id: 'harbor-granary', name: 'A granary at Southharbor', place: 'tar-valon', ground: [230, 250],
-  sign: { what: 'An ear of wheat.', basis: 'guess', why: 'The granary itself is ours, and so is its sign.' },
+  sign: { what: 'An ear of wheat is on the sign.', basis: 'guess', why: 'The granary itself is ours, and so is its sign.' },
   says: [
     { what: 'The books never show a granary in Tar Valon. This one is imagined.', basis: 'guess', why: 'They do say that the city would starve inside a month if nothing came in by its harbors (CoT 17), and that it is larger than Caemlyn and Cairhien together (ACoS 11). So much bread has to lie somewhere near the ships.' },
     { what: 'Cairhien, which also lives by its river, has tall granaries on the far bank, great windowless buildings of stone.', basis: 'book', src: book('TGH', 25, ['LoC', 54]) },
@@ -39,7 +39,7 @@ export const granary: Building = {
     { what: 'An arch of polished redstone leads through to the wharf.', basis: 'book', src: book('TDR', 32) },
     { what: 'Broad steps go down from that arch to the wharf. They are missing here.', basis: 'guess', why: 'The gallery’s ground is flat, so wharf and street lie level.' },
     { what: 'Floors stacked one over another, with loading doors in a line under each hoist, and small openings with slats to keep the grain dry.', basis: 'history', read: [GLOUCESTER], why: 'Corn stores beside water were built so for centuries. The slats are ours.' },
-    { what: 'Many granaries stand together, of which this is one.', basis: 'history', read: [GDANSK], why: 'A river port that lived by grain came to have hundreds.' },
+    { what: 'This is one granary of many, all close together.', basis: 'history', read: [GDANSK], why: 'A river port that lived by grain came to have hundreds.' },
     { what: 'Carved ears and leaves run round it, as on any house in the quarter.', basis: 'inferred', src: book('TDR', 30), why: 'Even the shops that sell ships’ goods are carved there.' },
   ],
   build(b) {

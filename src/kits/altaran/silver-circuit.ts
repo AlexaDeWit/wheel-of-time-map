@@ -13,12 +13,12 @@ const up = (z: number) => 1.5 + (Math.max(0, z - 3) * 13.5) / 61;
 export const circuit: Building = {
   id: 'silver-circuit', name: 'The Silver Circuit', place: 'ebou-dar', ground: [2060, 400], sign: null,
   says: [
-    { what: 'Two long banks of earth, with a course of hard-beaten red clay between them. Horses race to the far end and back.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
-    { what: 'A row of tall poles stands at each end, five hundred paces apart. Streamers of every colour fly from their tops, some of them striped.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
-    { what: 'Ten poles in each row, in the same ten colours.', basis: 'inferred', src: [{ book: 'ACoS', ch: 14 }], why: 'Ten horses run, and each has to round the far pole that matches the one it starts from.' },
+    { what: 'Horses race to the far end and back on a course of hard-beaten red clay, between two long banks of earth.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
+    { what: 'At each end, five hundred paces apart, is a row of tall poles. Streamers of every colour fly from their tops, some of them striped.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
+    { what: 'Each row has ten poles, in the same ten colours.', basis: 'inferred', src: [{ book: 'ACoS', ch: 14 }], why: 'Ten horses run, and each has to round the far pole that matches the one it starts from.' },
     { what: 'From one crowd to the other it is about fifty paces across.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'Thick ropes on posts keep the common folk above from those with money below, and nobles keep under bright parasols.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
-    { what: 'Bookers stand with their slates, and guards mind their chests of coin.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
+    { what: 'Bookers wait with their slates, and guards mind their chests of coin.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'In the open beyond wait lacquered coaches, sedan chairs, and scores of horses minded by the stablemen’s guild.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'The banks are fifteen feet high and round off at their ends. There are benches, and lines to tie the horses to. The coaches stand at the end towards the city.', basis: 'guess', why: 'The book gives neither their height nor the plan.' },
   ],
