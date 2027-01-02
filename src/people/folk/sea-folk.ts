@@ -17,7 +17,7 @@ const folk: Folk = {
       says: [book('Baggy breeches of a dark, oiled cloth, open at the ankle and held by a narrow, colorful sash.', 'TSR 19')],
     },
     {
-      id: 'deckwoman', name: 'A woman of the crew', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 3, moves: ['stand', 'walk', 'talk'],
+      id: 'deckwoman', name: 'A woman of the crew', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 4.5, moves: ['stand', 'walk', 'talk'],
       dyes: { b: ['red', 'blue', 'green', 'teal', 'yellow'], c: ['charcoal', 'navy'], d: ['yellow', 'red', 'sky', 'purple'] },
       wear: (t) => t.flesh().shirt('b', { hem: 0.56, sleeves: { loose: 0.09 } }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('back').long(0.76).earrings('gold').chains('gold', { n: 1, low: 0.74, wide: 34 }),
       says: [book('The same breeches, with a loose blouse in brilliant red, blue or green. Women are half the crew.', 'TSR 19'), book('Once the land is out of sight, the women go without the blouse. This one is in port.', 'TSR 20')],
@@ -47,16 +47,28 @@ const folk: Folk = {
       says: [book('A fringed parasol with two tiers is carried for the Wavemistress of a clan.', 'LoC 5', 'KoD 20'), guess('Who carries it, and that he dresses like the crew.', 'The bearers are named, but not described.')],
     },
     {
-      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.6, moves: ['sit', 'stand'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.5, moves: ['sit', 'stand'],
       dyes: { c: ['navy', 'blue'], hair: ['hairwhite', 'hairgray'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('red').hair('thin').earrings('gold', { n: 2 }).chains('gold', { n: 2, low: 0.74, wide: 40 }),
       says: [book('One old man of high rank has little white hair left, dark blue silk breeches, a long red sash and a full dozen earrings.', 'ACoS 13')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.5], weight: 1.2, moves: ['walk', 'squat'],
-      dyes: { b: ['yellow', 'red', 'sky'], c: ['charcoal', 'navy'], d: ['red', 'green'] },
-      wear: (t) => t.flesh().shirt('b', { hem: 0.56, sleeves: { to: 0.7, loose: 0.07 } }).breeches('c', { baggy: 0.1, to: 0.88 }).barefoot().sash('d').hair('short'),
-      says: [guess('A blouse and breeches like their elders\'.', 'The books don\'t describe small children.')],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [5, 5.5], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { b: ['blue', 'crimson', 'teal'], c: ['navy', 'charcoal'], d: ['yellow', 'red', 'sky'], hair: ['hairwhite', 'hairgray'] },
+      wear: (t) => t.flesh().shirt('b', { hem: 0.56, sleeves: { loose: 0.08 } }).breeches('c', { baggy: 0.14, to: 0.9 }).barefoot().sash('d').hair('back').bun().earrings('gold', { n: 2 }).chains('gold', { n: 2, low: 0.74, wide: 34 }),
+      says: [inferred('Blouse, breeches, chains and rings.', 'A graying Sailmistress wears the same cut as her crew.', 'TSR 19')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.5], weight: 0.9, moves: ['walk', 'squat', 'stand', 'talk'],
+      dyes: { c: ['charcoal', 'navy', 'darkbrown'], d: ['red', 'green', 'yellow'] },
+      wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.1, to: 0.88 }).barefoot().sash('d').hair('short'),
+      says: [inferred('Dressed like the men of the crew.', 'They go barefoot and without a shirt.', 'TSR 19'), guess('No earrings yet.', 'The books don\'t describe small children.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.5], weight: 0.9, moves: ['walk', 'squat', 'stand', 'talk'],
+      dyes: { b: ['yellow', 'red', 'sky', 'green'], c: ['charcoal', 'navy'], d: ['red', 'green', 'purple'] },
+      wear: (t) => t.flesh().shirt('b', { hem: 0.56, sleeves: { to: 0.7, loose: 0.07 } }).breeches('c', { baggy: 0.1, to: 0.88 }).barefoot().sash('d').hair('back').long(0.78),
+      says: [inferred('A bright blouse and breeches.', 'Women of the crew wear them in port.', 'TSR 19'), guess('The short sleeves.', 'For climbing.')],
     },
   ],
 };

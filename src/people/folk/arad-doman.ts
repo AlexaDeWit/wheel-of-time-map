@@ -40,16 +40,28 @@ const folk: Folk = {
       says: [book('One wealthy merchant, the head of her House, wears deep green, and pearls at the neck. Her dark hair falls past her shoulders, tightly curled.', 'TGS 29')],
     },
     {
-      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['stand', 'sit'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.5, moves: ['stand', 'sit'],
       dyes: { a: ['plum', 'blue', 'rust'] },
       wear: (t) => t.flesh().shirt('cream').breeches('graybrown', { baggy: 0.03 }).shoes('leather').coat({ hem: 0.48, flare: 0.05 }).hair('back').beard('long-mustache').patch().earrings('gold'),
       says: [inferred('A colorful coat and a long mustache.', 'As younger men wear them.', 'LoC 10', 'TGS 29')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.5], weight: 1.2, moves: ['walk', 'squat'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [5, 5.5], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['plum', 'teal', 'rust'], d: ['cream', 'gold', 'sky'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.045, flare: 0.24 }).shawl('d', { hem: 0.64 }).hair('back').bun(),
+      says: [inferred('Covered from the neck to the toes.', 'One noblewoman of Bandar Eban is, though in cloth that hides little.', 'TGS 29'), guess('The shawl, and a thicker cloth.', 'For her age.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.5], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['yellow', 'sky', 'rust', 'green'], c: ['graybrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { baggy: 0.04 }).shoes('leather').coat({ hem: 0.5, flare: 0.04, open: 12 }).hair('full'),
-      says: [guess('A short, colorful coat.', 'Like a grown man\'s. The books don\'t describe the children\'s clothes.')],
+      says: [guess('A short, colorful coat.', 'Like a grown man\'s. The books don\'t describe children\'s clothes here.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.5], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['yellow', 'sky', 'rose', 'green'], d: ['red', 'teal', 'gold'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.19, flare: 0.32, neck: 'round', belt: 'd' }).hair('back').long(0.76),
+      says: [inferred('Something bright.', 'People in Bandar Eban like color.', 'TGS 29'), guess('The loose, full cut.', 'The thin, close dresses are for grown women.')],
     },
   ],
 };

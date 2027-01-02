@@ -45,10 +45,16 @@ const folk: Folk = {
       says: [book('Some women with gray hair have flowers and vines from the neck to the hem.', 'TGH 35')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [4.6, 6.4], weight: 1, moves: ['walk', 'squat'],
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [4.6, 6.4], weight: 0.5, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['green', 'rust', 'blue'], c: ['graybrown', 'brown'] },
       wear: (t) => t.flesh().shirt('a', { hem: 0.44 }).breeches('c', { baggy: 0.08 }).shoes('leather').hair('full').ogier(),
       says: [guess('A long shirt and trousers.', 'The books don\'t describe the children\'s clothes.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [4.4, 6.2], weight: 0.5, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['green', 'sky', 'rust', 'mustard'], e: ['rose', 'yellow', 'white'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.17, flare: 0.32 }).hair('back').long(0.76).flowers('e').ogier(),
+      says: [inferred('Flowers in her hair.', 'Many of the grown women have them.', 'TGH 35'), guess('A plain dress.', 'The needlework comes with age.')],
     },
   ],
 };

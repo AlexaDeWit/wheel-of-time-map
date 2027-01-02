@@ -56,7 +56,7 @@ const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
 const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
 // In Ebou Dar people run from the lancers (ACoS 39), and trade goes on soon after. When the Return lands its people fill every street, and perhaps
 // one in five of them is a soldier (WH 16). Later most have gone on into the country (WH 18, CoT 1).
-const SETTLERS = { settler: 0.3, settlerwoman: 0.3, child: 0.13, elder: 0.05, noble: 0.02, soldier: 0.17, suldam: 0.03 };
+const SETTLERS = { settler: 0.3, settlerwoman: 0.3, boy: 0.065, girl: 0.065, elder: 0.025, 'old-woman': 0.025, noble: 0.02, soldier: 0.17, suldam: 0.03 };
 const EBOU_DAR: Partial<Record<State, Held>> = {
   battle: { ...SEANCHAN, share: 0.3, locals: 0.05 }, 'as-drawn': { ...SEANCHAN, share: 0.12, locals: 1 },
   return: { folk: 'seanchan', looks: SETTLERS, share: 1.6, locals: 1, full: 2 }, settled: { folk: 'seanchan', looks: SETTLERS, share: 0.25, locals: 1 },
@@ -71,18 +71,18 @@ const CAMPERS: Record<string, Held> = {
   // Some twenty Shienarans, and a few others the map leaves out (TDR 1 and 2).
   'mist-camp': { folk: 'shienar', looks: { soldier: 1 }, share: 1, locals: 0 },
   // Nine hundred Mayeners, three hundred from the Two Rivers, servants and a few Aiel (TPoD 8). Then as many Ghealdanin again (WH 2).
-  'bethal-camp': { folk: 'perrins-camp', looks: { guardsman: 0.48, bowman: 0.3, servant: 0.12, maiden: 0.05, gaishain: 0.05 }, share: 1, locals: 0 },
-  'abila-camp': { folk: 'perrins-camp', looks: { guardsman: 0.34, lancer: 0.34, bowman: 0.18, servant: 0.06, maiden: 0.04, gaishain: 0.04 }, share: 1, locals: 0 },
-  'brytan-camp': { folk: 'perrins-camp', looks: { guardsman: 0.27, lancer: 0.27, bowman: 0.28, servant: 0.14, maiden: 0.02, gaishain: 0.02 }, share: 1, locals: 0 },
+  'bethal-camp': { folk: 'perrins-camp', looks: { guardsman: 0.48, bowman: 0.3, servant: 0.12, maiden: 0.05, gaishain: 0.025, 'gaishain-man': 0.025 }, share: 1, locals: 0 },
+  'abila-camp': { folk: 'perrins-camp', looks: { guardsman: 0.34, lancer: 0.34, bowman: 0.18, servant: 0.06, maiden: 0.04, gaishain: 0.02, 'gaishain-man': 0.02 }, share: 1, locals: 0 },
+  'brytan-camp': { folk: 'perrins-camp', looks: { guardsman: 0.27, lancer: 0.27, bowman: 0.28, servant: 0.14, maiden: 0.02, gaishain: 0.01, 'gaishain-man': 0.01 }, share: 1, locals: 0 },
   // Far more now are people who were prisoners in Malden than are soldiers (TGS 17, ToM 29).
-  'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
+  'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, boy: 0.005, girl: 0.005, grandmother: 0.005, grandfather: 0.005 }, share: 1, locals: 0 },
   // As many captives in white as Shaido, and it is those in white who are out and busy (KoD 5).
-  'malden-camp': { folk: 'aiel', looks: { gaishain: 0.58, woman: 0.13, warrior: 0.09, maiden: 0.08, craftsman: 0.04, elder: 0.03, girl: 0.03, boy: 0.02 }, share: 1, locals: 0 },
-  'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
+  'malden-camp': { folk: 'aiel', looks: { gaishain: 0.29, 'gaishain-man': 0.29, woman: 0.13, warrior: 0.09, maiden: 0.08, craftsman: 0.04, elder: 0.015, 'old-man': 0.015, girl: 0.025, boy: 0.025 }, share: 1, locals: 0 },
+  'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, boy: 0.005, girl: 0.005, grandmother: 0.005, grandfather: 0.005 }, share: 1, locals: 0 },
 };
 /** Those who go to Malden's pumps all day long are captives, and nobody else walks its streets (CoT 9, KoD 28). When the Shaido have fled it is
  *  Perrin's people who pack what is left, and the freed captives, who are far more (TGS 9). */
-const CARRIERS: Held = { folk: 'aiel', looks: { gaishain: 1 }, share: 1, locals: 0 }, LEAVING: Held = { folk: 'perrins-camp', looks: { refugee: 0.46, woman: 0.36, bowman: 0.09, lancer: 0.04, guardsman: 0.03, maiden: 0.02 }, share: 1, locals: 0 };
+const CARRIERS: Held = { folk: 'aiel', looks: { gaishain: 0.5, 'gaishain-man': 0.5 }, share: 1, locals: 0 }, LEAVING: Held = { folk: 'perrins-camp', looks: { refugee: 0.46, woman: 0.36, bowman: 0.09, lancer: 0.04, guardsman: 0.03, maiden: 0.02 }, share: 1, locals: 0 };
 function atMalden(place: string, now: When): Held | undefined {
   const camp = stateOf('malden-camp', now), held = camp === 'as-drawn' || camp === 'mud';
   return place === 'malden' ? (held && stateOf('malden', now) === 'taken' ? CARRIERS : undefined) : place !== 'malden-camp' ? undefined : held ? CAMPERS[place] : camp === 'left' ? LEAVING : undefined;
@@ -91,7 +91,7 @@ function atMalden(place: string, now: When): Held | undefined {
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 /** Salidar while the sisters are there. Nobody else lives in it (TFoH 50, LoC prologue, 8). Most soldiers keep to their camps in the woods. */
 const SISTERS: Held = { folk: 'tar-valon', looks: { sister: 0.2, novice: 0.14, accepted: 0.06, warder: 0.14, soldier: 0.18, townswoman: 0.16, townsman: 0.12 }, share: 1, locals: 0 };
-const showing = (locals: number): Held => ({ folk: 'showfolk', looks: { handler: 0.4, tumbler: 0.08, ropewalker: 0.06, contortionist: 0.08, spangled: 0.22, child: 0.16 }, share: 0.3, locals });
+const showing = (locals: number): Held => ({ folk: 'showfolk', looks: { handler: 0.4, tumbler: 0.08, ropewalker: 0.06, contortionist: 0.08, spangled: 0.22, boy: 0.08, girl: 0.08 }, share: 0.3, locals });
 /** Valan Luca's show: who comes to see it, and how many do. By the road near Sienda nobody does, and the showfolk are alone (TFoH 17). Few come out of
  *  Ebou Dar in the winter (WH 15, CoT 2), and nearly everybody does in Samara and Jurador (TFoH 38, CoT 29). */
 export const SHOWS: Readonly<Record<string, { dress: string; held: Held }>> = {
@@ -100,6 +100,8 @@ export const SHOWS: Readonly<Record<string, { dress: string; held: Held }>> = {
 };
 /** People to a foot of the show's streets. */
 export const THRONG = { main: 0.06, lane: 0.03, door: 0 };
+/** Every mix of people that heldAt() can give, for the tests. */
+export const mixes = (): Held[] => [HELD, FIGHT, AFTER, ...Object.values(EBOU_DAR).filter((h) => h !== undefined), ...Object.values(CAMPERS), CARRIERS, LEAVING, RINGED, SISTERS, ...Object.values(SHOWS).map((s) => s.held)];
 export function heldAt(place: string, now: When = START): Held | undefined {
   if (place === 'salidar') return stateOf('salidar-folk', now) === 'gone' ? undefined : SISTERS;
   if (place in SHOWS) return SHOWS[place].held;

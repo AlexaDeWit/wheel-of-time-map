@@ -1,4 +1,4 @@
-import { book, guess, type Folk } from '../format';
+import { book, guess, inferred, type Folk } from '../format';
 
 const folk: Folk = {
   id: 'aiel', name: 'The Aiel', people: 'aiel',
@@ -39,28 +39,40 @@ const folk: Folk = {
       says: [book('Full, dark skirts, a loose blouse of pale algode, a shawl, a folded scarf round the brow and hair to the waist.', 'TSR 49', 'TSR 57', 'TFoH 7'), book('Gold and ivory, in bracelets and necklaces.', 'TSR 49', 'TFoH 7')],
     },
     {
-      id: 'elder', name: 'An old woman of the hold', build: { frame: 'elder', woman: true }, tall: [5.3, 5.8], weight: 1, moves: ['squat', 'stand'],
+      id: 'elder', name: 'An old woman of the hold', build: { frame: 'elder', woman: true }, tall: [5.3, 5.8], weight: 0.6, moves: ['squat', 'stand'],
       dyes: { a: ['charcoal', 'darkbrown', 'graybrown'], b: ['cream'], d: ['gray', 'brown'], e: ['gray', 'graybrown'] },
       wear: (t) => t.flesh().boots('tan', { to: 0.2, laced: true }).skirt('a', { hem: 0.055, flare: 0.46 }).shirt('b', { hem: 0.6, loose: 0.06, sleeves: { loose: 0.07 } }).hair('back').long(0.66).kerchief('e').beads(['brass', 'ivory', 'brass', 'ivory']).shawl('d'),
       says: [book('The same skirts, blouse and shawl.', 'TSR 49'), guess('More necklaces than the younger woman.', 'Wise Ones wear a great many, but the books don\'t tie it to age.')],
     },
     {
-      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.5, 4.9], weight: 1, moves: ['stand', 'walk'],
+      id: 'old-man', name: 'An old man of the hold', build: { frame: 'elder' }, tall: [5.7, 6.2], weight: 0.6, moves: ['squat', 'stand', 'talk'],
+      dyes: { a: ['graybrown', 'brown', 'tan'], c: ['graybrown', 'brown'], d: ['tan', 'gray'] },
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.03, to: 0.54 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).shoufa('d', { veil: null }).hair('cropped').tail(),
+      says: [inferred('The cadin\'sor, and no weapon to be seen.', 'Craftsmen go so, and his own spears may be behind him.', 'TSR 50')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.5, 4.9], weight: 1, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['graybrown', 'brown', 'tan'], d: ['red', 'sky', 'gold'] },
       wear: (t) => t.flesh({ arms: true }).bareLegs().barefoot().dress({ hem: 0.25, flare: 0.22, sleeves: { to: 0.5 } }).hair('back').braids({ to: 0.74, ribbons: 'd' }),
       says: [book('Two braids tied with ribbons, one over each ear, until she is about twelve. She goes barefoot in a short dress.', 'TSR 50')],
     },
     {
-      id: 'boy', name: 'A small boy', build: { frame: 'child' }, tall: [3.1, 4.3], weight: 1, moves: ['walk', 'squat'],
+      id: 'boy', name: 'A small boy', build: { frame: 'child' }, tall: [3.1, 4.3], weight: 1, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['graybrown', 'graybrown', 'tan'] },
       wear: (t) => t.flesh({ arms: true }).bareLegs().barefoot().dress({ hem: 0.2, flare: 0.16, neck: 'round', sleeves: { to: 0.55, loose: 0.05 } }).hair('cropped').tail(),
       says: [book('Small boys run barefoot in robes of gray and brown.', 'TSR 50'), guess('His hair is cut like a man\'s.', 'The books don\'t say.')],
     },
     {
-      id: 'gaishain', name: 'One of the gai\'shain', build: { frame: 'woman' }, tall: [5.5, 6.1], weight: 1, moves: ['carry', 'stand'],
+      id: 'gaishain', name: 'A woman of the gai\'shain', build: { frame: 'woman' }, tall: [5.5, 6.1], weight: 0.5, moves: ['carry', 'stand'],
       dyes: {},
       wear: (t) => t.flesh().boots('white').dress({ hem: 0.045, ink: 'white', flare: 0.3, sleeves: { wide: 0.16 } }).hair('back').hood('white').basket('tan', 'tan'),
       says: [book('Those taken in a raid serve for a year and a day, in white robes with a deep hood.', 'LoC 15', 'LoC 55', 'TSR 49')],
+    },
+    {
+      id: 'gaishain-man', name: 'A man of the gai\'shain', build: { frame: 'man' }, tall: [5.9, 6.5], weight: 0.5, moves: ['carry', 'stand'],
+      dyes: {  },
+      wear: (t) => t.flesh().boots('white').dress({ hem: 0.045, ink: 'white', flare: 0.26, sleeves: { wide: 0.16 } }).hair('cropped').hood('white').basket('tan', 'tan'),
+      says: [book('Men and women alike serve out their year and a day, in the same white robes.', 'TSR 49', 'LoC 15')],
     },
   ],
 };

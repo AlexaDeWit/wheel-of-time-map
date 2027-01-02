@@ -52,16 +52,28 @@ const folk: Folk = {
       says: [book('Loose trousers of thin, bright cloth.', 'TFoH 40', 'CoT 29'), guess('She is between two tricks.', 'These figures can’t bend as far as the book has her do.')],
     },
     {
-      id: 'old-hand', name: 'An old hand', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.6, moves: ['stand', 'sit', 'talk'],
+      id: 'old-hand', name: 'An old hand', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.4, moves: ['stand', 'sit', 'talk'],
       dyes: { a: ['brown', 'rust', 'olive'], c: ['graybrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('c').boots('leather').coat({ hem: 0.44 }).hair('thin').beard('full').hat('slouch', 'graybrown'),
-      says: [guess('Past performing, and still traveling.', 'The books tell of no old people with the show. Somebody has to mend the canvas.')],
+      says: [guess('Past performing, and still traveling.', 'Two white-haired men travel with the show for a time, but neither belongs to it. Somebody has to mend the canvas.')],
     },
     {
-      id: 'child', name: 'A performer’s child', build: { frame: 'child' }, tall: [3.2, 4.5], weight: 0.8, moves: ['walk', 'squat', 'stand'],
+      id: 'seamstress', name: 'An old seamstress', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.4, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['plum', 'brown', 'blue'], d: ['mustard', 'rust', 'green'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.32 }).apron('undyed', { flare: 0.32, long: 0.05 }).shawl('d').hair('back').bun(),
+      says: [book('The show has seamstresses of its own.', 'CoT 29'), guess('That this one is old, and her clothes.', 'The books don\'t describe them.')],
+    },
+    {
+      id: 'boy', name: 'A performer’s boy', build: { frame: 'child' }, tall: [3.2, 4.5], weight: 0.5, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['red', 'green', 'sky', 'yellow'], c: ['brown', 'blue', 'graybrown'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c').shoes('leather').vest('a').hair('short'),
-      says: [book('The performers have their children with them, and some of those perform too.', 'CoT 2'), guess('What they wear.', 'It isn’t told.')],
+      says: [book('The performers have their children with them, and some of those perform too.', 'CoT 2'), book('They play with hoops and balls between the wagons.', 'CoT 29'), guess('What he wears.', 'It isn’t told.')],
+    },
+    {
+      id: 'girl', name: 'A performer’s girl', build: { frame: 'child', woman: true }, tall: [3.2, 4.5], weight: 0.5, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['green', 'red', 'sky', 'purple'], d: ['yellow', 'rose', 'cream'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.2, flare: 0.3, neck: 'round', belt: 'd' }).hair('back').tail(0.74),
+      says: [book('The performers have their children with them, and some of those perform too.', 'CoT 2'), guess('The dress.', 'Cut from what a costume left over.')],
     },
   ],
 };

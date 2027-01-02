@@ -24,13 +24,25 @@ const folk: Folk = {
       says: [book('Women wear silver bells in their hair.', 'NS 15', 'LoC 30', 'CoT 19'), inferred('The two braids.', 'Her countrymen hang their bells on two.', 'NS 4', 'LoC 42'), guess('The dress.', 'The books say almost nothing of it.')],
     },
     {
-      id: 'elder', name: 'An old man', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.8, moves: ['staff', 'sit'],
+      id: 'elder', name: 'An old man', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.5, moves: ['staff', 'sit'],
       dyes: { a: ['gray', 'brown', 'navy'], c: ['charcoal', 'darkbrown'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { to: 0.58 }).boots('leather', { to: 0.24, turned: 'darkleather' }).coat({ hem: 0.33, buttons: 'silver' }).hair('back').braids({ bells: true }).shaft(5),
-      says: [inferred('Gray braids, with their bells.', 'Bells in the braids mark a man of Arafel wherever he goes.', 'NS 4', 'LoC 42'), guess('The stick.', 'For his age.')],
+      says: [inferred('Gray braids, with their bells.', 'Two men of Arafel, met abroad, wear silver bells in theirs.', 'NS 4', 'LoC 42'), guess('The stick.', 'For his age.')],
     },
     {
-      id: 'child', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.3, 4.6], weight: 1.5, moves: ['walk', 'stand'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['plum', 'navy', 'gray'], d: ['cream', 'red', 'palegray'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, trim: 'd', belt: 'd' }).hair('back').braids({ to: 0.68, bells: true }),
+      says: [book('Women wear silver bells in their hair.', 'NS 15', 'LoC 30', 'CoT 19'), guess('That she still does at her age.', 'The books don\'t give their ages.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['brown', 'green', 'rust', 'blue'], c: ['charcoal', 'graybrown'], d: ['red', 'cream'] },
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.04 }).boots('leather', { to: 0.18 }).coat({ hem: 0.45, belt: 'leather', sleeves: { cuff: 'd' } }).hair('back').braids({ to: 0.77 }),
+      says: [inferred('Two braids already.', 'His father has two.', 'NS 4', 'LoC 42'), guess('No bells yet, and the coat.', 'The books don\'t say when a boy gets his bells.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['red', 'blue', 'green', 'rust'], d: ['white', 'gold'] },
       wear: (t) => t.flesh().bareLegs().boots('leather', { to: 0.14 }).dress({ hem: 0.16, trim: 'd', flare: 0.26 }).hair('back').braids({ to: 0.72, ribbons: 'd' }),
       says: [inferred('Two braids, as her elders have.', 'The men of the country wear two.', 'NS 4', 'LoC 42'), guess('Ribbons until she has bells of her own.', 'The books don\'t say at what age bells are worn.')],

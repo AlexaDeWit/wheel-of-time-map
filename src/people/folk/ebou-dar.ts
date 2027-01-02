@@ -15,7 +15,7 @@ const folk: Folk = {
       says: [book('Men and women alike wear long curved knives in their belts.', 'LoC 47', 'LoC 52'), book('A long vest, often bright and often with no shirt under it.', 'LoC 47', 'LoC 52'), book('In the poorer streets the hoops are brass.', 'LoC 52'), guess('The breeches.', 'The books describe only those of palace servants, which are white.')],
     },
     {
-      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5, 5.5], weight: 3, moves: ['talk', 'walk', 'stand', 'listen', 'dance'],
+      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5, 5.5], weight: 3.5, moves: ['talk', 'walk', 'stand', 'listen', 'dance'],
       dyes: { a: ['cream', 'sky', 'palegray', 'yellow', 'undyed'], d: ['red', 'teal', 'green', 'purple', 'rust', 'blue'] },
       wear: (t) => t.flesh().shoes('leather').petticoat('d', { hem: 0.05, flare: 0.44 }).dress({ hem: 0.05, flare: 0.44, neck: 'narrow', hitch: true }).marriageKnife('silver').belt('leather', { knife: true, off: 0.11 }).hair('back').long(0.79).earrings('gold', { r: 0.075 }),
       says: [book('A pale dress with a deep, narrow neck, and a skirt gathered up on one side to show bright petticoats.', 'LoC 47'), book('Wives wear a knife that hangs hilt down from a close necklace. Stones in the hilt stand for children.', 'LoC 47', 'LoC 48', 'ACoS 16')],
@@ -57,16 +57,28 @@ const folk: Folk = {
       says: [book('Rich men sling a silk coat about the shoulders, too small ever to be put on, held by a chain of gold or silver between its embroidered lapels.', 'LoC 52', 'ACoS 14'), book('High-crowned velvet hats and slender swords at the races.', 'ACoS 14')],
     },
     {
-      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.8, 5.2], weight: 0.6, moves: ['sit', 'stand'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.8, 5.2], weight: 0.5, moves: ['sit', 'stand'],
       dyes: { a: ['palegray', 'undyed', 'sky'], d: ['red', 'green', 'blue'] },
       wear: (t) => t.flesh().shoes('leather').petticoat('d', { hem: 0.05, flare: 0.4 }).dress({ hem: 0.05, flare: 0.4, neck: 'narrow', hitch: true }).apron('white', { hem: 0.24, flare: 0.4, wide: 26, long: 0.05 }).marriageKnife('silver').hair('back').bun().earrings('gold', { r: 0.075 }),
-      says: [inferred('The same dress and knife.', 'A cook of middle years wears her knife outside a white apron.', 'ACoS 23')],
+      says: [inferred('The same dress and knife.', 'The cook of one inn wears her knife outside a white apron.', 'ACoS 23')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.3, moves: ['walk', 'squat'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.1, 5.6], weight: 0.5, moves: ['staff', 'sit'],
+      dyes: { a: ['rust', 'blue', 'green', 'gray'], c: ['graybrown', 'undyed'] },
+      wear: (t) => t.flesh().shirt('undyed').breeches('c', { baggy: 0.06 }).shoes('leather').vest('a', { hem: 0.38, open: 12 }).hair('thin').beard('full').earrings('brass', { r: 0.075 }).shaft(4.7),
+      says: [inferred('The long vest, the hoops and a pale shirt.', 'Other men wear them.', 'LoC 47', 'LoC 52'), guess('The beard and the stick.', 'For his age.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['red', 'yellow', 'teal', 'undyed'], c: ['graybrown', 'undyed'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.07, to: 0.8 }).barefoot().vest('a', { open: 12 }).hair('short'),
-      says: [guess('A vest like a man\'s, and bare feet.', 'The books tell of children in the streets, but of their clothes only one red dress.')],
+      says: [guess('A vest like a man\'s, and bare feet.', 'The books put one small girl in a red dress, and a few street children in red coats that another boy gave away.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['red', 'yellow', 'cream', 'sky'], d: ['green', 'blue', 'rust', 'white'] },
+      wear: (t) => t.flesh().bareLegs().barefoot().petticoat('d', { hem: 0.16, flare: 0.36 }).dress({ hem: 0.19, flare: 0.36, neck: 'round' }).hair('back').long(0.76),
+      says: [book('A woman snatches up a small girl in a red dress.', 'ACoS 39'), guess('The other colors, and a petticoat that peeps out.', 'The women show theirs on purpose.')],
     },
   ],
 };

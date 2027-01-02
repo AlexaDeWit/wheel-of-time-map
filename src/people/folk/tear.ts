@@ -17,7 +17,7 @@ const folk: Folk = {
       says: [book('Their breeches are baggy, and most tie them at the ankle. Many go barefoot, with no shirt and a broad sash, and some wear a wide, pointed straw hat.', 'TDR 48'), guess('The sack.', 'Porters are needed near any harbor.')],
     },
     {
-      id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.4, 5.95], lift: CLOGS, weight: 2, moves: ['talk', 'walk', 'stand'],
+      id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.4, 5.95], lift: CLOGS, weight: 3, moves: ['talk', 'walk', 'stand'],
       dyes: { a: ['charcoal', 'darkbrown', 'navy'], c: ['graybrown', 'undyed', 'gray'], b: ['cream'], e: ['russet', 'darkgreen', 'blue', 'charcoal'] },
       wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.15, to: 0.93, tied: true }).shoes('leather').clogs().coat({ hem: 0.27, flare: 0.42, loose: 0.01, split: 12 }).hair('short').hat('slouch', 'e'),
       says: [book('The few who wear coats have them long and dark, tight to the waist and flaring below. A cloth cap sags to one side.', 'TDR 48'), book('Wooden platforms under the shoes lift him two hands above the mud.', 'TDR 48')],
@@ -53,16 +53,28 @@ const folk: Folk = {
       says: [book('He wears a breastplate over a coat with full sleeves, striped in gold and black. The helmet has a rim and a ridge.', 'TFoH 41', 'TPoD 14', 'KoD 21')],
     },
     {
-      id: 'widow', name: 'An old widow', build: { frame: 'elder', woman: true }, tall: [4.8, 5.3], weight: 0.7, moves: ['stand', 'sit'],
+      id: 'widow', name: 'An old widow', build: { frame: 'elder', woman: true }, tall: [4.8, 5.3], weight: 0.5, moves: ['stand', 'sit'],
       dyes: {},
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, ink: 'white', flare: 0.26 }).hair('back').bun().shawl('palegray'),
       says: [book('White is the color of a widow here.', 'TSR 21'), guess('The shawl.', 'For her age.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.5, moves: ['walk', 'squat'],
-      dyes: { a: ['undyed', 'rust', 'blue', 'mustard'], c: ['graybrown', 'undyed', 'gray'] },
-      wear: (t) => t.flesh({ arms: true }).breeches('c', { baggy: 0.09, to: 0.9, tied: true }).barefoot().vest('a', { open: 10 }).sash('a', { tail: false }).hair('short'),
-      says: [inferred('Barefoot, in breeches tied like a man\'s.', 'Most of the city\'s poor go like this.', 'TDR 48')],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.1, 5.6], weight: 0.5, moves: ['staff', 'sit'],
+      dyes: { b: ['undyed', 'gray'], c: ['graybrown', 'brown', 'undyed'], d: ['red', 'blue', 'mustard'] },
+      wear: (t) => t.flesh().shirt('b', { hem: 0.54 }).breeches('c', { baggy: 0.15, to: 0.93, tied: true }).shoes('leather').sash('d').hair('thin').hat('cone', 'straw').shaft(4.7),
+      says: [book('Baggy breeches, usually tied below. Some men wear a broad sash, and some a wide straw hat that rises to a point.', 'TDR 48'), guess('The shirt and the stick.', 'For his age.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { b: ['undyed', 'rust', 'blue', 'mustard'], c: ['graybrown', 'undyed', 'gray'], d: ['red', 'teal', 'brown'] },
+      wear: (t) => t.flesh().shirt('b', { hem: 0.55, open: 14, sleeves: { to: 0.5, loose: 0.05 } }).breeches('c', { baggy: 0.1, to: 0.86, tied: true }).barefoot().sash('d', { tail: false }).hair('short'),
+      says: [book('One boy of the city goes barefoot, in a ragged shirt and baggy breeches, with a sash to hold them up. Those who mind the horses outside the walls have no shoes either.', 'KoD 21', 'TSR 18'), guess('The holes are left out.', 'They are too fine for these figures.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['blue', 'rust', 'green', 'mustard'], b: ['cream', 'undyed', 'sky'] },
+      wear: (t) => t.flesh().bareLegs().barefoot().dress({ hem: 0.17, flare: 0.26 }).apron('b', { hem: 0.33, flare: 0.26, long: 0.17 }).hair('back').braid({ over: false, tie: 'b' }),
+      says: [inferred('Bare feet, and one short apron.', 'Many women wear such aprons, sometimes several at once, and some go barefoot.', 'TDR 48'), guess('The braid and the short hem.', 'The books don\'t say.')],
     },
     // ---------- In the Stone ----------
     {

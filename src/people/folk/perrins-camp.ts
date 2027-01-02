@@ -13,7 +13,8 @@ const folk: Folk = {
   ...twoRivers, id: 'perrins-camp', name: 'Perrin’s camps',
   looks: [
     from(twoRivers, 'bowman'), from(mayene, 'winged-guard', 'guardsman', { moves: ['guard', 'stand', 'walk'] }), from(ghealdan, 'lancer', 'lancer', { moves: ['guard', 'stand', 'walk'] }),
-    from(aiel, 'maiden'), from(aiel, 'gaishain'), from(cairhien, 'servant'), from(cairhien, 'foregater', 'refugee'), from(andor, 'bonnet', 'woman'), from(andor, 'grandmother'), from(twoRivers, 'child'),
+    from(aiel, 'maiden'), from(aiel, 'gaishain'), from(aiel, 'gaishain-man'), from(cairhien, 'servant'), from(cairhien, 'foregater', 'refugee'), from(andor, 'bonnet', 'woman'), from(andor, 'grandmother'), from(andor, 'grandfather'),
+    from(twoRivers, 'boy'), from(twoRivers, 'girl'),
   ],
 };
 export default folk;

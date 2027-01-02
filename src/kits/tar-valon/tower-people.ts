@@ -37,7 +37,7 @@ function entrance(r: Rooms) {
   for (const s of [-1, 1]) r.who(room, GUARD, 'guard', s * 14, 122, 0);
   // Those who have come to ask for something.
   const people: readonly (readonly [string, 'talk' | 'stand' | 'listen', number, number, number, number])[] = [
-    ['andor/farmer', 'stand', -11, 113, 1, 0.1], ['andor/bonnet', 'stand', -11.4, 110, 1, 0.3], ['cairhien/townswoman', 'stand', 12, 116, -1, 0], ['tar-valon/old-woman', 'stand', 13, 96, -1, 0.2], ['tar-valon/child', 'stand', 14.2, 93.4, -1, 0.4],
+    ['andor/farmer', 'stand', -11, 113, 1, 0.1], ['andor/bonnet', 'stand', -11.4, 110, 1, 0.3], ['cairhien/townswoman', 'stand', 12, 116, -1, 0], ['tar-valon/old-woman', 'stand', 13, 96, -1, 0.2], ['tar-valon/girl', 'stand', 14.2, 93.4, -1, 0.4],
     ['andor/merchant', 'stand', 9.6, 104, -1, -0.4], ['tar-valon/townswoman', 'talk', -14, 97, 0.9, -1], ['murandy/farmwife', 'listen', -12.4, 94.6, -0.5, 1], ['tar-valon/townsman', 'stand', -19, 107, 1, 0.2],
   ];
   for (const [look, does, x, z, u, v] of people) r.who(room, look, does, x, z, facing(u, v), ASKING);

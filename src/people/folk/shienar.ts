@@ -28,7 +28,7 @@ const folk: Folk = {
       says: [book('Dresses are trimmed in color, and some have flowers worked on them.', 'TGH 3', 'TGH 8'), guess('Hair worn long and loose.', 'The books describe the men\'s hair far more often.')],
     },
     {
-      id: 'menial', name: 'A man at work in the yards', build: { frame: 'man' }, tall: [5.5, 6], weight: 2, where: 'town', moves: ['shoulder', 'walk'],
+      id: 'menial', name: 'A man at work in the yards', build: { frame: 'man' }, tall: [5.5, 6], weight: 2.5, moves: ['shoulder', 'walk'],
       dyes: { b: ['undyed', 'graybrown', 'gray'], c: ['darkbrown', 'graybrown'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.04 }).shirt('b').boots('leather').vest('leather', { hem: 0.46, open: 3 }).belt('darkleather').hair('bowl').sack(),
       says: [book('Those who do the heavy work wear leather jerkins, and their hair is cut round as if under a bowl.', 'TGH 3')],
@@ -46,16 +46,28 @@ const folk: Folk = {
       says: [book('Half a dozen smithies ring in the yard of the keep, and the men at the bellows wear leather aprons.', 'EotW 46'), guess('The rolled sleeves.', 'For the heat of the forge.')],
     },
     {
-      id: 'elder', name: 'An old soldier', build: { frame: 'elder' }, tall: [5.4, 5.9], weight: 0.8, moves: ['staff', 'stand'],
+      id: 'elder', name: 'An old soldier', build: { frame: 'elder' }, tall: [5.4, 5.9], weight: 0.5, moves: ['staff', 'stand', 'sit'],
       dyes: { a: ['darkbrown', 'russet', 'charcoal'], c: ['charcoal', 'darkbrown'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('c', { to: 0.62 }).boots('leather').coat({ hem: 0.32, belt: 'darkleather' }).hair('topknot').shaft(5),
       says: [inferred('He keeps his topknot.', 'It is the mark of a man who fights.', 'EotW 46', 'TGH 2'), guess('The coat and the stick.', 'For his age.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 1.5, moves: ['walk', 'stand'],
-      dyes: { a: ['russet', 'blue', 'green'], c: ['darkbrown', 'graybrown'], d: ['gold', 'cream'] },
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['plum', 'gray', 'navy'], d: ['cream', 'gold', 'rose'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.045, trim: 'd' }).hair('back').bun().shawl('gray'),
+      says: [inferred('A dress trimmed in color.', 'A guest wears one in the style of the country.', 'TGH 3'), guess('The shawl.', 'For her age.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['russet', 'blue', 'green'], c: ['darkbrown', 'graybrown'] },
       wear: (t) => t.flesh().breeches('c').boots('leather').shirt('a', { hem: 0.38, loose: 0.06 }).belt('leather').hair('bowl'),
-      says: [guess('Everything they wear.', 'The books give no child of Shienar any clothes.')],
+      says: [book('In the keep of Fal Dara the boys play with wooden swords.', 'TGH 3'), guess('The shirt and the haircut.', 'The books give no child of Shienar any clothes.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['blue', 'green', 'russet', 'plum'], d: ['gold', 'cream', 'yellow'] },
+      wear: (t) => t.flesh().breeches('undyed', { to: 0.99 }).boots('leather', { to: 0.14 }).dress({ hem: 0.18, flare: 0.28, trim: 'd' }).hair('back').long(0.74),
+      says: [book('The girls of the keep have carved dolls, and one doll is the Amyrlin Seat.', 'TGH 3'), inferred('A dress with a colored edge.', 'A guest wears one in the style of the country.', 'TGH 3'), guess('The short hem over stockings.', 'For a cold country.')],
     },
   ],
 };

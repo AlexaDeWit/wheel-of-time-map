@@ -39,16 +39,28 @@ const folk: Folk = {
       says: [inferred('Bare-chested.', 'So are men who sweat at their work in the streets of Tanchico.', 'TSR 46'), guess('Bare feet, the sash, the sack and no veil.', 'The books don\'t say.')],
     },
     {
-      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.8, 5.3], weight: 0.7, moves: ['sit', 'stand'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.8, 5.3], weight: 0.5, moves: ['sit', 'stand'],
       dyes: { a: ['gray', 'blue', 'russet'], d: ['palegray', 'cream'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.28 }).hair('back').thinBraids({ to: 0.76 }).shawl('d').veil(),
       says: [inferred('Braids and a veil at her age too.', 'No passage says that old women leave them off.', 'TSR 46'), guess('The shawl.', 'For her age.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.2, moves: ['walk', 'squat'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.1, 5.6], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['graybrown', 'plum', 'blue'], e: ['charcoal', 'darkbrown', 'navy'] },
+      wear: (t) => t.flesh().breeches('white', { baggy: 0.13, to: 0.93, tied: true }).shoes('leather').coat({ hem: 0.4 }).hair('thin').beard('thick-mustache').veil().hat('drum', 'e'),
+      says: [inferred('White trousers, a tall cap, and a thick mustache behind the veil.', 'As the younger men have.', 'NS 4', 'TSR 39')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['rust', 'blue', 'mustard'] },
-      wear: (t) => t.flesh().shirt('a', { hem: 0.44 }).breeches('undyed', { baggy: 0.1, to: 0.9, tied: true }).shoes('leather').hair('back').thinBraids({ to: 0.78 }),
-      says: [inferred('Thin braids.', 'A woman of Tanchico recalls having them as a small girl.', 'TSR 46'), guess('A long shirt, baggy trousers, and no veil yet.', 'The books don\'t say at what age it is put on.')],
+      wear: (t) => t.flesh().shirt('a', { hem: 0.44 }).breeches('undyed', { baggy: 0.1, to: 0.9, tied: true }).shoes('leather').hair('short'),
+      says: [inferred('Baggy trousers, tied at the ankle.', 'The men wear them, in white.', 'TSR 39'), guess('The long shirt, and no veil yet.', 'The books don\'t say at what age it is put on.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['green', 'rose', 'mustard', 'sky'], d: ['gold', 'red', 'cream'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.18, flare: 0.26 }).sash('d', { tail: false }).hair('back').thinBraids({ to: 0.78 }),
+      says: [inferred('Thin braids.', 'A woman of Tanchico recalls having them as a small girl.', 'TSR 46'), guess('A plain dress, and no veil yet.', 'The drapery is left to her mother.')],
     },
   ],
 };

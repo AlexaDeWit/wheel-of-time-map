@@ -51,16 +51,28 @@ const folk: Folk = {
       says: [book('In the Hall of the Counsels the chair bearers wear blue coats, with their long hair gathered at the nape.', 'WH 24')],
     },
     {
-      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['stand', 'sit'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.5, moves: ['stand', 'sit'],
       dyes: { a: ['gray', 'brown'], d: ['palegray', 'sky'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('graybrown').shoes('leather').coat({ hem: 0.38 }).scrolls('d', { low: 0.72, high: 0.8, off: 0.125, n: 1 }).hair('back').tail(0.7, 0.04),
       says: [inferred('He ties his long hair at the back of the neck.', 'As other men wear it.', 'WH 22')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.2, moves: ['walk', 'stand'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['gray', 'navy', 'plum'], d: ['palegray', 'sky', 'cream'] },
+      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.045, flare: 0.34 }).scrolls('d', { off: 0.05, n: 2, low: 0.7, high: 0.83 }).hair('back').bun('top'),
+      says: [book('Women here put their hair on top of the head.', 'WH 32'), inferred('Sober colors.', 'Women who trade wear them, and she may well have traded.', 'WH 32')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['brown', 'olive', 'gray'], c: ['graybrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { baggy: 0.04 }).shoes('leather').coat({ hem: 0.46 }).hair('back').tail(0.76, 0.035),
-      says: [guess('All of it.', 'The books don\'t describe the children\'s clothes.')],
+      says: [inferred('Hair long enough to tie.', 'The men never cut theirs short.', 'WH 22'), guess('The coat.', 'The books don\'t describe children\'s clothes here.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['gray', 'blue', 'russet', 'darkgreen'], d: ['yellow', 'cream', 'rose'] },
+      wear: (t) => t.flesh().breeches('cream', { to: 0.99 }).shoes('leather').dress({ hem: 0.19, flare: 0.3 }).scrolls('d', { off: 0.05, n: 1, low: 0.73, high: 0.81 }).hair('back').bun(),
+      says: [inferred('Her hair is gathered at the nape.', 'It is one of the two ways in which women wear it here.', 'WH 32'), inferred('A little needlework under a high neck.', 'Three visitors take to the city\'s dresses, which have a great deal. In poorer streets few people have any.', 'WH 22'), guess('The short hem and the stockings.', 'The books don\'t say.')],
     },
   ],
 };

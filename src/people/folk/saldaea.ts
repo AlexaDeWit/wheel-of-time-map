@@ -24,16 +24,28 @@ const folk: Folk = {
       says: [inferred('Narrow skirts, divided for the saddle.', 'One noblewoman of Saldaea is often seen in them.', 'TSR 11', 'LoC 45'), inferred('The knife at her belt.', 'An officer\'s wife wears a long dagger, and such wives often ride to war with their husbands.', 'ACoS 41'), guess('Her braid and the colors.', 'The books leave them open.')],
     },
     {
-      id: 'elder', name: 'An old horseman', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.8, moves: ['stand', 'sit'],
+      id: 'elder', name: 'An old horseman', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.5, moves: ['stand', 'sit'],
       dyes: { a: ['gray', 'brown'], c: ['charcoal', 'graybrown'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.12, to: 0.62 }).boots('darkleather', { to: 0.26, turned: 'leather' }).coat({ hem: 0.48, belt: 'leather' }).hair('back').beard('thick-mustache'),
       says: [inferred('Dressed like the young riders.', 'Many men of Saldaea wear the short coat and baggy breeches.', 'LoC 1', 'LoC 10')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 1.5, moves: ['walk', 'stand'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.5], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['plum', 'graybrown', 'navy'], d: ['gray', 'cream', 'russet'] },
+      wear: (t) => t.flesh().boots('darkleather').dress({ hem: 0.065, split: true, flare: 0.24 }).vest('d', { hem: 0.56, open: 14 }).hair('back').bun(),
+      says: [inferred('Still dressed for the saddle.', 'Officers\' wives often ride to war with their husbands.', 'ACoS 41'), guess('A wool vest over it.', 'The winters here are long.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['rust', 'green', 'blue'], b: ['cream', 'undyed'], c: ['graybrown', 'darkbrown'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.1, to: 0.62 }).shirt('b', { hem: 0.44 }).boots('leather').vest('a', { open: 8, hem: 0.53 }).hair('full'),
-      says: [inferred('Baggy breeches and boots, as the grown men wear.', 'The books describe no children.', 'LoC 1')],
+      says: [inferred('Baggy breeches and boots, as the grown men wear.', 'Nobody describes the children.', 'LoC 1')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['russet', 'green', 'blue', 'plum'], d: ['gold', 'cream', 'red'] },
+      wear: (t) => t.flesh().breeches('graybrown', { to: 0.99 }).boots('leather', { to: 0.24 }).dress({ hem: 0.19, split: true, flare: 0.24, belt: 'leather' }).hair('back').braid({ over: false, tie: 'd' }),
+      says: [inferred('A skirt divided for riding.', 'A grown noblewoman of Saldaea often wears one.', 'TSR 11', 'LoC 45'), guess('That girls ride too, and the braid.', 'Hardly anybody in this land seems to walk for long.')],
     },
   ],
 };

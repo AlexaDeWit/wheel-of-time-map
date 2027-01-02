@@ -16,7 +16,7 @@ const folk: Folk = {
       says: [book('Along the road to Caemlyn, men wear boots, trousers and coats, and are fond of bright stripes.', 'EotW 33'), guess('Where the stripes lie.', 'The books don\'t say which way they run.')],
     },
     {
-      id: 'bonnet', name: 'A woman of the western villages', build: { frame: 'woman', girth: 1.05 }, tall: [5.1, 5.7], weight: 3, moves: ['stand', 'carry', 'walk'],
+      id: 'bonnet', name: 'A woman of the western villages', build: { frame: 'woman', girth: 1.05 }, tall: [5.1, 5.7], weight: 3.5, moves: ['stand', 'carry', 'walk'],
       dyes: { a: ['blue', 'green', 'graybrown', 'rust'], b: ['white', 'cream'], d: ['red', 'blue', 'green', 'mustard'], e: ['cream', 'sky', 'undyed'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.06, flare: 0.4 }).apron('b', { stripes: 'd', bib: true }).hair('back').bonnet('e', 'd'),
       says: [book('White aprons worked with stripes, and bonnets so deep that they hide the face.', 'EotW 33'), guess('The stripes run down the apron.', 'The books don\'t say which way.')],
@@ -46,16 +46,28 @@ const folk: Folk = {
       says: [book('A red coat and cloak, a bright breastplate with a long white collar laid over it, and a conical helmet with bars before the face.', 'EotW 33', 'EotW 40', 'TFoH 55', 'LoC 5')],
     },
     {
-      id: 'grandmother', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 1, moves: ['sit', 'stand'],
+      id: 'grandmother', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.6, moves: ['sit', 'stand'],
       dyes: { a: ['graybrown', 'plum', 'charcoal'], b: ['cream'], d: ['russet', 'gray', 'blue'] },
       wear: (t) => t.flesh().shoes('darkleather').dress({ hem: 0.055 }).apron('b').hair('back').bun().shawl('d', { fringe: 'b' }),
-      says: [book('Plain clothes, as most in Andor wear.', 'NS 4'), guess('The shawl.', 'For her age.')],
+      says: [inferred('Plain clothes.', 'Andorans in the streets of Tar Valon are plainly dressed.', 'NS 4'), guess('The shawl.', 'For her age.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 2, moves: ['walk', 'stand'],
+      id: 'grandfather', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.8], weight: 0.6, moves: ['staff', 'sit'],
+      dyes: { a: ['graybrown', 'darkgreen', 'gray'], c: ['darkbrown', 'charcoal'], e: ['brown', 'graybrown'] },
+      wear: (t) => t.flesh().shirt('undyed').breeches('c', { baggy: 0.04 }).boots('leather').coat({ hem: 0.36, open: 8, buttons: 'wood' }).hair('thin').beard('full').hat('brim', 'e').shaft(4.8),
+      says: [inferred('Plain clothes.', 'Andorans in the streets of Tar Valon are plainly dressed.', 'NS 4'), guess('The beard, the hat and the stick.', 'For his age.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 1, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['green', 'russet', 'blue'], c: ['graybrown', 'darkbrown'], d: ['yellow', 'red', 'sky'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.03 }).shoes('leather').coat({ hem: 0.42, collar: 'none', stripes: [{ y: [0.66, 0.7], ink: 'd' }] }).hair('full'),
       says: [inferred('A striped coat like a grown man\'s.', 'The stripes are the fashion of these villages.', 'EotW 33')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.3, 4.6], weight: 1, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['blue', 'green', 'russet', 'graybrown'], b: ['white', 'cream'], d: ['red', 'blue', 'mustard'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.19, flare: 0.32 }).apron('b', { hem: 0.24, flare: 0.32, long: 0.19, stripes: 'd' }).hair('back').long(0.74),
+      says: [inferred('A striped apron.', 'Grown women wear such aprons along the road to Caemlyn.', 'EotW 33'), inferred('Loose hair.', 'In a village on the same road the women leave theirs unbraided.', 'EotW 31'), guess('The short hem.', 'For running.')],
     },
   ],
 };
