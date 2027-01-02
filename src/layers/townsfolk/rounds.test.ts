@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import type { Place } from '../../contracts';
+import { allFolk } from '../../people/folk';
+import { planTown } from '../settlements/plan';
+import { Walkable } from '../settlements/spot';
+import { atDoor, peopled, standOf, stretches, type Stand, type Walker } from './rounds';
+import { CROWD, folkOf, LATE, MAIN, meets, outAt } from './who';
+
+const place = (type: string, culture = 'andoran') => ({ id: `some-${type}`, name: '', type, culture, region: null, importance: 3, status: 'inhabited', pos: [0, 0] }) as unknown as Place;
+const at = (w: Walker, t: number): Stand => standOf(w, t, { x: 0, z: 0, yaw: 0, a: 0, b: 0, k: 0 });
+const street = { pts: [0, 0, 300, 0, 500, 120], width: 30, x: 0, z: 0, long: 533, seed: 5 };
+
+describe('a street', () => {
+  it('is cut into stretches with nothing lost', () => {
+    const ways = new Float32Array([0, 0, 900, 0, 24, 900, 0, 900, 700, 24, 0, 50, 200, 50, 18]), all = stretches(ways, 3);
+    expect(all.reduce((n, s) => n + s.long, 0)).toBeCloseTo(1800, 0);
+    expect(Math.max(...all.map((s) => s.long))).toBeLessThan(641);
+    expect(all.at(-1)).toMatchObject({ width: 18, long: 200 });
+  });
+  const folk = peopled(street, 0.07, () => false);
+  it('has walkers and people who stand, always the same ones', () => {
+    expect(folk.length).toBeGreaterThan(25);
+    expect(folk.filter((w) => w.does === 'walk').length / folk.length).toBeGreaterThan(0.5);
+    expect(peopled(street, 0.07, () => false)).toEqual(folk);
+  });
+  it('keeps its walkers apart, facing where they go, at an even pace', () => {
+    const walkers = folk.filter((w) => w.go);
+    for (let t = 0; t < 400; t += 13) {
+      const all = walkers.map((w) => at(w, t));
+      all.forEach((a, i) => all.slice(0, i).forEach((b, j) => { if (walkers[i].loop === walkers[j].loop) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.5); }));
+      walkers.forEach((w, i) => {
+        const a = all[i], b = at(w, t + 0.25), go = Math.hypot(b.x - a.x, b.z - a.z);
+        expect(go).toBeLessThan(w.go * 0.26); expect(go).toBeGreaterThan(w.go * 0.1);
+        expect(((b.x - a.x) * Math.sin(a.yaw) + (b.z - a.z) * Math.cos(a.yaw)) / go).toBeGreaterThan(0.3);
+      });
+    }
+  });
+  it('leaves out what stands in the way', () => {
+    const solid = (x: number, _z: number, room: number) => Math.abs(x - 150) < 20 + room;
+    for (const w of peopled(street, 0.07, solid)) for (let t = 0; t < 300; t += 3) expect(Math.abs(at(w, t).x - 150)).toBeGreaterThan(17);
+  });
+});
+it.each(['city', 'town', 'village'])('keeps everybody in a %s out of its houses', (type) => {
+  const town = planTown(place(type), { roads: [0.4, 2.5, 4], blocked: () => false }), walkable = new Walkable(town), { ways, doors } = walkable.walk, solid = (x: number, z: number, room: number) => walkable.solid(x, z, room), { main, lane, door } = CROWD[type as 'city'];
+  const near = stretches(ways, 1).filter((s) => Math.hypot(s.x, s.z) < 1500), folk = near.flatMap((s) => peopled(s, s.width >= MAIN ? main : lane, solid));
+  if (door) for (let i = 0; i < doors.length; i += 3) folk.push(...atDoor(doors[i], doors[i + 1], doors[i + 2], i, door, solid));
+  expect(folk.length).toBeGreaterThan({ city: 300, town: 100, village: 8 }[type]!);
+  for (const w of folk) for (let t = 0; t < 200; t += 20) { const { x, z } = at(w, t); expect(walkable.solid(x, z, 0)).toBe(false); }
+}, 30_000);
+
+it('dresses everybody in something that is worn there', () => {
+  expect(folkOf(place('city', 'tairen'))).toBe('tear');
+  expect(folkOf({ ...place('city'), status: 'ruined' })).toBeUndefined();
+  for (const folk of allFolk) for (const size of ['city', 'town', 'village'] as const) {
+    const looks = folk.looks.filter((l) => meets(l, size));
+    expect(looks.some((l) => l.moves.includes('walk')) && looks.some((l) => l.moves.includes('stand')), `${folk.id} in a ${size}`).toBe(true);
+    expect(new Set(looks.map((l) => l.build.frame)).size, `${folk.id} in a ${size}`).toBeGreaterThan(1);
+  }
+});
+it('sends most of them home at night, a few at a time', () => {
+  expect(outAt(-0.5)).toBe(LATE); expect(outAt(0.6)).toBe(1);
+  for (let h = -0.3; h < 0.3; h += 0.01) expect(outAt(h + 0.01) - outAt(h)).toBeLessThan(0.08);
+});

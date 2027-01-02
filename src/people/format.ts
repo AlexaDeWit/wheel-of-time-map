@@ -15,6 +15,8 @@ export interface Look {
   lift?: number;
   /** How common it is in a street of this people. 1 if not given, and 0 for those who don't walk the streets. */
   weight?: number;
+  /** The least place that they are met in: a town or only a city. Anywhere if not given. */
+  where?: 'town' | 'city';
   /** What they do. The first is how they stand for a picture. */
   moves: readonly MoveName[];
   /** What each slot may be dyed. Named twice, a dye is twice as common. `skin` and `hair` come from the people if not given. */
