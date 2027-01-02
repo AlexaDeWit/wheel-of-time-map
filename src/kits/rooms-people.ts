@@ -15,6 +15,9 @@ export interface Somebody {
   parts: string[];
   /** Seconds of rest at some of the points. */
   rests: [point: number, seconds: number][];
+  /** Who they go along with, and the points at which the way turns, which two who go together have at the same time. */
+  after?: Figure['after']; turns?: number[];
+  dyes?: Figure['dyes'];
   seed: number;
 }
 export const PACE = 2;
@@ -26,8 +29,8 @@ const TURNS = 0;
 
 /** `lightAt` gives the day and the lamplight on a surface at a point that faces some way, or null in the thickness of a wall. */
 export function peopled(figures: readonly Figure[], plan: Plan, lightAt: (p: P3, n: P3) => [number, number] | null): Somebody[] {
-  return figures.map(({ look, does, way, y, turn, seat, when, hours, round }, i): Somebody => {
-    const points: number[] = [], parts: string[] = [], rests: Somebody['rests'] = [];
+  return figures.map(({ look, does, way, y, turn, seat, when, hours, round, after, dyes }, i): Somebody => {
+    const points: number[] = [], parts: string[] = [], rests: Somebody['rests'] = [], turns: number[] = [];
     let floor = y, last: number[] = [0.3, 0.3, 0, 0], part = '';
     const put = (x: number, z: number) => {
       floor = footing(plan, x, z, floor + EYE)?.floor ?? floor;
@@ -43,8 +46,9 @@ export function peopled(figures: readonly Figure[], plan: Plan, lightAt: (p: P3,
     all.forEach(([x, z, rest = TURNS], k) => {
       if (k) { const [px, pz] = all[k - 1], n = Math.max(1, Math.round(Math.hypot(x - px, z - pz) / PACE)); for (let j = 1; j < n; j++) put(px + ((x - px) * j) / n, pz + ((z - pz) * j) / n); }
       if (rest) rests.push([parts.length, rest]);
+      turns.push(parts.length);
       put(x, z);
     });
-    return { look, does, turn, at: Float32Array.from(points), parts, rests, seed: Math.floor(chance(i, 61) * 1e6), ...(seat !== undefined && { seat }), ...(when && { when }), ...(hours && { hours }), ...(round && { round }) };
+    return { look, does, turn, at: Float32Array.from(points), parts, rests, seed: Math.floor(chance(i, 61) * 1e6), ...(seat !== undefined && { seat }), ...(when && { when }), ...(hours && { hours }), ...(round && { round, turns }), ...(after && { after }), ...(dyes && { dyes }) };
   });
 }
