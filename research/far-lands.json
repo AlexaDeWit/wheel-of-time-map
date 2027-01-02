@@ -749,7 +749,7 @@
     }
    ],
    "terrain": "This is the mountain on the west side of Rhuidean's valley, and it is bare.",
-   "look": "The slopes are wide and barren, and from them one looks steeply down on the fog. There are two camps of low Aiel tents, one twice the size of the other. The Portal Stone is between them, half a mile from each.",
+   "look": "The slopes are wide and barren, and from them one looks steeply down on the fog. A Portal Stone stands on them. In the story two camps of low Aiel tents are pitched half a mile to either side of it, one twice the size of the other.",
    "landmarks": [
     {
      "name": "Portal Stone",
