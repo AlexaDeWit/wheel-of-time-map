@@ -36,6 +36,8 @@ Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened
 
 `world/trees.json` gives each region its trees. The bake doesn't read it: the map does, by the ids in `regions.json`. See "Towns and trees" in `ENGINE.md`.
 
+`world/undergrowth.json` does the same for grass, ferns, brambles and the like, by kind of ground and for a few regions. Each entry says whether it is told in the books, inferred or a guess.
+
 How people live is not in `world/`, and the bake doesn't read it. It is in `research/peoples/`, described in `PEOPLES.md`. A record finds its places by `culture` first and then by `region`, as in `places.json`, or by a place id for the odd one out. So a place with the wrong `culture` gets the wrong buildings and the wrong way of life. Ruins whose builders are gone get none.
 
 ## Coasts
@@ -58,6 +60,17 @@ The 1997 guide says that Seanchan is about 4,000 leagues from north to south and
 - **A long voyage away**: see `world/skeleton/globe-report.md`.
 
 How far south it may reach was weighed against the guide's world map, which shows wide sea before the ice. There it ends well north of the southern end of the Land of the Madmen. In ours most of the south does too, but the two longest capes reach about 200 miles further: Alexandra chose this shape from three, and length was worth more than that detail. That map is no single projection. Its squares are even all the way up, unlike Mercator's, and the northern lands fit its scale bar as it stands. But read that way the southern ice would begin at 89 degrees. Read as Mercator it begins at 66, the Land of the Madmen gets nearly its stated size, and Seanchan ends near 53. As it stands, it ends near 62 to 64. Our two longest capes reach 62 and the rest of the south ends near 55. The ice lies within 500 miles of the Land of the Madmen, as the guide says, and further back elsewhere (`ICE` in `tools/solve/design.py`). Its edge is invention. In the first version the ice covered Seanchan's southern cape.
+## Islands of the open sea
+
+The 1997 guide says that many more small and middling islands lie sprinkled over the ocean than the named ones, known to the Sea Folk alone (`sea-folk-islands` in `research/far-lands.json`). It doesn't say where. So `tools/solve/plates.py` places about a hundred, and every one is our invention: empty, without a name, none much more than ten miles wide. There are few on purpose. Alexandra asked for the small islands of the Pacific, and from orbit the oceans still look empty.
+
+Where they lie follows from a light set of plates (`EDGES`), drawn from what the books give: the Mountains of Dhoom that seem to go on under the sea, the Great Rift that runs out into the Sea of Storms, the long bow on which all the told Sea Folk isles stand, the volcanoes round the Land of the Madmen. The plates are our story, hung on those facts: the Breaking tore the crust only some three thousand years ago, so the new edges are raw and nothing has drifted since. Worn chains and atolls take millions of years, so they are older, and one of them was snapped in two. `CHAINS` holds each group with its reason.
+
+What may never happen is in `faults()`, which a test runs: no island in mid-ocean on the way the Seanchan sailed (a few lie near either shore), none so big that somebody would tell of it, none close to a coast, no more than `MOST`, and at least `LEAST_GAP` miles of open water on every way over the Aryth, since nobody in the Westlands ever found one.
+
+`world/skeleton/isles.json` has one line for each. `tools/bake/isles.py` makes the shape: a volcano heaped up, worn by rain and sunk with age until the sea stands in its valleys, or the ring of reef that is left when one has sunk altogether. `fit` undoes the globe's squeezing, so that each has its true size there. They get tiles down to z6, and a shore line of their own in `world.json` (`coast-wild-...`), by which the settlements know to build nothing there. To look at them: `python3 tools/bake/isles.py out/isles.png`, and `plates.py --picture out/plates.png` for the plates.
+
+Run `plates.py` again after a change of coasts or of `globe.json`. It takes seconds, and the test says when it is needed.
 
 ## Mountains
 
@@ -69,9 +82,9 @@ Results are kept in `out/ranges`, so only the first bake after a change to a ran
 
 `tools/bake/plains.py` works out each continent the same way on one grid of about 3.5 miles a cell: the ground rises a little everywhere, and streams run to the sea and to the rivers of the map and cut it down. Low divides and branching valleys come out of that. Only the hills above the valley floors are kept, stretched until their relief is the one asked for, since the broad height of the land comes from `upland` and the distance to the sea. So near the map's rivers the valleys lead down to them, but far inland a valley may end in a slight hollow. Each river runs near the lowest land for 30 miles on either side, and country that would still lie below it is raised with its hills and its lakes. This takes about a minute when `geometry.json` or the code has changed, and the result is kept in `out/ranges`.
 
-How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. The feet, and the shape of each valley, are invention.
+How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the Plains of Maredo, which roll so low that a rise of fifty feet counts as a tall hill, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. Each entry names its chapter where we know it: a country can change within a day's ride, as Tear does from flat farms to hilly grass. The feet, and the shape of each valley, are invention.
 
-Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`). Their height comes from the same `relief`, which the bake writes into `world.json` as a coarse grid (`meta.relief`, a point every 50 miles). They are a fifth as high in a town, since people build where the land is easiest. A great city of `world/cities.json` keeps them low as far as its edge, and its ground is city ground of its size. Where its middle is, back from the water, the bake works out as the map does and writes into `meta.relief.cities`.
+Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`). Their height comes from the same `relief`, which the bake writes into `world.json` as a coarse grid (`meta.relief`, a point every 25 miles). They are a fifth as high in a town, since people build where the land is easiest. A great city of `world/cities.json` keeps them low as far as its edge, and its ground is city ground of its size. Where its middle is, back from the water, the bake works out as the map does and writes into `meta.relief.cities`.
 
 ## Roads
 
@@ -84,6 +97,10 @@ The bake first draws every road as a plain wandering line. Then `tools/roads` la
 - It fails if a road misses a place, is too steep, is drawn off the way it found, or gets more than a quarter longer than it was given. Travel times in the books were turned into miles for roads that wind about as much as these.
 
 Which places a road joins comes from the books, or from `ROADS` in `tools/solve/design.py`. Every bend is invention, except where a record of the road says otherwise. The causeways of Illian stay straight.
+
+### Sea lanes
+
+`tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that, in some seconds. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
 
 ## Rules for changing `tools/bake`
 

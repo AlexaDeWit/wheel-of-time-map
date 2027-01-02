@@ -38,7 +38,7 @@ export interface Kit extends Look {
   front: [number, number]; depth: number; gap: number;
   /** Walled when it is a: */
   walled: Mix<'city' | 'town' | 'village' | 'fortress' | 'ruin'>;
-  wall: { mat: Mat; height: number; thick: number; tower: 'tower' | 'square' | 'none'; cap?: Mat; every: number };
+  wall: { mat: Mat; height: number; thick: number; shade?: number; tower: 'tower' | 'square' | 'none'; cap?: Mat; every: number };
   marks: Mix<Mark>;
   markMat: Mat; markRoof: Mix<Mat>;
   /** Share of side streets that are canals. */
@@ -137,7 +137,7 @@ export interface Own {
   /** The middle of town: an open square or green, in feet. */
   heart?: number;
   /** A finer quarter inside: its share of the radius and what it is built of. */
-  inner?: { radius: number; body: Mix<Mat>; roof: Mix<Mat>; wall?: Mat };
+  inner?: { radius: number; body: Mix<Mat>; roof: Mix<Mat>; wall?: Mat; /** Feet of its wall. */ high?: number };
   /** Docks along the water. */
   docks?: boolean;
   /** The bearing, in radians, of a side with no such quarter outside. */
@@ -150,28 +150,28 @@ export const own: Record<string, Own> = {
   'tar-valon': { radius: 26_000 },
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
-  caemlyn: { wall: { height: 50 }, inner: { radius: 0.25, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
+  caemlyn: { wall: { height: 50, thick: 16, shade: 1.28 }, inner: { radius: 0.25, high: 38, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
   // High gray walls in an exact square round a strict grid; the timber Foregate crowds
   // round the three sides away from the river. The Sun Palace stands where the two avenues cross.
-  'cairhien-city': { docks: true, bare: Math.PI, wall: { height: 70 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
+  'cairhien-city': { docks: true, bare: Math.PI, wall: { height: 30, thick: 16 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
   'tear-city': { walls: [0.52], docks: true, inner: { radius: 0.5, body: ['whitestone', 'stone'], roof: ['whitestone', 'roof'] } },
   'illian-city': { docks: true },
-  'ebou-dar': { docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], storeys: [2, 4], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
+  'ebou-dar': { docks: true, wall: { mat: PLASTER, height: 52, thick: 60 }, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], storeys: [2, 4], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
   // White, with hundreds of thin towers and pointed domes, some gilded, and three great open-air circles.
   tanchico: { docks: true, kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['palace', 'arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
   'bandar-eban': { docks: true },
   // Tiled in blue, red, purple and green; gray walls crumbling, the inner ones worse.
-  lugard: { walls: [1, 0.5] },
+  lugard: { walls: [1, 0.5], wall: { mat: dyed('stone', Biome.Ice), shade: 0.58, height: 42 } },
   // Three tall ringwalls.
   chachin: { walls: [1, 0.68, 0.38] },
   'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
-  'fal-dara': { radius: 1900, walls: [1, 0.36], wall: { height: 50 } },
+  'fal-dara': { radius: 1900, wall: { height: 50, thick: 18 } }, samara: { wall: { height: 30, thick: 12 } },
   mayene: { docks: true }, godan: { docks: true, kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
-  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE] } },
+  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
   // Tall brick and stone houses round a paved square at the bridge foot.
   whitebridge: { radius: 1900, heart: 260, docks: true, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
-  aringill: { radius: 1500, docks: true }, maerone: { docks: true }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'] } },
+  aringill: { radius: 1500, docks: true }, maerone: { docks: true }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
   falme: { docks: true },
   // Laid out by hand in emonds-field.ts. The radius reaches from the Wagon Bridge past the last houses.
   'emonds-field': { radius: 1100 }, 'watch-hill': { radius: 560 },
@@ -184,6 +184,8 @@ export const own: Record<string, Own> = {
   // Thirteen fortresses of unpolished black marble. Standing them in a ring is a guess.
   imfaral: { kit: { marks: ['black-towers', 'palace'] } }, seandar: { docks: true },
   'shadar-logoth': { radius: 5200 },
+  // To the corners of its wall, two miles on a side.
+  'black-tower': { radius: 7600 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['stone-of-tear', 'black-tower', 'manetheren-city', 'rhuidean']);
+export const absent = new Set(['stone-of-tear', 'manetheren-city', 'rhuidean']);

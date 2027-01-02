@@ -13,9 +13,11 @@ import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
+import { changedSpots, footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
-import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind } from '../../trees/grow';
+import { roomOf } from '../../trees/clear';
+import { VERGE } from '../traffic/rounds';
+import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind, writhe } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
 import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
 
@@ -36,8 +38,6 @@ const DETAIL = { low: [0.05, 0.2, 0.5], mid: [0.08, 0.3, 0.6], high: [0.12, 0.4,
 const SLOTS = { low: 3_000, mid: 4_800, high: 7_000 } as const;
 /** Triangles drawn at once. With more in view, trees start to stand for their neighbours nearer by. */
 const BUDGET = { low: 300_000, mid: 900_000, high: 2_200_000 } as const;
-/** The most of one shape in view. */
-const ROOM = { low: 10_000, mid: 20_000, high: 40_000 } as const;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 /** Each species comes near by, in the middle distance, from afar, in outline, and as four crowns in one. */
@@ -89,18 +89,19 @@ function pick(t: Thing) {
   return select(seen, int(kind).mul(SHAPES).add(shape as any), int(-1)) as any;
 }
 const rooted = (pool: Picked): Placing => (p) => {
-  const t = pool.thing(), { root, big, stay, size, far } = standing(t), [, b] = t.own, c = cos(b.x), s = sin(b.x);
+  const t = pool.thing(), { root, big, stay, size, far, kind } = standing(t), [, b] = t.own, c = cos(b.x), s = sin(b.x);
   const axes: [V3, V3, V3] = [vec3(c.mul(size.x), 0, s.mul(size.x)), vec3(0, size.y, 0), vec3(s.negate().mul(size.x), 0, c.mul(size.x))];
   const { at, tint } = grownTree(p, far, uDetail.y, uDetail.x, b.w);
   // No tree grows taller with distance. The four crowns of a far one move apart until they cover the ground of four trees,
   // each still a tree wide. Farther off, where a crown is a few pixels, they spread over the ground of sixteen.
   const corner = cornerOf().toVar(), one = corner.sub(1), wide = select(corner.lessThan(0.5), 1, max(1, big.div(2))).toVar();
   const apart = vec3(select(mod(one, 2).lessThan(0.5), -1, 1), 0, select(one.lessThan(1.5), -1, 1)).mul(select(corner.lessThan(0.5), 0, big.sub(wide).div(2)));
-  const blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, far)));
+  const sick = select(kind.equal(SPECIES.indexOf('blighted')).or(kind.equal(SPECIES.indexOf('clawing'))), float(1).sub(smoothstep(uDetail.z.mul(0.5), uDetail.z.mul(0.8), far)), 0) as F;
+  const blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, far))).add(writhe(at, b.w, sick));
   return { fromEye: root.add(turned(axes, at.add(blown).mul(vec3(wide, 1, wide)).add(apart)).mul(stay)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
 
-let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, asked = false, some = false, pool: Picked, shapes: BufferGeometry[] = [], woods: Woods;
+let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, asked = false, some = false, pool: Picked, shapes: BufferGeometry[] = [], woods: Woods, clearing: ReturnType<typeof roomOf>;
 /** How many chunks that stand hold each species. */
 const held = new Int32Array(SPECIES.length);
 /** A widest chunk and all those inside it. Each square is looked at on its own, an even share of them every
@@ -149,7 +150,7 @@ function drop(c: Chunk) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; c.squ
 function forget() { for (const s of squares.values()) { hide(s); for (const c of s.chunks.values()) drop(c); } squares.clear(); news = []; }
 function hide(s: Square) { for (const c of s.shown) if (c.slot >= 0) pool.rows[c.slot * 4 + 3] = 0; s.shown = []; s.wanted = []; }
 
-const out = new Float32Array(CELLS * CELLS * FIELDS);
+const out = new Float32Array(CELLS * CELLS * FIELDS), edges = { road: 0, water: 0, middle: 0 };
 function grow(c: Chunk) {
   const slot = c.slot < 0 ? room() : c.slot;
   if (slot < 0) return; // all in use: a coarser chunk stands in
@@ -163,6 +164,9 @@ function grow(c: Chunk) {
     p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
     const cover = coverAt(ctx.terrain, p);
     if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
+    // None on a road or in the water.
+    clearing(p, edges);
+    if (edges.road < 2 || edges.middle < VERGE || edges.water < 1) continue;
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = woods(p, cover.biome, elev, dice(i, j, 4));
@@ -182,9 +186,9 @@ const heightOver = () => Math.max(0, ctx.camera.position.y - (ctx.terrain.elevFt
 function weigh() {
   const mine = pool, most = NEAR[ctx.quality.tier], cap = BUDGET[ctx.quality.tier], then = near;
   asked = true;
-  mine.counted(ctx.renderer).then((each) => {
+  mine.counted(ctx.renderer).then(() => {
     if (mine !== pool) return;
-    const total = Math.max(mine.triangles, (Math.max(...each) / ROOM[ctx.quality.tier]) * cap * 1.1); // or the room for one shape, whichever is fuller
+    const total = mine.triangles;
     if (total > cap) limit = Math.max(most * 0.2, then * Math.max(0.6, (cap / total) ** 0.6));
     else if (total < cap * 0.75) limit = Math.min(most, then * 1.15);
     if (total > cap * 1.5) near = limit; // a turn into a deep wood
@@ -263,9 +267,10 @@ const vegetation: Layer = {
     ctx = c;
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
+    clearing = roomOf(c.world);
     woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places)]);
     shapes = SPECIES.flatMap((s) => [...shapesOf(s, LUSH[c.quality.tier]), geometry(cutClump(s))]);
-    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[c.quality.tier], pick });
+    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);
     const tell = (x0: number, y0: number, x1: number, y1: number, wide: number) => {
@@ -275,10 +280,9 @@ const vegetation: Layer = {
     };
     stops = [onFootprint((_, was, now) => {
       if (now.spots) { // what is the same as before has its clearing already
-        const old = was?.spots ?? [], name = (s: (typeof old)[number]) => `${s.x}/${s.y}/${s.r}`, apart = (a: typeof old, b: typeof old) => { const has = new Set(b.map(name)); return a.filter((s) => !has.has(name(s))); };
-        const fresh = [...apart(now.spots, old), ...apart(old, now.spots)];
-        if (fresh.length > 400) { // a stedding: one word for all of it
-          const ends = (v: (s: (typeof old)[number]) => number) => fresh.reduce((m, s) => Math.max(m, v(s)), -Infinity);
+        const fresh = changedSpots(now.spots, was?.spots ?? []);
+        if (fresh.length > 400) { // a stedding, or a great many fields: one word for all of it
+          const ends = (v: (s: (typeof fresh)[number]) => number) => fresh.reduce((m, s) => Math.max(m, v(s)), -Infinity);
           tell(now.pos[0] - ends((s) => s.r - s.x), now.pos[1] - ends((s) => s.r - s.y), now.pos[0] + ends((s) => s.x + s.r), now.pos[1] + ends((s) => s.y + s.r), Infinity);
         } else for (const s of fresh) tell(now.pos[0] + s.x - s.r, now.pos[1] + s.y - s.r, now.pos[0] + s.x + s.r, now.pos[1] + s.y + s.r, Infinity);
         return;

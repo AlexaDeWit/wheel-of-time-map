@@ -12902,6 +12902,60 @@
    ]
   },
   {
+   "id": "hills-of-kintara",
+   "name": "Hills of Kintara",
+   "kind": "range",
+   "type": "hills",
+   "region": "westlands",
+   "importance": 4,
+   "terrain": "Forested hills that end a mile or so north of Far Madding's lake. Behind them stand mountains in a line from north-east to south-west.",
+   "note": "Named for the vanished nation of Kintara. How long and how high they are is not told.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 23,
+     "note": "the ride down to Far Madding"
+    },
+    {
+     "book": "TFoH",
+     "ch": 16
+    },
+    {
+     "book": "Companion"
+    }
+   ],
+   "rel": [
+    {
+     "to": "far-madding",
+     "how": "direction",
+     "dir": "N",
+     "miles": 15,
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 23,
+       "note": "the ride down to Far Madding"
+      },
+      {
+       "book": "TFoH",
+       "ch": 16
+      },
+      {
+       "book": "Companion"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "hinderstap",
    "name": "Hinderstap",
    "kind": "place",
@@ -17831,7 +17885,7 @@
    "status": "inhabited",
    "pos": [
     -11720,
-    -6050
+    -6500
    ],
    "pos_err": 600,
    "position": "inferred",
@@ -17847,7 +17901,7 @@
     {
      "pos": [
       -11720,
-      -6050
+      -6500
      ],
      "pos_err": 600,
      "file": "far-lands"
@@ -23649,7 +23703,7 @@
       }
      ]
     },
-    "use": "about 7,850 book miles north to south; see conflicts"
+    "use": "about 7,450 book miles north to south; see conflicts"
    },
    "parts": [
     "seanchan-north",
@@ -23904,8 +23958,8 @@
      -4950
     ],
     [
-     -11970,
-     -5550
+     -11870,
+     -5850
     ]
    ],
    "pos_err": 500,
@@ -24534,15 +24588,15 @@
    "path": [
     [
      -13920,
-     -5450
+     -5550
     ],
     [
-     -13370,
-     -5750
+     -13420,
+     -5950
     ],
     [
-     -12820,
-     -6200
+     -12720,
+     -6450
     ]
    ],
    "pos_err": 500,
@@ -24568,8 +24622,8 @@
    "importance": 4,
    "region": "seanchan",
    "pos": [
-    -15520,
-    -6100
+    -15570,
+    -6450
    ],
    "pos_err": 500,
    "terrain": "Off the southwest coast",
@@ -24588,8 +24642,8 @@
    "estimates": [
     {
      "pos": [
-      -15520,
-      -6100
+      -15570,
+      -6450
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -24691,16 +24745,16 @@
      -4350
     ],
     [
-     -15970,
-     -4900
+     -16020,
+     -5150
     ],
     [
-     -15520,
-     -5250
+     -15570,
+     -5750
     ],
     [
      -14820,
-     -5600
+     -6250
     ]
    ],
    "pos_err": 500,
@@ -28214,11 +28268,9 @@
    "kind": "region",
    "type": "other",
    "importance": 2,
-   "edge_y": -7100,
+   "edge_y": -6890,
    "pos_err": 400,
    "look": "Massive ice that may hide a fourth continent.",
-   "edge_is": "guess",
-   "note": "The stated 500 miles hold only south of the Land of the Madmen (about y -6920). Elsewhere the Guide's world map shows wider sea, widest south of Seanchan.",
    "src": [
     {
      "book": "World",
@@ -32145,7 +32197,7 @@
     "S": "sea-of-storms",
     "W": "plains-of-maredo"
    },
-   "terrain": "Flat, wet farmland with grain, olive groves, horse country and fishing.",
+   "terrain": "Flat, wet farmland with grain and olive groves, and fishing. East of the farms lies rolling, hilly grassland where the horses graze.",
    "architecture": "Only villages outside the two cities, because the High Lords tax building heavily.",
    "towns": [
     "tear-city",
@@ -37517,7 +37569,7 @@
      "note": "1997 Guide world map; coarse reading, rounded"
     }
    ],
-   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
+   "suggest": "Use about 7,450 book miles, Mountains of Dhoom to 60S. The printed figure cannot fit.",
    "file": "far-lands"
   },
   {
@@ -37726,7 +37778,7 @@
      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
     }
    ],
-   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
+   "suggest": "Follow the 1997 maps and Guide text.",
    "file": "far-lands"
   },
   {

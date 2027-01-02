@@ -17,3 +17,6 @@
   #panel { top: auto; right: 0; width: auto; max-width: none; height: 42%; border-right: 0; border-top: 1px solid var(--ui-border); }
   #bar { left: 0.5rem; right: 0.5rem; bottom: auto; top: 0.5rem; justify-content: flex-start; }
 }
+#panel a { color: inherit; }
+/* Names of people who stand close together take turns on two lines. */
+.tag:nth-child(even) { margin-top: 1.4em; }

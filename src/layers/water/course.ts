@@ -37,7 +37,7 @@ export class Course {
   /** Stretches that a landmark draws itself. The line runs right up to them from any distance. */
   readonly cuts: (readonly [from: number, to: number])[] = [];
 
-  constructor(private readonly line: Line, private readonly lap: number, private readonly terrain: Pick<Terrain, 'elevFt'>) {
+  constructor(readonly line: Line, private readonly lap: number, private readonly terrain: Pick<Terrain, 'elevFt'>) {
     const p = line.points.filter((q, i, all) => !i || q[0] !== all[i - 1][0] || q[1] !== all[i - 1][1]);
     this.line = { ...line, points: p };
     this.importance = line.importance;
@@ -58,6 +58,9 @@ export class Course {
       this.ty.push(back[1] * w + on[1] * (1 - w));
     }
   }
+
+  /** Miles along at each of the line's points. */
+  get ends(): readonly number[] { return this.at; }
 
   private slope(a: number, b: number): [number, number] {
     const d = this.at[b] - this.at[a];

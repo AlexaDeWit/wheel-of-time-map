@@ -4,12 +4,13 @@ import { attribute, clamp, cos, float, floor, mix, mod, select, sin, smoothstep,
 import type { StylePack } from '../contracts';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
 import { CORNER, cutPlain, cutTree, DYES, LEVEL, SPECIES, type Species } from './species';
-import type { Level, Packed } from './sheets';
+import { cutHerb, HERBS, type Herb } from './herbs';
+import { TAU, type Level, type Packed } from './sheets';
 
-/** Of each species the leaves, the leaves of some of its trees, and the bark. */
-const dyes = Array.from({ length: SPECIES.length * 3 }, () => new Vector3()), uDyes = uniformArray(dyes, 'vec3'), made = new Color();
+/** Of each species the leaves, the leaves of some of its trees, and the bark. Then the same of herbs: blades, the blades of some, and flowers or stalks. */
+const dyes = Array.from({ length: (SPECIES.length + HERBS.length) * 3 }, () => new Vector3()), uDyes = uniformArray(dyes, 'vec3'), made = new Color();
 /** Takes the colours of trees from a style. */
-export function dyeTrees(style: StylePack) { SPECIES.forEach((s, i) => style.trees[s].forEach((hex, k) => { made.set(hex); dyes[i * 3 + k].set(made.r, made.g, made.b); })); }
+export function dyeTrees(style: StylePack) { [...SPECIES.map((s) => style.trees[s]), ...HERBS.map((h) => style.herbs[h])].forEach((own, i) => own.forEach((hex, k) => { made.set(hex); dyes[i * 3 + k].set(made.r, made.g, made.b); })); }
 
 export function geometry({ at, out, tone, from, dye }: Packed): BufferGeometry {
   return new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3)).setAttribute('normal', new BufferAttribute(out, 3))
@@ -25,6 +26,8 @@ export function shapesOf(s: Species, lush: number): BufferGeometry[] {
   const once = (name: string, make: () => Packed) => { let p = cut.get(name); if (!p) cut.set(name, (p = make())); return geometry(p); };
   return [once(`${s}/${lush}`, () => cutTree(s, 2, lush)), once(`${s}/1`, () => cutTree(s, 1)), once(`${s}/0`, () => cutTree(s, 0)), once(`${s}/plain`, () => cutPlain(s))];
 }
+/** A herb near by, in the middle distance and from afar. */
+export const herbShapes = (h: Herb, lush: number): BufferGeometry[] => ([2, 1, 0] as const).map((l) => geometry(cutHerb(h, l, lush)));
 /** Which of those to draw. `reach` holds how near a tree has its leaves, its boughs, and more than an outline. Each tree
  *  changes at its own distance, so that no line shows. */
 export const shapeAt = (away: F, reach: V3, seed: F) => select(away.greaterThan(reach.z.mul(float(0.85).add(seed.mul(0.3)))), int(3), int(2).sub(levelAt(away, reach.y, reach.x, seed) as any));
@@ -48,6 +51,14 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F): { at: 
 export const spread = (seed: F): F => float(1).sub(seed.mul(0.25));
 /** The level to draw: 2 near, 1 farther, or 0. */
 export const levelAt = (away: F, boughs: F, leaves: F, seed: F) => { const d = away.div(spread(seed)); return select(d.lessThan(leaves), int(2), select(d.lessThan(boughs), int(1), int(0))); };
+/** What the trees of the Blight do by themselves, as shares of their height: they tremble, and now and then one whips back and
+ *  forth, bends to the ground and springs back (EotW 49). Each by its own clock. `much`: 1 for a tree that does, 0 for others. */
+export const writhe = (at: V3, seed: F, much: F): V3 => {
+  const t = sceneUniforms.uTime, up = clamp(at.y, 0, 1).toVar(), high = up.mul(up), shake = t.mul(11).add(seed.mul(90));
+  const turn = t.div(seed.mul(34).add(26)).add(seed.mul(17)).toVar(), part = turn.sub(floor(turn)).mul(seed.mul(34).add(26)).div(3.4).toVar(); // one lash of 3.4 seconds every half minute or minute
+  const swing = smoothstep(0, 0.25, part).mul(float(1).sub(smoothstep(0.62, 1, part))).toVar(), lash = swing.mul(sin(part.mul(TAU * 2.5)).mul(0.14).add(smoothstep(0.35, 0.6, part).mul(0.3))), way = seed.mul(TAU * 7);
+  return vec3(cos(way).mul(lash).add(sin(shake.add(at.z.mul(20))).mul(0.0035)), swing.mul(smoothstep(0.35, 0.6, part)).mul(-0.16), sin(way).mul(lash).add(cos(shake.mul(0.83).add(at.x.mul(20))).mul(0.0035))).mul(high).mul(much) as V3;
+};
 /** A breath of wind, as a share of the tree's height. Tops move, feet don't, and nothing far off does. */
 export const wind = (at: V3, seed: F, near: F): V3 => {
   const t = sceneUniforms.uTime.add(seed.mul(60)), up = clamp(at.y, 0, 1);
