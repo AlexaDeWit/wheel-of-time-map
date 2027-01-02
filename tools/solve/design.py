@@ -433,6 +433,9 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("dumai-plain", "Grassland", .08, 20, [[52, -25], [135, -40], [205, -140], [190, -215], [120, -235], [48, -160]]),
     ("andor-farms", "Farmland", .15, 50, [[-771, -626], [-543, -650], [-143, -682], [-3, -638], [14, -772], [-166, -884], [-500, -827], [-717, -816]]),
     ("andor-west", "Grassland", .3, 40, [[-1214, -394], [-796, -580], [-728, -834], [-1243, -513]]),
+    # Trees grow right up to the walls of Shadar Logoth and line the river below it (EotW 18, 20, 21). Two days east of the
+    # river come thickly forested hills, then dense forest with glades (EotW 23). How wide the woods are is ours.
+    ("arinelle-woods", "Forest", .85, 7, [[-1100, -428], [-1062, -412], [-1030, -426], [-992, -436], [-958, -444], [-946, -468], [-962, -486], [-990, -484], [-1012, -492], [-1048, -474], [-1088, -464]]),
     ("two-rivers", "Forest", .45, 10, "two-rivers"), ("waterwood", "Forest", .8, 4, "waterwood"), ("westwood", "Forest", .8, 3, "westwood"), ("mire", "Swamp", .15, 5, "mire"),
     ("two-rivers-farms", "Farmland", .15, 4, [[-1229, -576], [-1208, -583], [-1220, -670], [-1241, -662]]),
     ("braem-wood", "Forest", .8, 12, "braem-wood"),
