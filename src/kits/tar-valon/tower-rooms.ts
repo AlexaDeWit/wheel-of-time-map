@@ -89,7 +89,7 @@ function core(r: Rooms) {
 function entrance(r: Rooms) {
   const [x, z0, z1, top] = [30, 35, 142, 53];
   r.room({ id: 'great-hall', name: 'The entrance hall', part: 'entrance', spot: [0, 132, Math.PI], x: [-x, x], z: [z0, z1], y: [HALL, top], floor: ajahs(3.3), walls: { ...marble, size: 5 }, ceiling: { ...marble, shade: 0.96, size: 5 }, vault: { rise: 24, along: 'z' } });
-  r.door({ at: [0, 144], turn: 0, w: 32, h: 34, y: HALL, out: 9.07, mat: WHITE, stands: 170 });
+  r.door({ at: [0, 144], turn: 0, w: 30.3, h: 34, y: HALL, out: 9.07, mat: WHITE, stands: 170 });
   way(r, -25.6, 34.5, 0, HALL, 7.8, 13); // onto the ramp
   const b = r.on('great-hall');
   for (const px of [2, 20]) { way(r, px, 34.5, 0, HALL, 14, 15); for (const u of [-3.5, 3.5]) b.put('balustrade', WHITE, px + u, 0, 35.2, { size: [7, 3.3, 0.7] }); } // one looks down on it from these
