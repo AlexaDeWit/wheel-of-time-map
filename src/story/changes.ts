@@ -96,6 +96,30 @@ export const SUBJECTS: Record<string, Subject> = {
   'al-thor-farm': { place: 'al-thor-farm', turns: [
     { from: at('TSR', 29), is: 'burnt', what: 'The al’Thor farm has burned. A chimney is still standing, and so is the stone sheep pen.', basis: 'book', src: book('TSR', 29) },
   ] },
+  'aybara-farm': { place: 'aybara-farm', turns: [
+    { from: at('TSR', 29), is: 'burnt', what: 'The Aybara farm has burned, and nobody who lived there is left. Men from Emond’s Field have buried all fourteen on the low hill, among the apple trees.', basis: 'book', src: book('TSR', 29, 40) },
+  ] },
+  'aybara-graves-new': { place: 'aybara-farm', first: 'gone', turns: [{ from: at('TSR', 29), is: 'as-drawn', basis: 'book', src: book('TSR', 29, 40) }] },
+  'al-seen-kin': { place: 'al-seen-farm', first: 'gone', turns: [
+    { from: at('TSR', 32), is: 'as-drawn', what: 'Kin and neighbours have moved in with Jac al’Seen, away from the woods, and their carts fill his yard. Boys with bows keep watch from the thatch.', basis: 'book', src: book('TSR', 32) },
+    { from: at('TSR', 33), is: 'gone', basis: 'book', src: book('TSR', 33) },
+  ] },
+  'al-seen-farm': { place: 'al-seen-farm', turns: [
+    { from: at('TSR', 33), is: 'empty', what: 'Jac al’Seen has hitched up every wagon and gone off to the village with his whole household. The flock and the cattle went along.', basis: 'book', src: book('TSR', 33) },
+    { from: at('LoC', 0), is: 'as-drawn', basis: 'guess', why: 'No book says when he went home.', src: [] },
+  ] },
+  'whitecloak-camp-watch-hill': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 29), is: 'as-drawn', what: 'The Children of the Light have come to the Two Rivers. Their white tents lie below Watch Hill in long straight rows, enough of them for a second village.', basis: 'book', src: book('TSR', 29, 31, 33) },
+    { from: at('TSR', 45), is: 'gone', what: 'The Whitecloaks’ camp below Watch Hill is empty.', basis: 'inferred', why: 'They ride down to Emond’s Field and are still there when the fighting ends. Nobody sees a camp when Watch Hill is next described.', src: book('TSR', 45, 53, 56) },
+  ] },
+  'watch-hill-ringed': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Watch Hill has shut itself in behind a ring of wagons and carts. On a tall pole before the White Boar flies the Red Eagle of old Manetheren.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
+  ] },
+  'deven-ride-ringed': { place: 'deven-ride', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Wagons and carts block every way into Deven Ride. Trollocs are camped round about, and the village waits for them.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
+  ] },
   'thanes-mill': { place: 'emonds-field', turns: [
     { from: at('TSR', 56), is: 'burnt', what: 'Master Thane’s mill has burned in the fight for the Two Rivers.', basis: 'book', src: book('TSR', 56) },
     { from: at('LoC', 0), is: 'as-drawn', basis: 'guess', why: 'A village that grows this fast needs its mill.', src: [] },
