@@ -128,7 +128,7 @@ export const ways: Forms = {
 const PALE = GRAY * 1.45;
 /** One island by itself in daylight, for the gallery. On the map the Ways are laid out in otherworlds/ways. */
 export const waysIsland: Building = {
-  id: 'ways-island', name: 'An island in the Ways', place: 'ways', ground: [420, 220], sign: null,
+  id: 'ways-island', name: 'An island in the Ways', place: 'caemlyn-waygate', ground: [420, 220], sign: null,
   says: [
     say('In the Ways flat islands of pitted stone hang in the dark with nothing to hold them up, and bridges and ramps lead from one to the next.', 'EotW', 44),
     say('A tall white slab on each, a Guiding, tells in Ogier script which bridge leads where. Much of the silver inlay has been eaten away.', 'EotW', 44),
