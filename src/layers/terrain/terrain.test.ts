@@ -65,6 +65,24 @@ describe('grown tiles', () => {
     expect(after.size).toBeGreaterThan(0);
     for (const h of after) expect(before).toContain(h);
   });
+  it('follow the shore of a lake, and agree about it across an edge', () => {
+    // One lake across the edge between two tiles of depth 4, which have it wherever a sample lies in the ring, as the bake does.
+    const ring: [number, number][] = [[-31.13, 200.07], [-3.11, 231.17], [9.03, 212.21], [40.19, 219.07], [22.23, 190.13], [3.17, 199.11], [1.07, 180.03]], water = { segments: new Float64Array(0), lakes: [{ ring, levelFt: 90 }] };
+    const wet = (x: number, y: number) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd; }, false);
+    const at = (id: TileId, n: number) => { const s = tileSize(id.z), step = s / (N - 3); return [id.tx * s + ((n % N) - 1) * step, (id.ty + 1) * s - (Math.floor(n / N) - 1) * step] as const; };
+    const baked = (tx: number): TileData => {
+      const blank = () => new Uint8Array(N * N), biome = blank().map((_, n) => { const [x, y] = at({ z: 4, tx, ty: 0 }, n); return wet(x, y) ? Biome.Lake : x + y > 205 ? Biome.Forest : Biome.Steppe; });
+      return { heightFt: new Float32Array(N * N).fill(100), biome, trees: blank(), shore: blank().fill(255), guess: blank() };
+    };
+    let west = baked(-1), east = baked(0);
+    for (const [z, ty] of [[5, 0], [6, 1], [7, 3]]) {
+      const ids = [{ z, tx: -1, ty }, { z, tx: 0, ty }] as const;
+      west = growTile(ids[0], west, false, undefined, water); east = growTile(ids[1], east, false, undefined, water);
+      expectSameEdge(west, east, 1);
+      const counts = [west, east].map(({ biome }, k) => biome.reduce((sum, b, n) => { const w = wet(...at(ids[k], n)); return [sum[0] + Number(w), sum[1] + Number(w !== (b === Biome.Lake))]; }, [0, 0]));
+      for (const [all, astray] of counts) { expect(all).toBeGreaterThan(0); expect(astray).toBe(0); }
+    }
+  });
   it('meet a baked tile without a step', () => {
     const tree = new TileTree(meta, 0), done = new Map<string, TileData>();
     const made = (id: TileId): TileData => { // baked or grown, parents first, as the layer makes them

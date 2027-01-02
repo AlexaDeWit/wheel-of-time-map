@@ -9,7 +9,7 @@ import { hollowed, type Hollow } from '../../core/hollows';
 import { levelled, padsIn, type Pad } from '../../core/pad';
 import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
 import { bed } from './beds';
-import { carve, type Water } from './channels';
+import { carve, DRY, lakeFloors, type Water } from './channels';
 import { reliefAt, type Relief } from './relief';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
 
@@ -137,10 +137,28 @@ const AS_STEEP = [1, 0.08] as const;
  *  depth together, within 5 miles, come to about the relief asked for. terrain.test.ts holds it there. */
 const LOW_ROUGH = 0.0065, HILLY_FT = 300;
 
+/** Which samples lie in a lake, by its outline: null where no outline is known. The parent's are too far apart to follow a
+ *  shore. Land that took its kind from one in the lake would be painted as water, and the Blight's plants would stand in the lake. */
+function lakeAt({ z, tx, ty }: TileId, water?: Water): ((n: number) => boolean) | null {
+  const size = tileSize(z), floor = water && lakeFloors(water.lakes, tx * size, (ty + 1) * size, size / CELLS);
+  return floor ? (n) => floor[n] < DRY : null;
+}
+/** How far to look for land, each way, from a sample of the parent and from halfway to the next. The border reaches that far. */
+const BESIDE = [[0, -1, 1], [0, 1]] as const;
+/** The nearest sample of the parent that is no lake, or else the one given. `flip` takes turns between equals. */
+function landNear(biome: Uint8Array, at: number, oddX: number, oddY: number, flip: number, otherwise: number): number {
+  let best = otherwise, least = Infinity;
+  for (const dy of BESIDE[oddY]) for (const dx of BESIDE[oddX]) {
+    const k = at + dy * N + dx, far = Math.hypot(dx - oddX / 2, dy - oddY / 2) + 0.1 * ((dx * 3 + dy * 5 + 16 + flip) % 7) / 7;
+    if (biome[k] !== Biome.Lake && far < least) { least = far; best = k; }
+  }
+  return best;
+}
+
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
-export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief): TileData {
+export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief, water?: Water): TileData {
   const p = { ...from, heightFt: from.rawFt ?? from.heightFt, biome: from.rawBiome ?? from.biome, trees: from.rawTrees ?? from.trees };
-  const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
+ const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
   const d: TileData = {
     heightFt: new Float32Array(N * N), biome: new Uint8Array(N * N), trees: new Uint8Array(N * N),
     shore: new Uint8Array(N * N), guess: new Uint8Array(N * N),
@@ -158,14 +176,15 @@ export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief
   const cellFt = 4 * (tileSize(id.z) / CELLS) * FEET_PER_MILE, height = 24_000 * (cellFt / 24_000) ** 0.9;
   const parentFt = cellFt / 2; // between two of the parent's samples
   const [gain, usual] = LOW[Math.round(Math.log2(24_000 / cellFt))] ?? AS_STEEP;
-  const size = tileSize(id.z), step = size / CELLS;
+  const size = tileSize(id.z), step = size / CELLS, inLake = lakeAt(id, water);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const n = r * N + c, i = c - 1, j = r - 1, gi = id.tx * CELLS + i, gj = (id.ty + 1) * CELLS - j;
     // Between samples, borders between kinds of ground take either side, which frays them.
-    const pick = (oy + 1 + (j >> 1) + (j & 1 && hash(gi, gj, id.z) < 0.5 ? 1 : 0)) * N
+    let pick = (oy + 1 + (j >> 1) + (j & 1 && hash(gi, gj, id.z) < 0.5 ? 1 : 0)) * N
       + ox + 1 + (i >> 1) + (i & 1 && hash(gi, gj, id.z + 50) < 0.5 ? 1 : 0);
+    if (p.biome[pick] === Biome.Lake && inLake && !inLake(n)) pick = landNear(p.biome, (oy + 1 + (j >> 1)) * N + ox + 1 + (i >> 1), i & 1, j & 1, Math.floor(hash(gi, gj, id.z + 150) * 7), pick);
     const b = p.biome[pick];
-    d.biome[n] = b;
+    d.biome[n] = inLake?.(n) ? Biome.Lake : b; // its height doesn't matter: carve() lays the bed
     d.guess[n] = guessUp[n];
     let wave = 0;
     if (roughUp[n] > 0 || treesUp[n] > 0) wave = noise(gi / 4, gj / 4, id.z);
@@ -254,10 +273,10 @@ export function prepare(job: Job): Prepared {
   let d: Grown;
   if (png) {
     d = decodeTile(png);
-    if (parent && open) blendOpenEdges(job, d, growTile(id, parent, plain, job.relief));
+    if (parent && open) blendOpenEdges(job, d, growTile(id, parent, plain, job.relief, job.channels));
   } else {
     if (!parent) throw new Error('A tile needs a PNG or a parent');
-    d = growTile(id, parent, plain, job.relief);
+    d = growTile(id, parent, plain, job.relief, job.channels);
   }
 
   if (job.roads) {
