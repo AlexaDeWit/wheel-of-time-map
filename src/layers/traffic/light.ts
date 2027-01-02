@@ -3,7 +3,7 @@
 // night it has to show from miles away.
 import { BufferAttribute, BufferGeometry, Color, type Material } from 'three/webgpu';
 import { attribute } from 'three/tsl';
-import { type Biome, FEET_PER_MILE, type Placing, type StylePack } from '../../contracts';
+import { Biome, FEET_PER_MILE, type Placing, type StylePack } from '../../contracts';
 import { Model } from '../../kits/model';
 import { instance, Instances, turned } from '../../core/shader';
 import { facing, type Cut } from './cut';
@@ -12,33 +12,41 @@ const FT = 1 / FEET_PER_MILE;
 /** An instance's extra numbers: a seed, how fast it goes, where its sweeps or wheels are, and how dark it is. */
 export const own = () => attribute<'vec4'>('aOwn', 'vec4');
 export const lampAt: Placing = (p) => { const { axes, at } = instance(); return { fromEye: at.add(turned(axes, p)), axes, seed: own().x }; };
+const dyedAt: Placing = (p) => ({ ...lampAt(p), tint: attribute<'vec3'>('aDye', 'vec3') });
 const shape = (m: Model) => new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(m.pos), 3)).setAttribute('normal', new BufferAttribute(facing(m.pos), 3));
 /** The light: round as a horn pane and narrower at both ends, about its own middle. `GLOW` is its size in a lantern. */
 export const lampShape = () => shape(new Model().lathe([[0, -1.1], [0.5, -0.95], [0.66, -0.4], [0.66, 0.4], [0.5, 0.95], [0, 1.1]], 8));
 export const GLOW = 0.21;
 /** Feet from the hook down to the middle of the light, and down to the foot. */
 const DOWN = 0.62, FOOT = 0.94;
-/** What is round the light, hung from 0: a ring, a hood with a smoke hole's cap, four bars, two hoops and a foot with an oil pot. */
-export function frameShape(): BufferGeometry {
+/** What is round the light, hung from 0: a ring, a hood with a cap over its smoke hole, four bars, a hoop and a foot, and the pale horn
+ *  that one sees by day. `dye` has the biome that colours each corner. */
+export function frameShape(): { shape: BufferGeometry; dye: Uint8Array<ArrayBuffer> } {
   const m = new Model(), ring = 8, r = 0.085;
   for (let i = 0; i < ring; i++) { const at = (k: number) => { const a = (k / ring) * 2 * Math.PI; return [0, -r + Math.cos(a) * r, Math.sin(a) * r] as const; }; m.beam(at(i), at(i + 1), 0.025); }
   m.lathe([[0, -0.3], [0.21, -0.37], [0.21, -0.35], [0.1, -0.24], [0.075, -0.2], [0.075, -0.17], [0, -0.16]], 8);
   m.lathe([[0, -FOOT], [0.19, -FOOT], [0.19, -FOOT + 0.05], [0.1, -FOOT + 0.07], [0.1, -FOOT + 0.1], [0, -FOOT + 0.1]], 8);
   for (let i = 0; i < 4; i++) { const a = ((i + 0.5) / 4) * 2 * Math.PI, x = Math.cos(a) * 0.175, z = Math.sin(a) * 0.175; m.beam([x, -FOOT + 0.04, z], [x, -0.35, z], 0.028, 0.028, false); }
   for (let i = 0; i < 8; i++) { const at = (k: number) => { const a = (k / 8) * 2 * Math.PI; return [Math.cos(a) * 0.178, -DOWN, Math.sin(a) * 0.178] as const; }; m.beam(at(i), at(i + 1), 0.022, 0.022, false); }
-  return shape(m);
+  const iron = m.pos.length / 3;
+  m.lathe([[0.09, -FOOT + 0.1], [0.12, -DOWN], [0.09, -0.36]], 8);
+  return { shape: shape(m), dye: new Uint8Array(m.pos.length / 3).map((_, i) => (i < iron ? Biome.BlastedLands : Biome.Snow)) };
 }
 /** Feet from which a lantern's frame is smaller than a pixel or two, and is left out. */
 const SHOWN = 900;
 /** All the lanterns of one layer: their frames and their lights, each one draw call. */
 export class Lanterns {
   readonly frames: Instances; readonly lights: Instances;
-  private n = 0; private lit = 0;
+  private n = 0; private lit = 0; private readonly dye: Uint8Array<ArrayBuffer>;
   constructor(style: StylePack, most: number) {
-    this.frames = new Instances(frameShape(), this.iron(style), most, { aOwn: 4 });
+    const frame = frameShape();
+    this.dye = frame.dye;
+    this.frames = new Instances(frame.shape, this.iron(style), most, { aOwn: 4 });
+    this.colour(style);
     this.lights = new Instances(lampShape(), this.fire(style), most, { aOwn: 4 });
   }
-  private iron(style: StylePack): Material { return style.material('metal', { place: lampAt }); }
+  private iron(style: StylePack): Material { return style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place: dyedAt }); }
+  private colour(style: StylePack) { this.frames.geometry.setAttribute('aDye', new BufferAttribute(dyed({ dye: this.dye }, style), 3)); }
   private fire(style: StylePack): Material { return style.material('glow', { place: lampAt }); }
   get meshes(): [Instances, Instances] { return [this.frames, this.lights]; }
   begin() { this.n = this.lit = 0; }
@@ -56,7 +64,7 @@ export class Lanterns {
     if (light > 0) this.lit = put(this.lights, this.lit, light, DOWN * size);
   }
   end() { this.frames.show(this.n); this.lights.show(this.lit); }
-  restyle(style: StylePack) { const old = this.meshes.map((m) => m.material as Material); this.frames.material = this.iron(style); this.lights.material = this.fire(style); for (const m of old) m.dispose(); }
+  restyle(style: StylePack) { const old = this.meshes.map((m) => m.material as Material); this.frames.material = this.iron(style); this.lights.material = this.fire(style); this.colour(style); for (const m of old) m.dispose(); }
   dispose() { for (const m of this.meshes) { m.removeFromParent(); m.geometry.dispose(); (m.material as Material).dispose(); } }
 }
 

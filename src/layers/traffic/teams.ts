@@ -130,7 +130,7 @@ function cart(p: Put) {
 const STIRRUP: V = [0.25, 3.8, 1.16], BUTT: V = [0.85, 3.5, 1.42], POLE: V = [1.45, 9.5, 0.86];
 const rider = (kind: (typeof RIDERS)[number]) => (p: Put) => {
   const n = RIDERS.indexOf(kind), lit = n < BEARERS, held = (7.25 - BUTT[1]) / (POLE[1] - BUTT[1]), on = (t: number) => [0, 1, 2].map((k) => BUTT[k] + (POLE[k] - BUTT[k]) * t) as unknown as V;
-  horse(p, [0, 0, 0], [1, 3, 0, 5][n]);
+  horse(p, [0, 0, 0], [1, 3, 0, 2][n]);
   p.add('leather', (m) => { // a seat between a low bow and a back, flaps, and the stirrups on their straps
     const r = p.rich ? 10 : 4;
     limb(m, [[-0.95, 5.95, 0, 0.36, 0.08], [-0.75, 5.8, 0, 0.5, 0.16], [-0.2, 5.68, 0, 0.5, 0.2], [0.45, 5.76, 0, 0.36, 0.2], [0.72, 6.02, 0, 0.2, 0.16]], r, (u) => 0.8 + 0.25 * u);
