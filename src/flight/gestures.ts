@@ -190,7 +190,7 @@ export class Gestures {
 
   private zoomAt(amount: number, sx: number, sy: number, g?: Grip) {
     const { rig } = this;
-    if (!g && rig.isSky(sx, sy)) { rig.zoom(amount); return; }
+    if (rig.within || (!g && rig.isSky(sx, sy))) { rig.zoom(amount); return; }
     const held = g ?? rig.grip(sx, sy);
     rig.zoom(amount, held.elevFt);
     rig.put(held, sx, sy);

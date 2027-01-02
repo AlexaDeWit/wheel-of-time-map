@@ -2,11 +2,12 @@
 import { GROUND as YARD, THATCH, TILE, WATER } from '../../layers/settlements/kits';
 import { signs, type Building } from '../format';
 import { scrawl } from '../scrawl';
+import { inside } from './winespring-rooms';
 
 const LOW = { w: 78, d: 38, h: 12 }, UP = { w: 86, d: 46, h: 11 }, RISE = 24, EAVES = LOW.h + UP.h;
 
 export const inn: Building = {
-  id: 'winespring-inn', name: 'The Winespring Inn', place: 'emonds-field', ground: [142, 236],
+  id: 'winespring-inn', name: 'The Winespring Inn', place: 'emonds-field', ground: [142, 236], inside,
   sign: { what: 'A spring leaps out of a rock.', basis: 'guess', why: 'The books never say what the sign shows. The inn has its name from the Winespring, which rises from a stone outcrop on the Green.' },
   says: [
     { what: 'The lower floor is river rock, on a foundation of older stone that some say came from the mountains.', basis: 'book', src: [{ book: 'EotW', ch: 1 }] },
@@ -24,8 +25,12 @@ export const inn: Building = {
     b.put('box', 'whitestone', 0, LOW.h, 0, { size: [UP.w, UP.h, UP.d], seen: 0 });
     for (const k of ['front', 'back', 'left', 'right'] as const) {
       const side = k === 'front' || k === 'back', wide = side ? LOW.w : LOW.d, over = side ? UP.w : UP.d;
-      low[k].bays('cobble', 'stone', wide, 1.6, { size: [undefined, 10.4], seen: 0 });
-      low[k].bays('footing', 'stone', wide + 0.8, 0, { size: [undefined, 1.9], seen: 0, shade: 0.82 });
+      const door = k === 'front' ? 0 : k === 'back' ? 25 : null; // one can walk in there, so nothing of the wall may show behind the door
+      for (const [from, to] of door === null ? [[-wide / 2, wide / 2]] : [[-wide / 2, door - 4], [door + 4, wide / 2]]) {
+        low[k].from((from + to) / 2, 0, 0).bays('cobble', 'stone', to - from, 1.6, { size: [undefined, 10.4], seen: 0 });
+        low[k].from((from + to) / 2 + (from < 1 - wide / 2 ? -0.2 : 0) + (to > wide / 2 - 1 ? 0.2 : 0), 0, 0).bays('footing', 'stone', to - from + (door === null ? 0.8 : 0.4), 0, { size: [undefined, 1.9], seen: 0, shade: 0.82 });
+      }
+      if (door !== null) low[k].put('cobble-door', 'stone', door, 1.6, 0, { size: [undefined, 10.4], seen: 0 }).put('block', 'stone', door, 0, 0, { size: [8, 1, 1.1], seen: 0, shade: 0.8 });
       low[k].bays('jetty', 'wood', side ? over : wide, LOW.h - 3.4, { seen: 0 });
       up[k].bays('timber', 'whitestone', over, LOW.h + 0.4, { size: [undefined, UP.h - 0.4], seen: 0, shade: 0.97 });
     }
@@ -36,11 +41,11 @@ export const inn: Building = {
     for (const k of ['left', 'right'] as const) { for (const x of [-15, 0, 15]) up[k].put('window', 'wood', x, LOW.h + 3.1, 0.3); up[k].put('window-small', 'wood', -4, EAVES + 7, 0.05); up[k].put('window-small', 'wood', 4, EAVES + 7, 0.05); }
     // Downstairs: the common room looks at the Green through wide windows. The kitchen is behind it.
     for (const x of [-31, -21, -11, 12, 22, 32]) low.front.put('window', 'wood', x, 3.4, 0.25, { size: [6.6, 5, undefined] });
-    for (const x of [-32, -20, -8, 24, 33]) low.back.put('window', 'wood', x, 3.4, 0.25);
+    for (const x of [-32, -20, -8, 12, 33]) low.back.put('window', 'wood', x, 3.4, 0.25);
     for (const x of [-11, 0, 11]) { low.right.put('window', 'wood', x, 3.4, 0.25); if (x) low.left.put('window', 'wood', x, 3.4, 0.25); }
-    low.front.put('door', 'wood', 0, 1, 0.3, { size: [5.4, 8.2, 0.65], shade: 1.15 }).put('steps', 'stone', 0, 0, 0.4, { size: [6.4, 1.2, 2.8] });
+    low.front.put('door-to-rooms', 'wood', 0, 1, 0.3, { size: [5.4, 8.2, 0.65], shade: 1.15 }).put('steps', 'stone', 0, 0, 0.4, { size: [6.4, 1, 2.8] });
     scrawl(b.parts, 'fang-winespring');
-    low.back.put('door', 'wood', 10, 1, 0.3).put('steps', 'stone', 10, 0, 0.4);
+    low.back.put('door-to-rooms', 'wood', 25, 1, 0.3).put('steps', 'stone', 25, 0, 0.4, { size: [undefined, 1] });
     for (const x of [-4.4, 4.4]) low.front.put('lantern', 'metal', x, 5.9, 0.3, { shade: 0.5 }).put('lamplight', 'glow', x, 6.05, 1.3, { seen: 1 });
     signs(up.front, 7.2, LOW.h + 4.6, [['emblem-rock', 'stone', 0.8], ['emblem-spring', WATER, 1.25]]);
 
@@ -53,7 +58,7 @@ export const inn: Building = {
     // What a day leaves about.
     for (const x of [-26, -16, 17, 27]) low.front.put('bench', 'wood', x, 0, 1.7);
     for (const [x, z] of [[-33.5, 2], [-31, 2.2], [-32.2, 4.4]]) low.back.put('barrel', 'wood', x, 0, z, { shade: b.between(0.9, 1.15) });
-    low.back.put('firewood', 'wood', -18, 0, 0.5, { size: [11, 5.6, undefined] }).put('hitchrail', 'wood', 24, 0, 11).put('trough', 'stone', 24, 0, 14.5);
+    low.back.put('firewood', 'wood', -18, 0, 0.5, { size: [11, 5.6, undefined] }).put('hitchrail', 'wood', 13, 0, 11).put('trough', 'stone', 13, 0, 14.5);
 
     b.put('yard', YARD, 22, 0, -51, { size: [112, 0.12, 62], seen: 0 }).put('yard', YARD, 0, 0, 29, { size: [96, 0.1, 30], seen: 0 });
 
