@@ -1,6 +1,8 @@
 // What Murandy's signs show. One part for each material, 2.6 wide and 2.2 high, as in andor/emblems.ts. The drawings are ours.
 import type { Forms } from '../format';
 import { bar, cut, disc, type P, type Piece } from '../andor/emblems';
+import { board } from '../heraldry/banner';
+import { RAISED_FIST } from '../heraldry/things';
 
 /** A horse that looks to the right, from its hooves: near legs, far legs, body, neck, head, tail. */
 const horse = (legs: readonly [P, P][], neck: P, nose: P): Piece[] => [
@@ -35,7 +37,7 @@ export const emblems: Forms = {
   'kiss-hair': cut([1, [[-0.75, 0.3], [-0.1, 0.45], [0.02, 1.75], [0.62, 1.75], [0.45, 2.1], [-0.1, 2.18], [-0.6, 1.9], [-0.8, 1.3]], 0.14], [0.8, bar([0.2, 1.62], [0.44, 1.62], 0.06), 0.15], [0.7, disc(0.36, 1.5, 0.06, 6), 0.15]),
   'kiss-lips': cut([1, disc(0.44, 1.12, 0.13, 7, 1.1), 0.18], [1, [[-0.95, 0.05], [0.95, 0.05], [0.55, 0.52], [-0.5, 0.52]], 0.12]),
   // The Shaken Fist.
-  fist: cut([1, [[-0.52, 1], [0.5, 1], [0.58, 1.5], [0.5, 1.85], [-0.5, 1.9], [-0.6, 1.45]]], ...[-0.37, -0.12, 0.13, 0.37].map((x, i): Piece => [1.1 - 0.05 * i, [[x - 0.11, 1.38], [x + 0.11, 1.38], [x + 0.11, 1.9], [x, 1.99], [x - 0.11, 1.9]], 0.16]), [0.95, bar([-0.55, 1.2], [0.25, 1.24], 0.24, 0.2), 0.19]),
+  fist: board(RAISED_FIST, 1.35, 0, 0.75),
   'fist-sleeve': cut([1, [[-0.5, 0.05], [0.5, 0.05], [0.36, 0.85], [-0.38, 0.85]]], [1.2, [[-0.45, 0.82], [0.43, 0.82], [0.43, 1.02], [-0.45, 1.02]], 0.14]),
   // Two lit lanterns, for the inn whose name nobody tells.
   'lantern-frames': cut(...[-0.6, 0.6].flatMap((x): Piece[] => [[1, [[x - 0.4, 0.3], [x + 0.4, 0.3], [x + 0.4, 0.45], [x - 0.4, 0.45]], 0.16], [1, [[x - 0.45, 1.4], [x + 0.45, 1.4], [x + 0.12, 1.75], [x - 0.12, 1.75]], 0.16], [1, bar([x - 0.34, 0.4], [x - 0.34, 1.45], 0.08), 0.16], [1, bar([x + 0.34, 0.4], [x + 0.34, 1.45], 0.08), 0.16], [1, bar([x, 1.7], [x, 2.05], 0.09)]])),

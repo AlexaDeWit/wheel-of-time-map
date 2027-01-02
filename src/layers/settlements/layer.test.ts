@@ -7,8 +7,9 @@ import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4,
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Ctx, Line, Place, World, XY } from '../../contracts';
 import { isFilled } from '../../core/pad';
+import { bound } from '../../core/bound';
 import { padsOf } from '../../core/pads';
-import { isBlocked, standingSpot } from './footprint';
+import { isBlocked, isBuilt, planned, standingSpot } from './footprint';
 import { warmth } from '../../core/shader';
 import { Picked } from '../../core/picked';
 import settlements from './index';
@@ -92,7 +93,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
     triangles: () => shown().reduce((n, p) => n + corners(p.drawn) / 3, 0),
   };
 }
-afterEach(() => { settlements.dispose!(); vi.restoreAllMocks(); });
+afterEach(() => { bound.to = null; settlements.dispose!(); vi.restoreAllMocks(); });
 
 const CAEMLYN = place('caemlyn', [0, 0], 'andoran'), TEAR = place('tear-city', [300, -600], 'tairen');
 /** Is this part in a square of open country, and not in the town? With the camera over (0, 0), by where its middle is. */
@@ -404,5 +405,19 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
     const far = a.parts();
     a.look([0, -0.5], 30); await a.run(500);
     expect(a.parts()).toBeGreaterThan(far * 0.25);
+  });
+  it('has the town where a trip ends built by the time one is there', async () => {
+    const a = await start([place('fal-dara', [0, 0], 'shienaran', 'town'), TEAR]);
+    a.look([0, 700], 400 * MILE, Math.PI, -0.4); // over the sea, with its back to both
+    await a.run(200);
+    expect(isBuilt('fal-dara')).toBe(false);
+    bound.to = { pos: [0, -0.8], up: 0.5 };
+    await a.run(700);
+    a.look([0, -0.8], 3000, 0, -0.5); await a.run(1);
+    bound.to = null;
+    expect(planned.ids!.has('fal-dara')).toBe(true);
+    await a.run(40); // it comes up at once
+    expect(isBuilt('fal-dara')).toBe(true);
+    expect(a.parts()).toBeGreaterThan(2000);
   });
 });
