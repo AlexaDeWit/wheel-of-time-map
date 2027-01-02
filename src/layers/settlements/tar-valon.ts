@@ -70,7 +70,7 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
     for (const [[x, z], [u, v]] of [[pts[0], pts[1]], [pts[pts.length - 1], pts[pts.length - 2]]]) b.ground.take(x, z, 30, width + 6, Math.atan2(v - z, u - x));
   }
   const corners = [[-0.5, -0.5], [0, -0.5], [0.5, -0.5], [-0.5, 0], [0, 0], [0.5, 0], [-0.5, 0.5], [0, 0.5], [0.5, 0.5]] as const;
-  const fits = ({ x, z, turn, w, d }: Box) => { const c = Math.cos(turn), s = Math.sin(turn); return b.ground.free(x, z, w, d * 0.96, turn) && !stands.under({ x, z, turn, w, d }).size && corners.every(([u, v]) => land(x + u * w * c - v * d * s, z + u * w * s + v * d * c, -4)); };
+  const fits = ({ x, z, turn, w, d }: Box) => { const c = Math.cos(turn), s = Math.sin(turn); return b.ground.free(x, z, w, d * 0.96, turn) && !stands.isOver({ x, z, turn, w, d }) && corners.every(([u, v]) => land(x + u * w * c - v * d * s, z + u * w * s + v * d * c, -4)); };
   // Along the avenues first, then the wider streets, and the lanes get what is left.
   const fronts = [...avenues.map((pts) => ({ width: AVENUE * 2, pts })), ...[...streets].sort((a, c) => c.width - a.width)];
   yield* wallToWall(fronts, {

@@ -641,7 +641,9 @@ export class Tailor {
         s.tube([b.head(0.68, q * 62 * RAD, 0.11), b.head(0.72, q * 30 * RAD, 0.17), b.head(0.66, q * 6 * RAD, 0.13)], (t) => 0.045 * (1 - 0.5 * Math.abs(t - 0.4)), this.n(7, 4), { weigh, paint: ink });
         if (plume) s.tube([b.head(0.86, q * 34 * RAD, 0.1), add(b.head(0.95, q * 40 * RAD, 0.1), [q * 0.06, 0.26, 0.02]), add(b.head(0.95, q * 50 * RAD, 0.1), [q * 0.16, 0.5, -0.16])], (t) => 0.016 * (1.1 - t), 4, { weigh, paint: plume });
       }
-    } else if (plume) { const p = add(at, [0, (kind === 'ridged' ? 1.1 : 1.25) * r, 0]); this.lock([p, add(p, [0, 0.16, -0.06]), add(p, [0, 0.14, -0.26]), add(p, [0, -0.1, -0.4])], 0.06, plume, weigh); }
+    } else if (plume && kind === 'ridged') { // two short ones, side by side behind the ridge
+      for (const q of [-1, 1]) { const p = add(at, [q * 0.07, 0.94 * r, -0.12]); this.lock([p, add(p, [q * 0.04, 0.2, -0.03]), add(p, [q * 0.09, 0.3, -0.12]), add(p, [q * 0.11, 0.26, -0.24])], 0.05, plume, weigh); }
+    } else if (plume) { const p = add(at, [0, 1.25 * r, 0]); this.lock([p, add(p, [0, 0.16, -0.06]), add(p, [0, 0.14, -0.26]), add(p, [0, -0.1, -0.4])], 0.06, plume, weigh); }
     if (kind === 'barred' && this.level < 2) for (const d of [-36, -12, 12, 36]) s.tube([b.head(0.68, d * RAD, 0.1), b.head(0.35, d * RAD, 0.13), b.head(0.02, d * RAD, 0.07)], () => 0.011, 4, { weigh, paint: 'darksteel' });
     return this;
   }

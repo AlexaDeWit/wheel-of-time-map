@@ -14,6 +14,8 @@ const CITY = 2500;
 /** Ground without houses: all within `r` feet of a line from `a` to `b`. */
 export interface Park { a: P2; b: P2; r: number }
 export const inPark = ({ a: [ax, az], b: [bx, bz], r }: Park, x: number, z: number, more = 0) => {
+  const room = r + more + 1;
+  if (x < Math.min(ax, bx) - room || x > Math.max(ax, bx) + room || z < Math.min(az, bz) - room || z > Math.max(az, bz) + room) return false; // as most are
   const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(x - ax - t * dx, z - az - t * dz) < r + more;
 };
