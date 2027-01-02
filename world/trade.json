@@ -45,7 +45,7 @@
     {"id": "tear", "river": "river-erinin", "road": "illian-tear-road", "near": "tear-city", "boats": 3, "basis": "told", "src": [{"book": "TDR", "ch": 50, "note": "one reaches the city from the west by ferry"}]}
   ],
   "fishing": [
-    {"id": "tear", "river": "river-erinin", "near": "tear-city", "up": 14, "down": 40, "boats": 150, "basis": "told", "src": [{"book": "TSR", "ch": 2, "note": "lights of small boats that fish by lantern dot the river above the delta"}, {"book": "TDR", "ch": 48, "note": "dozens of small fishing boats at the docks"}]},
+    {"id": "tear", "river": "river-erinin", "near": "tear-city", "up": 14, "down": 40, "boats": 150, "lantern": true, "basis": "told", "src": [{"book": "TSR", "ch": 2, "note": "lights of small boats that fish by lantern dot the river above the delta"}, {"book": "TDR", "ch": 48, "note": "dozens of small fishing boats at the docks"}]},
     {"id": "illian", "river": "river-manetherendrelle", "near": "illian-city", "up": 14, "down": 4, "boats": 40, "basis": "told", "src": [{"book": "TDR", "ch": 41, "note": "small boats near the marsh, two or three men in each, their nets on long poles"}]},
     {"id": "samara", "river": "river-eldar", "near": "samara", "up": 9, "down": 9, "boats": 26, "basis": "told", "src": [{"book": "TFoH", "ch": 33, "note": "small fishing boats along the banks, where reeds grow"}]},
     {"id": "whitebridge", "river": "river-arinelle", "near": "whitebridge", "up": 7, "down": 7, "boats": 24, "basis": "told", "src": [{"book": "EotW", "ch": 26, "note": "many small boats work the river by the town, some with nets"}]},

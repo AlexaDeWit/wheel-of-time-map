@@ -1,13 +1,18 @@
 // Gives the named buildings of a town (addresses.ts) their ground: the large ones before the streets, which then go round
 // them, and the others a plot with its front on a street, before any house. Pure, like plan.ts.
 import { walk, type P2 } from './basics';
-import { inRing } from './grown';
+import { inRing, over, toRing } from './grown';
 import { somewhere, type Addressed } from './addresses';
 import { standing } from './dress';
 import type { Builder, Street } from './plan';
 
 /** Ground that is taken, in feet. */
-export interface Plot { id: string; x: number; z: number; w: number; d: number; turn: number }
+export interface Plot { id: string; x: number; z: number; w: number; d: number; turn: number; /** What it covers, if that isn't all of the rectangle. */ rings?: readonly (readonly P2[])[] }
+/** Is a point on it, or within `more` feet? */
+export const onPlot = (p: Plot, x: number, z: number, more = 0): boolean => {
+  const c = Math.cos(p.turn), s = Math.sin(p.turn);
+  return Math.abs((x - p.x) * c + (z - p.z) * s) < p.w / 2 + more && Math.abs((z - p.z) * c - (x - p.x) * s) < p.d / 2 + more && (!p.rings || p.rings.some((r) => inRing(r, x, z) || (more > 0 && toRing(r, x, z) < more)));
+};
 export interface Around {
   R: number;
   /** In feet from the middle, and its direction. */
@@ -52,8 +57,9 @@ export function* seatLarge(b: Builder, all: readonly Addressed[], round: Around,
       if (square && a.turn === undefined) turn = Math.round(turn / (Math.PI / 2)) * (Math.PI / 2);
       const plot = { id: a.id, x, z, w, d, turn };
       if (!dry(b, plot) || !b.ground.free(x, z, w, d, turn)) continue;
-      plots.push(plot);
-      b.ground.take(x, z, w, d, turn);
+      const c = Math.cos(turn), s = Math.sin(turn), rings = a.covers?.map((r) => r.map(([u, v]): P2 => [x + u * c - v * s, z + u * s + v * c]));
+      plots.push({ ...plot, ...(rings && { rings }) });
+      if (rings) for (const r of rings) for (const p of over(r, 12)) b.ground.take(...p, 14, 14, 0); else b.ground.take(x, z, w, d, turn);
       raise(b, a.id, plot);
       break search;
     }
@@ -99,7 +105,7 @@ export function* clear<S extends Street>(streets: readonly S[], plots: readonly 
     if (i % 60 === 0) yield;
     const [xs, zs] = [0, 1].map((k) => st.pts.map((p) => p[k])), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), room = st.width + 1 + Math.hypot(x1 - x0, z1 - z0) / 2;
     const near = sides.filter((p) => p.x > x0 - p.far - room && p.x < x1 + p.far + room && p.z > z0 - p.far - room && p.z < z1 + p.far + room && st.pts.some((b, k) => k > 0 && Math.hypot((b[0] + st.pts[k - 1][0]) / 2 - p.x, (b[1] + st.pts[k - 1][1]) / 2 - p.z) < p.far + st.width + Math.hypot(b[0] - st.pts[k - 1][0], b[1] - st.pts[k - 1][1]) / 2));
-    const inside = ([x, z]: P2) => near.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2);
+    const inside = ([x, z]: P2) => near.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 && (!p.rings || onPlot(p, x, z)));
     if (!near.length) { out.push(st); continue; }
     let run: P2[] = [];
     const end = () => { if (run.length > 1) out.push({ ...st, pts: run }); run = []; };

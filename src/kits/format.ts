@@ -206,6 +206,8 @@ export interface Building {
   place: string | null;
   /** The ground it covers, x by z, in feet. Nothing may stand further out. */
   ground: readonly [number, number];
+  /** What it really covers of that, if a town should come closer than its corners: outlines in feet, which may lie over each other. */
+  covers?: readonly (readonly (readonly [x: number, z: number])[])[];
   /** What its sign shows, or null if it has none. */
   sign: Say | null;
   says: readonly Say[];

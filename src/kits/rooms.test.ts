@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { allKits } from './found';
 import { common } from './common';
 import { Raise } from './format';
@@ -54,6 +54,7 @@ const before = ({ at, turn }: RoomsDrawn['gates'][number], out: number): Spot =>
 
 describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_, it_) => {
   const { kit, building, inside } = it_;
+  beforeAll(() => { draw(it_); }, 30_000); // a great building takes ten seconds, which are no fault of the test that comes first
   it('can all be walked to from its front door, and out of again', () => {
     const { plan, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP, spots = walked(plan, before(gates[0], 2), undefined, step);
     const reached = new Map<string | undefined, Spot>(); // in the order in which one comes to them

@@ -144,6 +144,8 @@ function yards(p: Raise) {
 const FLORENCE: HistorySource = { work: 'Brunelleschi, Dome of the Cathedral of Florence, Smarthistory', url: 'https://smarthistory.org/brunelleschi-dome-of-the-cathedral-of-florence', note: 'Read for the ribs, the somewhat pointed outline and the lantern on top.' };
 export const palace: Building = {
   id: 'royal-palace-caemlyn', name: 'The Royal Palace of Andor', place: 'caemlyn', ground: [1300, 1590], sign: null,
+  // The hill with the street round its foot, and the plaza with the way down to it. Houses may stand right beside them.
+  covers: [OUTLINE.map((_, i): [number, number] => { const [x, z] = pushed(i, 93); return [x, z - SHIFT]; }), Array.from({ length: 32 }, (_, i): [number, number] => [282 * Math.cos((i / 16) * Math.PI), 628 - SHIFT + 167 * Math.sin((i / 16) * Math.PI)]), [[-216, 330 - SHIFT], [216, 330 - SHIFT], [216, 560 - SHIFT], [-216, 560 - SHIFT]]],
   says: [
     { what: 'The palace crowns the highest hill of the Inner City, all pale slender spires, golden domes and stone worked like lace, and the White Lion on red flies from nearly every height.', basis: 'book', src: book('EotW', 39, ['TDR', 45], ['LoC', 1], ['WH', 7]) },
     { what: 'Two tall gilded gates, with a small door in one of them, open on the oval Queen’s Plaza. A ramp leads up to them.', basis: 'book', src: book('EotW', 40, ['TDR', 47], ['TFoH', 54], ['LoC', 10]) },

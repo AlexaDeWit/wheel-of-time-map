@@ -114,12 +114,12 @@ const left = new Set(Object.values(LEFT_OUT).flat());
 /** Peoples whose places are laid out in their own way: Seanchan in named.ts, the Black Tower in black-tower.ts, the holds of the Aiel and the stedding not yet. */
 export const APART: readonly string[] = ['seanchan-home', 'black-tower', 'aiel', 'ogier'];
 
-export interface Addressed extends Address { id: string; w: number; d: number; seat: boolean }
+export interface Addressed extends Address { id: string; w: number; d: number; seat: boolean; /** See Building in src/kits/format.ts. */ covers?: Building['covers'] }
 /** The named buildings of a town, those that others stand beside first. */
 export function addressed(place: Pick<Place, 'id'>): Addressed[] {
   const found = allKits.filter((k) => !APART.includes(k.id)).flatMap((k) => k.buildings).filter((b) => b.place === place.id && !left.has(b.id) && !inWalls.has(b.id)).flatMap((b): Addressed[] => {
     const { also = [], times = 1 + also.length, ...to } = ADDRESS[b.id] ?? {}, [w, d] = b.ground, seat = to.seat ?? Math.max(w, d) > 215;
-    return Array.from({ length: times }, (_, i) => ({ ...to, ...(i && { at: also[i - 1] }), id: b.id, w, d, seat }));
+    return Array.from({ length: times }, (_, i) => ({ ...to, ...(i && { at: also[i - 1] }), id: b.id, w, d, seat, ...(b.covers && { covers: b.covers }) }));
   });
   const depth = (a: Addressed): number => { const by = found.find((b) => b.id === a.by); return by && by !== a ? 1 + depth(by) : 0; };
   return found.map((a, i) => ({ a, i, n: depth(a) })).sort((p, q) => p.n - q.n || p.i - q.i).map((p) => p.a);

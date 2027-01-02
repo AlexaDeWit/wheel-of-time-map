@@ -54,15 +54,15 @@ const door = (half: number, high: number, two = false): Form => ({
 
 const TWIG = [[-0.1, 0, 0.05, 0.5, 0.2], [0.05, 0.5, -0.1, 1, 0.17], [0.02, 0.4, 0.62, 0.95, 0.13], [-0.02, 0.5, -0.66, 0.86, 0.13], [0.3, 0.64, 0.98, 0.55, 0.1], [-0.3, 0.66, -1, 0.44, 0.1], [-0.05, 0.25, -0.72, 0.1, 0.1], [0, 0.2, 0.74, 0.14, 0.1]] as const;
 /** Leaves of four kinds and one of Avendesora, over stems that wind up a slab. */
-const GATE = { w: 11, h: 12, d: 2.2 };
+export const GATE = { w: 11, h: 12, d: 2.2 };
 /** What Moiraine burned out of one with the Power (EotW 45): room for a rider, if an Ogier lies flat on his horse. */
 const CUT = { half: 3.7, high: 9.4 };
 const cutAt = (x: number, y: number, room = 0) => { const leg = CUT.high - CUT.half; return y < leg ? Math.abs(x) < CUT.half + room : Math.hypot(x, y - leg) < CUT.half + room; };
 const cutEdge = (n: number): [number, number][] => [[CUT.half, -1], ...Array.from({ length: n + 1 }, (_, i): [number, number] => { const a = (i / n) * Math.PI; return [CUT.half * Math.cos(a), CUT.high - CUT.half + CUT.half * Math.sin(a)]; }), [-CUT.half, -1]];
 /** Where its leaves of Avendesora are. With none it can't be opened any more. */
-const KEY: readonly [number, number] = [1.5, 5.4], SECOND: readonly [number, number] = [-1.9, 5.1];
+export const KEY: readonly [number, number] = [1.5, 5.4], SECOND: readonly [number, number] = [-1.9, 5.1];
 /** `there` leaves out some of it, and `as` lays it somewhere else, as on a piece that has fallen. */
-function greenery(given: Model, keys: readonly (readonly [number, number])[] = [KEY], there: (x: number, y: number) => boolean = () => true, as: (p: V) => V = (p) => p) {
+export function greenery(given: Model, keys: readonly (readonly [number, number])[] = [KEY], there: (x: number, y: number) => boolean = () => true, as: (p: V) => V = (p) => p) {
   const m = { at(t: number) { given.at(t); return m; }, tri(a: V, b: V, c: V) { given.tri(as(a), as(b), as(c)); return m; }, quad(a: V, b: V, c: V, e: V) { given.quad(as(a), as(b), as(c), as(e)); return m; } };
   const { w, h, d } = GATE, f = d / 2, stem = (k: number, t: number): [number, number] => [(-0.5 + (k + 0.5) / 9) * w * 0.94 + 0.72 * Math.sin(t * 9 + k * 2.2), 0.2 + t * (h - 0.5)];
   for (let k = 0; k < 9; k++) for (let i = 0; i < 16; i++) {
