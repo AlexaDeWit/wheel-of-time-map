@@ -82,6 +82,23 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('WH', 35), is: 'gone', basis: 'inferred', why: 'It stood in the city.', src: book('WH', 35) },
   ] },
 
+  // ---------- Camps of the Tuatha'an, which never stay for long
+  'raens-camp': { place: 'raens-camp', first: 'gone', turns: [
+    { from: at('EotW', 25), is: 'as-drawn', what: 'Raen’s band of the Tuatha’an has stopped among the trees, and there is room at the fire for travelers.', basis: 'book', why: 'The spot is a guess.', src: book('EotW', 25, 27) },
+    { from: at('EotW', 28), is: 'gone', basis: 'inferred', why: 'They were going on south and east a little every day.', src: book('EotW', 27) },
+  ] },
+  'two-rivers-camp': { place: 'two-rivers-camp', first: 'gone', turns: [
+    { from: at('TSR', 41), is: 'as-drawn', what: 'The Tuatha’an have drawn up their wagons round a few oaks in the Two Rivers. They nurse the wounded who come to them.', basis: 'book', why: 'The spot is a guess.', src: book('TSR', 41, 42) },
+    { from: at('TSR', 45), is: 'gone', what: 'Trollocs have destroyed the camp of the Tuatha’an by night. Those who got away have found shelter in Emond’s Field.', basis: 'book', src: book('TSR', 45) },
+  ] },
+  'almizar-camps': { place: 'almizar-camps', first: 'gone', turns: [
+    { from: at('KoD', 12), is: 'as-drawn', what: 'Five caravans of the Tuatha’an have met in the fields round Almizar, and when so many come together they celebrate for days.', basis: 'book', why: 'They were scattered round the town. That they stand together on this side of it is a guess.', src: book('KoD', 12) },
+    { from: at('KoD', 20), is: 'gone', basis: 'guess', why: 'No book says when they went on.', src: [] },
+  ] },
+  'ebou-dar-camps': { place: 'ebou-dar-camps', first: 'gone', turns: [
+    { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
+  ] },
+
   // ---------- Elsewhere in the Westlands
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
@@ -109,15 +126,15 @@ for (const [id, s] of Object.entries(SUBJECTS)) byPlace.set(s.place, [...(byPlac
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42) };
-/** Places that leave not even a name behind when they go. */
-const FORGOTTEN = new Set(['shadar-logoth-waygate']);
-export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && !(FORGOTTEN.has(place) && stateOf(place, now) === 'gone');
+const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'ebou-dar-camps': at('TGS', 49) };
+/** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
+const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
+export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');
 /** May someone who has opened the books up to this date read what we did on such a place? It tells how the place ends up. */
-export const mayTell = (place: string, limit: When) => !(place in NAMED || FORGOTTEN.has(place)) || Math.max(...Object.values(SUBJECTS).filter((s) => s.place === place).flatMap((s) => s.turns.map((t) => t.from))) <= limit;
+export const mayTell = (place: string, limit: When) => !FORGOTTEN.has(place) || Math.max(...Object.values(SUBJECTS).filter((s) => s.place === place).flatMap((s) => s.turns.map((t) => t.from))) <= limit;
 
 export interface Told { when: When; place: string; turn: Turn; /** When it is no longer so. */ until: When }
 /** Every change that readers are told of, in order. */
 export const told: readonly Told[] = Object.values(SUBJECTS).flatMap(({ place, turns }) => turns.flatMap((turn, i) => (turn.what ? [{ when: turn.from, place, turn, until: turns[i + 1]?.from ?? Infinity }] : []))).sort((a, b) => a.when - b.when);
 /** What readers are told of a place that is gone at a date, or null while it stands. */
-export const goneOf = (place: string, now: When): Turn | null => (stateOf(place, now) === 'gone' ? SUBJECTS[place].turns.filter((t) => t.from <= now && t.what).at(-1) ?? null : null);
+export const goneOf = (place: string, now: When): Turn | null => (stateOf(place, now) === 'gone' ? SUBJECTS[place].turns.filter((t) => t.from <= now && t.is === 'gone' && t.what).at(-1) ?? null : null);

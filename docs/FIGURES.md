@@ -24,7 +24,7 @@ The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
 
 ## Movements
 
-`moves.ts` has thirteen: stand, talk, listen, walk, carry, shoulder, staff, guard, sit, squat, hoe, hammer, ride. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat.
+`moves.ts` has fifteen: stand, talk, listen, walk, dance, pipe, carry, shoulder, staff, guard, sit, squat, hoe, hammer, ride. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat.
 
 ## On the map
 
@@ -68,4 +68,3 @@ These were measured at 1280 by 800 without a graphics card, so they say nothing 
 - Faces that differ by people: Saldaean eyes and noses, for one.
 - Horses, which are made with the animals. Riders sit on a trestle until then.
 - Sharans, the Amayar and the last Malkieri, of whose dress the novels say too little.
-- The Tuatha’an stand only in the gallery, as their camps have no fixed place on the map.

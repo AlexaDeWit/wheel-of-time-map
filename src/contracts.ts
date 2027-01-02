@@ -149,6 +149,8 @@ export interface World {
   lanes?: { id: string; points: XY[] }[];
   /** Fields where wagons and riders turn round, kept clear of trees and houses: a middle and a radius in miles. From the bake too. */
   clearings?: [x: number, y: number, radius: number][];
+  /** Shores that people fish from, and their boats: x and y of the shore in miles, then for each boat how far east and north of there it lies, in hundredths of a mile. From the bake too (tools/roads/shoals.ts). */
+  shoals?: number[][];
 }
 
 // ---------- Runtime services ----------

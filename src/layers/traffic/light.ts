@@ -28,8 +28,8 @@ export const dotFt = (high: number, pixels: number) => (Math.max(LIGHT.least, LI
 /** How many lanterns wide a light looks at a distance. */
 export const spreadOf = (far: number, dot: number) => dot * far * (1 - ease((far / LIGHT.far) * 2 - 1));
 /** The colour of each corner, from the biomes that dye it. */
-export function dyed({ dye }: Pick<Cut, 'dye'>, style: StylePack): Float32Array<ArrayBuffer> {
+export function dyed({ dye }: Pick<Cut, 'dye'>, style: StylePack, paint?: (code: number) => string | undefined): Float32Array<ArrayBuffer> {
   const out = new Float32Array(dye.length * 3), known = new Map<number, Color>();
-  dye.forEach((b, i) => { let c = known.get(b); if (!c) known.set(b, (c = new Color(style.biomeColor[b as Biome]))); c.toArray(out, i * 3); });
+  dye.forEach((b, i) => { let c = known.get(b); if (!c) known.set(b, (c = new Color(paint?.(b) ?? style.biomeColor[b as Biome]))); c.toArray(out, i * 3); });
   return out;
 }
