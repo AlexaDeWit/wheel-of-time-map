@@ -3,6 +3,7 @@
 import { FEET_PER_MILE, type XY } from '../contracts';
 import { GIRTH, headingOf, HIGH_SILL, into, isHigh, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
 import { EXAGGERATION } from '../core/scale';
+import type { Gap } from '../core/solids';
 import { EYE, footing, HEAD, roomAt } from '../kits/rooms';
 import type { Quarters, Rig, Pose } from './rig';
 import { smooth } from './view';
@@ -14,6 +15,10 @@ const ARM = 1.4;
 const DUCKS = 2.5;
 /** Feet from a door over which one slows down and comes closer to walls. */
 const NEARS = 16;
+/** Feet round a doorway, and before and behind it, where one may touch what is there. */
+const JAMB = 1.2, DEEP = 6;
+/** Feet from a door from which somebody who flies at it is led in. */
+const USHERS = 40;
 /** Seconds of pushing up against a ceiling that take one outside. */
 const PRESSED = 0.7;
 /** Feet from a door from which one is offered to go in, and how high over its sill. */
@@ -71,6 +76,29 @@ export class Indoors {
   covers(p: XY): boolean { const o = open.now; return open.indoors && !!o && !this.isOut(o, ...into(o, p)); }
   /** Before a door, as seen from in there. */
   private isOut(o: Open, x: number, z: number) { return o.gates.some((g) => { const { out, off } = past(g, x, z); return out > 0 && out < 30 && off < out; }); }
+
+  /** Which points, in feet east, up and south of where the camera is now, are in an open doorway? What closes it is only there for whoever looks from afar. */
+  gap = (): Gap | undefined => {
+    const rig = this.rig(), o = open.now;
+    if (!rig || !o) return undefined;
+    const [u, v] = into(o, rig.pos), c = Math.cos(o.house.turn), s = Math.sin(o.house.turn), eye = this.eye(o), near = o.gates.filter((g) => Math.hypot(g.at[0] - u, g.at[2] - v) < 100);
+    return near.length ? (x, y, z) => near.some((g) => { const { out, off } = past(g, u + x * c + z * s, v + z * c - x * s), at = eye + y; return off < JAMB && Math.abs(out) < DEEP && at > g.at[1] - 1 && at < g.at[1] + g.h + JAMB; }) : undefined;
+  };
+  /** Leads somebody who flies at a door the last few feet into its opening. `east` and `north` are how far they came in this frame, in miles. */
+  usher(east: number, north: number) {
+    const rig = this.rig(), o = open.now, far = Math.hypot(east, north) * FEET_PER_MILE;
+    if (!rig || !o || open.indoors || far < 0.02) return;
+    const [x, z] = into(o, rig.pos), eye = this.eye(o), c = Math.cos(o.house.turn), s = Math.sin(o.house.turn), dx = (east * c - north * s) * FEET_PER_MILE, dz = (-north * c - east * s) * FEET_PER_MILE;
+    for (const g of o.gates) {
+      const gc = Math.cos(g.turn), gs = Math.sin(g.turn), out = (z - g.at[2]) * gc - (x - g.at[0]) * gs, side = (x - g.at[0]) * gc + (z - g.at[2]) * gs, towards = dx * gs - dz * gc, across = dx * gc + dz * gs;
+      if (out < 0.5 || out > USHERS || towards < far * 0.5) continue;
+      const room = Math.max(0, g.w / 2 - 1.6), lands = side + (across / towards) * out, sill = g.at[1];
+      if (Math.abs(lands) > g.w / 2 + 5 || eye < sill - 4 || eye > sill + g.h + 14) continue;
+      const k = Math.min(1, towards / Math.max(1, out - 3)), aside = (Math.max(-room, Math.min(room, side)) - side) * k, high = Math.max(sill + EYE, Math.min(sill + g.h - HEAD - 0.3, eye)), up = (high - eye) * k;
+      rig.nudge(outOf(o, x + aside * gc, z + aside * gs), up * FT);
+      return;
+    }
+  }
 
   /** Is somebody in the thickness of a wall or a floor, and not far over or beside the house? */
   private amid(o: Open, x: number, z: number, eye: number) { return o.plan.rooms.some((r) => eye < r.y[1] + 1 && r.corners.some(([u]) => u < x + 3) && r.corners.some(([u]) => u > x - 3) && r.corners.some(([, v]) => v < z + 3) && r.corners.some(([, v]) => v > z - 3)); }
