@@ -24,6 +24,8 @@ export interface Form {
   /** The simple form, with the same outline, size and broad tones. Or `bare`: nothing at all, for what only
    *  roughens a wall that stands without it. */
   plain: ((m: Model) => void) | 'bare';
+  /** The kit it is borrowed from, if that has it under the same name. Then the two are drawn as one kind. */
+  of?: string;
   /** Feet. The card draws the simple form once the two differ by less than a pixel. It measures that from the shapes.
    *  Say more here if something in the rich form stands out by its colour, such as a dark beam on a white wall: how wide it is. */
   keep?: number;
@@ -105,7 +107,7 @@ export class Raise {
     const plain = !(name in this.forms) && !(name in this.shared) && isPlain(name);
     const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
     const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
-    const shape = (plain ? name : `${name in this.forms ? this.kit : 'common'}:${name}`) as Shape;
+    const shape = (plain ? name : `${name in this.forms ? this.forms[name].of ?? this.kit : 'common'}:${name}`) as Shape;
     this.parts.push({
       shape, mat, use: Use.Wall, as, order: 0,
       x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade, late: this.late(`${shape} ${mat}`, w, h, d),

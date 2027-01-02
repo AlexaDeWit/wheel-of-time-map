@@ -4,6 +4,7 @@ import type { How, Raise } from '../format';
 import type { Ways } from './people';
 import * as S from './stuffs';
 import type { Dye } from './stuffs';
+import { SWEEP } from './water';
 
 export interface Thing {
   /** The ground it takes. */
@@ -35,6 +36,8 @@ const few = (name: string, dye: Dye) => (b: Raise) => lay(b, name, dye, 0, 0, 0,
 const flame = (b: Raise, x: number, y: number, z: number, k = 1) => b.put('flame', 'glow', x, y, z, { size: [0.8 * k, 1.5 * k, 0.8 * k], seen: 1.5 });
 /** A closed chair at rest, its poles beside it in their loops, and the small pennant of a House if it has one. */
 export function sedan(b: Raise, dye: Dye, gilt: Dye) { lay(b, 'sedan-chair', dye, 0, 0, 0, { seen: 4 }); lay(b, 'chair-curtains', S.LINEN, 0, 3.15, 0); lay(b, 'chair-poles', gilt, 0, 2, 0); }
+
+const washTank = (b: Raise, { stone }: Ways, dry = false) => { lay(b, 'wash-tank', stone, 0, 0, 0, { seen: 4 }); if (!dry) for (const [x, w] of [[-3.3, 9.3], [5.05, 5.6]] as const) b.put('box', S.WATER[0], x, 0.3, 0, { size: [w, 0.9, 3.96], seen: 3 }); lay(b, 'wash-roof', S.OLD, 0, 0, 0, { seen: 9, shade: b.between(1, 1.2) }); };
 
 const PENNED: readonly (readonly [string, Dye, number])[] = [['beast-sheep', S.CREAM, 6], ['beast-sheep', S.CREAM, 6], ['beast-goat', S.OLD, 5], ['beast-pig', S.SAND, 4]];
 
@@ -93,6 +96,17 @@ export const THINGS = {
   'tall-lamp': { long: 2.5, deep: 2.2, put: (b) => { lay(b, 'lamp-pole', S.IRON, 0, 0, 0, { seen: 6 }); flame(b, 0, 13.25, 0); } },
   'wall-fountain': { long: 8, deep: 4, put: (b, w) => { const at = b.from(0, 0, -2); lay(at, 'wall-fountain', w.stone, 0, 0, 0); lay(at, 'bronze-fish', S.BRONZE, 0, 3.6, 0.1); lay(at, 'spout', S.WATER, 0, 1.75, 1.95, { size: [undefined, undefined, 0.86], shade: 1.15 }); lay(at, 'basin-water', S.WATER, 0, 1.6, 1.75, { size: [9.9, undefined, 9.9], seen: 2 }); } },
   pump: { long: 4.5, deep: 5, put: (b) => lay(b, 'pump', S.OAK, 0, 0, 0) },
+  /** A well under a small roof, with a roller and a crank. */
+  well: { long: 7.6, deep: 7, put: (b, w) => { const dye = b.rng() < 0.5 ? S.OLD : S.OAK; lay(b, 'well-ring', w.stone, 0, 0, 0, { seen: 4 }); lay(b, 'well-frame', S.OAK, 0, 2.9, 0, { seen: 3 }); lay(b, 'well-roof', dye, 0, 7.5, 0, { seen: 6, shade: b.between(0.9, 1.1) }); } },
+  /** One with a bow of iron over it, in a land where no roof has to keep the snow out. */
+  'bow-well': { long: 7, deep: 7, put: (b, w) => { lay(b, 'well-ring', w.stone, 0, 0, 0, { seen: 4 }); lay(b, 'well-bow', S.IRON, 0, 2.9, 0, { seen: 2 }); lay(b, 'well-bucket', S.OAK, 0, 3.05, 0, { seen: 1.4 }); } },
+  /** One with a long pole that lifts the bucket. */
+  'sweep-well': { long: 16, deep: 7, put: (b, w) => { lay(b, 'well-ring', w.stone, SWEEP - 1.4, 0, 0, { seen: 4 }); lay(b, 'well-sweep', S.OAK, -1.4, 0, 0, { seen: 7 }); } },
+  /** A washing place, and the same where nobody is left to wash. */
+  washing: { long: 22.4, deep: 12.5, put: (b, w) => { washTank(b, w); lay(b, 'rinsed', b.pick([S.LINEN, S.LINEN, S.SAND, S.BLUE]), 0, 0, 0, { seen: 2.5 }); for (const x of [-9.9, 9.9]) lay(b, 'hamper', S.HEMP, x, 0, b.between(-2, 2), { seen: 2 }); } },
+  'dry-tank': { long: 21.5, deep: 12.5, put: (b, w) => washTank(b, w, true) },
+  /** The town's own, for whoever doubts a seller's. */
+  scales: { long: 9, deep: 7.6, put: (b) => { lay(b, 'balance', S.IRON, 0, 0, 1.9, { seen: 2.5 }); lay(b, 'weights', S.IRON, 2.6, 0, 3, { shade: 0.8 }); lay(b, 'sacks', S.SAND, 0, 0, -1.6, { size: [6.2, 3.1, 3.9] }); } },
   notices: { long: 9, deep: 3, put: (b) => { lay(b, 'notice-board', S.OAK, 0, 0, 0); lay(b, 'notices', S.SNOW, 0, 2.6, 0); } },
   sentry: { long: 6.5, deep: 5.5, put: (b) => lay(b, 'sentry-box', S.ASH, 0, 0, 0) },
   poles: { long: 7, deep: 2.5, put: (b) => lay(b, 'pole-rack', S.OAK, 0, 0, 0) },

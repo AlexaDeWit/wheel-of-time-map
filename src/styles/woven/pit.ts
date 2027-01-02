@@ -8,13 +8,13 @@ import { hash, haze, held, lastThread, lin, one, shine, threadSize } from './sha
 
 const rock = dyes.rock.map(one), lake = dyes.lake.map(one), streaks = dyes.sky.map(one), { uTime } = sceneUniforms;
 /** One of a list of dyes, in sheets with an edge between them, by a number from 0 to 1. */
-function sheet(list: V3[], v: F, soft = 0.03): V3 {
+export function sheet(list: V3[], v: F, soft = 0.03): V3 {
   const c = (list[0] as any).toVar() as V3;
   for (let i = 1; i < list.length; i++) (c as any).assign(mix(c, list[i], smoothstep(-soft, soft, v.sub(i / list.length))));
   return c;
 }
 /** The same piece of cloth, with its threads melting together where they are too fine for the picture, as on a floor seen along itself. */
-function laid(q: V2, size: F) { const S = threadSize(q, size), wide = fwidth(q).div(S), { bright, middle } = held(q, S); return { bright: mix(bright, 0.9, smoothstep(0.35, 0.9, max(wide.x, wide.y))) as F, middle }; }
+export function laid(q: V2, size: F) { const S = threadSize(q, size), wide = fwidth(q).div(S), { bright, middle } = held(q, S); return { bright: mix(bright, 0.9, smoothstep(0.35, 0.9, max(wide.x, wide.y))) as F, middle }; }
 const BOTTOM = -600; // about where the lake lies, in feet from the mouth
 
 export function pit({ face, at, normal, miles, dir, up, cold }: PitFace): V4 {
