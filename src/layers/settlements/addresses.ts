@@ -9,8 +9,8 @@ import type { P2 } from './basics';
 import type { Mark } from './kits';
 import { hashText, seeded } from './random';
 
-/** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, or next to another named building. */
-export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
+/** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, on the chief market, near `at`, or next to another named building. */
+export interface Address { at?: P2; by?: 'water' | 'market' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
 
 /** So many of a building, spread over a city as the seeds are in a sunflower. `which` of `kinds` there are, in turn. */
 const sown = (many: number, kinds: number, which: number): readonly P2[] => Array.from({ length: many }, (_, i): P2 => { const k = i * kinds + which, r = 0.17 + 0.62 * Math.sqrt((k + 0.5) / (many * kinds)), a = k * 2.39996 + 0.4; return [r * Math.cos(a), r * Math.sin(a)]; });
@@ -56,6 +56,8 @@ export const ADDRESS: Record<string, Address> = {
   'mayene-palace': { by: 'water', instead: 'palace' }, 'mayene-oil-works': { by: 'water' },
   'malden-fortress': { at: [0, -0.6], instead: 'keep' }, 'so-habor-warehouse': { by: 'water' }, 'damane-house-falme': { at: [0.3, 0.1] }, 'turaks-house': { at: [0.35, 0] }, 'three-plum-blossoms': { by: 'water' }, 'falme-merchants-inn': { at: [0.75, 0] }, 'parley-pavilion-falme': { at: [1.15, 0.1], seat: true },
   'mardecin-cutler': { by: 'macuras-shop' }, 'tipsy-gelding': { at: [-0.6, -0.45] }, 'stag-and-lion': { at: [0.1, -0.3], seat: false }, 'dancing-cartman': { at: [0.85, 0] }, 'taren-ferry-inn': { by: 'water' }, 'waylands-forge': { by: 'water' },
+  // Whitebridge: the inn is on the square where the bridge comes down, and so are the houses of merchants (EotW 26).
+  'wayfarers-rest': { at: [0.2, 0.1], by: 'market' }, 'whitebridge-merchant-house': { at: [0.28, -0.18], by: 'market' },
   'bryne-manor': { at: [1.15, 0.5] }, 'vandene-adeleas-cottage': { at: [1.15, 0.2], seat: true }, 'golden-stag': { at: [-0.5, 0] }, 'river-gate': { at: [0.5, 0] },
 };
 
