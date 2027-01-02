@@ -125,9 +125,12 @@ export function shore(turn: number, low = false): [number, number] {
 }
 
 export const GROUNDS = { x: 0, z: -0.12, half: 0.36 };
+/** The Tower looks south-east, so that the Great Square lies east of it and between its wings, and the wings are east and west
+ *  too (TGS 46). This turns what is built facing south. */
+export const TOWER_TURN = -Math.PI / 4;
 export const inGrounds = (x: number, z: number, more = 0) =>
   Math.max(Math.abs(x - GROUNDS.x), Math.abs(z - GROUNDS.z)) < GROUNDS.half + more;
-const GROVE = { x: 1.42, z: 1.32, rx: 0.6, rz: 0.68 };
+export const GROVE = { x: 1.42, z: 1.32, rx: 0.6, rz: 0.68 };
 export const inGrove = (x: number, z: number, more = 1) => ((x - GROVE.x) / (GROVE.rx * more)) ** 2 + ((z - GROVE.z) / (GROVE.rz * more)) ** 2 < 1;
 export const groveAt = (angle: number, far: number) => [GROVE.x + GROVE.rx * far * Math.cos(angle), GROVE.z + GROVE.rz * far * Math.sin(angle)];
 
@@ -162,3 +165,15 @@ export const SHELLS: { x: number; z: number; turn: number }[] = [];
     if (!inGrounds(x, z, 0.05) && !inGrove(x, z, 1.1) && !inHarbour(x, z, 0.12) && !onStreet(x, z, 0.04) && TOWERS.every((t) => Math.hypot(t.x - x, t.z - z) > 0.055)) SHELLS.push({ x, z, turn });
   }
 }
+
+/** Squares along the avenues, each with a fountain or a monument: wherever one would fit that is clear of everything else. In miles. */
+export const SQUARES: { x: number; z: number }[] = [];
+for (const [ax, az, bx, bz] of [[...FORK, ...FORK], ...STREETS]) {
+  const long = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(long / 0.55));
+  for (let i = 0; i <= n; i++) {
+    const x = mix(ax, bx, i / n), z = mix(az, bz, i / n);
+    if (inland(x, z) > 0.12 && !inGrounds(x, z, 0.13) && !inGrove(x, z, 1.1) && !inHarbour(x, z, 0.12) && SQUARES.every((s) => Math.hypot(s.x - x, s.z - z) > 0.42) && TOWERS.every((t) => Math.hypot(t.x - x, t.z - z) > 0.045) && SHELLS.every((t) => Math.hypot(t.x - x, t.z - z) > 0.065)) SQUARES.push({ x, z });
+  }
+}
+/** Half the width of a square, in feet. */
+export const SQUARE_FT = 125;
