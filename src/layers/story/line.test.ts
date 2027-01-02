@@ -16,6 +16,7 @@ it('offers what fits the book that was pressed', () => {
   expect(then('EotW', 0)).toBe(1); // opens it
   expect(then('EotW', 1)).toBe(0); // closes it
   expect(then('CoT', 13)).toBe(10); // closes those after it
+  expect([offer('EotW', 14, 'X').says, offer('ToM', 14, 'X').says, offer('KoD', 13, 'X').says]).toEqual(['X is open, and so are the thirteen books after it.', 'X is open, and so is the book after it.', 'X is open, and so are the two books after it.']);
   expect(then('AMoL', 13)).toBe(14);
   expect(then('TSR', 1)).toBe(4); // opens all up to it
 });

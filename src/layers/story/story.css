@@ -34,3 +34,4 @@
 .story-strip .shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 14px 10px; }
 .story-strip .shelf p { width: 100%; }
 .map-ui .story-strip .open { padding: 0 14px; color: var(--ui-accent); border: 1px solid var(--ui-accent); border-radius: 6px; }
+.map-ui .story-strip .open[aria-disabled=true] { opacity: 0.35; cursor: default; }

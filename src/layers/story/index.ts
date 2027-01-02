@@ -59,9 +59,15 @@ let picked: Novel | null = null;
 const LOCK = icon('<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
 const row = TOLD.map((book, i) => { const b = h('button', { onclick: () => pick(book) }, h('span', {}, String(i + 1))); b.insertAdjacentHTML('beforeend', LOCK); return b; });
 const line = h('div', { class: 'line' }, slider, h('div', { class: 'row', role: 'group', 'aria-label': 'Books' }, ...row));
+/** Lets go of the pressed book once the date has come to rest in another, as when a journey moves it. */
+let rested: When = START;
+function moved(now: When, settled: boolean) {
+  if (settled && now !== rested) { rested = now; if (picked && bookAt(now) !== picked) picked = null; }
+  draw();
+}
 function pick(book: Novel) {
   picked = book;
-  if (TOLD.indexOf(book) < openAt(story.limit) && bookAt(story.now) !== book) travel(startOf(book));
+  if (TOLD.indexOf(book) < openAt(story.limit) && (!story.settled || bookAt(story.now) !== book)) travel(startOf(book));
   draw();
 }
 const strip = h('section', { class: 'journey-strip story-strip', 'aria-label': 'Time in the story', hidden: true },
@@ -107,13 +113,14 @@ function draw() {
     b.setAttribute('aria-label', label);
     b.title = label;
   });
+  shelf.querySelector('button')?.setAttribute('aria-disabled', String(!settled));
   if (!settled) return; // the button below must not change under a finger while time runs past the books
   line.style.setProperty('--at', String((at + 0.5) / TOLD.length));
   const { says, press, then } = offer(book, open, titleOf(book)), words = `${says}|${press}`;
   if (words === offered) return;
   offered = words;
   const held = shelf.contains(document.activeElement);
-  shelf.replaceChildren(h('p', { class: 'quiet' }, says), h('button', { class: 'open', onclick: () => { if (!story.settled) return; picked = book; setReadUpTo(then ? TOLD[then - 1] : null); } }, press));
+  shelf.replaceChildren(h('p', { class: 'quiet' }, says), h('button', { class: 'open', onclick: () => { if (!story.settled) return; setReadUpTo(then ? TOLD[then - 1] : null); picked = book; draw(); } }, press));
   if (held) shelf.querySelector('button')!.focus();
 }
 let offered = '';
@@ -125,7 +132,8 @@ const layer: Layer = {
     slots.bar.append(button);
     slots.strip.append(strip, note);
     note.hidden = heard() || story.limit !== START;
-    offs = [story.on(draw), onReading(draw)];
+    rested = story.now;
+    offs = [story.on(moved), onReading(draw)];
   },
   update({ dt }) { const days = story.step(dt); if (days) clock.turn(days); },
   restyle() {},
