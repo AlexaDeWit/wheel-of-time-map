@@ -1,5 +1,7 @@
 // Shared contracts for the fly-through. Owned by the foundation piece (F).
 // Everyone imports from here; nobody else edits it. Ask F's thread for a change.
+import type { Crop } from './farmland/crops';
+import type { Stock } from './farmland/stock';
 import type { Herb } from './trees/herbs';
 import type { Species } from './trees/species';
 import type { Camera, Material, Node, Object3D, Scene, Texture, WebGPURenderer } from 'three/webgpu';
@@ -131,6 +133,8 @@ export interface World {
   meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
   /** The ways of ships over the open sea, found by the bake (tools/roads/lanes.ts). `id` is a route's in world/trade.json. */
   lanes?: { id: string; points: XY[] }[];
+  /** Fields where wagons and riders turn round, kept clear of trees and houses: a middle and a radius in miles. From the bake too. */
+  clearings?: [x: number, y: number, radius: number][];
 }
 
 // ---------- Runtime services ----------
@@ -140,8 +144,9 @@ export interface Terrain {
    *  Missing fine tiles are normal: use the finest ancestor that exists. Any x is fine: it wraps. */
   elevFt(p: XY): number;
   /** What the ground is, from the finest loaded tile, or null if none is loaded. `trees` is 0..1 and `shore` is
-   *  miles from the shore, positive on land, reaching 8 samples of that tile at most. As cheap as elevFt. */
-  cover(p: XY): { biome: Biome; trees: number; shore: number } | null;
+   *  miles from the shore, positive on land, reaching 8 samples of that tile at most. `tilled`, 0..1, is how much of the
+   *  ground round there is worked; which fields those are, say farmland/plots.ts. As cheap as elevFt. */
+  cover(p: XY): { biome: Biome; trees: number; tilled: number; shore: number } | null;
   /** Fires when elevFt() changes in an area, because it sharpened or its finest tile was let go. */
   onRefine(cb: (minX: number, minY: number, maxX: number, maxY: number) => void): () => void;
 }
@@ -214,8 +219,12 @@ export interface StylePack {
   biomeColor: Record<Biome, string>;
   /** By species, as in src/trees/species.ts: its leaves, the leaves of some of its trees, and its bark. */
   trees: Record<Species, readonly [leaves: string, others: string, bark: string]>;
+  /** What grows in a field: two dyes for its strips. */
+  crops: Record<Crop, readonly [string, string]>;
   /** What grows at their feet and in open country, as in src/trees/herbs.ts: its blades or leaves, those of some, and its flowers or stalks. */
   herbs: Record<Herb, readonly [blades: string, others: string, accent: string]>;
+  /** What stands in and round the fields, as in src/farmland/stock.ts: its body, that of some, and its face and legs. */
+  stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };
@@ -236,10 +245,16 @@ export interface Surface {
   slope: Node<'float'>;     // 0 flat, 1 vertical
   shore: Node<'float'>;     // samples from the shore, positive on land
   trees: Node<'float'>;     // 0..1
+  /** How much of the ground is worked, 0..1, so many miles east and north of there. None where nobody could. See src/farmland/. */
+  tilled?(east: Node<'float'>, north: Node<'float'>): Node<'float'>;
   guess: Node<'float'>;     // 0 well sourced, 1 guessed
   /** Only on the globe, round the poles, where no book says anything: 0..1 how unfinished the map is there, how far
    *  round the world east of an edge (0..1), and the miles of a whole lap at this latitude. */
   bare?: { much: Node<'float'>; round: Node<'float'>; lap: Node<'float'> };
+  /** Roads, streets and trodden ground, which are part of the land: how much of grass, trodden earth, dirt road and paving
+   *  (x, y, z, w) lies there, and how much small water, such as a village stream or a canal. The land itself is the rest. Ask once. `offset` is miles east and north of the point, for a
+   *  style whose threads have one colour each. `rough`, from -1 to 1, moves the edge in or out by a foot. */
+  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'> };
   viewMiles: Node<'float'>;
   biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
   baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed

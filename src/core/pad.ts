@@ -19,6 +19,9 @@ export interface Pad {
   ground: [level: number, end: number];
   /** Circles along the rivers outside the ring. There is no bank there. */
   mouths: { at: XY; radius: number }[];
+  /** Bridges onto it: the end on the land, the end on the landmark, the place the landmark stands for, and the id of the
+   *  village at the outer end. `tools/roads` leads roads to them. */
+  bridges?: { outer: XY; inner: XY; town: XY; village?: string }[];
 }
 /** The default export of a `pad.ts` in a landmark's folder. Null where its place is not in this world. */
 export type MakePad = (world: World) => Pad | null;

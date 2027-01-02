@@ -1,4 +1,4 @@
-// What grows on the ground near the eye: grass, flowers, ferns, brambles, reeds and fallen leaves, all in cloth (src/trees).
+// What grows on the ground near the eye: grass, flowers, ferns, brambles, reeds, fallen leaves and crops, all in cloth (src/trees).
 // It stands on one lattice for the whole world, like the trees. Points of the lattice have ranks. The many of the lowest rank
 // show for some fifty feet, the few of the next for twice as far, and so on, so that the ground looks equally thick from
 // near to far. Each tuft rises out of the ground by its own distance from the eye, and keeps its true size once it stands.
@@ -17,6 +17,8 @@ import { dyeTrees, grownTree, herbShapes, levelAt, LUSH, wind } from '../../tree
 import { HERBS, sizeOfHerb } from '../../trees/herbs';
 import { meadowOf, type Ground, type Meadow } from '../../trees/meadow';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
+import { isWorked } from '../../farmland/plots';
+import { fieldsOf, inwards, tuftAt, type Fields } from '../../farmland/standing';
 import { coverAt } from '../settlements/site';
 import { dice } from '../vegetation';
 
@@ -65,9 +67,9 @@ const rooted = (pool: Picked): Placing => (p) => {
   return { fromEye: root.add(vec3(flat.x, flat.y.mul(stay).add(flat.x.mul(slope.x).add(flat.z.mul(slope.y)).mul(sceneUniforms.uExaggeration)), flat.z)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
 
-let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], meadow: Meadow, room: (p: XY, into: Room) => Room, some = false;
+let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], meadow: Meadow, fields: Fields, room: (p: XY, into: Room) => Room, some = false;
 const patches = new Map<number, Patch>(), near: Room = { road: 0, water: 0, middle: 0 };
-let wanted: Patch[] = [], spot: XY = [Infinity, 0];
+let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
 const out = new Float32Array(CELLS * CELLS * FIELDS), view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
 
 function dress(style: StylePack) {
@@ -80,6 +82,8 @@ function dress(style: StylePack) {
 const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin, wrapNear = (dx: number) => dx - Math.round(dx / lap()) * lap();
 const spacing = () => SPACING[ctx.quality.tier] * FT, across = (rank: number) => spacing() * CELLS * 2 ** rank, reach = (rank: number) => REACH[ctx.quality.tier] * 2 ** rank * FT;
 
+/** Is this in a field that somebody works? */
+const isTilled = ([x, y]: XY) => { const q = inwards(x, y); return isWorked(q[0], q[1], coverAt(ctx.terrain, q)?.tilled ?? 0); };
 /** Seeds a patch: what grows at each of its points, and how the ground lies there. */
 function grow(c: Patch) {
   if (c.slot < 0) c.slot = pool.take();
@@ -96,16 +100,21 @@ function grow(c: Patch) {
     const i = u * 2 ** c.rank, j = v * 2 ** c.rank;
     p[0] = u * step + (dice(i, j, 21) - 0.5) * step * 0.9; p[1] = v * step + (dice(i, j, 22) - 0.5) * step * 0.9;
     const cover = coverAt(ctx.terrain, p);
-    if (!cover || cover.shore < 0 || cover.biome === Biome.City || isFilled(pads, wrapNear(p[0]), p[1])) continue;
+    if (!cover || cover.shore < 0 || cover.biome === Biome.City) continue;
+    // In a field the crop stands instead, moved into its row.
+    const crop = isTilled(p) ? tuftAt(fields, p[0], p[1], dice(i, j, 23), dice(i, j, 24)) : undefined;
+    if (crop === null || (crop?.rows && c.rank > 2)) continue; // a few plants of a row, far apart, look like shrubs
+    if (crop) { p[0] = crop.x; p[1] = crop.y; }
+    if (isFilled(pads, wrapNear(p[0]), p[1])) continue;
     room(p, near);
     if (near.road < VERGE || near.water < 0) continue;
     const bank = near.water < BANK || (cover.biome !== Biome.Beach && cover.shore * FEET_PER_MILE < BANK && cover.shore > 0);
     if (towns.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const ground: Ground = bank ? 'Bank' : cover.biome === Biome.Conifer || cover.biome === Biome.Jungle ? cover.biome : cover.trees >= WOOD ? 'Wood' : cover.trees >= EDGE && cover.biome !== Biome.Farmland ? 'Edge' : cover.biome === Biome.Forest ? 'Edge' : cover.biome;
-    const kind = meadow(p, ground, dice(i, j, 23), dice(i, j, 24));
+    const kind = crop ? HERBS.indexOf(crop.herb) : meadow(p, ground, dice(i, j, 23), dice(i, j, 24));
     if (kind < 0) continue;
     const ft = ctx.terrain.elevFt(p), d = 3 * FT, rise = (dx: number, dy: number) => { e[0] = p[0] + dx * d; e[1] = p[1] + dy * d; return ctx.terrain.elevFt(e); }, slope = (v: number) => Math.min(1.2, Math.max(-1.2, v / 6));
-    out.set([p[0] - c.x, ft * FT, c.y - p[1], 0.72 + 0.5 * dice(i, j, 25), dice(i, j, 26) * 6.28, kind, 0.84 + 0.32 * dice(i, j, 27), Math.max(1e-4, dice(i, j, 28)), slope(rise(1, 0) - rise(-1, 0)), slope(rise(0, -1) - rise(0, 1)), c.rank, 0], (a * CELLS + b) * FIELDS);
+    out.set([p[0] - c.x, ft * FT, c.y - p[1], crop ? crop.size * (0.88 + 0.24 * dice(i, j, 25)) : 0.72 + 0.5 * dice(i, j, 25), dice(i, j, 26) * 6.28, kind, 0.84 + 0.32 * dice(i, j, 27), Math.max(1e-4, dice(i, j, 28)), slope(rise(1, 0) - rise(-1, 0)), slope(rise(0, -1) - rise(0, 1)), c.rank, 0], (a * CELLS + b) * FIELDS);
     c.full = true;
   }
   pool.send(c.slot, out);
@@ -115,7 +124,7 @@ function drop(c: Patch) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; patch
 /** Lists the patches within reach of the eye, the nearest for its reach first, and lets go of those left behind. */
 function look() {
   const [px, py] = ctx.flight.pos, over = Math.max(0, ctx.camera.position.y - ctx.terrain.elevFt(ctx.flight.pos) * FT * ctx.space.exaggeration);
-  spot = [px, py];
+  spot = [px, py]; height = ctx.camera.position.y;
   wanted = [];
   const away = (c: Patch) => { const s = across(c.rank); return Math.hypot(Math.max(c.x - px, 0, px - c.x - s), Math.max(c.y - py, 0, py - c.y - s), over) / reach(c.rank); };
   for (const c of patches.values()) if (away(c) > 1.6) drop(c);
@@ -141,6 +150,7 @@ const undergrowth: Layer = {
     pads = [...padsOf(c.world).values()];
     meadow = meadowOf(c.world.regions);
     room = roomOf(c.world);
+    fields = fieldsOf(c.world);
     shapes = HERBS.flatMap((h) => herbShapes(h, LUSH[tier]));
     pool = new Picked({ slots: SLOTS[tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, pick });
     dress(c.style);
@@ -157,7 +167,7 @@ const undergrowth: Layer = {
     for (let k = 0; k < RANKS; k++) uReach.array[k] = reach(k);
     uDetail.value.fromArray(DETAIL[quality.tier]).multiplyScalar(FT);
     const until = performance.now() + (f.dt > 0.05 ? f.dt * 40 : SLICE_MS[quality.tier]);
-    if (Math.hypot(px - spot[0], py - spot[1]) > across(0) / 4) look();
+    if (Math.hypot(px - spot[0], py - spot[1], camera.position.y - height) > across(0) / 4) look();
     while (wanted.length) { const c = wanted.pop()!; if (patches.has(c.key) && c.stale) grow(c); if (performance.now() > until) break; }
     const { rows } = pool, over = camera.position.y;
     space.toScene([px, py], 0, at);

@@ -1,5 +1,5 @@
 // Every yarn on the loom. Each ground has two dyes that the weave alternates between.
-import { Biome, type Role } from '../../contracts';
+import { Biome, type Role, type StylePack } from '../../contracts';
 import type { Herb } from '../../trees/herbs';
 import type { Species } from '../../trees/species';
 
@@ -37,6 +37,8 @@ export const trees: Record<Species, readonly [leaves: string, others: string, ba
 export const herbs: Record<Herb, readonly [blades: string, others: string, accent: string]> = {
   grass: ['#7f9144', '#6b823c', '#c9a94e'], tallgrass: ['#a79a4c', '#c0a552', '#dcc06a'], flowers: ['#7a8f42', '#6f873e', '#f3e3b4'], fern: ['#4f8a4a', '#6d9644', '#5a4a34'],
   bramble: ['#3c6a42', '#55763c', '#5c3038'], bush: ['#4f7f40', '#7a8a3c', '#5a4439'], reeds: ['#8f9a50', '#a89a52', '#7a5230'], leaves: ['#6a5638', '#54603a', '#8a5a34'],
+  corn: ['#cba248', '#bd9f54', '#e2bd66'], tabac: ['#55823f', '#476f3a', '#d9a3a0'], greens: ['#6b9048', '#577a3f', '#a4b45c'],
+  peppers: ['#5c7f3e', '#6d8a42', '#c0432f'], vine: ['#64863c', '#7c8c40', '#6b4a34'], flax: ['#7f9458', '#6f8a58', '#7f9ccb'],
 };
 /** The Blight's sickness: blotches of yellow and black, streaked livid red like blood poisoning, and pale things that swell (EotW 48). */
 export const pox = { yellow: '#b9a03a', black: '#211820', livid: '#a3343a', bruise: '#5d3a56', wax: '#d3c7a0', crown: '#857a35', under: '#4c3137', reek: '#9a8f52' } as const;
@@ -57,5 +59,17 @@ export const thread = {
   gold: '#e6b354', linen: '#e2cfa6', haze: '#cc7a4f', star: '#f2dba6',
   shade: '#75618f', // what shadow does to a dye: a multiplier, not a colour to see
   foam: '#94b8b8', plum: ['#8a5480', '#4b2f5a'], ember: '#f2732b', smoke: ['#99859c', '#705c7a'],
-  quilt: ['#d19e42', '#78853d', '#b3613d', '#a3914a'],
 } as const;
+
+/** What grows in a field: two dyes for its strips. */
+export const crops: StylePack['crops'] = {
+  wheat: ['#d9a441', '#c48f38'], barley: ['#cbb45a', '#b39d4c'], oats: ['#c2b36c', '#a59a58'], fallow: ['#9d6844', '#84543a'], roots: ['#648647', '#516f3d'], hay: ['#9aa54a', '#84923f'], pasture: ['#7c9142', '#6b803b'],
+  tabac: ['#4f7a3c', '#3d6236'], orchard: ['#75863f', '#627637'], olives: ['#a39a5c', '#8a8450'], vines: ['#8a6a45', '#5f7a3c'], peppers: ['#a8503a', '#5c7a3e'], flax: ['#6f86a8', '#6d8a5c'],
+};
+/** What stands in and round them. Black-faced sheep are the Two Rivers' (sources: world/farming.json). */
+export const stock: StylePack['stock'] = {
+  hedge: ['#49693a', '#5c7539', '#5a4439'], wall: ['#9c9384', '#a89a80', '#6f6a62'], rail: ['#8a6a48', '#7a5a3e', '#5f4733'], haycock: ['#cda64e', '#bd9a4c', '#a07f3e'],
+  sheep: ['#e6d9b8', '#d8c8a4', '#3a2f33'], cow: ['#7a4a34', '#3b3036', '#d9c7a0'], goat: ['#d9c9a6', '#8a6a50', '#332a2e'], horse: ['#7d4c33', '#4f3830', '#2e2529'],
+};
+/** What stands or runs between fields. */
+export const between = { balk: '#7f9346', hedge: '#3f5a30', wall: '#9c9384', rail: '#7a5a3e', lane: '#a97f54' } as const;

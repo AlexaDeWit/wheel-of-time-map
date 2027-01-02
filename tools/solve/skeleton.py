@@ -489,7 +489,7 @@ class Skeleton:
             elif f.get("position") == "guess" or err >= 50 or i in self.nudged:
                 p["fills"].append({"what": "Its exact spot", "why": f"Estimated from what is said of its surroundings, give or take {round(err)} miles.",
                                    "basis": "guess" if f.get("position") == "guess" or err >= 300 else "inferred", "src": []})
-            p["fills"] += [{"what": what, "why": why, "basis": "history" if src else "guess", "src": [src] if src else []} for what, why, src in D.FILLS.get(i, []) + ([D.STEDDING["blighted" if p["region"] == "great-blight" else p["status"]]] if p["type"] == "stedding" else [])]
+            p["fills"] += [{"what": what, "why": why, "basis": "history" if src else "guess", "src": [src] if src else []} for what, why, src in D.FILLS.get(i, D.BLOOD if p["culture"] == "seanchan" and p["type"] == "city" else []) + ([D.STEDDING["blighted" if p["region"] == "great-blight" else p["status"]]] if p["type"] == "stedding" else [])]
             p["fills"] += [d[i] for d in (D.SIZES, D.OUTSIDE) if i in d]
             self.places.append(p)
 

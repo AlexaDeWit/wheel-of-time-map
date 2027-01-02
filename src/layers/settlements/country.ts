@@ -12,28 +12,34 @@ import { COUNTRY } from './basics';
 export { COUNTRY };
 import { dressOf } from './dress';
 import { hashText, seeded } from './random';
-import { distance, type Stretch } from './site';
+import { armsOf, distance, type Stretch } from './site';
+import type { Stead } from '../../farmland/tilth';
 import { VERGE } from '../traffic/rounds';
 
 /** A town near by: where it is, in feet from the square's centre, how far its walls reach, and how far its houses run on along its roads. */
 export interface Neighbour { x: number; z: number; r: number; run: number; /** And its fields. */ fields: number }
 /** What a square has to know besides its ground. `level` is what lived.ts says; `once`: people lived here long ago. */
-export interface Country { level: number; once: boolean; lines: Stretch[]; near: Neighbour[] }
+export interface Country {
+  /** Fields where travellers turn round, kept clear of houses. In feet, like the lines. */
+  fields?: { x: number; z: number; r: number }[]; level: number; once: boolean; lines: Stretch[]; near: Neighbour[]; /** Who lives there, with fields round them: see src/farmland/tilth.ts. */ steads: Home[] }
+/** A Stead in feet from the square's centre. */
+export interface Home { x: number; z: number; R: number; turn: number; kind: Stead['kind'] }
 /** Ground that people keep clear of trees, in feet from the centre. */
 export interface Spot { x: number; z: number; r: number }
 
-/** How many there are to a square, where nobody lives up to where farm touches farm: see LEVELS in lived.ts. */
-const PER: Record<'village' | 'hamlet' | 'farm' | 'manor' | 'inn' | 'mill' | 'left' | 'stones', readonly number[]> = {
-  village: [0, 0.06, 0.3, 0.7, 1.3], hamlet: [0, 0.1, 0.6, 1.4, 3.5], farm: [0, 2.2, 9, 20, 64], manor: [0, 0, 0.06, 0.15, 0.3],
+/** How many there are to a square, where nobody lives up to where farm touches farm: see LEVELS in lived.ts. Villages and
+ *  farms stand where tilth.ts has their fields. */
+const PER: Record<'manor' | 'inn' | 'mill' | 'left' | 'stones', readonly number[]> = {
+  manor: [0, 0, 0.06, 0.15, 0.3],
   inn: [0, 0.08, 0.2, 0.35, 0.5], mill: [0, 0.03, 0.2, 0.5, 0.9],
   // Farms that were given up, and older stone.
   left: [1.2, 3, 4.5, 3, 1], stones: [0.5, 0.7, 0.5, 0.2, 0.06],
 };
 const WILD = new Set<number>([Biome.Forest, Biome.Conifer, Biome.Jungle, Biome.Swamp]), BARREN = new Set<number>([Biome.Desert, Biome.Snow, Biome.Ice, Biome.Rock, Biome.Blight, Biome.BlastedLands, Biome.Drowned, Biome.City]);
 
-export function* countrySteps(place: Place, set: Setting & { biome(x: number, z: number): number }, { level, once, lines, near }: Country): Generator<void, Town & { spots: Spot[] }> {
+export function* countrySteps(place: Place, set: Setting & { biome(x: number, z: number): number }, { level, once, lines, near, steads, fields = [] }: Country): Generator<void, Town & { spots: Spot[] }> {
   const kit: Kit = { ...kits[cultureOf(place)], dress: dressOf(place) }, rng = seeded(hashText(place.id)), half = COUNTRY / 2;
-  const parts: Part[] = [], homes: Town['homes'] = [], streets: Street[] = [], spots: Spot[] = [], taken: (Spot & { free: Town['free'] })[] = [];
+  const parts: Part[] = [], homes: Town['homes'] = [], streets: Street[] = [], lanes: Town['lanes'] = [], spots: Spot[] = [], taken: (Spot & { free: Town['free'] })[] = [];
   const roads = lines.filter((l) => l.type === 'road'), rivers = lines.filter((l) => l.type === 'river');
   const count = (what: keyof typeof PER) => { const list = PER[what], i = Math.min(list.length - 2, Math.floor(level)), n = list[i] + (list[i + 1] - list[i]) * (level - i); return Math.floor(n + rng()); };
   const clear = (x: number, z: number, r: number) => Math.abs(x) < half - r && Math.abs(z) < half - r && taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r) && near.every((t) => Math.hypot(t.x - x, t.z - z) > (r > 480 ? t.fields : t.r) + r);
@@ -56,12 +62,21 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
     }
     return null;
   };
+  /** Where somebody's own ground is, or as near to there as there is room. */
+  const homeFor = (s: Home, r: number): [number, number] | null => {
+    const most = half - r - 1, hold = (v: number) => Math.min(most, Math.max(-most, v));
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4, far = i * 60, x = hold(s.x + far * Math.cos(a)), z = hold(s.z + far * Math.sin(a)), on = set.biome(x, z);
+      if (!BARREN.has(on) && on !== Biome.Swamp && clear(x, z, r) && dry(x, z, r * 0.8)) return [x, z];
+    }
+    return null;
+  };
   const keep = (x: number, z: number, r: number, free: Town['free'], open = true) => { taken.push({ x, z, r, free }); if (open) spots.push({ x, z, r }); };
-  /** Feet from a point to the edge of the nearest road, its verge included. */
-  const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - Math.max(l.half, VERGE)), Infinity);
+  /** Feet from a point to the edge of the nearest road, its verge included, or of a field where travellers turn. */
+  const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - Math.max(l.half, VERGE)), fields.reduce((n, f) => Math.min(n, Math.hypot(f.x - x, f.z - z) - f.r), Infinity));
   /** Takes in something that was laid out round its own middle, but for what would stand on a road. */
   const details: Part[] = [];
-  const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; homes: Town['homes'] }, ways: Street[] = []) => {
+  const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; homes: Town['homes']; lanes: Town['lanes'] }, ways: Street[] = []) => {
     const gone = new Set<number | undefined>(), roots = new Map<Root, Root>(), moved = (r: Root | undefined) => { if (!r) return r; let to = roots.get(r); if (!to) roots.set(r, (to = { x: r.x + x, z: r.z + z })); return to; };
     for (const h of from.homes) { h.x += x; h.z += z; if (offRoad(h.x, h.z) < Math.hypot(h.w, h.d) / 2 - 8) gone.add(h.seed); else homes.push(h); }
     for (const p of from.details) details.push({ ...p, x: p.x + x, z: p.z + z, root: moved(p.root) });
@@ -69,20 +84,25 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
       p.x += x; p.z += z; p.root = moved(p.root);
       if (p.home ? !gone.has(p.seed) : p.shape === 'floor' || offRoad(p.x, p.z) > Math.min(p.w, p.d) / 2 + 3) parts.push(p);
     }
+    for (const l of from.lanes) lanes.push({ ...l, pts: l.pts.map(([u, v]) => [u + x, v + z]) });
     for (const s of ways) streets.push({ ...s, pts: s.pts.map(([u, v]) => [u + x, v + z]) });
   };
   /** The ground seen from the middle of something in the square. */
-  const ground = (x: number, z: number): Setting => ({ roads: [], blocked: (u, v) => set.blocked(x + u, z + v), farmed: (u, v) => set.farmed?.(x + u, z + v) ?? false });
+  const ground = (x: number, z: number): Setting => ({ roads: [], blocked: (u, v) => set.blocked(x + u, z + v) });
+
+  /** The same with the road that comes by. */
+  const hereOn = (x: number, z: number, turn: number, R: number): Setting => {
+    const near = roads.map((l) => ({ ...l, ax: l.ax - x, bx: l.bx - x, az: l.az - z, bz: l.bz - z })), arms = armsOf(near, R, R * 1.3);
+    return { ...ground(x, z), roads: arms.length ? arms.map((a) => a.heading) : [turn, turn + Math.PI], arms };
+  };
 
   // Villages and hamlets, laid out like any other, on the road if one comes by.
-  for (const [what, n] of [['village', count('village')], ['hamlet', count('hamlet')]] as const) for (let k = 0; k < n; k++) {
+  for (const [k, s] of steads.entries()) if (s.kind !== 'farm') {
     yield;
-    const R = what === 'village' ? 330 + 230 * rng() : 170 + 60 * rng(), at = find(R * 1.5, 14, rng() < 0.75 ? roads : rivers, R * 0.15, R * 0.6);
+    const { kind, R } = s, at = homeFor(s, R * 1.5);
     if (!at) continue;
-    const [x, z, turn] = at, id = `${place.id}/${what}${k}`;
-    const sub = yield* planSteps({ ...place, id, type: 'village', importance: what === 'village' ? 4 : 5 }, { ...ground(x, z), roads: [turn, turn + Math.PI] }, R);
-    // The far fields of a real village would run over its neighbours here.
-    sub.parts = sub.parts.filter((p) => p.use !== Use.Field || Math.hypot(p.x, p.z) < R * 2.1);
+    const [x, z] = at, road = roads.find((l) => distance(l, x, z) < R), turn = road ? Math.atan2(road.bz - road.az, road.bx - road.ax) : s.turn, id = `${place.id}/${kind}${k}`;
+    const sub = yield* planSteps({ ...place, id, type: 'village', importance: kind === 'village' ? 4 : 5 }, hereOn(x, z, turn, R), R);
     keep(x, z, R * 1.5, (u, v, w, d, t) => sub.free(u - x, v - z, w, d, t));
     bring(x, z, sub, sub.streets);
   }
@@ -94,12 +114,12 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   for (let k = count('inn'); k > 0; k--) { const at = find(230, 12, roads, 50, 80, null, true); if (at) { const b = lone(260, at[0], at[1]); inn(b, kit, at[2]); settle(b, at[0], at[1], 230); } }
   for (let k = count('mill'); k > 0; k--) { const at = find(150, 14, rivers, 190, 230, null, true); if (at) { const b = lone(200, at[0], at[1]); mill(b, kit, at[2]); settle(b, at[0], at[1], 170); } }
   yield;
-  for (let k = count('farm'); k > 0; k--) {
-    const at = find(430, 12, rng() < 0.35 ? roads : [], 260, 1500, false);
+  for (const s of steads) if (s.kind === 'farm') {
+    const at = homeFor(s, 300);
     if (!at) continue;
     const b = lone(560, at[0], at[1]);
-    farm(b, kit, at[2] + (rng() < 0.5 ? 0 : Math.PI / 2));
-    settle(b, at[0], at[1], 470);
+    farm(b, kit, s.turn + Math.floor(rng() * 4) * (Math.PI / 2));
+    settle(b, at[0], at[1], 320);
     yield;
   }
   // Houses that ran on along the road from a town's gate, the thinner the farther, with lanes running back from the
@@ -133,7 +153,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   }
   for (const p of parts) if (p.use !== Use.Field || !p.order) p.order = rng();
   const free: Town['free'] = (x, z, w, d, turn) => taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r || t.free(x, z, w, d, turn));
-  return { radius: half, parts, details, homes, streets, blocked: set.blocked, trees: set.trees, free, urban: false, spots };
+  return { radius: half, parts, details, homes, streets, lanes, blocked: set.blocked, trees: set.trees, free, urban: false, spots };
 }
 
 /** A point in a thing's own axes: u along it, v across. */
@@ -150,7 +170,7 @@ function fence(b: Builder, mat: Mat, at: (u: number, v: number) => [number, numb
   }
 }
 
-/** A farmhouse with its barns round a yard, a kitchen garden, an orchard, and a few small fields if the land is not all fields already. */
+/** A farmhouse with its barns round a yard, a kitchen garden, an orchard. Its fields are the land's own. */
 function farm(b: Builder, kit: Kit, turn: number) {
   const at = axes(turn), flip = b.rng() < 0.5 ? -1 : 1, hedge = kit.fields.hedge ?? 'wood', put = (u: number, v: number, t: number, w: number, d: number, storeys: number) => { const [x, z] = at(u * flip, v); house(b, kit, kit, x, z, turn + t, w, d, storeys); b.ground.take(x, z, w, d, turn + t); };
   put(0, 0, 0, b.between(42, 51), 36, b.rng() < 0.6 ? 2 : 1);
@@ -158,16 +178,10 @@ function farm(b: Builder, kit: Kit, turn: number) {
   if (b.rng() < 0.6) put(-4, 96, Math.PI, b.between(34, 50), 28, 1);
   if (b.rng() < 0.35) put(-64, 60, -Math.PI / 2, 26, 20, 1);
   fence(b, hedge, at, turn, 260, 240, hedge === 'leaf' ? 7 : 4, 0);
-  const tilled = b.set.farmed?.(0, 0);
   const [gx, gz] = at(-88 * flip, -60);
   b.add('field', CROPS[0], Use.Field, gx, gz, turn, 70, 5, 90, 1, 1);
   const fruit = kindFor('fruit', b.set.trees, b.rng());
   if (b.rng() < 0.3 + kit.fields.orchards) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const [x, z] = at((i * 30 + 165) * flip, j * 30 - 60); if (!b.set.blocked(x, z)) b.tree(Use.Field, x, z, 24, fruit); }
-  if (!tilled && kit.fields.shape !== 'none') for (const [u, v] of [[-240, 0], [-240, 190], [0, 250], [210, 230], [0, -230], [-240, -200], [230, -210]]) {
-    const [x, z] = at(u * flip, v);
-    if (b.rng() < 0.3 || b.set.blocked(x, z)) continue;
-    b.add('field', b.pick(CROPS), Use.Field, x, z, turn + (b.rng() < 0.5 ? 0 : Math.PI / 2), 190, 9, 175, 3, 1);
-  }
   for (let i = 0; i < 4; i++) { const [x, z] = at(b.between(-130, 130), b.between(-118, 118)); if (b.ground.free(x, z, 26, 26, 0) && !b.set.blocked(x, z)) b.tree(Use.Field, x, z, 42); }
 }
 /** A lord's house with two wings round a court, its stables, and an avenue to the road. */

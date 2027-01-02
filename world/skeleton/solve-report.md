@@ -1,6 +1,6 @@
 # Position report
 
-471 features, 2587 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
+472 features, 2589 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
 
 ## Statements that cannot all be true
 
@@ -96,6 +96,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - qirat: 0 miles
 - noren-mshar: 0 miles
 - anangore: 0 miles
+- towers-of-midnight: 0 miles
 - sohima: 0 miles
 - abunai: 0 miles
 - shon-kifar: 0 miles
@@ -129,4 +130,3 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - katar-waygate: 0 miles
 - stone-of-tear: 0 miles
 - sharan-trade-town-6: 0 miles
-- tremalking: 0 miles

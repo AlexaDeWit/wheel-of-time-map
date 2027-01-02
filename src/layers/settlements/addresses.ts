@@ -33,6 +33,9 @@ export const ADDRESS: Record<string, Address> = {
   // Maradon.
   'cordamora-palace': { at: [0, 0], instead: 'keep' }, 'torkumens-house': { at: [0.1, -0.75] }, 'maradon-council-hall': { at: [-0.1, -0.65] }, 'maradon-avenue': { at: [0.6, 0] }, 'maradon-hill-fort': { at: [0, -1.25] },
   'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], instead: 'keep' }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
+  // Tar Valon: what belongs to sailors and grain near Southharbor (TDR 30 to 32). Its own plan puts all of them on lanes. The other sides are guesses.
+  'harbor-granary': { at: [0.1, 0.74], seat: false }, 'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
+  'blue-cat': { at: [0.1, -0.2], seat: false }, 'golden-birds-bank': { at: [0.13, 0.05] }, 'kandori-guild-hall': { at: [-0.1, 0.12], seat: false }, 'upriver-run': { at: [-0.05, -0.62] },
   // Far Madding: the Hall in the middle, the Heights over the water.
   'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'palace' }, 'einion-avharin-statue': { at: [0, -0.6] }, 'golden-wheel': { at: [0.08, -0.55] }, 'zerams-boot-shop': { at: [0, 0.75], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.75, 0] }, 'far-madding-watchstand': { times: 5 },
   // Tanchico, west to east: the Calpene, the Maseta, the Verana. The hill of the palace is in the easternmost.
@@ -54,6 +57,7 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
   'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
   'is larger than the ground its place has on the map': ['kins-farm'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
+  'stands among fields across the river, where its town has none': ['tar-valon-farm'],
   'is drawn by the town itself': ['panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses'],
   'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
 };
@@ -80,7 +84,7 @@ const sized = (list: readonly Gate[] = []) => list.map((g): InWall => { const [w
 export const gatesOf = (place: string) => ({ outer: sized(GATES[place]?.outer), inner: sized(GATES[place]?.inner) });
 const inWalls = new Set(Object.values(GATES).flatMap((t) => [...t.outer ?? [], ...t.inner ?? []]).map((g) => g.id));
 const left = new Set(Object.values(LEFT_OUT).flat());
-/** Peoples whose places are laid out in their own way: Seanchan, the Black Tower in black-tower.ts, the holds of the Aiel and the stedding not yet. */
+/** Peoples whose places are laid out in their own way: Seanchan in named.ts, the Black Tower in black-tower.ts, the holds of the Aiel and the stedding not yet. */
 export const APART: readonly string[] = ['seanchan-home', 'black-tower', 'aiel', 'ogier'];
 
 export interface Addressed extends Address { id: string; w: number; d: number; seat: boolean }

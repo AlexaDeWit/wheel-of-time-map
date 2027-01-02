@@ -12,7 +12,7 @@ import { parts as tear } from '../tear/parts';
 import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
 import { parts as arafel } from '../arafellin/parts';
-import { beasts } from '../travelers/beasts';
+import { manyHorses } from '../travelers/beasts';
 import { camp } from '../travelers/camp';
 import { harbour } from '../ships/harbour';
 import { ships } from '../ships/hulls';
@@ -205,7 +205,7 @@ export const parts: Forms = {
   /** A gull at rest. */
   'beast-gull': { size: [0.8, 1.3, 1.9], stretch: 1.4, fine: (m) => { const e = (y: number, z: number, x: number, q: number): V[] => [[0, y + q, z], [x, y, z], [0, y - q, z], [-x, y, z]], rings = [e(0.75, -0.95, 0.05, 0.05), e(0.62, -0.5, 0.26, 0.2), e(0.62, 0.1, 0.36, 0.3), e(0.8, 0.45, 0.24, 0.24), e(1.1, 0.55, 0.17, 0.19), e(1.05, 0.95, 0.02, 0.02)]; for (let k = 1; k < rings.length; k++) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.at(i === 0 || i === 3 ? (k < 3 ? 0.72 : 1.1) : 1.05).quad(rings[k - 1][j], rings[k - 1][i], rings[k][i], rings[k][j]); } m.at(0.7); for (const s of [-0.1, 0.1]) m.beam([s, 0, 0.1], [s, 0.4, 0.1], 0.06, 0.06, false); }, plain: (m) => m.at(0.98).box(-0.3, 0.3, -0.7, 0.3, 0.9, 0.6) },
   'terrace-cliff': { ...arafel['terrace-cliff'], stretch: [2, 1.5, 1.6] }, brazier: arafel.brazier, wagon: arafel.wagon, 'wagon-canvas': arafel['wagon-canvas'],
-  'beast-horse': beasts['beast-horse'], 'beast-horse-grazing': beasts['beast-horse-grazing'], hay: camp.hay, embers: camp.embers, 'horse-line': camp['horse-line'],
+  'beast-horse': manyHorses['beast-horse'], 'beast-horse-grazing': manyHorses['beast-horse-grazing'], hay: camp.hay, embers: camp.embers, 'horse-line': camp['horse-line'],
   wheel: { ...andor.wheel, stretch: 2.4 },
   ...ships, ...harbour,
 };

@@ -16,6 +16,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
 | `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
+| `src/kits/beasts/` | Every animal and creature, each pose a part. `place` and `herd` put them into any recipe. See [BEASTS.md](BEASTS.md) |
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
@@ -242,6 +243,8 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What no town can show yet, such as docks, is in `LEFT_OUT` there with the reason. The Black Tower is drawn by hand in `black-tower.ts`.
 
 **A gate.** List it in `GATES` in `settlements/addresses.ts`, with how far its own stretch of wall reaches and the side of the town it is for. `ringWall()` in `settlements/plan.ts` puts it where the road crosses the wall, and the town's wall runs up to both its ends. Give the town's wall in `kits.ts` the height, thickness and stone that the gate has. A gate with a moat waits until its town has one.
+
+**On a foundation.** A palace that fills the middle of a city, or a building too wide for its slope, gets a seat in `SEATS` in `settlements/named.ts` instead: where it stands, which plain building it takes the place of, and a `plinth`, a level foundation with a stair. Its lawns and pools then lie level too. What is smaller than 60 ft in its outline comes in by its own size, so that thousands of parts cost little from afar. `heart` keeps the streets off it. Seandar is the example.
 
 **The Dragon's Fang.** `scrawl(parts)` in `src/kits/scrawl.ts` marks the front door of a building. In towns where the books speak of marked doors, `scrawled` in `PLACE` gives the share of houses that have one. Min foresees an inn in the Two Rivers with the mark inlaid on its door as a sign of hope (ToM 25): that waits for a map that can show other times.
 

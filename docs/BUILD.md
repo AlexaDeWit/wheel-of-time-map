@@ -46,7 +46,7 @@ tools/
 src/
   contracts.ts  core/ (app shell, space, bus, quality, loader)
   layers/terrain|water|roads|traffic|vegetation|settlements|landmarks|labels|sky|ui/
-  flight/  styles/<id>/  landmarks/<id>/
+  flight/  styles/<id>/  landmarks/<id>/  trees/  farmland/ (who tills what, and where one field ends)
 public/world/    baked output, never edited by hand
 ```
 
@@ -185,7 +185,7 @@ Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on
 
 - **Nothing on GitHub measures drawing.** Its machines have no graphics card. Of some 25 flights that failed there, nearly all failed because the machine was slow. Speed and smoothness are measured on a real graphics card with the recorder (`?record`).
 - **The phone holds nothing up.**
-- **A pull request takes one machine and 10 minutes at most.** The account's other repositories share the limit on jobs at once. If a check makes it longer, shorten it or move it to `main`.
+- **A pull request takes one machine and about 10 minutes.** The job's own time limit is only for one that hangs. The account's other repositories share the limit on jobs at once. If a check makes it longer, shorten it or move it to `main`.
 
 ## The ongoing cycle
 

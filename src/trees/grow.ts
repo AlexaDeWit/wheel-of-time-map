@@ -4,13 +4,14 @@ import { attribute, clamp, cos, float, floor, mix, mod, select, sin, smoothstep,
 import type { StylePack } from '../contracts';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
 import { CORNER, cutPlain, cutTree, DYES, LEVEL, SPECIES, type Species } from './species';
+import { STOCK } from '../farmland/stock';
 import { cutHerb, HERBS, type Herb } from './herbs';
 import { TAU, type Level, type Packed } from './sheets';
 
-/** Of each species the leaves, the leaves of some of its trees, and the bark. Then the same of herbs: blades, the blades of some, and flowers or stalks. */
-const dyes = Array.from({ length: (SPECIES.length + HERBS.length) * 3 }, () => new Vector3()), uDyes = uniformArray(dyes, 'vec3'), made = new Color();
+/** Of each species the leaves, the leaves of some of its trees, and the bark. Then the same of herbs: blades, the blades of some, and flowers or stalks. Last of what stands in fields. */
+const dyes = Array.from({ length: (SPECIES.length + HERBS.length + STOCK.length) * 3 }, () => new Vector3()), uDyes = uniformArray(dyes, 'vec3'), made = new Color();
 /** Takes the colours of trees from a style. */
-export function dyeTrees(style: StylePack) { [...SPECIES.map((s) => style.trees[s]), ...HERBS.map((h) => style.herbs[h])].forEach((own, i) => own.forEach((hex, k) => { made.set(hex); dyes[i * 3 + k].set(made.r, made.g, made.b); })); }
+export function dyeTrees(style: StylePack) { [...SPECIES.map((s) => style.trees[s]), ...HERBS.map((h) => style.herbs[h]), ...STOCK.map((k) => style.stock[k])].forEach((own, i) => own.forEach((hex, k) => { made.set(hex); dyes[i * 3 + k].set(made.r, made.g, made.b); })); }
 
 export function geometry({ at, out, tone, from, dye }: Packed): BufferGeometry {
   return new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3)).setAttribute('normal', new BufferAttribute(out, 3))

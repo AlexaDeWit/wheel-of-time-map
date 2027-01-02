@@ -93,7 +93,7 @@ async function fly({ name, tier, budget, ...screen }) {
    *  in software a city takes a second a frame, and details can take a hundred frames to settle. */
   const settle = async (label) => {
     const stats = await evaluate(async (opens) => {
-      const { stats, ctx } = window.__map, late = performance.now() + 120_000, first = stats.frames;
+      const { stats, ctx } = window.__map, late = performance.now() + (opens ? 60_000 : 120_000), first = stats.frames;
       const sharp = (on) => ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (on ? 1 : 0.25));
       sharp(false);
       window.__hold = false;
@@ -147,7 +147,8 @@ async function fly({ name, tier, budget, ...screen }) {
     }, OPENS_ONLY);
     // The real world is heavy for a machine that draws in software: with few frames in that time, though nothing
     // was drawn in them, the map may be fine. The small test world has no such excuse, so it must all get ready.
-    if (stats.stuck && stats.passed < 600 && (args.published || args.url)) console.log(`${name} ${label}: ${stats.stuck} things not ready after 120 s and only ${stats.passed} frames, so its picture may be unfinished`);
+    // On GitHub's machines time decides nothing: Caemlyn is laid out there in about two minutes.
+    if (stats.stuck && (OPENS_ONLY || (stats.passed < 600 && (args.published || args.url)))) console.log(`${name} ${label}: ${stats.stuck} things not ready after ${OPENS_ONLY ? 60 : 120} s and only ${stats.passed} frames, so its picture may be unfinished`);
     else if (stats.stuck) problems.push(`${label}: ${stats.stuck} things still not ready after 120 s`);
     else if (!stats.steady && !OPENS_ONLY) console.log(`${name} ${label}: still changing after 25 s, so its picture may be unfinished`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
