@@ -2,8 +2,9 @@
 // cover read from three texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
-  LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Sphere, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
+  LinearFilter, Mesh, RedFormat, RGBAFormat, RGFormat, Sphere, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
 } from 'three/webgpu';
+import { sightOf } from '../../core/view';
 import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
 import { globe } from '../../core/globe';
@@ -69,7 +70,7 @@ let channels: Channels, relief: ReliefMap, beds: Beds;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
-const frustum = new Frustum(), matrix = new Matrix4(), corner = new Vector3(), ball = new Sphere();
+const frustum = new Frustum(), corner = new Vector3(), ball = new Sphere();
 
 const service: Terrain = {
   elevFt(p) {
@@ -353,7 +354,7 @@ const view: View = {
 function look(dt: number) {
   const { camera, space } = ctx!, eye = camera.position;
   const under = floorFt(space.toWorld(eye.x, eye.z), service.elevFt(space.toWorld(eye.x, eye.z))) / FEET_PER_MILE * space.exaggeration;
-  frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  sightOf(camera, frustum);
   Object.assign(view, { frame, space, eyeX: eye.x, eyeZ: eye.z, eyeUp: Math.max(0.02, eye.y - under), reach });
   Object.assign(uniforms.eye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
   for (const h of hollows) { const at = space.toScene([h.x, h.y]); uniforms.hollow.value.set(at.x, at.z, dryRadius(h)); } // one so far

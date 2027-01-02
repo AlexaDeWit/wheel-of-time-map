@@ -339,6 +339,8 @@ export type Placing = (position: Node<'vec3'>) => {
   /** 0..1, different for each object, so that a style can vary them. */
   seed: Node<'float'>;
   tint?: Node<'vec3'>;
+  /** How far it comes first where it shares a plane with another: docs/ENGINE.md, "Depth". Worked out from `axes` and `seed` if left out. */
+  first?: Node<'float'>;
   /** The position in the model that its cloth goes by, if that is not the one given. */
   local?: Node<'vec3'>;
 };

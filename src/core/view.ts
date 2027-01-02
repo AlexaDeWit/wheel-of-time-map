@@ -1,9 +1,13 @@
 // Leaves out what the camera can't see. three.js looks for things where the flat scene has them, so it would skip what
 // the globe carries into view and draw what it carries out of it.
-import { Frustum, Matrix4, Sphere, Vector3, type Mesh, type PerspectiveCamera, type Scene } from 'three/webgpu';
+import { Frustum, Matrix4, Sphere, Vector3, type Camera, type Mesh, type PerspectiveCamera, type Scene } from 'three/webgpu';
 import { bent, globe } from './globe';
 
 const frustum = new Frustum(), matrix = new Matrix4(), ball = new Sphere(), flat = new Sphere(), rim = new Vector3();
+
+/** What a camera sees, as six planes. Always ask here: depth runs backwards (see docs/ENGINE.md), and by themselves three's planes take it forwards. */
+export const sightOf = (camera: Camera, out: Frustum): Frustum =>
+  out.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
 
 /** From a ball in the flat scene to one round the same things as drawn. */
 export function bentBall({ center: c, radius: r }: Sphere, out: Sphere): Sphere {
@@ -19,7 +23,7 @@ export function bentBall({ center: c, radius: r }: Sphere, out: Sphere): Sphere 
  *  because `visible` belongs to the map's layers. */
 export function skipUnseen(scene: Scene, camera: PerspectiveCamera) {
   scene.updateMatrixWorld(); // things may have been moved in this frame
-  frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+  sightOf(camera, frustum);
   scene.traverseVisible((o) => {
     const { geometry: g } = o as Mesh;
     if (!g) return;
