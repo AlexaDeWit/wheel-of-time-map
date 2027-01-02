@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 349 to make, 35 that stand only in the gallery, and 44 that stand on the map, 35 of them with a next step written down. Of 398 finished models, 330 are on the map.
+80 jobs hold 428 things: 346 to make, 36 that stand only in the gallery, and 46 that stand on the map, 34 of them with a next step written down. Of 399 finished models, 330 are on the map.
 
 ## Levels
 
@@ -45,7 +45,7 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 | 23 | **Lay out Ebou Dar like the books** `ebou-dar` | 7 | large | 141 |  |
 | 24 | **Pitch Perrin’s camps** `camps-of-perrin` | 5 | middling | 103 |  |
 | 25 | **Fill out Cairhien’s towns** `needs-cairhien` | 3 | middling | ours | `town-parts` |
-| 26 | **Play out the day of Falme** `falme-day` | 4 | middling | 47 |  |
+| 26 | **Play out the day of Falme** `falme-day` | 1 | middling | 11 |  |
 | 27 | **Open the Waste: Alcair Dal, holds and stands** `aiel-waste` | 6 | middling | 42 |  |
 | 28 | **Fill out Tear and Mayene** `needs-tear-mayene` | 3 | small | ours | `town-parts` |
 | 29 | **Let wild animals live in the woods** `wildlife` | 6 | middling | 4 |  |
@@ -143,7 +143,6 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Seranda Palace’s garden of horses and bears cut from bushes (level 2). See that the topiary stands on the map’s slope.
 - The great stone hand and its crystal ball on a hill of Tremalking (level 2). Put the Amayar round the hill, who keep watch over the hand.
 - The Topless Towers, burned and jagged, far above the wall (level 2). Check their height against the wall from the river.
-- The striped pavilion on a dais, for its one day (level 2). It stands at every date now. Date it.
 - Four Kings in the rain (level 2). Lay out its wide wagon yards.
 - The Ogier Grove: Great Trees inside a ring of white arches, with a fenced Waygate (level 2). Add the arches, the iron fence and the Waygate, and use the stedding’s Great Trees.
 - Fal Dara’s Waygate (level 2). Break it open in EotW 45 and wall it up after.

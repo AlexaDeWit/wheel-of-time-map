@@ -20,6 +20,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
+| `src/kits/toman-head/rooms.ts` | A room by itself, with its ceiling and one wall left off: Turak's, with the Horn. It waits in the gallery until visitors can go indoors |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
 | `src/kits/roofs.ts` | Makes roof parts of tile or slate in any size, for a pitched or a hip roof |
 | `src/kits/ruin.ts` | Turns any finished building into a ruin |

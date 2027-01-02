@@ -201,7 +201,7 @@ export const SUBJECTS: Record<string, Subject> = {
 
   // ---------- Falme: how it was held, the day that ended it, and a meeting there much later
   'falme-held': { place: 'falme', first: 'gone', turns: [
-    { from: at('TGH', 29), is: 'as-drawn', what: 'Falme has been conquered from the sea. The Seanchan came over the ocean in more than two hundred great ships, and a golden hawk flies from the roof of the largest house, where the High Lord Turak lives. In the streets people bow when a soldier goes by.', basis: 'book', why: 'The map has room in the harbour for fewer ships than that.', src: book('TGH', 29, 42) },
+    { from: at('TGH', 29), is: 'as-drawn', what: 'Falme has been conquered from the sea. The Seanchan came over the ocean in more than two hundred great ships, and a golden hawk flies from the roof of the largest house, where the High Lord Turak lives. In the streets people bow when a soldier goes by.', basis: 'book', src: book('TGH', 29, 42) },
     { from: at('TGH', 48), is: 'gone', basis: 'book', src: book('TGH', 48) },
     { from: at('TGS', 31), is: 'again', what: 'Falme lies well inside the lands of the Seanchan again.', basis: 'book', why: 'No book tells of the day they came back. This is where we hear of it.', src: book('TGS', 31) },
   ] },

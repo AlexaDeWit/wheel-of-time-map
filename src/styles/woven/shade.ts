@@ -37,7 +37,7 @@ const dirt = mix(one(roles.road.dyes[0]), one(roles.road.dyes[1]), 0.5), paved =
 const flags = one(ground[Biome.Ice][0]).mul(0.93);
 const sick = { yellow: one(pox.yellow), black: one(pox.black), livid: one(pox.livid), bruise: one(pox.bruise), wax: one(pox.wax), crown: one(pox.crown), under: one(pox.under) }, reekDye = one(pox.reek), dust = one(blasted.dust), crack = one(blasted.crack), gloom = storm.sheets.map(one), lidded = overcast.sheets.map(one);
 const [snowDye, iceDye, mud] = [land.snow, land.ice, land.mud].map((d) => d.map(one)), autumn = [one(weather.gold), one(weather.rust)];
-const veil = { out: fogDyes.billows.map(one), in: fogDyes.glow.map(one), under: one(fogDyes.under), over: one(fogDyes.over), edge: one(fogDyes.edge), rim: one(fogDyes.rim), light: one(fogDyes.light), shade: one(fogDyes.shade), gray: one(fogDyes.gray) };
+const veil = { out: fogDyes.billows.map(one), in: fogDyes.glow.map(one), under: one(fogDyes.under), over: one(fogDyes.over), edge: one(fogDyes.edge), white: one(fogDyes.white), rim: one(fogDyes.rim), light: one(fogDyes.light), shade: one(fogDyes.shade), gray: one(fogDyes.gray) };
 
 /** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
 const stood = (() => { const to = new Vector3(sun.dir[0], 0.4 * Math.hypot(sun.dir[0], sun.dir[2]), sun.dir[2]).normalize(), right = new Vector3(-to.z, 0, to.x).normalize(); return { to, right, up: right.clone().cross(to) }; })();
@@ -56,7 +56,7 @@ export const uniforms = {
   /** How much of Shayol Ghul's storm hangs over the camera, 0 to 1, and the light of its lightning. */
   uStorm: uniform(0).setGroup(renderGroup), uFlash: uniform(new Vector3()).setGroup(renderGroup),
   /** How thick the fog is round the camera, and how much of the light under its dome there is, 0 to 1: see layers/fog. */
-  uBlind: uniform(0).setGroup(renderGroup), uDome: uniform(0).setGroup(renderGroup),
+  uBlind: uniform(0).setGroup(renderGroup), uDome: uniform(0).setGroup(renderGroup), /** 1 in a white fog. */ uPale: uniform(0).setGroup(renderGroup),
   /** How much of the sky lies under the clouds of the failing spring, 0 to 1: see layers/season. */
   uGloom: uniform(0).setGroup(renderGroup),
   /** How hard it rains or snows round the camera, 0 to 1. */
@@ -457,7 +457,7 @@ function haze(color: V3, miles: F, dir: V3): V3 {
   seen.assign(mix(seen, lin(one(overcast.sheets[0]).mul(lastThread)).mul(hour), mix(wet, floor(wet.mul(6).add(0.5)).div(6), 0.7).mul(0.75)));
   const reek = float(1).sub(exp2(miles.mul(-0.42))).mul(uniforms.uFoul).toVar();
   const foul = mix(seen, lin(reekDye.mul(lastThread)).mul(hour), mix(reek, floor(reek.mul(6).add(0.5)).div(6), 0.7).mul(0.62));
-  return mix(foul, lin(veil.gray).mul(hour), uniforms.uBlind.mul(float(1).sub(exp2(miles.mul(-700))))) as V3; // in the thick of a fog an arm's length is all there is
+  return mix(foul, lin(thick()).mul(hour), uniforms.uBlind.mul(float(1).sub(exp2(miles.mul(-700))))) as V3; // in the thick of a fog an arm's length is all there is
 }
 
 const S = 0.0085, WHEEL = 1.35, MOON = 0.115; // radians across a thread of the sky, how large the Wheel is, and from the moon's middle to its edge
@@ -512,7 +512,7 @@ function sky(dir: V3): V3 {
   });
   c.addAssign(uniforms.uFlash.mul(float(1).sub(smoothstep(-0.1, 0.9, over)).mul(0.5).add(0.15)));
   c.assign(mix(c, reekDye.mul(hourDye(edgeHigh)), mix(reek, floor(reek.mul(9).add(0.5)).div(9), 0.7)));
-  return mix(lin(c.mul(bright)), lin(veil.gray.mul(mix(hourDye(edgeHigh), veil.light, uniforms.uDome))), uniforms.uBlind) as V3;
+  return mix(lin(c.mul(bright)), lin(thick().mul(mix(hourDye(edgeHigh), veil.light, uniforms.uDome))), uniforms.uBlind) as V3;
 }
 /** The moon is the ancient sign of the Aes Sedai: the white Flame and the black Fang, curled together. Full, it is all Flame, new, all
  *  Fang. In between, the line between them is the moon's own, and bends into the curl as it comes to the middle. */
@@ -572,8 +572,10 @@ function cloud(at: V2, from: V2, radius: F, seed: F, miles: F, dark = false): V4
   return vec4(lin(c.mul(bright)), step(1e-6, inside));
 }
 
+/** The dye of the air inside a fog. */
+function thick(): V3 { return mix(veil.gray, veil.white.mul(0.9), uniforms.uPale) as V3; }
 /** The face of a bank of fog: billow over billow, each round and on its own slow breath, so that it boils without going anywhere. */
-function fog({ at, along, normal, miles, inside, gone }: FogFace): V4 {
+function fog({ at, along, normal, miles, inside, gone, white }: FogFace): V4 {
   const S = threadSize(along, max(miles.mul(6000), 20).mul(0.0055)), { bright } = held(along, S), size = max(S.mul(inside ? 11 : 12), inside ? 190 : 170).toVar(); // enough threads to a billow for it to be round
   const q = at.add(vec3(uTime.mul(0.7), uTime.mul(inside ? 1.1 : -2.2), uTime.mul(-0.5))).add(sin(at.zxy.mul(0.004).add(uTime.mul(0.05))).mul(30)).div(size).toVar();
   // Each is a cluster of lesser ones, so that none is a plain ball.
@@ -587,6 +589,7 @@ function fog({ at, along, normal, miles, inside, gone }: FogFace): V4 {
   }
   const list = inside ? veil.in : veil.out, tone = floor(seed.mul(3.99)).toVar(), c = vec3(0).toVar();
   c.assign(select(tone.lessThan(1), list[0], select(tone.lessThan(2), list[1], select(tone.lessThan(3), list[2], list[3]))));
+  if (white) c.assign(mix(c, veil.white, 0.72));
   const bare = best.lessThan(0), n = normalize(mix(normal, turn, 0.5)).toVar(), plainer = smoothstep(0.5, 6, miles).toVar(); // from afar it is one pale mass
   c.assign(select(edge.lessThan(1.1), mix(c, inside ? veil.rim : veil.edge, mix(0.5, 0.1, plainer)), c));
   c.assign(select(bare, inside ? veil.over : veil.under, c));

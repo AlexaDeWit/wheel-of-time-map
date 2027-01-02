@@ -51,7 +51,7 @@ export const hornRoom: Building = {
   says: [
     { what: 'Upstairs in the High Lord’s house the Horn of Valere stands on a small table, with a dagger below it that has a ruby in its hilt. One chair is turned to look at them, and it is the only one in the room.', basis: 'book', src: src(['TGH', 45]) },
     { what: 'Folding screens hide the walls, the windows and every door but the one you come in by, which slides. At the far end from the Horn stands a tall round cabinet.', basis: 'book', src: src(['TGH', 45]) },
-    { what: 'The chair stands on a silk carpet of birds and flowers, and there is no straight line anywhere in the furniture. Turak brought it with him.', basis: 'book', src: src(['TGH', 29], ['TGH', 45]) },
+    { what: 'Birds and flowers are woven into the silk under the chair, and nowhere in the furniture is there a straight line. Turak seems to have brought it all with him.', basis: 'book', src: src(['TGH', 29], ['TGH', 45]) },
     { what: 'The Horn is gold and curled, and silver writing runs round its bell.', basis: 'book', src: src(['EotW', 52], ['TGH', 45]) },
     { what: 'Which birds and flowers are on the screens, the colors, and how big the room is.', basis: 'guess', why: 'The book paints strange birds and stops there. It calls the room big.' },
     { what: 'The ceiling and the wall to the street are left off, so that you can look in.', basis: 'guess', why: 'Behind screens on that side are the windows, which look down on the street.' },
