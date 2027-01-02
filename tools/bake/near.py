@@ -118,8 +118,9 @@ def _field(f, box):
                 cities[p["id"]] = city
     cliffs = {i: [(drop, track(t, box, along=True)) for drop, t in walls] for i, walls in f.cliffs.items() if any(box.meets(t.box) for _, t in walls)}
     sourced = [(rank, cKDTree(t.data[k])) for rank, t in f.sourced if len(k := _nearest(box, *t.data.T, KNOWN))]
+    quiet = f.quiet.data[[box.off(*p) < 3 + SPARE for p in f.quiet.data]] if f.quiet else []
     return _bare(
-        f, equator_y=f.equator_y, **spans, places=places, cities=cities, cliffs=cliffs, sourced=sourced,
+        f, equator_y=f.equator_y, **spans, places=places, cities=cities, cliffs=cliffs, sourced=sourced, **({"quiet": cKDTree(quiet)} if len(quiet) else {}),
         land=f.land and rings(f.land, box, False), holes=f.holes and rings(f.holes, box, False), shore=f.shore and track(f.shore, box),
         mouths={i: SimpleNamespace(track=track(m.track, box)) for i, m in f.mouths.items() if box.meets(m.track.box)},
         bumps=[b for b in f.bumps if box.off(*b[:2]) < 4 * b[2] + SPARE],

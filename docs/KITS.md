@@ -180,6 +180,7 @@ Cloth seen from both sides needs two faces a little apart (`cloth()` does that),
 - **`battlement`** is a bay of parapet with its walk at y = 0 and its middle at z = 0. Put it 1.2 in from the wall's outer face, or 3 out on `corbels` for a tower whose top juts out.
 - **A round tower** is a `drum` and a `drum-top`. A drum 36 wide takes a top 42 wide, its floor 5 above its foot. Keep both in that proportion.
 - **A real way through:** `archway` has nothing in its opening. Put one at each end of a passage, and close the sides and the top in between with `box`. A `portcullis` hangs inside it and two `gate-leaf` stand folded against the sides.
+- **People who look on** at a race or a show go in the building's `crowd`, row by row. The gallery leaves them out.
 - **A hole in the ground can't be dug in the gallery.** For a moat, raise what is round it: a `terrace` carries the ground inside, and the land outside slopes up to the moat's edge. A ruin keeps terraces, and breaks what stands on them from there up.
 - **Cost:** a stretch of town wall with a gate and four towers comes to about 200 parts. Give what makes up the outline `seen: 0`, and dressing its own size.
 
@@ -214,7 +215,7 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - `wing(kit, parts, plot, yard, seed)` adds a wing or a lean-to to a finished house. It knows none of the peoples. It takes the courses off the house's own back wall, one of its windows and its roof, and lays them over something smaller, at half their size at the least. So name a window part something with `window`, `sash`, `slit`, `lattice`, `shutters` or `vent` in it and a door something with `door`, or a wing can't tell them from brick.
 - A wing keeps clear of the back door, under the ridge and within the yard. `yards.test.ts` tries every house of every kit.
 - **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water, stores where goods are unloaded, the town's weigher by its market, the guild hall near that, the Watch by the roads in. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`.
-- **Wells and washing places.** `settlements/commons.ts` gives a town its water: a well for so many houses, beside the street where there's room, the first of a village on its green, and a tank under a roof to wash in, by the water if there is any. `wells` in `streets/people.ts` says how a people raises a bucket. Villages often use a long pole. Places drawn by hand, such as Emond's Field, set out their own, and so do lands whose streets nobody has looked up yet. Tar Valon has its fountains and Malden its cistern, so they get none.
+- **Wells and washing places.** `settlements/commons.ts` gives a town its water: a well for so many houses, beside the street where there's room, the first of a village on its green, and a tank under a roof to wash in, by the water if there is any. `wells` in `streets/people.ts` says how a people raises a bucket. Villages often use a long pole. Places drawn by hand, such as Emond's Field, set out their own, and so do lands whose streets nobody has looked up yet. Tar Valon has its fountains and Malden its cistern, so they get none. The unnamed villages of the open country get wells, washing places and graveyards by the same rules, and `country.ts` adds them to its `details`.
 - **Graveyards.** `commons.ts` also lays one just past the last houses and the wall, near a road, and up to five round a city: carved boards in a village, stones behind a wall in a town, and plain mounds in the Borderlands (`bare` in `streets/people.ts`). Places with fewer than twenty houses get none, and neither do those that get no wells. The books mention graveyards and hardly ever say where one is, so the places are ours. `gate` in `things.ts` keeps one open to walkers, and nothing is sown there.
 - **Market halls.** `onPosts()` in `hall.ts` takes one of a people's own houses, lifts it onto posts and puts a bell on the roof. A town whose streets have grown by themselves has one on its chief market, where there's room, and so has every cloth market in a city, and some of a city's other markets too.
 - The samples show three houses of a people from behind, the trades at work and three halls. They hold whole houses out of other kits, which `borrows` in the kit's `index.ts` says, so the gallery can't ruin them.
@@ -227,6 +228,7 @@ The books describe a house or two for each people, and a town made of those alon
 - `mixed.test.ts` plans the towns and counts. A kind we added may be a third of a town at most, all of them together six houses in ten, and each has to live somewhere. Run it with `MIX=1` to see the shares. A kit with a new range needs a line in its `FILLED` list.
 - What stands in the yard keeps close to the house, within half its diagonal and 12 ft. Anything farther out is missing when the house is seen from afar, and a test will say so.
 - **Years of wear.** `settlements/years.ts` makes the houses of one row differ: a storey more or less, a wall or a roof rebuilt in something else, one stretch of a gabled roof laid again. It draws from the `bodies` and `roofs` of the row's first house, as often as each stands there, so write those in the proportions that the books give a place. A recipe with one material gives rows of one material. `dressed()` in `plan.ts` leaves a house out of some rows of four or more, but not in the best streets, nor in the cities that `WELL_KEPT` names.
+- **Corner houses.** Where the end of a row stands along a street or a market, `settlements/corners.ts` marks it, and `cornered()` in `src/kits/yards/corner.ts` hangs the windows of its front on that side as well, in the same rhythm, and sometimes its door. It knows them by their names, so a part that is a window needs `window`, `casement`, `sash`, `slit`, `lattice`, `mullion`, `shutter`, `grille` or `screen` in its name. A side that already has as many windows is left as it is, and so is a whole people in `BARE_SIDES`. No window goes where a chimney, a stair or a sloping foot is, and a house with it still has 110 parts at most.
 
 ## Banners
 
@@ -280,11 +282,19 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
 
-## The sisters' camps
+## Perrin's camps
 
-`src/kits/camp-sisters` has what the sisters who left the Tower live in: patched tents, walkways of planks, the Hall's pavilion, wagons on runners, brush shelters and a stockade. `settlements/sisters-camps.ts` lays out four places with them, each for its own chapters. A tent comes from the travelers' parts, and `tent()` in `scenes.ts` lays patches over it. For another army, use `tent-four`: four soldiers' tents in one part, so that fifty thousand men cost about 1,300 parts. `bivouac()` and `shelter()` do the same for men who have no tents.
+`src/kits/camp-perrin` adds what Perrin's people build for themselves: log huts, huts of woven boughs, the Mayeners' ruled lines of horses and fires, and a belt of sharpened stakes. All else comes from the travelers', the sisters' and the Aiel's parts. `settlements/perrins-camps.ts` lays out six places with them. For lancers of any nation call `lancers()` in `scenes.ts`, which takes the number of rows and how long they are, and leaves room in the middle for a lord's tents. `friends()` is the opposite: a fire and whoever likes each other.
 
-People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
+Several peoples share these camps, and a place can only have one file of dress. So `people/folk/perrins-camp.ts` borrows looks from six of them, and `CAMPERS` says how common each is in each camp.
+
+The hollow in the Mountains of Mist is a form in `src/core/reshape`. `hollowFt` gives its height at any point, for whoever wants to put something more on its slopes.
+
+## The Shaido at Malden
+
+`src/kits/camp-shaido` is for a camp too large to pitch one tent at a time. `cluster()` in `scenes.ts` puts down five to seven of them at once, as a single part with one dye. Give it the share that should be the Aiel's own low tents, and the rest come out looted. A cluster lies flat, so use it only where the ground is nearly level: `valleyFt` in `src/core/reshape/malden.ts` keeps the valley floor within eight feet.
+
+It also has the aqueduct. `length()` lays 36 feet of it for any height you ask, from a roofed channel on the ground to arches of 150 feet, and `windmill()` sets a mill beside it. Hardan's mills in cloth and Jurador's salt pumps could use the same parts. `settlements/malden.ts` lays out both places.
 
 ## Luca's show
 
