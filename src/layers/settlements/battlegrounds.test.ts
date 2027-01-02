@@ -7,6 +7,7 @@ import type { Form } from '../../core/reshape';
 import { sizeOf } from '../../kits/war/merrilor';
 import { START, at, type When } from '../../story/when';
 import { BY_THE_RIVER, GAP_CAMPS, GATEWAY, KANDOR_CAMPS, SPRINGS_CAMPS } from './battlegrounds';
+import { FIRES } from '../sky/fires';
 import { LONE } from './lone-places';
 import { off, planTown } from './plan';
 import type { Camps } from './war-camps';
@@ -30,9 +31,21 @@ it('has each thing at its date', () => {
   expect(many('tarwins-gap', /flames/, at('EotW', 51), at('EotW', 53), at('AMoL', 6), at('AMoL', 7), at('AMoL', 11))).toEqual([true, false, false, true, false]);
   expect(many('tarwins-gap', /banner-saldaea|saldaea/, at('ToM', 'epilogue'), at('AMoL', 7), at('AMoL', 11))).toEqual([false, true, false]);
   expect(many('kandor-ford', /tent-command/, at('AMoL', 9), at('AMoL', 20), at('AMoL', 25), at('AMoL', 33))).toEqual([true, false, true, false]);
+  const count = (id: string, test: RegExp, now: When) => on(id, now).count(test);
+  expect(count('tarwins-gap', /flames/, at('AMoL', 9))).toBeGreaterThan(count('tarwins-gap', /flames/, at('AMoL', 8))); // the heaps are alight
+  expect(count('tarwins-gap', /tent/, at('AMoL', 9))).toBe(count('tarwins-gap', /tent/, at('AMoL', 8)));
+  const sides = (now: When) => on('blood-springs', now).all.filter((p) => p.shape === 'common:box' && p.h === 8).length;
+  expect([sides(at('AMoL', 28)), sides(at('AMoL', 29))]).toEqual([3, 0]); // a roof on poles
   expect(many('blood-springs', /hall-roof/, at('AMoL', 24), at('AMoL', 28), at('AMoL', 32))).toEqual([true, true, false]);
   const wide = (now: When) => on('kandor-ford', now).all.filter((p) => p.shape === 'common:box' && p.mat.startsWith('glow') && p.w > 20).reduce((a, p) => a + p.w, 0);
   expect(wide(at('AMoL', 20))).toBeCloseTo(GATEWAY.wide); expect(wide(at('AMoL', 21))).toBe(0);
+});
+it('has smoke only where something burns', () => {
+  const when: Record<string, When> = { battle: at('EotW', 51), pyres: at('AMoL', 9), gateway: at('AMoL', 20), burning: at('AMoL', 27), roofless: at('AMoL', 29) };
+  for (const { place, during, at: [x, z] } of FIRES.filter((f) => ['tarwins-gap', 'blood-springs', 'kandor-ford'].includes(f.place))) {
+    const flames = on(place, place === 'blood-springs' && during === 'battle' ? at('AMoL', 28) : when[during]).of('flames');
+    expect(Math.min(...flames.map((f) => Math.hypot(f.x - x, f.z - z))), `${place} ${during} ${x}, ${z}`).toBeLessThan(150);
+  }
 });
 it('keeps every camp dry, in reach, and clear of the others', () => {
   for (const [id, camps, water] of [['tarwins-gap', GAP_CAMPS, null], ['blood-springs', SPRINGS_CAMPS, 'river-mora'], ['kandor-ford', KANDOR_CAMPS, 'kandor-arafel-border-river']] as const) {

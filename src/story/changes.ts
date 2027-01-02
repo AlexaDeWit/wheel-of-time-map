@@ -406,7 +406,7 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 27), is: 'torn', basis: 'book', why: 'The fighting by the ford rips up both banks. Where each blow fell is a guess.', src: book('AMoL', 27, 29) },
   ] },
   'kandor-ford': { place: 'kandor-ford', turns: [
-    { from: at('AMoL', 9), is: 'camped', what: 'Egwene’s army has come to the hills in the south-east of Kandor to meet the Trollocs. Its tents fill a valley on this side of the border river.', basis: 'book', why: 'Which valley it is, and how many tents, are guesses.', src: book('AMoL', 9) },
+    { from: at('AMoL', 9), is: 'camped', what: 'Egwene’s army has come to the hills in the south-east of Kandor to meet the Trollocs. Its tents fill a valley on the Kandori side of the border river.', basis: 'book', why: 'Which valley it is, and how many tents, are guesses.', src: book('AMoL', 9) },
     { from: at('AMoL', 13), is: 'fought', what: 'A long line of Aes Sedai has broken the first attack on the hills of Kandor, and the plain in front of them is torn and black.', basis: 'book', src: book('AMoL', 13, 18) },
     { from: at('AMoL', 20), is: 'gateway', what: 'Behind Egwene’s camp in Kandor a gateway has opened that is almost as wide as the camp itself. An army of Sharans has come through it, and the tents are on fire.', basis: 'book', why: 'We show the gateway and not the army. How high it is, is a guess.', src: book('AMoL', 20) },
     { from: at('AMoL', 21), is: 'taken', what: 'Sharans hold what is left of the camp in the hills of Kandor, and many of its tents have burned.', basis: 'book', why: 'How many still stand is a guess.', src: book('AMoL', 20, 21, 22, 23) },

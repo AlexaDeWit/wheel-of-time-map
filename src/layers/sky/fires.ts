@@ -14,7 +14,7 @@ import { radiusFt } from '../settlements/size';
  *  stands there. `wide`: feet from the middle of the fire to its edge. The smoke rises 14 times as high. At Dumai's Wells it
  *  comes from one side of the ring, where many wagons burn. Towns that burn are in src/story/towns.ts instead. */
 interface Fire { place: string; /** What to ask for its state, if not the place. */ subject?: string; during: string; at: readonly [number, number]; wide: number; up: number }
-const FIRES: readonly Fire[] = [
+export const FIRES: readonly Fire[] = [
   { place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 },
   // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
   ...([[7990, -170, 14], [-7700, -2700, 34], [-9250, 1700, 30], [12_340, -1200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),

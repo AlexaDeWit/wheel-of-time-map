@@ -173,6 +173,8 @@ export const KANDOR_CAMPS: Camps = {
 };
 /** The middle of the Seanchan camp by the river, and the gateway behind the first camp: its middle, and how wide and high. */
 export const BY_THE_RIVER: P2 = [500, -15_400], GATEWAY = { x: VALLEY.x, z: VALLEY.z + 760, wide: 1700, high: 120 } as const;
+/** Where smoke rises from the first camp: layers/sky/fires.ts. */
+const SMOKES: readonly P2[] = [[VALLEY.x - 200, VALLEY.z - 100], [VALLEY.x + 250, VALLEY.z + 100]];
 export function* fordOfKandor(b: Builder): Generator<void, Found> {
   const is = stateOf('kandor-ford', b.set.now), h = hands(b, 'kandor-ford'), { put, lane, from } = h, [east, south] = from, late = is === 'ford' || is === 'burning' || is === 'left';
   const wet = (x: number) => b.set.blocked(x - east, -south);
@@ -193,6 +195,7 @@ export function* fordOfKandor(b: Builder): Generator<void, Found> {
     const r = raise(7), at = r.from(VALLEY.x, 0, VALLEY.z);
     yield* burnt(at, 108, 9, is === 'gateway');
     if (is === 'gateway') {
+      for (const [x, z] of SMOKES) for (let i = 0; i < 3; i++) flame(r, x + r.between(-20, 20), z + r.between(-12, 12), r.between(0.9, 1.7));
       const { x, z, wide, high } = GATEWAY, n = 30, w = wide / n; // a line of light that has turned on itself: you see its edges, and dull brown country beyond
       for (let i = 0; i < n; i++) { const u = x + (i - (n - 1) / 2) * w; r.from(u, 0, z).put('box', CANVAS[0], 0, 0, 0, { size: [w, high, 0.6], seen: 0, shade: 0.62 }).put('box', `leaf|${Biome.Steppe}`, 0, 0, 0, { size: [w, 9 + 7 * r.rng(), 2], seen: 0, shade: 0.55 }).put('box', 'glow', 0, high, 0, { size: [w, 5, 3], seen: 0 }); }
       for (let i = 0; i < 26; i++) r.from(x + (r.rng() - 0.5) * (wide - 40), 0, z - 6).tree(0, 0, r.between(48, high - 16), { kind: 'willow', shade: 1.5 });
