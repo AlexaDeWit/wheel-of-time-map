@@ -185,5 +185,26 @@
    "why": "The family's apple trees and graves are on a low hill (TSR 29 and 40). How low, and on which side of the house, are ours.",
    "level": [330, 1100],
    "hills": [{"at": [60, 430], "rise": [[75, 20], [290, 0]]}]
+  },
+  "tear-waygate": {
+   "why": "The Waygate has its back to a hillside, on a pasture of low round hills (TSR 18 and 21). How high they are is ours.",
+   "level": [260, 1300],
+   "hills": [
+    {"at": [315, -306], "rise": [[70, 58], [400, 0]]},
+    {"at": [-820, -420], "rise": [[90, 40], [480, 0]]},
+    {"at": [520, 640], "rise": [[80, 34], [420, 0]]}
+   ]
+  },
+  "fal-dara-waygate": {
+   "why": "The Waygate is at the foot of a hill covered in brush (EotW 45). How high and how wide it is, is ours.",
+   "level": [220, 1100],
+   "hills": [
+    {"at": [-248, -364], "rise": [[70, 72], [410, 0]]}
+   ]
+  },
+  "cairhien-waygate": {
+   "why": "Nobody builds a house this large on a slope. That the ground was made level for it is inferred.",
+   "level": [560, 1500],
+   "hills": []
   }
 }

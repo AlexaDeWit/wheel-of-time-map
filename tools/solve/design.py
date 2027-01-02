@@ -113,8 +113,8 @@ MOVE = {
     "cold-rocks-hold": ([862, -84], "Twelve days by wagon north-west of Rhuidean."), "comarda-hold": ([845, -60], "North-west of Cold Rocks."),
     # The west and the south
     "atuans-mill": ([-1960, -565], "East of Falme on Toman Head."), "abandoned-stedding-toman-head": ([-2042, -540], "In the low mountains along the north of Toman Head. We put it within a day's ride of Falme, because Suroth is carried to its Waygate in a litter and means to be back before she is missed.", 20), "toman-head-waygate": ([-2041.6, -540.3], "Just outside the abandoned stedding, by our reckoning within a day's ride of Falme.", 20),
-    "katar-waygate": ([-1381, -291.5], "Just outside Katar."), "natrins-barrow": ([-1375, 40], "Within sight of the Mountains of Mist, east of Bandar Eban."),
-    "illian-waygate": ([-438, -1822], "Near Illian, on land."), "godan": ([545, -1636], "On the west shore of the Bay of Remara."), "mayene": ([756, -1848], "Tip of its peninsula."),
+    "katar-waygate": ([-1375, -298.9], "Outside Katar, on the side where the land begins to rise.", 10), "natrins-barrow": ([-1375, 40], "Within sight of the Mountains of Mist, east of Bandar Eban."),
+    "illian-waygate": ([-439.7, -1841.1], "Outside Illian, as the groves were. We chose the side with no road.", 10), "godan": ([545, -1636], "On the west shore of the Bay of Remara."), "mayene": ([756, -1848], "Tip of its peninsula."),
     "jurene": ([5.2, -650], "On the Cairhienin bank of the Erinin, above Aringill. A ship that passes a little above it one day reaches Aringill before sunset the next, if the stranded ship that Mat sees is the one we think.", 40), "tear-waygate": ([124.4, -1507.4], "In the old Ogier grove, a few miles outside the eastern wall of Tear.", 5),
     "canluum": ([-130, 615], "In the east of Kandor, near enough to the Blight that its guards are always watchful, and within fifty miles of the border of Arafel.", 40),
     "manala": ([-160, 613], "On the road from Canluum to Chachin.", 40),
@@ -126,6 +126,9 @@ MOVE = {
     "malkier-borderfort-east": ([611, 765], "North-east of the lakes, before the Mountains of Dhoom. The books name Malkier’s Borderforts together and never say where any of them stood.", 60),
     "seven-towers": ([566, 712], "By the lakes north-west of Fal Dara. The hill where the party camps, just east of the lakes, is a whole day's ride from the town.", 40),
     "eye-of-the-world": ([580, 780], "North of the Seven Towers, under the Mountains of Dhoom. Riding back from it they pass the lakes soon after noon. It is found by need and not by place, so no spot for it can be sure.", 60),
+    "ebou-dar-waygate": ([-1047.6, -1704.9], "East of the river, behind the Rahad. Barashta, the city that the Ogier built, stood mostly on that bank.", 10),
+    "maradon-waygate": ([-818.7, 638.9], "South of Maradon, outside the bend of the river.", 10),
+    "new-braem-waygate": ([-176.9, -558.2], "Near New Braem, which took its name from the older city.", 20),
     "fal-dara-waygate": ([591.4, 660.4], "A few miles south-west of Fal Dara, whose towers are in sight from the hills near it.", 8),
     "medo": ([497, 600.5], "On the Mora, south-west of Fal Dara. Men on foot march there through hills, in about a week at most by our count from the moon.", 40),
     "tremonsien": ([270, -219], "South of Kinslayer's Dagger, on the way to Cairhien. Two days' ride brings Rand there from the far side of the mountains.", 35),
@@ -145,7 +148,7 @@ MOVE = {
     "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15230, -5840], "Off the south-west coast."),
     "tower-of-ghenjei": ([-925, -505], "On the eastern side of the Arinelle, back from the water."),
     "manetheren-city": ([-1312, -645], "In the Mountains of Mist, at the head of the Manetherendrelle."),
-    "manetheren-waygate": ([-1312, -645], "In what is left of the city, at the head of the Manetherendrelle."),
+    "manetheren-waygate": ([-1312.42, -645.38], "High on the slope over the city that is gone, with the valley and its river below.", 60),
     "harlon-bridge": ([-279.5, -762], "We put it some 40 miles short of Cullen's Crossing, because Elayne's party needs eight days, with snow and waits at inns, between the two. The Companion's ten miles from Caemlyn fits Cullen's Crossing better.", 30),
     "cullens-crossing": ([-246, -746], "Ten miles from Caemlyn.", 5),
     "ankor-dail": ([735, 525], "On the western side of the Spine."),
@@ -498,6 +501,8 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     # A broad pasture (CoT 17), with trees about its edge that we put in by hand. And the bare ground round a lake (TPoD 17). How far they reach is ours.
     ("sisters-pasture", "Grassland", .02, .6, [[-6.4, -4.2], [-6.61, -3.41], [-7.32, -3.04], [-8.13, -2.87], [-8.67, -3.5], [-9.08, -4.2], [-8.71, -4.94], [-8.1, -5.44], [-7.29, -5.47], [-6.71, -4.92]]),
     ("lake-meadow", "Grassland", .02, .5, [[-544.9, -903.0], [-545.08, -902.33], [-545.68, -902.02], [-546.37, -901.87], [-546.82, -902.4], [-547.17, -903.0], [-546.86, -903.62], [-546.34, -904.05], [-545.65, -904.08], [-545.16, -903.61]]),
+    # The king's deer park by Illian, on dry ground in the marsh. How far that reaches is ours.
+    ("illian-park", "Grassland", .2, 1, [[-438.5, -1839.9], [-438.2, -1841.2], [-438.7, -1842.4], [-439.9, -1842.6], [-440.5, -1841.9], [-440.3, -1840.4], [-439.6, -1839.7]]),
     ("andor-farms", "Farmland", .15, 50, [[-771, -626], [-543, -650], [-143, -682], [-3, -638], [14, -772], [-166, -884], [-500, -827], [-717, -816]]),
     ("andor-west", "Grassland", .3, 40, [[-1214, -394], [-796, -580], [-728, -834], [-1243, -513]]),
     # Trees grow right up to the walls of Shadar Logoth and line the river below it (EotW 18, 20, 21). Two days east of the
@@ -670,6 +675,39 @@ STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
 }
 # The same for regions, each with its basis. Why Seanchan has this size: "Seanchan" in docs/WORLD.md.
 REGION_FILLS = {
+    # The Waygates by themselves. What is round each is in src/layers/settlements/waygates.ts.
+    "illian-waygate": [
+        ("The size of the king’s park, its fence of oak boards, the ride through it and the thicket round the Waygate.",
+         "The book says only that the king hunts his deer there and that nobody may come in without leave. Kings in England kept deer behind such fences.",
+         {"work": "Medieval deer park", "author": "Wikipedia contributors", "note": "how deer parks were fenced and kept", "url": "https://en.wikipedia.org/wiki/Medieval_deer_park"}),
+        ("The stump of a Great Tree, where the king waits with his bow.", "No book says that anything is left of the trees. We wanted one place where a visitor can see how big they were.", None),
+    ],
+    "ebou-dar-waygate": [
+        ("The fold that shepherds have built against the Waygate’s smooth back.", "No book comes here. The land round Ebou Dar is farms, pasture and olive groves, and a wall that is there already saves a day’s work.", None),
+    ],
+    "maradon-waygate": [
+        ("The rings in the grass where great trunks rotted away.", "No book comes here, or says what became of this grove.", None),
+    ],
+    "katar-waygate": [
+        ("The wood round the Waygate is cut for charcoal, one patch each year, and two stacks are burning under their skins of earth.",
+         "No book comes here. Katar lives by its forges, and before coal, a town of smiths needed a great deal of wood that was cut and left to grow again.",
+         {"work": "Coppicing", "author": "Wikipedia contributors", "note": "woods cut in turn for charcoal and iron", "url": "https://en.wikipedia.org/wiki/Coppicing"}),
+    ],
+    "new-braem-waygate": [
+        ("The humps and the bits of wall under the trees.", "Braem fell in the Trolloc Wars, and the books never say what is left of it.", None),
+    ],
+    "tear-waygate": [
+        ("The fire and the shelter of the guards.", "The book only says that there is a guard.", None),
+    ],
+    "fal-dara-waygate": [
+        ("How the Waygate is walled up, and the guard’s house beside it.", "Lord Agelmar says that he will see to it, and the book never goes back to look.", None),
+    ],
+    "manetheren-waygate": [
+        ("How far the Waygate is from the middle of the city, and which way it faces.", "The book gives the slope, the valley and the river below.", None),
+    ],
+    "cairhien-waygate": [
+        ("How the manor and its garden are laid out.", "The book leads us through at night. We gave the manor the same plan as Lord Barthanes’ palace in the city.", None),
+    ],
     "seanchan": [
         {"what": "It is drawn about 7,950 miles from north to south, half of what it is told to be.",
          "why": "The guide gives about 4,000 leagues, or 16,000 miles. That is further than from pole to pole. So we kept what the figure is there to say: a land larger than the main continent, taller than it is wide, and on both sides of the equator. "
