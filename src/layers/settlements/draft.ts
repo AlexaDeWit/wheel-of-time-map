@@ -100,7 +100,8 @@ export class Draughtsman {
     yield;
     const open = new Walkable(walk), laying = country || distant ? undefined : yield* laySteps(place, plan, (x, z, room) => open.solid(x, z, room), !LIVES.has(statusOf(place, now)));
     if (laying?.things.length) walk = { ...(yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] })), ...keepers(laying) };
-    if (!distant) walk.crowds = crowdsOf(plan.named);
+    if (!distant) walk.crowds = crowdsOf(plan.named, now);
+    if (!distant && plan.dances) walk.dances = new Float32Array(plan.dances.flat());
     if (!distant) walk.posts = posted(place.id, plan.named, now, (x, z) => open.solid(x, z, 1));
     yield;
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);

@@ -37,7 +37,7 @@ const course = ({ id, name, both, bays, says }: Course): Building => {
           // Awnings over the middle, where those with money sit, on poles at the back and the front of them.
           for (let i = 0, n = Math.floor(bays * 1.1); i < n; i++) {
             const x = (i - (n - 1) / 2) * 21, back = FRONT - TIERS * TIER.deep + 1, dye = CANVAS[(i * 3 + (s > 0 ? 1 : 0)) % CANVAS.length], top = TIERS * TIER.rise + 7;
-            side.put('seat-awning', dye, x, top, back + 7.2, { shade: 1.1 });
+            side.put('seat-awning', dye, x, top, back + 7.2, { shade: 1.1, when: 'ebou-dar-races' });
             for (const e of [-1, 1]) side.put('awning-pole', 'wood', x + e * 10, TIERS * TIER.rise - 0.2, back, { size: [0.5, 10, 0.5] }).put('awning-pole', 'wood', x + e * 10, TIER.rise * 4 - 0.1, back + 14.2, { size: [0.5, 16.3, 0.5] });
           }
         }

@@ -6,7 +6,7 @@ import { common } from '../common';
 import * as S from '../streets/stuffs';
 import type { Need } from './behind';
 
-export const TRADES = ['smith', 'baker', 'cooper', 'wheelwright', 'carpenter', 'potter', 'tanner', 'dyer', 'stable'] as const;
+export const TRADES = ['smith', 'baker', 'cooper', 'wheelwright', 'carpenter', 'potter', 'tanner', 'dyer', 'stable', 'weaver'] as const;
 export type Trade = (typeof TRADES)[number];
 type Put = (b: Raise) => unknown;
 interface Work {
@@ -63,7 +63,13 @@ export const WORK: Record<Trade, Work> = {
     sign: [['sign-horse', DARK, 1]],
     yard: [[SHED, (b) => { shelter(b); b.put('hay', THATCH, -3.4, 0, -2, { shade: 1 }).put('beast-horse', OAK, 3.2, 0, -0.8, { turn: Math.PI / 2, shade: O * 0.9 }); }], [SHED, (b) => { shelter(b); b.put('beast-horse', OAK, 0, 0, -0.8, { turn: Math.PI / 2, shade: O * 1.2 }); }], one('trough', 'stone', 0.85, { w: 8, d: 4, at: 'open' }), one('hitchrail', OAK, O, { w: 10, d: 4, at: 'open' }), one('hay', THATCH, 1, { w: 8, d: 8, at: 'open' }), one('heap', S.MUD[0], S.MUD[1], { w: 7.4, d: 6, at: 'end' })],
   },
+  weaver: {
+    sign: [['sign-shuttle', ASH, H]],
+    yard: [[SHED, (b) => { const c = b.pick(cloths); shelter(b); b.put('loom', ASH, -2.4, 0, -0.6, { shade: H }).put('loom-cloth', c[0], -2.4, 0, -0.6, { shade: c[1] }).put('skeins', c[0], 4.6, 0, -2, { shade: c[1] * 0.9 }); }], skeins(), tenter(), skeins()],
+  },
 };
+/** Yarn hung up to dry, each in its own dye. */
+function skeins(): readonly [Need, Put] { return [{ w: 9, d: 3, at: 'open' }, (b) => { const c = b.pick(cloths), d = b.pick(cloths); b.put('skein-pole', OAK, 0, 0, 0, { shade: O }).put('skein-row', c[0], -1.9, 0, 0, { shade: c[1] }).put('skein-row', d[0], 1.9, 0, 0, { shade: d[1] }); }]; }
 function hides(): readonly [Need, Put] { return [{ w: 13, d: 4, at: 'open' }, (b) => b.put('hide-frames', OAK, 0, 0, 0, { shade: O }).put('hides', HIDE[0], 0, 0, 0, { shade: HIDE[1] * b.between(0.8, 1.1) })]; }
 function tenter(): readonly [Need, Put] { return [{ w: 17.6, d: 4, at: 'open' }, (b) => { const c = b.pick(cloths), d = b.pick(cloths); b.put('tenters', OAK, 0, 0, 0, { shade: O }).put('tenter-cloth', c[0], 0, 0, 0, { shade: c[1] }).put('tenter-cloth-b', d[0], 0, 0, 0, { shade: d[1] }); }]; }
 

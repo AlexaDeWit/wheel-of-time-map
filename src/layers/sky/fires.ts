@@ -14,6 +14,8 @@ import { radiusFt } from '../settlements/size';
  *  stands there. `wide`: feet from the middle of the fire to its edge. The smoke rises 14 times as high. At Dumai's Wells it
  *  comes from one side of the ring, where many wagons burn. Towns that burn are in src/story/towns.ts instead. */
 const FIRES = [{ place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 }] as const;
+/** Ships on fire in a harbour, and how many of them smoke at most: a plume covers a good part of the sky. In feet, over their decks. */
+const SHIPS = 9, SHIP = [34, 48] as const, DECKS = 42;
 let ctx: Ctx, anchors = new Anchors(), stop = () => {};
 const group = new Group();
 
@@ -30,6 +32,10 @@ function light() {
   for (const { place: id, during, at, wide, up } of FIRES) {
     const place = stateOf(id, story.now) === during && find(id), [e, s] = LONE[id]?.from ?? [0, 0];
     if (place) vent([place.pos[0] + (e + at[0]) / MILE, place.pos[1] - (s + at[1]) / MILE], wide, up);
+  }
+  for (const { place: id, ships } of ctx.world.harbours ?? []) {
+    const place = find(id), lit = ships.filter((s) => s[4] === 'burning' && (!s[5] || stateOf(s[5], story.now) !== 'gone')), rng = seeded(hashText(`${id}/ships`)), each = Math.max(1, lit.length / SHIPS);
+    for (let i = 0; place && i < lit.length; i += each) { const [, x, z] = lit[Math.floor(i)]; vent([place.pos[0] + x / MILE, place.pos[1] - z / MILE], SHIP[0] + (SHIP[1] - SHIP[0]) * rng(), DECKS); }
   }
   for (const id of SMOKING) {
     const { smoke } = fateOf(id, story.now), place = smoke && find(id);

@@ -146,7 +146,7 @@ After the roads, `tools/harbours` lays out the docks and ships of every port, fr
 - A ship lies along a dock or across its end, swings at anchor with all the others, or is under sail. All of her is in the water, clear of docks, other ships and bridges. What finds no room is left out, and the log says so.
 - It warns if a port of the file has no water or no room for a dock, and goes on without it. Look for `Warning:` in the log after moving a place.
 - `basis` and `src` are about what lies there. `why` says what of it is ours. Falme aside, numbers are far below the hundreds that the books tell of in the great harbours, so say so.
-- The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, for one. What is there for part of the story goes under `dated`, by its subject in `src/story/changes.ts`: Falme has the Seanchan fleet that way, all 210 ships of it. Ships of different dates may lie in the same water.
+- The map shows each port as the books best describe it, not at one date. What is there for part of the story goes under `dated`, by its subject in `src/story/changes.ts`: Falme has the Seanchan fleet that way, all 210 ships of it, and Ebou Dar seven states from the landing to the charred wrecks. Besides `anchor` such a list takes `arriving`, `leaving`, `burning` and `wrecks`. Ships of different dates may lie in the same water.
 
 ## Rules for changing `tools/bake`
 

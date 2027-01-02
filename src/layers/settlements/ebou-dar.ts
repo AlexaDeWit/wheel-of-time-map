@@ -58,7 +58,7 @@ interface Isle { ring: P2[]; seed: P2; turn: number; square?: Campo }
 export interface City { /** How far the whole plan is turned. */ by: number; waters: Waters; isles: Isle[]; /** The edges of islands that are streets. */ edges: P2[][]; spin(p: P2): P2; squares: Campo[] }
 
 /** The quay: the water's edge along the city, and the ground that is left between it and the first houses. */
-export interface Quay { /** The middle of the street behind the docks. */ street: P2[]; /** Is this between the ends of the walls? */ walled(x: number, z: number): boolean; /** May a house stand here? */ behind(x: number, z: number): boolean; /** Is this in the harbour? */ afloat(x: number, z: number): boolean }
+export interface Quay { /** The middle of the street behind the docks. */ street: P2[]; /** Is this between the ends of the walls? */ walled(x: number, z: number): boolean; /** May a house stand here? */ behind(x: number, z: number): boolean; /** Is this in the harbour? */ afloat(x: number, z: number): boolean; /** The water's edge itself. */ edge: P2[] }
 /** Feet from the water's edge to the middle of the street along it, how wide that is, and how far the first houses stand back. */
 const WHARF = 96, WHARF_STREET = 64, BACK = 134;
 /** Walks out from a line through the middle until it meets the water. `facing` is the way to the harbour and `half` how far the city reaches to either side. */
@@ -69,7 +69,7 @@ export function quayOf({ set: { blocked } }: Builder, facing: number, half: numb
   const edge = raw.map((_, i) => { const near = raw.slice(Math.max(0, i - 7), i + 8).filter((v) => !Number.isNaN(v)).sort((p, q) => p - q); return near.length ? near.slice(near.length >> 2, Math.ceil(near.length * 0.75)).reduce((p, v, _k, { length }) => p + v / length, 0) : NaN; });
   const shore = (u: number) => { const t = Math.min(n * 2 - 1e-6, Math.max(0, u / STEP + n)), i = Math.floor(t); return edge[i] + (edge[i + 1] - edge[i]) * (t - i); };
   return {
-    walled, street: edge.flatMap((v, i): P2[] => (Number.isNaN(v) ? [] : [at((i - n) * STEP, v - WHARF)])),
+    walled, edge: edge.flatMap((v, i): P2[] => (Number.isNaN(v) ? [] : [at((i - n) * STEP, v)])), street: edge.flatMap((v, i): P2[] => (Number.isNaN(v) ? [] : [at((i - n) * STEP, v - WHARF)])),
     behind: (x, z) => !(x * c + z * s > shore(z * c - x * s) - BACK), afloat: (x, z) => x * c + z * s > shore(z * c - x * s) + 25,
   };
 }
@@ -291,6 +291,22 @@ function molHara(b: Builder, { by, spin }: City, dress: Dress) {
   row([-106, D], [134, D]);
   b.build(standing('mol-hara', b.set.now), 0, 0, 0); // she points south, whichever way the square lies
 }
+
+/** A stone quay runs along the whole side of the city that lies on the water (ACoS 39, WH 28): its edge, and paving from there to the street.
+ *  Canals come out through it. How high it stands is ours. */
+export function quayside(b: Builder, { edge, walled }: Quay, { waters }: City) {
+  const [dx, dz] = edge.length > 1 ? [edge[edge.length - 1][0] - edge[0][0], edge[edge.length - 1][1] - edge[0][1]] : [1, 0], far = Math.hypot(dx, dz) || 1, out: P2 = [dz / far, -dx / far], held = (x: number, z: number) => walled(x, z) && waters.off(x, z) > SIDE + 8;
+  for (const run of runsOf(edge, held, 40)) {
+    const inland = Math.sign(run[0][0] * out[0] + run[0][1] * out[1]) || 1, paved = run.map(([x, z]): P2 => [x - out[0] * inland * 34, z - out[1] * inland * 34]);
+    b.lane(paved, 66, Way.Paved);
+    for (let i = 1; i < run.length; i++) { const p = run[i - 1], q = run[i]; b.add('rampart', 'stone', Use.Wall, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.atan2(q[1] - p[1], q[0] - p[0]), len(p, q) + 3, 15, 7, -12, b.between(0.9, 1)); }
+  }
+}
+/** Where people dance in the streets: beside the fountain or the figure in some of the squares. */
+export const dancesIn = (squares: readonly Campo[]): P2[] => squares.flatMap(({ at, turn, w, d }, n): P2[] => {
+  const room = figureWide(n) / 2 + 20, [long, way] = d > w ? [d, turn + Math.PI / 2] : [w, turn];
+  return n % 3 === 1 || long / 2 < room + 14 ? [] : [-1, 1].slice(n % 2).map((e): P2 => [at[0] + e * room * Math.cos(way), at[1] + e * room * Math.sin(way)]);
+});
 
 /** What the streets have: bridges, the figure or fountain in each square, and barges by the quays. */
 export function* adorn(b: Builder, city: City, bridges: readonly Bridge[], dress: Dress): Generator<void, void> {

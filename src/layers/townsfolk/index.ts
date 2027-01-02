@@ -75,10 +75,10 @@ function townOf(on: Streets): Town | null {
 }
 /** How high the stones of a street stand out of the ground, in feet: see standing() in kits/streets/street.ts. */
 const STONES = 0.15;
-/** What makes a group: a stretch of street, a door, a stall, a bench, a fire or somebody on guard. A cell holds numbers that say which, and the
+/** What makes a group: a stretch of street, a door, a stall, a bench, a fire, a ring of dancers or somebody on guard. A cell holds numbers that say which, and the
  *  groups themselves from when somebody comes near: a great city has tens of thousands. */
 type Cells = Map<string, number[] | Group[]>;
-const SORTS = 7;
+const SORTS = 8;
 interface Plan { cells: Cells; group(which: number): Group }
 const isGroups = (c: number[] | Group[]): c is Group[] => typeof c[0] === 'object';
 function groupsAt({ cells, group }: Plan, key: string): Group[] {
@@ -90,7 +90,7 @@ function groupsAt({ cells, group }: Plan, key: string): Group[] {
 }
 /** Sorts a town's people into cells, some at a time. */
 function* planOf(t: Town): Generator<void, Plan> {
-  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches, posts, crowds } = walkable.walk, seed = hashText(t.on.place.id), few = fullness(t.on.place), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches, posts, crowds, dances } = walkable.walk, seed = hashText(t.on.place.id), few = fullness(t.on.place) * (t.held?.full ?? 1), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
   let n = 0;
   const put = (x: number, z: number, which: number) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, c = cells.get(key); if (c) c.push(which); else cells.set(key, [which]); return ++n % 500 === 0; };
   const streets = yield* stretchSteps(ways, seed, stony), fires = ways.length ? circlesOf(t.on.place.id) : [];
@@ -99,7 +99,8 @@ function* planOf(t: Town): Generator<void, Plan> {
   if (stalls) for (let i = 0; i < stalls.length; i += 5) if (put(stalls[i], stalls[i + 1], i * SORTS + 2)) yield;
   if (benches) for (let i = 0; i < benches.length; i += 4) if (put(benches[i], benches[i + 1], i * SORTS + 3)) yield;
   if (crowds) for (let i = 0; i < crowds.length; i += 5) if (put(crowds[i], crowds[i + 1], i * SORTS + 6)) yield;
-  if (posts && t.held) for (let i = 0; i < posts.length; i += 4) if (posts[i] === Guard.Soldier) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
+  if (posts && t.held) for (let i = 0; i < posts.length; i += 4) if (posts[i] !== Guard.Grolm) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
+  if (dances) for (let i = 0; i < dances.length; i += 2) put(dances[i], dances[i + 1], i * SORTS + 7);
   fires.forEach(({ fire: [x, z] }, k) => put(x, z, k * SORTS + 4));
   const make = (x: number, z: number, all: () => Walker[], up = 0): Group => ({ town: t, up, x, z, make: t.held ? () => held(all(), t.held!) : all, folk: [], people: [], out: 0, here: 0, live: false, seen: false });
   return { cells, group(which) {
@@ -109,8 +110,9 @@ function* planOf(t: Town): Generator<void, Plan> {
       case 1: { const [x, z, turn] = doors.subarray(i, i + 3); return make(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
       case 2: { const [x, z, turn, up, deep] = stalls!.subarray(i, i + 5); return make(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
       case 3: { const [x, z, turn, up] = benches!.subarray(i, i + 4); return make(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }
-      case 5: { const [, x, z, yaw] = posts!.subarray(i, i + 4); return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, 'soldier'])]); }
+      case 5: { const [who, x, z, yaw] = posts!.subarray(i, i + 4); return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, who === Guard.Suldam ? 'suldam' : 'soldier'])]); }
       case 6: { const [x, z, turn, up, long] = crowds!.subarray(i, i + 5); return make(x, z, () => lookingOn(x, z, turn, long, (seed + i * 3571) >>> 0), up); }
+      case 7: { const [x, z] = dances!.subarray(i, i + 2); return make(x, z, () => dancing(x, z, (seed + i * 2957) >>> 0, solid), STONES); }
       default: { const [x, z] = fires[i].fire; return make(x, z, () => dancing(x, z, seed + i, solid)); }
     }
   } };

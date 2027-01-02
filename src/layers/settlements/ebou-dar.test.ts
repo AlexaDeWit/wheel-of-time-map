@@ -2,11 +2,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
+import { at, type When } from '../../story/when';
 import { lookingOn } from '../townsfolk/rounds';
 import { charts } from './charts';
 import { crowdsOf } from './crowds';
+import { posted } from './falme';
 import type { Pit } from './moat';
 import { planTown, type Town } from './plan';
+import { Guard } from './spot';
 
 const TURN = charts['ebou-dar'].turn!, c = Math.cos(TURN), s = Math.sin(TURN);
 /** Feet along the plan as it is written down: u towards the harbour, v down along it. */
@@ -83,6 +86,16 @@ describe('Ebou Dar', () => {
   it('draws the same city every time', () => {
     const again = planTown({ id: 'ebou-dar', name: 'Ebou Dar', type: 'city', culture: 'altaran', region: 'altara', importance: 1, status: 'inhabited', pos: [0, 0] } as unknown as Place, SITE);
     expect([again.homes.length, again.parts.length, again.homes[999]]).toEqual([t.homes.length, t.parts.length, t.homes[999]]);
+  });
+  it('follows the story without moving a house', () => {
+    const on = (now: When) => planTown({ id: 'ebou-dar', name: 'Ebou Dar', type: 'city', culture: 'altaran', region: 'altara', importance: 1, status: 'inhabited', pos: [0, 0] } as unknown as Place, { ...SITE, now });
+    const night = on(at('ACoS', 21)), held = on(at('CoT', 1)), guards = posted('ebou-dar', held.named!, at('CoT', 1), () => false)!, kinds = Array.from({ length: guards.length / 4 }, (_, i) => guards[i * 4]);
+    expect(t.dances).toBeUndefined(); expect(night.dances!.length).toBeGreaterThan(10);
+    for (const [x, z] of night.dances!) expect(wet(x, z) || inWater(x, z, 20), `a dance at ${x}, ${z}`).toBe(false);
+    for (const o of [night, held]) expect([o.homes.length, o.homes[999]]).toEqual([t.homes.length, t.homes[999]]);
+    expect(kinds.filter((k) => k === Guard.Suldam).length).toBe(4); expect(kinds.filter((k) => k === Guard.Soldier).length).toBe(12);
+    expect(posted('ebou-dar', t.named!, at('ACoS', 38), () => false)).toBeUndefined();
+    expect([crowdsOf(t.named, at('ACoS', 38)).length > 0, crowdsOf(t.named, at('CoT', 1)).length]).toEqual([true, 0]);
   });
   it('seats people at the races, and looking at the course', () => {
     const rows = crowdsOf(t.named), course = t.named!.find((p) => p.id === 'circuit-of-heaven')!;

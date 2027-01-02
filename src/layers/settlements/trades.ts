@@ -23,9 +23,12 @@ const HABITS: Record<Trade, Habit> = {
   smith: { every: 130, from: 15, deep: 22, wide: 20, rim: 0.5, road: 1 }, baker: { every: 80, from: 40, deep: 18, wide: 18, road: 0.5, market: 0.5 }, cooper: { every: 260, from: 60, deep: 24, wide: 20, road: 0.4, market: 0.3 },
   wheelwright: { every: 300, from: 40, deep: 26, wide: 21, rim: 0.7, road: 1 }, carpenter: { every: 220, from: 30, deep: 24, wide: 20, rim: 0.4 }, potter: { every: 420, from: 80, deep: 28, wide: 20, rim: 1, together: 0.4 },
   tanner: { every: 520, from: 150, deep: 28, wide: 20, rim: 1, water: 1.6, together: 1 }, dyer: { every: 480, from: 150, deep: 24, wide: 22, rim: 0.4, water: 1, together: 0.8 }, stable: { every: 190, from: 60, deep: 30, wide: 21, rim: 0.7, road: 1.4 },
+  weaver: { every: 260, from: 60, deep: 24, wide: 20, market: 0.4, together: 0.5 },
 };
 /** All that a garrison needs. */
 export const IN_A_FORT: readonly Trade[] = ['smith', 'baker', 'stable'];
+/** Twice the looms, for a city with weavers' shops between its palaces (ACoS 14, 23). */
+export const WITH_WEAVERS: readonly Trade[] = [...TRADES, 'weaver'];
 /** Gives some of a town's houses a trade, in place. */
 export function* employ(town: Pick<Town, 'homes' | 'radius' | 'streets' | 'markets' | 'lanes' | 'blocked'>, seed: number, trades: readonly Trade[] = TRADES): Generator<void, void> {
   // Not in the best streets, unless the whole town is that.

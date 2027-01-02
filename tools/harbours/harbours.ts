@@ -14,7 +14,7 @@ import { Ground } from '../roads/ground';
 import type { Kept } from '../roads/kept';
 
 type Many = Partial<Record<Name, number>>;
-export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; /** It lies on the sea, though a river comes out beside it. Its shore is drawn by hand round it in tools/solve/design.py, so the town stays where it is. */ sea?: boolean; piers?: number; long?: number; /** Feet from one dock to the next, where they line a whole quay. */ apart?: number; /** Feet by which the row of docks is moved along the shore, to the right as one looks out. */ along?: number; /** Mouths of the town's canals, in feet from its middle, east and south. No dock stands before one. */ mouths?: [number, number][]; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
+export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; /** It lies on the sea, though a river comes out beside it. Its shore is drawn by hand round it in tools/solve/design.py, so the town stays where it is. */ sea?: boolean; piers?: number; long?: number; /** Feet from one dock to the next, where they line a whole quay. */ apart?: number; /** Feet by which the row of docks is moved along the shore, to the right as one looks out. */ along?: number; /** Mouths of the town's canals, in feet from its middle, east and south. No dock stands before one. */ mouths?: [number, number][]; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; /** Under sail, in from the sea. */ arriving?: Many; burning?: Many; /** Burned out, and aground in the shallows. */ wrecks?: Many }> }
 export type Ports = Record<string, Port> & { usual: Record<'city' | 'town' | 'village', Port> };
 
 /** An oblong in the water, in feet: its middle, half its length and width, and its turn. */
@@ -106,12 +106,14 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
   loose(list(port.boats), water.river ? 8 : 40, 24, 'oars', () => between(0, 2 * Math.PI), 50, Math.min(deep, past + 900));
   // Ships of different dates may take the same water, but never that of the ships and docks that are always there.
   const always = taken.length;
-  for (const [subject, { anchor, leaving, burning }] of Object.entries(port.dated ?? {})) {
+  for (const [subject, { anchor, leaving, arriving, burning, wrecks }] of Object.entries(port.dated ?? {})) {
     when = subject; taken.length = always;
     const a = water.off(0, 0), b = water.off(0, 100), out = Math.atan2(b.z - a.z, b.x - a.x);
+    loose(list(wrecks), 0, 40, 'wreck', () => between(0, 2 * Math.PI), past * 0.6, deep * 0.9);
     loose(list(burning), 90, 120, 'burning', (lie) => lie + between(-0.3, 0.3), past + 50, deep * 1.3);
     loose(list(anchor), 90, 110, 'furled', (lie) => lie + between(-0.14, 0.14), past + 50, deep * 2.4);
     loose(list(leaving), 120, 260, 'set', () => out + between(-0.25, 0.25), deep * 0.8, deep * 4);
+    loose(list(arriving), 120, 260, 'set', () => out + Math.PI + between(-0.25, 0.25), deep * 0.8, deep * 4);
   }
   return { harbour, left };
 }

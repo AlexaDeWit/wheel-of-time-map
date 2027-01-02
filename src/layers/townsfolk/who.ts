@@ -4,7 +4,7 @@ import type { Place } from '../../contracts';
 import type { Look } from '../../people/format';
 import { stateOf } from '../../story/changes';
 import { statusOf } from '../../story/towns';
-import { START, type When } from '../../story/when';
+import { START, type State, type When } from '../../story/when';
 import { cultureOf, type Culture } from '../settlements/kits';
 import { CAMPS } from '../settlements/camps';
 
@@ -42,12 +42,20 @@ export const LATE = 0.12;
 export const outAt = (high: number): number => { const t = Math.min(1, Math.max(0, (high + 0.14) / 0.24)); return LATE + (1 - LATE) * t * t * (3 - 2 * t); };
 
 /** Strangers who hold a town: how many are out for each of its own people, how many of those still are, and whether they only stand and stare. */
-export interface Held { folk: string; /** By look, and how common each is. */ looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true }
+export interface Held { folk: string; /** By look, and how common each is. */ looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true; /** How full the streets are, where that isn't as usual. */ full?: number }
 const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
 // There are more Falmen than soldiers in the streets (TGH 29). On the last day the townsfolk are behind their shutters (TGH 46), and after it
 // they stand about dazed (TGH 48).
 const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
+// In Ebou Dar people run from the lancers (ACoS 39), and trade goes on soon after. When the Return lands its people fill every street, and perhaps
+// one in five of them is a soldier (WH 16). Later most have gone on into the country (WH 18, CoT 1).
+const SETTLERS = { settler: 0.3, settlerwoman: 0.3, child: 0.13, elder: 0.05, noble: 0.02, soldier: 0.17, suldam: 0.03 };
+const EBOU_DAR: Partial<Record<State, Held>> = {
+  battle: { ...SEANCHAN, share: 0.3, locals: 0.05 }, 'as-drawn': { ...SEANCHAN, share: 0.12, locals: 1 },
+  return: { folk: 'seanchan', looks: SETTLERS, share: 1.6, locals: 1, full: 2 }, settled: { folk: 'seanchan', looks: SETTLERS, share: 0.25, locals: 1 },
+};
 export function heldAt(place: string, now: When = START): Held | undefined {
+  if (place === 'ebou-dar') return EBOU_DAR[stateOf('ebou-dar-held', now)];
   if (place !== 'falme') return undefined;
   const day = stateOf('falme-day', now);
   return day === 'battle' || day === 'fog' ? FIGHT : day === 'flight' ? AFTER : stateOf('falme-held', now) === 'gone' ? undefined : HELD;

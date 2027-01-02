@@ -32,13 +32,13 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
 
 - **Ships in a harbour**: list them under `dated` in `world/harbours.json` by subject, with `harbour: true` on the subject, and lay the harbours again.
-- **Strangers who hold a town**: `heldAt` in `src/layers/townsfolk/who.ts` says which people they are and how full the streets are of both, and `posted` in `src/layers/settlements/falme.ts` puts guards at a door.
+- **Strangers who hold a town**: `heldAt` in `src/layers/townsfolk/who.ts` says which people they are, how many of each walk the streets, and with `full` how busy those are. `posted` in `src/layers/settlements/falme.ts` puts guards at a door or a gate. Their flying beasts are in `SKIES` in `src/layers/raken/`.
 
 A part's `when` may begin with `!`, for what is only there while the subject isn't. A subject with `aloft: true` is drawn by a layer, so that the town isn't laid out again for it.
 
 Every other town shows its own people at all dates. What is true at the opening needs no date.
 
-Falme uses nearly all of this, so it is the one to copy from. Its subjects begin with `falme-` in `changes.ts`. The fight over it is the layer `src/layers/falme/`, and its fog is in `src/layers/fog/`.
+Falme uses nearly all of this, so it is the one to copy from. Its subjects begin with `falme-` in `changes.ts`. Ebou Dar is the other: `ebou-dar-held` for who walks and stands guard there, seven subjects for its harbour, and `swovan-night` for a festival with dancing in the squares (`dances` on a town's plan). The fight over it is the layer `src/layers/falme/`, and its fog is in `src/layers/fog/`.
 
 ## The seasons
 

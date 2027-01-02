@@ -39,7 +39,7 @@ import { choose, dressOf, lookOf, houseOf, isAlone, keep, kindOf, tonesOf, withi
 import type { House, Placed, Quarter } from '../../kits/format';
 import type { Trade } from '../../kits/yards/work';
 import { LIFT } from '../../kits/yards/hall';
-import { employ, IN_A_FORT } from './trades';
+import { employ, IN_A_FORT, WITH_WEAVERS } from './trades';
 import { hillsOf, riseFt, terracesOf } from '../../core/hills';
 import { isStony, SOOT, SOOTY } from '../../kits/burnt';
 import { burnsAt, fateOf, statusOf } from '../../story/towns';
@@ -52,7 +52,7 @@ import { tuathaanCamp } from './tuathaan-camp';
 import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
 import { bridged, digCanals } from './canals';
-import { adorn, cityStreets, claimCity, planCity, quayOf, squaresOf, type City, type Quay } from './ebou-dar';
+import { adorn, cityStreets, dancesIn, quayside, claimCity, planCity, quayOf, squaresOf, type City, type Quay } from './ebou-dar';
 import { holed, ROOFLESS } from './falme';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
 import { goRound, ruled, ruledWidth, scattered, shareOut, type Goods } from './squares';
@@ -132,6 +132,8 @@ export interface Town {
   stone?: number;
   /** Its market places, and the greens of villages, where no house stands. */
   markets?: readonly Market[];
+  /** Where people dance in a ring, on the night of a festival. */
+  dances?: readonly P2[];
   /** Nobody lives here any more, so nobody hangs out washing. */ empty?: boolean;
   /** The kinds of tree that grow round it. */
   trees?: readonly Species[];
@@ -195,6 +197,8 @@ export class Builder {
   seed: number | undefined;
   /** The share of houses added from here on that have burned down. Nothing else about a town changes with it. */
   burning: number | ((x: number, z: number) => number) = 0;
+  /** Where people dance in a ring. */
+  dances?: P2[];
   /** Those of stone stand on as walls without a roof. */
   shells = false;
   readonly ground: Ground;
@@ -693,6 +697,8 @@ function* chartStreets(b: Builder, chart: Chart, R: number, kit: Kit, spacing: n
     const all = yield* cityStreets(b, islands, chart.avenues.map((v) => ({ pts: v.pts.map(at), width: v.width })), within, quay), { streets, bridges } = bridged([...out, ...all], islands.waters);
     markets.push(...squaresOf(b, islands, chart.avenues.filter((v) => v.gate).map((v) => at(v.pts[0])), water));
     yield* adorn(b, islands, bridges, kit.dress!);
+    if (quay) quayside(b, quay, islands);
+    if (stateOf('swovan-night', b.set.now) === 'as-drawn') b.dances = dancesIn(islands.squares);
     return streets;
   }
   const from = inner ? inner.rx * R * (1 + 0.16 * bare) : (chart.squares?.[0].w ?? 0.08) * R * 0.6, squash = inner ? inner.rz / inner.rx : 1;
@@ -729,13 +735,13 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const town = yield* layOut(place, set, R);
   town.empty = place.type === 'ruin' || !LIVES.has(statusOf(place, set.now)) || place.culture === 'shadow';
-  if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : undefined);
+  if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : place.id === 'ebou-dar' ? WITH_WEAVERS : undefined);
   return town;
 }
 function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], dress = dressOf(place, set.now), kit: Kit = { ...base, ...lookOf(dress), ...mine.kit, dress };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
+  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots, ...(b.dances && { dances: b.dances }) });
 
   const fate = fateOf(place.id, set.now);
   b.shells = !!fate.walls;

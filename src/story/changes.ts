@@ -224,6 +224,44 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
   ] },
 
+  // ---------- Ebou Dar: a festival, and how the Seanchan take the city and settle in
+  'swovan-night': { place: 'ebou-dar', first: 'gone', turns: [
+    { from: at('ACoS', 21), is: 'as-drawn', what: 'It is Swovan Night in Ebou Dar. People with sprigs of evergreen in their hair dance in the streets to flutes, drums and horns, and fireworks go up north of the city.', basis: 'book', why: 'In which squares they dance is a guess.', src: book('ACoS', 21) },
+    { from: at('ACoS', 22), is: 'gone', basis: 'book', why: 'It lasts one night.', src: book('ACoS', 21) },
+  ] },
+  'ebou-dar': { place: 'ebou-dar', turns: [
+    { from: at('ACoS', 39), is: 'struck', what: 'Ships with ribbed sails have come in from the sea, and the Seanchan are taking Ebou Dar. Vessels burn all over the bay, smoke goes up in a dozen places in the city, and winged beasts circle above it.', basis: 'book', why: 'Where the fires are is a guess.', src: book('ACoS', 39) },
+    { from: at('TPoD', 7), is: 'as-drawn', what: 'Ebou Dar belongs to the Seanchan. Soldiers and sul’dam walk its streets.', basis: 'inferred', why: 'We only hear that they have it. When the last fires went out is a guess.', src: book('TPoD', 6, 10) },
+  ] },
+  'ebou-dar-held': { place: 'ebou-dar', first: 'gone', turns: [
+    { from: at('ACoS', 39), is: 'battle', basis: 'book', src: book('ACoS', 39) },
+    { from: at('TPoD', 7), is: 'as-drawn', basis: 'inferred', src: book('TPoD', 6, 10) },
+    { from: at('WH', 16), is: 'return', what: 'So many Seanchan have landed at Ebou Dar that one can hardly move in the streets. Most of them are farmers and craftsfolk, with their families, their animals and their tools.', basis: 'book', src: book('WH', 16, 18) },
+    { from: at('CoT', 1), is: 'settled', what: 'The Seanchan settlers are leaving Ebou Dar in long trains of wagons, to farm the country round it. Out in the harbour their great ships still lie at anchor by the hundred.', basis: 'book', src: book('CoT', 1) },
+  ] },
+  'ebou-dar-races': { place: 'ebou-dar', turns: [
+    { from: at('ACoS', 39), is: 'gone', basis: 'guess', why: 'Nobody goes to the races on the day a city falls. When they stopped for the winter is not told.', src: [] },
+    { from: at('CoT', 1), is: 'gone', what: 'Nobody sits in the stands of Ebou Dar’s race courses, and the awnings have been put away for the winter.', basis: 'book', why: 'We only see one course. That the others are closed too is a guess.', src: book('CoT', 1) },
+    { from: at('KoD', 10), is: 'as-drawn', basis: 'guess', why: 'By then it is spring in Altara.', src: [] },
+  ] },
+  'ebou-dar-free': { place: 'ebou-dar', harbour: true, turns: [{ from: at('ACoS', 39), is: 'gone', basis: 'book', src: book('ACoS', 39) }] },
+  'ebou-dar-landing': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [{ from: at('ACoS', 39), is: 'as-drawn', basis: 'book', src: book('ACoS', 39) }, { from: at('TPoD', 7), is: 'gone', basis: 'inferred', why: 'The fighting is over by then.', src: book('TPoD', 6, 10) }] },
+  'ebou-dar-fleet': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [{ from: at('TPoD', 7), is: 'as-drawn', basis: 'inferred', why: 'These are the ships that took the city, and those they captured.', src: book('ACoS', 39) }, { from: at('WH', 16), is: 'gone', basis: 'book', src: book('WH', 16) }] },
+  'ebou-dar-return': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [
+    { from: at('WH', 16), is: 'as-drawn', what: 'The harbour of Ebou Dar is so full that it looks as if one could walk over to the Rahad from deck to deck. Every day more ships come in from over the ocean.', basis: 'book', src: book('WH', 16, 18) },
+    { from: at('WH', 31), is: 'gone', basis: 'book', src: book('WH', 31) },
+  ] },
+  'ebou-dar-breakout': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [
+    { from: at('WH', 31), is: 'as-drawn', what: 'The Sea Folk held at Ebou Dar are trying to take back their ships by night and fight their way out to sea. The harbour is on fire.', basis: 'inferred', why: 'We hear what they mean to do, and only later how it went. How many ships burn is a guess.', src: book('WH', 31) },
+    { from: at('WH', 32), is: 'gone', basis: 'inferred', why: 'It was over in one night.', src: book('WH', 31) },
+  ] },
+  'ebou-dar-after': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [{ from: at('WH', 32), is: 'as-drawn', basis: 'inferred', why: 'These are the ships that were left.', src: book('WH', 31) }] },
+  'ebou-dar-wrecks': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [
+    { from: at('WH', 32), is: 'as-drawn', basis: 'inferred', why: 'They burned the night before.', src: book('WH', 31) },
+    { from: at('CoT', 1), is: 'as-drawn', what: 'Burned ships lie on their sides in the shallows off Ebou Dar. Divers go down to others that sank.', basis: 'book', why: 'How many there are, and where, is a guess.', src: book('CoT', 1) },
+    { from: at('KoD', 10), is: 'gone', basis: 'guess', why: 'They were being raised. No book says when that was done.', src: [] },
+  ] },
+
   // ---------- Shayol Ghul and Thakan'dar
   'thakandar-forge': { place: 'thakandar', turns: [
     { from: at('AMoL', 23), is: 'fallen', what: 'The hearths of Thakan’dar have gone cold. The great forge has fallen in, and the pens beside it have been broken open.', basis: 'book', why: 'How it fell, and how much of its walls is left, is a guess.', src: book('AMoL', 23, 24) },

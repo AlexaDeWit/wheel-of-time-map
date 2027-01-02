@@ -37,7 +37,7 @@ describe.each([['bay', bay], ['river', river]] as const)('in a %s', (_, water) =
 
 test('every port says where it is from, and only names ships that there are', () => {
   for (const [id, p] of told) {
-    for (const many of [p.tied, p.anchor, p.sailing, p.boats, ...Object.values(p.dated ?? {}).flatMap((d) => [d.anchor, d.leaving, d.burning])]) for (const name of Object.keys(many ?? {})) expect(name in SHIPS, `${id}: ${name}`).toBe(true);
+    for (const many of [p.tied, p.anchor, p.sailing, p.boats, ...Object.values(p.dated ?? {}).flatMap((d) => [d.anchor, d.leaving, d.arriving, d.burning, d.wrecks])]) for (const name of Object.keys(many ?? {})) expect(name in SHIPS, `${id}: ${name}`).toBe(true);
     expect(['told', 'inferred', 'guess']).toContain(p.basis);
     if (p.basis !== 'guess') expect(p.src.length, id).toBeGreaterThan(0);
     if (p.basis !== 'told') expect(p.why, id).toBeTruthy();

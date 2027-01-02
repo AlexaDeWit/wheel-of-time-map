@@ -14,7 +14,7 @@ const far = (homes: ReturnType<typeof planTown>['homes'], trade: string) => { co
 describe('trades', () => {
   const town = planTown(place('some-andor', 'town', 'andoran'), dry), at = count(town.homes);
   it('gives a town one of each at least, and not one in every house', () => {
-    expect(Object.keys(at).sort()).toEqual(['baker', 'carpenter', 'cooper', 'dyer', 'potter', 'smith', 'stable', 'tanner', 'wheelwright']);
+    expect(Object.keys(at).sort()).toEqual(['baker', 'carpenter', 'cooper', 'dyer', 'potter', 'smith', 'stable', 'tanner', 'weaver', 'wheelwright']);
     const all = Object.values(at).reduce((a, b) => a + b, 0), houses = town.homes.reduce((n, h) => n + h.count, 0);
     expect(all / houses).toBeGreaterThan(0.02); expect(all / houses).toBeLessThan(0.08);
   });
@@ -62,7 +62,7 @@ describe('trades', () => {
     }
   });
   it('gives a whole town of the finest quarter its trades too, and a fort only those that it needs', () => {
-    expect(Object.keys(count(planTown(place('amador', 'city', 'amadician'), dry).homes)).length).toBe(9);
+    expect(Object.keys(count(planTown(place('amador', 'city', 'amadician'), dry).homes)).length).toBe(10);
     expect(Object.keys(count(planTown(place('fal-dara', 'fortress', 'shienaran'), dry).homes)).sort()).toEqual(['baker', 'smith', 'stable']);
   });
 });
