@@ -33467,6 +33467,73 @@
    ]
   },
   {
+   "id": "towers-of-midnight",
+   "name": "The Towers of Midnight",
+   "kind": "place",
+   "type": "fortress",
+   "importance": 2,
+   "region": "seanchan-north",
+   "status": "abandoned",
+   "terrain": "An open plain at the foot of misty foothills, where trees and scrub are cut down so that nobody can come near unseen",
+   "look": "Thirteen tall fortresses of rough, unpolished black marble. They were the heart of the army that conquered Seanchan, and by tradition nobody has lived in them since.",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": 1,
+     "note": "the towers, the plain round them and the hills above it"
+    },
+    {
+     "book": "ToM",
+     "ch": "glossary",
+     "note": "thirteen, at Imfaral, and what they once were"
+    },
+    {
+     "book": "TGH",
+     "ch": 40,
+     "note": "Deain was held there"
+    },
+    {
+     "book": "Companion"
+    }
+   ],
+   "rel": [
+    {
+     "to": "imfaral",
+     "how": "near",
+     "miles": 6,
+     "stated": false,
+     "note": "The books put them at Imfaral, on open ground. How far from its streets is not told.",
+     "confidence": "high",
+     "src": [
+      {
+       "book": "ToM",
+       "ch": 1,
+       "note": "the towers, the plain round them and the hills above it"
+      },
+      {
+       "book": "ToM",
+       "ch": "glossary",
+       "note": "thirteen, at Imfaral, and what they once were"
+      },
+      {
+       "book": "TGH",
+       "ch": 40,
+       "note": "Deain was held there"
+      },
+      {
+       "book": "Companion"
+      }
+     ],
+     "file": "far-lands"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "far-lands"
+   ]
+  },
+  {
    "id": "town-in-blight",
    "name": "The Town",
    "kind": "place",

@@ -4034,6 +4034,48 @@
    "look": "Known for the Towers of Midnight: thirteen tall fortresses cut from unpolished black marble with rough-hewn blocks, standing empty in a plain kept bare of trees as a killing ground. Pine-like mura trees on the slopes. Number 6 among the Empire's cities by size (Guide ch. 17)."
   },
   {
+   "id": "towers-of-midnight",
+   "name": "The Towers of Midnight",
+   "kind": "place",
+   "type": "fortress",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": 1,
+     "note": "the towers, the plain round them and the hills above it"
+    },
+    {
+     "book": "ToM",
+     "ch": "glossary",
+     "note": "thirteen, at Imfaral, and what they once were"
+    },
+    {
+     "book": "TGH",
+     "ch": 40,
+     "note": "Deain was held there"
+    },
+    {
+     "book": "Companion"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "region": "seanchan-north",
+   "status": "abandoned",
+   "rel": [
+    {
+     "to": "imfaral",
+     "how": "near",
+     "miles": 6,
+     "stated": false,
+     "note": "The books put them at Imfaral, on open ground. How far from its streets is not told."
+    }
+   ],
+   "terrain": "An open plain at the foot of misty foothills, where trees and scrub are cut down so that nobody can come near unseen",
+   "look": "Thirteen tall fortresses of rough, unpolished black marble. They were the heart of the army that conquered Seanchan, and by tradition nobody has lived in them since."
+  },
+  {
    "id": "sohima",
    "name": "Sohima",
    "kind": "place",

@@ -5,7 +5,7 @@ import { SHAPE, Way } from '../../core/ways';
 import { walk, type P2 } from './basics';
 import { hillsOf, riseFt } from '../../core/hills';
 import { isGround, paintSteps } from './paint';
-import { streamAt } from './emonds-field';
+import { streamAt } from './stream';
 import { BED_FT, closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
@@ -207,7 +207,7 @@ describe('streets', () => {
     expect(town.streets.length).toBeGreaterThan(4);
   });
   it('start out as just what is seen from afar', () => {
-    for (const [id, culture] of [['anangore', 'seanchan'], ['sharan-port-1', 'sharan']]) {
+    for (const [id, culture] of [['sharan-port-2', 'sharan'], ['sharan-port-1', 'sharan']]) {
       const z0 = 600, { town, parts } = near({ id, culture, type: 'city', importance: 1 }, 600, z0);
       const mine = new Set(town.homes.filter((h) => h.x >= 600 && h.x < 1600 && h.z >= z0 && h.z < z0 + 1000).map((h) => h.seed)), far = town.parts.filter((p) => p.home && mine.has(p.seed!));
       const sum = (list: Part[], then: boolean) => {

@@ -123,7 +123,13 @@ describe.runIf(root && existsSync(`${root}/world.json`))('on the real rivers', (
   it('every route and ferry finds its way, in water wide enough', () => {
     const world = JSON.parse(readFileSync(`${root}/world.json`, 'utf8')) as World, all = [...fleets(world, flat)].filter((t): t is Trips => t instanceof Trips), boats = [...fleets(world, flat)].filter((t) => t instanceof Fishing);
     expect(boats.length).toBeGreaterThanOrEqual(trade.fishing.length);
-    expect(all).toHaveLength([...trade.routes, ...trade.sea].reduce((n, r) => n + Object.keys(r.ships).length, 0) + trade.ferries.length);
+    const ferries = all.filter((t) => t.fleet.ferry !== undefined);
+    expect(all.length - ferries.length).toBe([...trade.routes, ...trade.sea].reduce((n, r) => n + Object.keys(r.ships).length, 0));
+    expect(ferries.reduce((n, t) => n + t.fleet.count, 0)).toBeGreaterThanOrEqual(trade.ferries.reduce((n, f) => n + f.boats, 0));
+    for (let time = 0; time < 20000; time += 300) { // no ferry sails through another
+      const at = ferries.flatMap((t) => Array.from({ length: t.fleet.count }, (_, i) => ({ ...t.pose(i, time, {} as Pose) })));
+      at.forEach((p, i) => { for (const q of at.slice(0, i)) expect(Math.hypot(p.x - q.x, p.y - q.y) * 6000).toBeGreaterThan(95); });
+    }
     for (const { fleet: { track, ferry }, period } of all) {
       console.log(track.legs.map((l) => `${l.from.toFixed(0)}>${l.to.toFixed(0)}`).join(' '), track.length.toFixed(1), 'miles', (period / 86400).toFixed(1), 'days there and back');
       if (ferry === undefined) for (let d = 0; d < track.length; d += 0.5) expect(track.at(d).half * 2 * 6000).toBeGreaterThan(600);

@@ -85,7 +85,7 @@ const sized = (list: readonly Gate[] = []) => list.map((g): InWall => { const [w
 export const gatesOf = (place: string) => ({ outer: sized(GATES[place]?.outer), inner: sized(GATES[place]?.inner) });
 const inWalls = new Set(Object.values(GATES).flatMap((t) => [...t.outer ?? [], ...t.inner ?? []]).map((g) => g.id));
 const left = new Set(Object.values(LEFT_OUT).flat());
-/** Peoples whose places are laid out in their own way: Seanchan, the Black Tower in black-tower.ts, the holds of the Aiel and the stedding not yet. */
+/** Peoples whose places are laid out in their own way: Seanchan in named.ts, the Black Tower in black-tower.ts, the holds of the Aiel and the stedding not yet. */
 export const APART: readonly string[] = ['seanchan-home', 'black-tower', 'aiel', 'ogier'];
 
 export interface Addressed extends Address { id: string; w: number; d: number; seat: boolean }

@@ -1,15 +1,17 @@
-// Animals that live: they graze, look about, walk and lie down, each at its true size. homes.ts says where they are at home, mind.ts
-// what they do next, and src/kits/beasts/living.ts how they move. A herd is there only while the camera is near it.
+// Animals that live: they graze, look about, walk and lie down, each at its true size. homes.ts and fields.ts say where they are at home,
+// mind.ts what they do next, and src/kits/beasts/living.ts how they move. A herd is there only while the camera is near it.
 import { Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { standingFt } from '../../core/ground';
 import { Crowd, clothOf, type Person } from '../../people/crowd';
 import type { Living } from '../../kits/beasts/living';
-import LivingWorker from './living.worker?worker&inline';
+import LivingWorker from './living.worker?worker';
 import type { Cloth } from '../../people/dyes';
 import { seeded } from '../settlements/random';
 import { nightNow } from '../traffic/light';
-import { homes, type Home } from './homes';
+import { herds, type Grazer } from '../../farmland/herds';
+import { kept } from './fields';
+import { homes, type Kept } from './homes';
 import { gather, live, rowOf, type Herd } from './mind';
 
 const FT = 1 / FEET_PER_MILE;
@@ -17,13 +19,15 @@ const FT = 1 / FEET_PER_MILE;
 const COME = 0.55, GO = 0.75;
 /** Frames after which one that stands still asks again how high the ground is, as it comes in finer. */
 const ASK = 30;
+/** Frames after which the fields are asked again. */
+const LISTEN = 10;
 type Kinds = typeof import('../../kits/beasts/living') & typeof import('../../kits/beasts/list');
 const SLICE_MS = 1.5, /** Seconds. */ RISE = 0.5;
 
 /** A herd that is there, and its middle on the map. */
 interface Group { pos: XY; herd: Herd; people: Person[]; /** Feet above the sea. */ fts: number[]; crowd: Crowd; /** 0 to 1: how far it has come up, where the camera was there first. */ come: number }
 /** A herd that could be. */
-interface Lair { pos: XY; home: Home; seed: number; group: Group | null }
+interface Lair { pos: XY; home: Kept; seed: number; group: Group | null; /** Of a field: its name, and what it was made from. */ field?: string; from?: readonly Grazer[] }
 let ctx: Ctx, style: StylePack, kinds: Kinds | null = null, cloth: Cloth | null = null, asked = false, worker: Worker | null = null, lairs: Lair[] = [], turn = 0;
 const at = new Vector3(), ready = new WeakSet<Crowd>(), sent = new Set<string>(), crowds = new Map<string, Crowd>(), lives = new Map<string, Living>(), making = new Map<string, ReturnType<Kinds['livingSteps']>>();
 
@@ -58,21 +62,32 @@ function settle({ home, pos, seed }: Lair): Group | null {
 }
 const ground = ([x, y]: XY, e: number, s: number) => standingFt(ctx.terrain, [x + e * FT, y - s * FT]);
 function leave(l: Lair) { if (l.group) for (const p of l.group.people) l.group.crowd.remove(p); l.group = null; }
+/** Follows what the fields near by say. A field that says the same again, as when its ground comes in finer, keeps its herd as it is. */
+function follow() {
+  const known = new Map(lairs.flatMap((l) => (l.field ? [[l.field, l] as const] : [])));
+  for (const [field, from] of herds) {
+    const was = known.get(field);
+    if (was && (was.from === from || (was.from!.length === from.length && was.from!.every((g, i) => g.seed === from[i].seed)))) { was.from = from; known.delete(field); continue; }
+    lairs.push({ ...kept(from), group: null, field, from });
+  }
+  for (const gone of known.values()) { leave(gone); lairs.splice(lairs.indexOf(gone), 1); }
+}
 function clear() { for (const l of lairs) l.group = null; for (const c of crowds.values()) c.dispose(); crowds.clear(); cloth = null; asked = false; }
 
 const animals: Layer = {
   name: 'animals',
   init(given) {
     ctx = given; style = given.style;
-    hire();
     lairs = homes.flatMap((home, i) => { const p = ctx.world.places.find((q) => q.id === home.at); return p ? [{ home, pos: p.pos, seed: 7 + i * 131, group: null }] : []; });
   },
   update({ dt }) {
     const { camera, flight, space, terrain } = ctx, { pos } = flight, away = (p: XY) => Math.hypot(wrap(p[0] - pos[0]), p[1] - pos[1], flight.altitudeMiles - terrain.elevFt(p) * FT);
+    if (turn % LISTEN === 0) follow();
     let next: Lair | undefined, some = false;
     for (const l of lairs) { const far = away(l.pos); if (l.group && far > GO) leave(l); if (!l.group && far < COME) next ??= l; some ||= !!l.group; }
     if (next && !asked) {
       asked = true;
+      if (!worker && !sent.size) hire();
       const of = style;
       void Promise.all([import('../../kits/beasts/living'), import('../../kits/beasts/list'), clothOf(of.id)]).then(([a, b, c]) => { if (of === style) { kinds = { ...a, ...b }; cloth = c; } }).catch(() => { setTimeout(() => { if (of === style) asked = false; }, 5000); }); // it may load the next time
     }
