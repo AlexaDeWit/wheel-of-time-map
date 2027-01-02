@@ -87,29 +87,29 @@ function hamlet(b: Raise, p: Plot) {
   for (const s of p.w > 36 ? [-0.42, 0.42] : [0.42]) stack(b, p, s);
 }
 
-const HARBOR: Say[] = [BOOK.harbor, BOOK.leaves, BOOK.roofs, GUESS.white, GUESS.shells, { what: 'Two to four storeys.', basis: 'inferred', src: [{ book: 'TDR', ch: 30 }], why: 'Mat climbs from a one-storey roof, a storey at a time, to one some forty feet over the street.' }];
+const HARBOR: Say[] = [BOOK.harbor, BOOK.leaves, BOOK.roofs, GUESS.white, GUESS.shells, { what: 'Houses go from two storeys to four.', basis: 'inferred', src: [{ book: 'TDR', ch: 30 }], why: 'Mat climbs from a one-storey roof, a storey at a time, to one some forty feet over the street.' }];
 const AVENUE: Say[] = [
-  { what: 'Merchants and bankers live in houses like palaces, with domes, spires and columns. Lodging houses and homes stand among them, hardly less carved.', basis: 'book', src: [{ book: 'NS', ch: 4 }] },
+  { what: 'Merchants and bankers live in houses like palaces, with domes, spires and columns. The lodging houses and homes among them are hardly less carved.', basis: 'book', src: [{ book: 'NS', ch: 4 }] },
   GUESS.shells, { what: 'The great shell over the front, the balcony and the turret.', basis: 'guess', why: 'These stand for the plainer of the grand houses. The ones shaped like waves and cliffs are single works.' },
 ];
 const ALINDAER: Say[] = [
-  { what: 'Brick houses of two or even three storeys, roofed in blue tile, in a village that is nearly a town, with its own inns, shops and markets.', basis: 'book', src: [{ book: 'NS', ch: 4 }] },
+  { what: 'In a village that is nearly a town, with its own inns, shops and markets, the houses are brick under blue tile. They have two storeys, and some even three.', basis: 'book', src: [{ book: 'NS', ch: 4 }] },
   { what: 'War has burned the place again and again, so that no house is very old.', basis: 'inferred', src: [{ book: 'NS', ch: 4 }], why: 'At least six burnings are counted up to the siege by Hawkwing. That was still long ago.' },
-  { what: 'Red brick, shutters, dormers and a course of white stone.', basis: 'guess', why: 'The book gives no colour for the brick. The stone comes over the bridge from a white city.' },
+  { what: 'The brick is red, with shutters, dormers and a course of white stone.', basis: 'guess', why: 'The book gives no colour for the brick. The stone comes over the bridge from a white city.' },
 ];
 const DAREIN: Say[] = [
-  { what: 'Small houses and shops of red and of brown brick, on streets paved with stone.', basis: 'book', src: [{ book: 'TDR', ch: 11 }] },
+  { what: 'Small houses and shops of red and of brown brick line streets paved with stone.', basis: 'book', src: [{ book: 'TDR', ch: 11 }] },
   { what: 'Rebuilt after the Aiel War, when it was last burned, not quite twenty years before the story.', basis: 'book', src: [{ book: 'TDR', ch: 11 }] },
-  { what: 'One or two storeys, under red tile or slate.', basis: 'guess', why: 'The book says only that the houses are small. Blue tile is told of Alindaer alone.' },
+  { what: 'They have one or two storeys, under red tile or slate.', basis: 'guess', why: 'The book says only that the houses are small. Blue tile is told of Alindaer alone.' },
 ];
 const COUNTRY: Say[] = [
-  { what: 'Hamlets of ten or a dozen stone houses, under thatch or slate, among the farms.', basis: 'book', src: [{ book: 'CoT', ch: 16 }] },
+  { what: 'Among the farms lie hamlets, each of some ten or twelve houses, in stone under thatch or slate.', basis: 'book', src: [{ book: 'CoT', ch: 16 }] },
   { what: 'The houses have another shape than those of the Two Rivers, and their roofs another slant.', basis: 'book', src: [{ book: 'CoT', ch: 16 }] },
   { what: 'So they are long, and their roofs are less steep.', basis: 'guess', why: 'The book does not say in what way they differ. Roofs in the Two Rivers are drawn steep here.' },
 ];
 const DORLAN: Say[] = [
   { what: 'Dorlan is fifteen houses of gray stone under slate, each with a cowbarn a little way behind it.', basis: 'book', src: [{ book: 'CoT', ch: 'prologue' }] },
-  { what: 'Two storeys, with shutters.', basis: 'inferred', src: [{ book: 'CoT', ch: 'prologue' }], why: 'The mayor’s house has both. It is the largest, and not every other need match it.' },
+  { what: 'It has two storeys, with shutters.', basis: 'inferred', src: [{ book: 'CoT', ch: 'prologue' }], why: 'The mayor’s house has both. It is the largest, and not every other need match it.' },
 ];
 
 export const houses: House[] = [

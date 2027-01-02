@@ -3,8 +3,8 @@ import type { Building, Say } from '../format';
 import { book, feudWall, groundOf, inn, SIZES, wagon, type Inn } from './build';
 import { BLUE, BROWN, COPPER, DARK, GREEN, LANE, LEAFY, PURPLE, RED, SILVER, YELLOW } from './stuffs';
 
-const GRAY_WALLS: Say = { what: 'Gray stone, like the houses and shops of the city.', basis: 'inferred', src: book('TFoH', 11), why: 'The book says it of the houses and shops, and of one inn. This one is not described.' };
-const YARD: Say = { what: 'A yard full of wagons, behind a gate beside the house.', basis: 'inferred', src: book('TFoH', 11), why: 'One reaches the Nine Horse Hitch through its stableyard, and wagons stand wheel to wheel on open ground all over the city.' };
+const GRAY_WALLS: Say = { what: 'It is gray stone, like the houses and shops of the city.', basis: 'inferred', src: book('TFoH', 11), why: 'The book says it of the houses and shops, and of one inn. This one is not described.' };
+const YARD: Say = { what: 'A yard behind a gate beside the house is full of wagons.', basis: 'inferred', src: book('TFoH', 11), why: 'One reaches the Nine Horse Hitch through its stableyard, and wagons stand wheel to wheel on open ground all over the city.' };
 const PAINT: Say = { what: 'The colour of its roof, doors and shutters.', basis: 'guess', why: 'Roofs in Lugard are blue, red, purple or green. Which this one has is not told.' };
 const SHUTTERS: Say = { what: 'The colour of its doors and shutters.', basis: 'guess', why: 'Only the roof’s colour is told.' };
 const from = (o: Inn, rest: Omit<Building, 'place' | 'ground' | 'build'>): Building => ({ ...rest, place: 'lugard', ground: groundOf(o), build(b) { inn(b, o); } });
@@ -44,11 +44,11 @@ const ride: Inn = {
 const [RW, RD] = groundOf(ride);
 const nightsRide: Building = {
   id: 'good-nights-ride', name: 'The Good Night’s Ride', place: 'lugard', ground: [RW + 64, RD + 24],
-  sign: { what: 'A woman on a horse without a saddle, covered only by her hair. Our picture gives her more of it than the book’s does.', basis: 'book', src: book('TFoH', 11) },
+  sign: { what: 'A woman rides a horse without a saddle, covered only by her hair. Our picture gives her more of it than the book’s does.', basis: 'book', src: book('TFoH', 11) },
   says: [
-    { what: 'Three storeys of rough gray stone under purple tile.', basis: 'book', src: book('TFoH', 11) },
+    { what: 'It has three storeys of rough gray stone under purple tile.', basis: 'book', src: book('TFoH', 11) },
     { what: 'Its name is told a chapter after its looks, by guards who saw the same girl ask for work as a singer.', basis: 'book', src: book('TFoH', 12) },
-    { what: 'It stands on a side street as wide as a main one, just past a gap without a gate in one of the city’s collapsing inner walls.', basis: 'book', src: book('TFoH', 11) },
+    { what: 'It is on a side street as wide as a main one, just past a gap without a gate in one of the city’s collapsing inner walls.', basis: 'book', src: book('TFoH', 11) },
     { what: 'Those walls were left by nobles who once divided the city between them.', basis: 'inferred', src: book('TFoH', 11), why: 'The book tells of the walls and of the feuds in one breath.' },
     YARD, SHUTTERS,
     { what: 'How high and thick the old wall is, and how it has fallen.', basis: 'guess', why: 'It has to have been worth defending, and the book has it falling down.' },
@@ -67,9 +67,9 @@ const nightsRide: Building = {
 export const inLugard: Building[] = [
   from(nine, {
     id: 'nine-horse-hitch', name: 'The Nine Horse Hitch',
-    sign: { what: 'The name and no picture. Our letters belong to no alphabet.', basis: 'book', src: book('TFoH', 11) },
+    sign: { what: 'The board gives the name and no picture. Our letters belong to no alphabet.', basis: 'book', src: book('TFoH', 11) },
     says: [
-      { what: 'A green roof, and a stableyard behind.', basis: 'book', src: book('TFoH', 11) },
+      { what: 'The roof is green, and there is a stableyard behind.', basis: 'book', src: book('TFoH', 11) },
       { what: 'Wagon drivers and merchants’ guards crowd its common room, and it is full enough to roar.', basis: 'book', src: book('TFoH', 11) },
       GRAY_WALLS, SHUTTERS, SIZES,
     ],
@@ -77,13 +77,13 @@ export const inLugard: Building[] = [
   nightsRide,
   from(seat, {
     id: 'wagon-seat', name: 'The Wagon Seat',
-    sign: { what: 'A couple side by side on a wagon’s seat, laughing.', basis: 'guess', why: 'The book says the painting explains the name bluntly, and no more. Ours is milder.' },
-    says: [{ what: 'A red roof, on a rutted street where wagons rumble past. Wagon drivers, guards, stablemen and farriers drink there.', basis: 'book', src: book('TFoH', 12) }, GRAY_WALLS, YARD, SHUTTERS, SIZES],
+    sign: { what: 'A couple laugh side by side on a wagon’s seat.', basis: 'guess', why: 'The book says the painting explains the name bluntly, and no more. Ours is milder.' },
+    says: [{ what: 'Wagons rumble past the red-roofed house on its rutted street. Wagon drivers, guards, stablemen and farriers drink there.', basis: 'book', src: book('TFoH', 12) }, GRAY_WALLS, YARD, SHUTTERS, SIZES],
   }),
   from(kiss, {
     id: 'domani-wenchs-kiss', name: 'The Domani Wench’s Kiss',
-    sign: { what: 'A woman with coppery skin, her lips puckered. Ours shows her face, where the book’s shows her to the waist.', basis: 'book', src: book('TFoH', 11) },
-    says: [{ what: 'Its name is the mildest among those that should not have been allowed.', basis: 'book', src: book('TFoH', 11) }, GRAY_WALLS, YARD, PAINT, SIZES],
+    sign: { what: 'The woman on the sign has coppery skin and puckered lips. Ours shows her face, where the book’s shows her to the waist.', basis: 'book', src: book('TFoH', 11) },
+    says: [{ what: 'Plenty of inns in this town have names that no one should have allowed, and this is the mildest.', basis: 'book', src: book('TFoH', 11) }, GRAY_WALLS, YARD, PAINT, SIZES],
   }),
   from(hammer, { id: 'farriers-hammer', name: 'The Farrier’s Hammer', sign: named('A hammer and a horseshoe.'), says: [TAVERN, GRAY_WALLS, YARD, PAINT, SIZES] }),
   from(bear, { id: 'dancing-bear', name: 'The Dancing Bear', sign: named('A bear dancing on its hind legs.'), says: [TAVERN, GRAY_WALLS, YARD, PAINT, SIZES] }),

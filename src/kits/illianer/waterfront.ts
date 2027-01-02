@@ -12,7 +12,7 @@ import { houses } from './houses';
 import { BLUE, GRAY, GREENISH, GROUND, PAVING, ROSY, TEAL, GOLD, WATER, tone } from './stuffs';
 
 const DOWN = 5, ROPE: Mat = `sail|${Biome.Beach}`, MUD: Mat = `road|${Biome.Swamp}`, EARTH: Mat = GROUND, src = (book: 'TDR' | 'TPoD' | 'KoD' | 'TGH' | 'ACoS', ch: number) => ({ book, ch });
-const BIRDS: Say = { what: 'Tall grass, and long-legged birds that wade in it: small white cranes, larger blue ones, and others in red and rose.', basis: 'book', src: [src('TDR', 41)] };
+const BIRDS: Say = { what: 'Long-legged birds wade in the tall grass: small white cranes, larger blue ones, and others in red and rose.', basis: 'book', src: [src('TDR', 41)] };
 /** A quay of gray stone along the water, from x0 to x1. */
 const quay = (edge: Raise, x0: number, x1: number) => { const w = x1 - x0, at = edge.from((x0 + x1) / 2, 0, 0); at.put('block', GRAY, 0, 0, -2, { size: [w, DOWN + 0.06, 4], seen: 0, shade: 0.58 }); for (const x of spread(Math.max(1, Math.round(w / 18)), w)) at.put('ashlar', GRAY, x, 0, 0.02, { size: [w / Math.max(1, Math.round(w / 18)), 6.7, undefined], shade: 0.62 }); const n = Math.max(1, Math.round(w / 13.5)); for (const x of spread(n, w)) at.put('quay', GRAY, x, DOWN - 1.5, -1.3, { size: [w / n, undefined, undefined], seen: 0, shade: 0.74 }); };
 const shed = (b: Raise, w: number, deep: number, high: number, roof: Mat) => { for (const x of spread(Math.round(w / 16) + 1, w + 13)) for (const s of [-1, 1]) b.put('box', GRAY, x, 0, s * (deep / 2 - 1), { size: [1.8, high + 0.4, 1.8], seen: 2, shade: 0.7 }); const t = { w, deep, rise: deep * 0.42, up: high }; b.roof(deep < 26 ? 'low' : 'tile', roof, { ...t, shade: tone(roof) }).gables(GRAY, { ...t, shade: 0.75 }); };
@@ -21,10 +21,10 @@ const W = 620, D = 470, EDGE = 90;
 const shipyards: Building = {
   id: 'illian-shipyards', name: 'The shipyards of Illian', place: 'illian-city', ground: [W + 6, D + 6], sign: null,
   says: [
-    { what: 'Shipyards take up the far end of the city. Great ships stand there in every stage, from bare skeletons of thick wooden ribs to some nearly ready to slide into the harbour.', basis: 'book', src: [src('TDR', 41)] },
+    { what: 'Shipyards fill the end of the city. Great ships are there in every stage, some of them bare ribs of thick timber, and some all but ready for the harbour.', basis: 'book', src: [src('TDR', 41)] },
     { what: 'A smell of hemp and pitch hangs over the yards and docks.', basis: 'book', src: [src('TGH', 9)] },
-    { what: 'They stand on timber ways that run down into the water, held up by rows of props.', basis: 'history', read: [HARD], why: 'Such ways were dug up at an English yard. The book only says that the ships will slide into the harbour.' },
-    { what: 'A rope shed and pans of pitch.', basis: 'inferred', src: [src('TGH', 9)], why: 'The smells are in the book. The work behind them must be near.' },
+    { what: 'They rest on timber ways that run down into the water, held up by rows of props.', basis: 'history', read: [HARD], why: 'Such ways were dug up at an English yard. The book only says that the ships will slide into the harbour.' },
+    { what: 'There is a rope shed, and there are pans of pitch.', basis: 'inferred', src: [src('TGH', 9)], why: 'The smells are in the book. The work behind them must be near.' },
     { what: 'Four ships on the stocks and one in the water, each some hundred and sixty feet long. The plan, the lofts and the smithy.', basis: 'guess', why: 'The book gives neither a number nor a measure.' },
     BOOK.stone, BOOK.tiles,
   ],
@@ -77,7 +77,7 @@ const ROAD = 720, MARSH = 300, GAPS = [-170, 150] as const;
 const causeway: Building = {
   id: 'causeway-northern-star', name: 'The Causeway of the Northern Star', place: 'illian-city', ground: [ROAD + 4, MARSH + 4], sign: null,
   says: [
-    { what: 'A wide road of hard-packed dirt runs straight as an arrow through miles of brown marsh to Illian. Flat bridges of stone break it here and there.', basis: 'book', src: [src('TPoD', 21)] },
+    { what: 'Mile after mile of brown marsh lies before Illian, and a wide dirt road, packed hard, goes straight as an arrow through it. Flat bridges of stone break it here and there.', basis: 'book', src: [src('TPoD', 21)] },
     { what: 'The Maredo Causeway, on the other way north, is such a road of dirt too, some two miles long.', basis: 'book', src: [src('TDR', 44)] },
     { what: 'The city at its end has no walls.', basis: 'book', src: [src('TDR', 41), src('TPoD', 21)] },
     BIRDS,

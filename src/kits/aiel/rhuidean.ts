@@ -35,10 +35,10 @@ export const palace: Building = {
   id: 'rhuidean-palace', name: 'A palace in Rhuidean', place: 'rhuidean', ground: [330, 330], sign: null,
   says: [
     { what: 'A flat-sided palace of marble, crystal and cut glass that goes up hundreds of feet in steps and sheer walls.', basis: 'book', src: TSR24 },
-    { what: 'It stops after ten storeys, not with a roof but with the ragged masonry of a floor half built.', basis: 'book', src: TFOH2 },
+    { what: 'It stops after ten storeys. There is no roof, only the ragged edge of a floor half built.', basis: 'book', src: TFOH2 },
     { what: 'Gleaming columns fifty feet thick climb a hundred paces, in red, white or blue.', basis: 'book', src: TSR24 },
-    { what: 'Great windows of coloured glass show serene men and women thirty feet tall or more, sunrises, and starry skies. Others are empty.', basis: 'book', src: TSR24 },
-    { what: 'Towers fluted in spirals, which as often as not stop short too.', basis: 'book', src: [...TSR24, ...TFOH2] },
+    { what: 'In the great windows of coloured glass are serene people thirty feet high and more, and sunrises, and starry skies. Others are empty.', basis: 'book', src: TSR24 },
+    { what: 'Its towers are fluted in spirals, and as often as not they stop short too.', basis: 'book', src: [...TSR24, ...TFOH2] },
     { what: 'A dry fountain with a white rim as high as a man’s waist, where three women twice his height hold up a wide-mouthed fish.', basis: 'book', src: TSR24 },
     STREET,
     { what: 'The women of the fountain wear robes here. In the book they wear nothing.', basis: 'guess', why: 'A choice made for this map.' },
@@ -65,10 +65,10 @@ export const palace: Building = {
 export const maidens: Building = {
   id: 'roof-of-maidens-rhuidean', name: 'The Roof of the Maidens', place: 'rhuidean', ground: [190, 210], sign: null,
   says: [
-    { what: 'White stairs as wide as the building, each step a stride deep.', basis: 'book', src: TFOH4 },
-    { what: 'Thick columns twenty paces high, bright blue by day, fluted in spirals.', basis: 'book', src: TFOH4 },
+    { what: 'White stairs climb to it, as wide as the building, with steps a stride deep.', basis: 'book', src: TFOH4 },
+    { what: 'The columns are thick, twenty paces high and fluted in spirals, and by day they are bright blue.', basis: 'book', src: TFOH4 },
     { what: 'The whole outside is a mosaic of white and blue glazed tile, in spirals with no end.', basis: 'book', src: TFOH4 },
-    { what: 'Above the columns a huge window of coloured glass shows a black-haired woman fifteen feet tall in blue robes, her right hand raised. She may be Aes Sedai.', basis: 'book', src: TFOH4 },
+    { what: 'In a huge window of coloured glass above the columns a black-haired woman in blue robes, fifteen feet high, raises her right hand. She may be Aes Sedai.', basis: 'book', src: TFOH4 },
     { what: 'Tall bronze doors, which gai’shain keep polished, stand wide open.', basis: 'book', src: TFOH4 },
     { what: 'The top floor is one great room with arched windows all around, no glass in them, under a ceiling slightly domed.', basis: 'book', src: TFOH6 },
     { what: 'It was an empty palace near the plaza until Rand chose it, and the Maidens moved in round him.', basis: 'book', src: TFOH4 },

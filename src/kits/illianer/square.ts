@@ -35,8 +35,8 @@ const X = 440, Z = 512; // half the ring of columns
 const square: Building = {
   id: 'square-of-tammaz', name: 'The Square of Tammaz', place: 'illian-city', ground: [1140, 1690], sign: null,
   says: [
-    { what: 'A vast open square with two white palaces that face each other from its ends, alike to the eye.', basis: 'book', src: [{ book: 'TDR', ch: 42 }, { book: 'ACoS', ch: 41 }] },
-    { what: 'White marble columns ring it, at least fifteen spans tall and two thick. They carry nothing but wreaths of olive carved in stone.', basis: 'book', src: [{ book: 'TDR', ch: 42 }, { book: 'ACoS', ch: 41 }] },
+    { what: 'From the two ends of a vast open square two white palaces face each other, alike to the eye.', basis: 'book', src: [{ book: 'TDR', ch: 42 }, { book: 'ACoS', ch: 41 }] },
+    { what: 'White marble columns ring it, two spans thick and fifteen or more tall. They carry nothing but wreaths of olive carved in stone.', basis: 'book', src: [{ book: 'TDR', ch: 42 }, { book: 'ACoS', ch: 41 }] },
     { what: 'The king’s palace is at the north end here, and the Council’s hall, two feet less in every measure, at the south.', basis: 'guess', why: 'The book gives the two feet, but not which end is which.' },
     { what: 'How long and wide it is, how many columns, and the fine houses along its sides.', basis: 'guess', why: 'The book says only that it covers many hides of land. A hide is a hundred paces by a hundred, and about ten are drawn here.' },
     BOOK.stone, BOOK.tiles, FILL.size,
@@ -54,7 +54,7 @@ const square: Building = {
 const flowers: Building = {
   id: 'bridge-of-flowers', name: 'The Bridge of Flowers', place: 'illian-city', ground: [252, 190], sign: null,
   says: [
-    { what: 'A low bridge over a canal that smells foul. It leads into the Perfumed Quarter, by the port.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 42 }] },
+    { what: 'The low bridge crosses a canal that smells foul. It leads into the Perfumed Quarter, by the port.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 42 }] },
     { what: 'There is no sign that flowers ever grew anywhere near it.', basis: 'book', src: [{ book: 'TGH', ch: 9 }] },
     { what: 'On the way to it, inns and warehouses take the place of towers and palaces, and the stone is often left rough. The air smells of hemp, pitch and harbour mud.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 42 }] },
     { what: 'How wide the canal is, murky water, and which house stands where.', basis: 'guess', why: 'The book gives only the smell. Hemp, timber and casks of pitch are laid out here to go with it.' },
@@ -78,7 +78,7 @@ const assemblage: Building = {
   id: 'palace-of-the-assemblage', name: 'The Palace of the Assemblage', place: 'illian-city', ground: [420, 330], sign: null,
   says: [
     { what: 'Ogier masons from Stedding Shangtai built it, and they come back to repair it.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] },
-    { what: 'Here sits the Assemblage, chosen by and from among the merchants and shipowners of Illian.', basis: 'inferred', src: [{ book: 'TDR', ch: 'glossary' }], why: 'The glossary tells who the Assemblage are. That they meet in the palace with their name is our reading.' },
+    { what: 'Here sits the Assemblage. The merchants and shipowners of Illian choose it from among themselves.', basis: 'inferred', src: [{ book: 'TDR', ch: 'glossary' }], why: 'The glossary tells who the Assemblage are. That they meet in the palace with their name is our reading.' },
     { what: 'Window and gate frames that flow as if water had worn them.', basis: 'inferred', src: [{ book: 'TGH', ch: 35 }], why: 'That is how Ogier frame windows in a stedding of their own. Nothing is told of their work on this palace.' },
     { what: 'A round hall for the meetings, curved rows of columns, two wings, slender towers, and a landing for members who come by boat.', basis: 'guess', why: 'No one in the books describes it. It had to differ from the twin palaces, and owners of ships might well want a landing.' },
     BOOK.canals, BOOK.tiles,

@@ -9,12 +9,12 @@ const GRAVEL: Mat = `road|${Biome.Beach}`, DEAD: Mat = `leaf|${Biome.Steppe}`, M
 export const seranda: Building = {
   id: 'seranda-palace', name: 'The Seranda Palace', place: 'amador', ground: [560, 640], sign: null,
   says: [
-    { what: 'A palace less than two miles from Amador.', basis: 'book', src: book('LoC', 'prologue') },
+    { what: 'The palace lies less than two miles from Amador.', basis: 'book', src: book('LoC', 'prologue') },
     { what: 'In its garden no trees grow. The bushes are cut into odd shapes, such as horses that run and bears that tumble like acrobats.', basis: 'book', src: book('LoC', 'prologue') },
     { what: 'The flower beds have been cleared and laid with cut sod, which is dying.', basis: 'book', src: book('LoC', 'prologue') },
     { what: 'A gravelled walk ends at a short marble stair, and there stand a dozen fluted columns that hold up nothing at all.', basis: 'book', src: book('LoC', 'prologue') },
     { what: 'The house is carved wood on old stone, red-tiled, with balconies.', basis: 'inferred', src: book('TFoH', 13, ['KoD', 'prologue']), why: 'The law makes lords build so. A manor near Sienda has red tiles and an old lodge of the kings a blue roof, so red is our choice. This house itself is never described.' },
-    { what: 'Spires on its corners.', basis: 'inferred', src: book('KoD', 'prologue'), why: 'The kings’ old lodge has them.' },
+    { what: 'Spires rise on its corners.', basis: 'inferred', src: book('KoD', 'prologue'), why: 'The kings’ old lodge has them.' },
     { what: 'Two long wings, and how the garden is laid out.', basis: 'guess', why: 'Only what stands in the garden is told, and that one walks there.' },
     SIZES,
   ],

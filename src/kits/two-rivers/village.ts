@@ -36,7 +36,7 @@ export const forge: Building = {
   sign: unsigned('A horseshoe over an anvil.'),
   says: [
     { what: 'Haral Luhhan, the blacksmith, has his forge and his house in the village. On Winternight the Trollocs went for both before anything else, and burned them.', basis: 'book', src: book('EotW', 8, ['EotW', 10]) },
-    { what: 'The two stand side by side, near the edge of the village.', basis: 'inferred', src: book('EotW', 3, ['EotW', 8]), why: 'They burned together, and a rider who watched the smithy stood at the edge of the village.' },
+    { what: 'The two are side by side, near the edge of the village.', basis: 'inferred', src: book('EotW', 3, ['EotW', 8]), why: 'They burned together, and at the edge of the village a rider watched the smithy.' },
     { what: 'Alsbet Luhhan lets no smith’s work into the house. Her husband has to sharpen her knives outside.', basis: 'book', src: book('EotW', 27) },
     { what: 'He works at more than one anvil, with great leather bellows that have long handles.', basis: 'book', src: book('TSR', 45) },
     { what: 'Built again after Winternight, then burned by the Whitecloaks. For a time he works under an open shed near the Green.', basis: 'book', src: book('TSR', 29, ['TSR', 45]) },
@@ -70,11 +70,11 @@ export const mill: Building = {
   id: 'thanes-mill', name: 'Thane’s mill', place: 'emonds-field', ground: [150, 116],
   sign: null,
   says: [
-    { what: 'Jon Thane’s mill stands on the Winespring Water, east of the village, with willows here and there along the banks.', basis: 'book', src: book('EotW', 1, ['TSR', 30]) },
+    { what: 'Jon Thane’s mill is on the Winespring Water, east of the village, with willows here and there along the banks.', basis: 'book', src: book('EotW', 1, ['TSR', 30]) },
     { what: 'He has men working under him there, and likes a thing done right the first time.', basis: 'book', src: book('TGH', 7) },
     { what: 'It burns before the last battle for the village. Jon Thane, in the line of defenders, has seen the smoke of it.', basis: 'book', src: book('TSR', 56) },
     { what: 'It is a watermill and grinds grain.', basis: 'inferred', src: book('EotW', 1, ['EotW', 2]), why: 'It is named together with the stream, and Jon Thane is called the miller. No wheel is mentioned.' },
-    { what: 'Two floors, river stone below and a white frame above, under thatch.', basis: 'guess', why: 'The mill is never described. This is how the inn is built, and thatch is on every other roof.' },
+    { what: 'It has two floors, river stone below and a white frame above, under thatch.', basis: 'guess', why: 'The mill is never described. This is how the inn is built, and thatch is on every other roof.' },
     { what: 'A wheel that the stream pushes from below, in a race of stone with a gate to close it. Sacks go up by a chain into the loft, so that the grain runs down through the stones by its own weight.', basis: 'guess', why: 'The land there falls gently, and the stream is swift. Country mills of many lands worked so.' },
     SIZES,
   ],
@@ -104,8 +104,8 @@ export const wagonBridge: Building = {
   id: 'wagon-bridge', name: 'The Wagon Bridge', place: 'emonds-field', ground: [24, 56],
   sign: null,
   says: [
-    { what: 'It crosses the Winespring Water by the inn, at the east end of the Green. It is wider than the two footbridges, and strong enough to carry a wagon.', basis: 'book', src: book('EotW', 1) },
-    { what: 'It is wood: heavy timbers and thick planks, which rumble under a wagon.', basis: 'book', src: book('EotW', 3, ['TSR', 29], ['TSR', 45]) },
+    { what: 'It crosses the Winespring Water by the inn, where the Green ends in the east. It is wider than the two footbridges, and strong enough to carry a wagon.', basis: 'book', src: book('EotW', 1) },
+    { what: 'It is made of heavy timbers and thick planks, which rumble under a wagon.', basis: 'book', src: book('EotW', 3, ['TSR', 29], ['TSR', 45]) },
     { what: 'The North Road begins here.', basis: 'book', src: book('EotW', 1, ['TSR', 45]) },
     { what: 'It is low.', basis: 'book', src: book('TFoH', 25) },
     { what: 'Eward Congar once fell off it and had to walk home soaked. Mat still laughs about that.', basis: 'book', src: book('EotW', 15) },

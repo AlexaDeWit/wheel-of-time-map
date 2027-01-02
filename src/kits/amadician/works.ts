@@ -12,10 +12,10 @@ const slabs = (b: Raise, x: number, z: number, nx: number, nz: number) => { for 
 const tower: Building = {
   id: 'abila-watchtower', name: 'A watchtower of Abila', place: 'abila', ground: [90, 100], sign: null,
   says: [
-    { what: 'Abila is a good-sized town with several tall watchtowers and no wall.', basis: 'book', src: book('TPoD', 30) },
+    { what: 'Abila has no wall, though it is a good-sized town, but several tall watchtowers keep an eye on the country.', basis: 'book', src: book('TPoD', 30) },
     { what: 'The law of Amadicia forbids a wall to every town but Amador, so towers have to do. Almizar has six, round its edge.', basis: 'book', src: book('KoD', 12) },
     { what: 'No banner flies from them.', basis: 'book', src: book('WH', 1) },
-    { what: 'Gray stone and a roof of slate.', basis: 'inferred', src: book('TPoD', 30, ['WH', 1]), why: 'A merchant’s house here is gray stone, its marketplaces are stone, and every roof is slate.' },
+    { what: 'It is gray stone under a roof of slate.', basis: 'inferred', src: book('TPoD', 30, ['WH', 1]), why: 'A merchant’s house here is gray stone, its marketplaces are stone, and every roof is slate.' },
     { what: 'Square and ninety feet to its gallery, which hangs out on timber, with a hut for the watch at its foot.', basis: 'guess', why: 'The books call the towers tall. To warn a town of four storeys they have to look far over its roofs.' },
   ],
   build(b) {
@@ -36,7 +36,7 @@ const tower: Building = {
 const burnt: Building = {
   id: 'abila-burnt-house', name: 'The burned house by Abila’s bridge', place: 'abila', ground: [190, 210], sign: null,
   says: [
-    { what: 'A large square platform of stone with charred timbers on it, and drifts of snow. It stands left of the road, just short of the town.', basis: 'book', src: book('TPoD', 30) },
+    { what: 'Charred timbers and drifts of snow cover a large square platform of stone. It lies left of the road, just short of the town.', basis: 'book', src: book('TPoD', 30) },
     { what: 'A short wooden bridge crosses the stream that twists along the edge of the town.', basis: 'book', src: book('TPoD', 30) },
     { what: 'It was the local lord’s. He was slow to declare for the Dragon Reborn, and was flogged and fined all he had.', basis: 'book', src: book('TPoD', 30) },
     { what: 'The chimneys still stand.', basis: 'guess', why: 'They are stone, and chimneys outlast a fire elsewhere in the books.' },

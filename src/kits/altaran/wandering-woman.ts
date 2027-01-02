@@ -8,14 +8,14 @@ const W = 92, D = 52, LOW = 15, UP = 11, FLOORS = 4, H = LOW + UP * (FLOORS - 1)
 
 export const inn: Building = {
   id: 'wandering-woman', name: 'The Wandering Woman', place: 'ebou-dar', ground: [150, 210],
-  sign: { what: 'A roughly painted woman on the road with a staff, gazing ahead.', basis: 'book', src: [{ book: 'ACoS', ch: 22 }] },
+  sign: { what: 'A roughly painted woman on the road, staff in hand, gazes ahead.', basis: 'book', src: [{ book: 'ACoS', ch: 22 }] },
   says: [
-    { what: 'A wide white building on the Mol Hara, across the square from the palace. Its sign swings over an arched door.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'WH', ch: 18 }] },
+    { what: 'White and wide, the inn is on the Mol Hara, across the square from the palace. Its sign swings over an arched door.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'WH', ch: 18 }] },
     { what: 'The common room has a high ceiling and broad arched windows, behind shutters of wood pierced all over with winding patterns.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 17 }] },
     { what: 'Mat’s room was at the front and looked over the square.', basis: 'book', src: [{ book: 'ACoS', ch: 17 }] },
     { what: 'Behind it lie a yard of hard-packed earth and a stable plastered white, with wide doors.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] },
-    { what: 'A narrow alley runs between the stable and a high garden wall with trees above it, to a small gate.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] },
-    { what: 'Four storeys, balconies at the better rooms, and a flat roof where washing dries.', basis: 'guess', why: 'The books give no height. Houses in the city reach four storeys, and the roofs that are described are flat.' },
+    { what: 'A narrow alley leads to a small gate, past the stable on one side and on the other a high garden wall with trees above it.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] },
+    { what: 'It has four storeys, with balconies at the better rooms, and washing dries on its flat roof.', basis: 'guess', why: 'The books give no height. Houses in the city reach four storeys, and the roofs that are described are flat.' },
     { what: 'All sizes, and how the yard is laid out.', basis: 'guess', why: 'No measures are told.' },
   ],
   build(b) {

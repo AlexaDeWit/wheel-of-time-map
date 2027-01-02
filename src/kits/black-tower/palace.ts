@@ -28,12 +28,12 @@ function throneRoom(b: Raise) {
 export const palace: Building = {
   id: 'taims-palace', name: 'Taim’s palace', place: 'black-tower', ground: [340, 420], sign: null,
   says: [
-    { what: 'Two storeys of white marble under pointed domes and spires, in the style of Saldaea, where Taim was born.', basis: 'book', src: book('KoD', 'epilogue') },
-    { what: 'It is not large for a palace: about a hundred feet square, with thick granite behind the marble.', basis: 'book', src: COMPANION },
+    { what: 'Taim was born in Saldaea, and the palace follows its style: two storeys of white marble, under spires and pointed domes.', basis: 'book', src: book('KoD', 'epilogue') },
+    { what: 'For a palace it is not large, about a hundred feet square, with thick granite behind the marble.', basis: 'book', src: COMPANION },
     { what: 'The lower storey has neither windows nor doors. A walk with columns and a waist-high wall goes round the upper one, and the roof has battlements.', basis: 'book', src: COMPANION },
     { what: 'Broad stairs climb to a wide landing and a pair of tall doors. On each a mailed fist, carved and gilded, holds three bolts of lightning.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'In the throne room a ring of black columns, cut in spirals, carries the largest dome. It is gilded within and half full of gilded lamps on chains, and tall lamps with mirrors stand along the curved wall.', basis: 'book', src: book('KoD', 'epilogue') },
-    { what: 'Taim sat on a massive gilded chair, on a dais of white marble.', basis: 'book', src: book('KoD', 'epilogue') },
+    { what: 'Taim sat on a massive gilded chair, raised on a dais of white marble.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'Floors of red and black tile, and hangings that show battles.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'The Stone is a black block polished like a mirror, with two steps cut in its back. Rand named his men Asha’man from it while it stood at the farm, and later it was moved here.', basis: 'book', src: [...book('LoC', 42), ...COMPANION] },
     { what: 'It stands on a white platform with steps up one side, between the palace and a wide space of bare, hard ground.', basis: 'book', src: book('KoD', 'epilogue') },

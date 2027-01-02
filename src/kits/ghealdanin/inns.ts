@@ -7,16 +7,16 @@ const book = (b: string, ...chs: number[]) => chs.map((ch) => ({ book: b, ch }))
 
 const leap: Building = {
   id: 'harilins-leap', name: 'Harilin’s Leap', place: 'jarra', ground: [120, 130],
-  sign: { what: 'A man on one foot with both his arms thrown up.', basis: 'book', src: book('TDR', 8) },
+  sign: { what: 'The man on the sign balances on one foot with both his arms thrown up.', basis: 'book', src: book('TDR', 8) },
   says: [
-    { what: 'A square building of stone with steps to its door, on the sloping green of Jarra. It is the only inn there.', basis: 'book', src: book('TDR', 8) },
+    { what: 'The only inn of Jarra is a square building of stone, with steps to its door, on the sloping green.', basis: 'book', src: book('TDR', 8) },
     { what: 'Its stable, also of stone, stands beside it across a cramped alley. Outside stairs go down into the alley from a door at the end of the upper hall, next to a window.', basis: 'book', src: book('TDR', 8) },
     { what: 'Behind the stable is a small shed with a barred door. Its far end was shut off with rough slats, as a cage for a man who had become a wolf in his mind, until Perrin let him out.', basis: 'book', src: book('TDR', 8) },
     { what: 'Burn marks at the back, where Whitecloaks who had lost their wits tried to set fire to the village.', basis: 'book', src: book('TDR', 8) },
     { what: 'Bedrooms have narrow windows, two to a room, and a fireplace.', basis: 'book', src: book('TDR', 8, 9) },
-    { what: 'After a run of weddings, half a dozen arches woven of green branches stand in a ring on the green. They are not shown.', basis: 'book', src: book('TDR', 8) },
-    { what: 'Two storeys under slate.', basis: 'inferred', src: book('TDR', 8), why: 'Guests are taken to the second floor and no higher, and the houses round it have slate.' },
-    { what: 'The gabled porch.', basis: 'guess', why: 'Only its steps are told. Old stone farmhouses in hills like these often have one.' }, SAYS.upland, SAYS.sizes,
+    { what: 'There has been a run of weddings, and six arches or so, woven of green branches, make a ring on the green. They are not shown.', basis: 'book', src: book('TDR', 8) },
+    { what: 'It has two storeys under slate.', basis: 'inferred', src: book('TDR', 8), why: 'Guests are taken to the second floor and no higher, and the houses round it have slate.' },
+    { what: 'The porch has a gable.', basis: 'guess', why: 'Only its steps are told. Old stone farmhouses in hills like these often have one.' }, SAYS.upland, SAYS.sizes,
   ],
   build(b) {
     const at = b.from(-16, 0, 24), o: Hall = { w: 46, deep: 42, h: 21, storeys: 2, rise: 23, roof: SLATE }, w = hall(at, o), floor = 10.5;
@@ -66,9 +66,9 @@ function townInn(b: Raise, { door, shows, board, ...i }: TownInn): Walls {
   return w;
 }
 const CROWDED: Say[] = [
-  { what: 'A loud inn on a street packed shoulder to shoulder.', basis: 'book', src: book('TFoH', 39) },
-  { what: 'Slate on the house and thatch on its stable.', basis: 'inferred', src: book('TFoH', 39), why: 'The taverns on those streets have slate, and the stables thatch.' },
-  { what: 'Gray stone.', basis: 'inferred', src: book('TFoH', 40), why: 'The taverns and houses of those streets are gray.' },
+  { what: 'The inn is loud, and the street outside it is packed shoulder to shoulder.', basis: 'book', src: book('TFoH', 39) },
+  { what: 'The house is under slate and its stable under thatch.', basis: 'inferred', src: book('TFoH', 39), why: 'The taverns on those streets have slate, and the stables thatch.' },
+  { what: 'The stone is gray.', basis: 'inferred', src: book('TFoH', 40), why: 'The taverns and houses of those streets are gray.' },
   { what: 'The arch for carts and the yard behind it.', basis: 'guess', why: 'Nothing of the house is told but its noise and its painted sign. On a narrow street the horses need a way through.' }, SAYS.upland, SAYS.sizes,
 ];
 const painted = (what: string): Say => ({ what, basis: 'guess', why: 'The book calls the signs of these inns simple and painted. The picture comes from the name.' });
@@ -83,13 +83,13 @@ const goose: Building = {
 
 const sidon: Building = {
   id: 'sidon-inn', name: 'The inn at Sidon', place: 'sidon', ground: [100, 120],
-  sign: { what: 'A bridge between two cliffs.', basis: 'guess', why: 'Neither its name nor its sign is told. The road crosses the Boern there by a stone bridge, from one cliff to the other.' },
+  sign: { what: 'A bridge joins two cliffs.', basis: 'guess', why: 'Neither its name nor its sign is told. The road crosses the Boern there by a stone bridge, from one cliff to the other.' },
   says: [
-    { what: 'When the town burned, its blazing timbers somehow tumbled as far as the main well in the square.', basis: 'book', src: book('TDR', 33) },
-    { what: 'It stands on that square, at some distance from the well.', basis: 'inferred', src: book('TDR', 33), why: 'Its timbers could hardly have come from further off, and it was strange that they came so far.' },
-    { what: 'Afterwards only a few stone walls and chimneys of the town were left.', basis: 'book', src: book('TDR', 33) },
-    { what: 'Stone walls, and timber within.', basis: 'inferred', src: book('TDR', 33), why: 'Stone walls stood after the fire, and the timbers of the inn burned.' },
-    { what: 'Two storeys under slate. It is shown as it was before the fire.', basis: 'guess', why: 'Only the ruins are seen. Jarra, which the same travellers passed on their way, has slate.' }, SAYS.upland, SAYS.sizes,
+    { what: 'When the town burned, its blazing timbers somehow came down as far off as the main well in the square.', basis: 'book', src: book('TDR', 33) },
+    { what: 'It is on that square, at some distance from the well.', basis: 'inferred', src: book('TDR', 33), why: 'Its timbers could hardly have come from further off, and it was strange that they came so far.' },
+    { what: 'The fire left little of the town but chimneys and a few walls of stone.', basis: 'book', src: book('TDR', 33) },
+    { what: 'The walls are stone, and the inside is timber.', basis: 'inferred', src: book('TDR', 33), why: 'Stone walls stood after the fire, and the timbers of the inn burned.' },
+    { what: 'It has two storeys under slate. It is shown as it was before the fire.', basis: 'guess', why: 'Only the ruins are seen. Jarra, which the same travellers passed on their way, has slate.' }, SAYS.upland, SAYS.sizes,
   ],
   build(b) {
     const at = b.from(0, 0, 14), o: Hall = { w: 52, deep: 28, h: 20, storeys: 2, rise: 19, roof: SLATE }, w = hall(at, o);
@@ -103,15 +103,15 @@ const sidon: Building = {
 
 const forge: Building = {
   id: 'waylands-forge', name: 'Wayland’s Forge', place: 'remen', ground: [140, 150],
-  sign: { what: 'A man in a leather apron with a hammer in his hand.', basis: 'book', src: book('TDR', 33) },
+  sign: { what: 'The man on the sign wears a leather apron and has a hammer in his hand.', basis: 'book', src: book('TDR', 33) },
   says: [
-    { what: 'Large, of three storeys, built of squared and polished gray stones under a purple roof.', basis: 'book', src: book('TDR', 33) },
-    { what: 'Large windows, and doors carved with scrolls. It looks prosperous.', basis: 'book', src: book('TDR', 33) },
-    { what: 'It stands between the square and the river. But for the sign, nothing about it is a smithy.', basis: 'book', src: book('TDR', 33) },
-    { what: 'The roof is of tile.', basis: 'inferred', src: book('TDR', 33), why: 'The town is roofed in tiles of every colour, from yellow to red to purple.' },
+    { what: 'It is a large inn of three storeys under a purple roof, and its gray stones were squared and then polished.', basis: 'book', src: book('TDR', 33) },
+    { what: 'With its large windows, and doors carved with scrolls, it looks prosperous.', basis: 'book', src: book('TDR', 33) },
+    { what: 'It lies between the square and the river. But for the sign, nothing about it is a smithy.', basis: 'book', src: book('TDR', 33) },
+    { what: 'The roof is of tile.', basis: 'inferred', src: book('TDR', 33), why: 'The town is roofed in tiles of every colour, yellows and reds and purples among them.' },
     { what: 'The stable is large and of the same stone, but polished only around its big doors. A paved street runs behind it toward the river.', basis: 'book', src: book('TDR', 34) },
     { what: 'A narrow back stair comes down by the kitchen to a way out.', basis: 'book', src: book('TDR', 34) },
-    { what: 'The stable stands behind the house, under red tile.', basis: 'guess', why: 'Its place and its roof are not told.' },
+    { what: 'The stable is behind the house, under red tile.', basis: 'guess', why: 'Its place and its roof are not told.' },
     { what: 'Remen belongs to Altara, and lies near its border with Murandy.', basis: 'book', src: [...book('TDR', 33), { book: 'Companion' }] },
     { what: 'It is built with the parts of Ghealdan.', basis: 'guess', why: 'Its gray stone and carved scrolls are like what the books show in Jarra and Samara.' },
     SAYS.sizes,

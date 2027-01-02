@@ -56,7 +56,7 @@ export const houses: House[] = [
   {
     id: 'altara-farm', name: 'Farmhouse of pale stone', weight: 3, quarter: ['village'], pitch: [0.38, 0.44], bodies: ['stone'], roofs: [TILE], w: [36, 54], deep: [20, 26], storeys: [1, 1],
     says: [
-      { what: 'A wide farmhouse under a tile roof, by barns under thatch.', basis: 'book', src: [{ book: 'KoD', ch: 11 }] },
+      { what: 'The farmhouse is wide and roofed in tile, though the barns beside it make do with thatch.', basis: 'book', src: [{ book: 'KoD', ch: 11 }] },
       { what: 'Farms have low houses and barns of pale stone.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'CoT', ch: 29 }] },
       SIZES,
     ],
@@ -98,8 +98,8 @@ export const houses: House[] = [
   {
     id: 'malden-house', name: 'House in Malden', weight: 2, quarter: ['city'], pitch: [0.6, 0.7], bodies: [`stone|${Biome.Ice}`, 'wood'], roofs: [SLATE], w: [26, 40], deep: [22, 30], storeys: [2, 2],
     says: [
-      { what: 'Slate roofs, over as many houses of timber as of stone.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
-      { what: 'Two storeys, and gray stone like that of the town’s walls.', basis: 'guess', why: 'The book names neither.' },
+      { what: 'The roofs are slate, and as many of the houses under them are timber as stone.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
+      { what: 'The houses have two storeys, of gray stone like that of the town’s walls.', basis: 'guess', why: 'The book names neither.' },
       SIZES,
     ],
     build(b, p) {

@@ -11,8 +11,8 @@ const GOODS = ['relief-grain', 'relief-cloth', 'relief-ingots', 'relief-sacks'] 
 export const theHall: Building = {
   id: 'hall-of-the-counsels', name: 'The Hall of the Counsels', place: 'far-madding', ground: [400, 400], sign: null,
   says: [
-    { what: 'A great round palace, all white but for the tall blue dome, which is like half of a ball. It stands in the middle of a round plaza paved with white stone.', basis: 'book', src: book(24) },
-    { what: 'Massive fluted columns go round the two levels under the dome. Broad white stairs climb to the second level on either side.', basis: 'book', src: book(24) },
+    { what: 'The Hall is a great round palace, all white but for the tall blue dome, which is like half of a ball. It is in the middle of a round plaza paved with white stone.', basis: 'book', src: book(24) },
+    { what: 'Massive fluted columns go round the two levels under the dome. On either side broad white stairs climb to the upper one.', basis: 'book', src: book(24) },
     { what: 'The lowest level is carved with women in diadems, more than twice life size. Between them are sheaves of grain, bolts of cloth that seem to ripple, stacks of ingots, and sacks that spill coins and gems.', basis: 'book', src: book(24) },
     { what: 'Under the women’s feet much smaller figures drive wagons and work forges and looms, in a band that never breaks off.', basis: 'book', src: book(24) },
     { what: 'A pair of tall arched gates of bronze stands open. They lead into an indoor stableyard.', basis: 'book', src: book(24) },
@@ -54,8 +54,8 @@ export const barsalla: Building = {
   says: [
     { what: 'The home of Aleis Barsalla, First Counsel, on the Heights, the only ground on the island that is almost a hill. It is her own, and did not come with her office.', basis: 'book', src: book(24, 25) },
     { what: 'A cube of white marble that fills most of its walled grounds. Walks with tall columns go round it on both levels.', basis: 'book', src: book(25) },
-    { what: 'A high wall goes round it but for the end where the Heights fall to the water in a sheer bluff. Larger and smaller palaces stand to both sides.', basis: 'book', src: book(25) },
-    { what: 'The stable is low and stands in a corner against the front wall.', basis: 'book', src: book(25) },
+    { what: 'A high wall goes round it, except where the Heights end and a sheer bluff drops to the water. Larger and smaller palaces lie to both sides.', basis: 'book', src: book(25) },
+    { what: 'The stable is low, and tucked against the front wall in a corner.', basis: 'book', src: book(25) },
     { what: 'A low rail along the edge of the bluff. The bluff itself is not shown.', basis: 'guess', why: 'The gallery has flat ground.' },
     { what: 'How many columns, how wide and how high, and a flat roof.', basis: 'guess', why: 'The novel says cube, and gives no measures.' },
   ],

@@ -6,17 +6,17 @@ import { BEECH, DARK, FLOWERS, GRASS, GRAY, GREAT, LANE, TROD, OAK, PINE, STONE,
 
 export const src = (book: 'TGH' | 'TSR' | 'EotW' | 'LoC' | 'KoD' | 'AMoL' | 'TGS', ch: number) => [{ book, ch }];
 export const SAYS = {
-  mound: { what: 'A grassy mound covered with wildflowers. People come up out of it as if out of the ground.', basis: 'book', src: src('TGH', 35) },
-  frames: { what: 'Windows framed in stone that looks like the work of wind and water over generations, and not of hands.', basis: 'book', src: src('TGH', 35) },
+  mound: { what: 'Wildflowers cover a grassy mound, and people come up out of it as if out of the ground.', basis: 'book', src: src('TGH', 35) },
+  frames: { what: 'The windows are framed in stone that hands do not seem to have shaped. Wind and water might have done it, over generations.', basis: 'book', src: src('TGH', 35) },
   steps: { what: 'Steps go down to the door.', basis: 'inferred', src: src('TGH', 35), why: 'Told of the guests’ house and of the Elders’ hall. We take the other houses to be alike.' },
   door: { what: 'A door sung from one piece of wood, with a vine that is part of it.', basis: 'guess', why: 'Ogier sing wood into shape, but no book says what a door looks like.' },
   size: { what: 'Its size, its chimneys of grown stone, and which flowers grow on it.', basis: 'guess', why: 'Made to fit rooms two spans high and people of ten feet. A fireplace that looks worn by water is told, but not what it looks like outside.' },
-  glass: { what: 'Glass held by a twig that branches over the whole window.', basis: 'guess', why: 'Someone is seen at a kitchen window. What closes it is not told.' },
+  glass: { what: 'A single twig branches over the whole window and holds the glass.', basis: 'guess', why: 'Someone is seen at a kitchen window. What closes it is not told.' },
   bank: { what: 'The bank of earth before the steps.', basis: 'guess', why: 'The floors lie below the ground outside. Here we raise the ground before the door instead.' },
-  tree: { what: 'A ridged and buttressed trunk twenty paces thick. The branches spread like the top of a mushroom, a good hundred paces up, and there are taller ones beyond.', basis: 'book', src: src('TGH', 35) },
-  tall: { what: 'About six hundred feet to the top.', basis: 'inferred', src: src('TSR', 18), why: 'Loial gives a hundred spans for the Great Trees of a lost grove at Manetheren. We let these be about as tall.' },
+  tree: { what: 'The trunk is ridged and buttressed, and twenty paces thick. Its branches spread like the top of a mushroom, a good hundred paces up, and there are taller trees beyond.', basis: 'book', src: src('TGH', 35) },
+  tall: { what: 'It is about six hundred feet to the top.', basis: 'inferred', src: src('TSR', 18), why: 'Loial gives a hundred spans for the Great Trees of a lost grove at Manetheren. We let these be about as tall.' },
   roots: { what: 'Roots as thick as horses spread from it.', basis: 'book', src: src('TGH', 35) },
-  wood: { what: 'Oak, hickory, blackgum and beech, with here and there a pine or the white stem of a paperbark, and not much undergrowth.', basis: 'book', src: src('TGH', 35) },
+  wood: { what: 'The woods are oak, hickory, blackgum and beech, with here and there a pine or the white stem of a paperbark, and not much undergrowth.', basis: 'book', src: src('TGH', 35) },
 } satisfies Record<string, Say>;
 
 /** A house whose middle is at the middle of `b` and whose door faces +z. `wide` and `high` stretch the usual one. */

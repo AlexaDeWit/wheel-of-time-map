@@ -25,7 +25,7 @@ export const unfinished: Building = {
   id: 'black-tower-gate', name: 'The gate of the Black Tower, unfinished', place: 'black-tower', ground: [820, 300], sign: null,
   says: [
     { what: 'This is how it stood when Pevara and five more Red sisters came.', basis: 'book', src: book('KoD', 'epilogue') },
-    { what: 'A black gate of two arches, close to fifty feet high and sixty wide, with battlements above. Between the arches a spike of stone hangs down, with nothing under it.', basis: 'book', src: book('KoD', 'epilogue') },
+    { what: 'Two black arches, close to fifty feet high and sixty wide, make up the gate, with battlements above. Between the arches a spike of stone hangs down, with nothing under it.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'A thick black tower with battlements stands on each side, at least ninety feet high.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'It had no gates yet, and men stood guard in the opening.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'The wall ran on east and west, nowhere more than four or five paces high, with the footings of towers and bastions along it. Weeds grew on its uneven top.', basis: 'book', src: book('KoD', 'epilogue') },

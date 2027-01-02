@@ -9,9 +9,9 @@ export type Side = keyof Sides;
 export const SIDES: readonly Side[] = ['front', 'back', 'left', 'right'];
 export const book = (...at: [string, number | string][]): Source[] => at.map(([b, ch]) => ({ book: b, ch }) as Source);
 
-export const WHITE: Say = { what: 'White plaster, chipped and cracked, often down to weathered wood or pale brown brick.', basis: 'book', src: book(['TSR', 11]) };
-export const TWIN: Say = { what: 'Doors and windows under a double point, like two arches side by side with no post between them.', basis: 'inferred', src: book(['TSR', 11], ['TSR', 38], ['TSR', 54]), why: 'Told of the doorways in the Panarch’s Palace, and of a double arch in a merchant’s house. We take it for the custom of the country.' };
-export const LACE: Say = { what: 'Balconies screened by stone carved like lace.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) };
+export const WHITE: Say = { what: 'The white plaster is chipped and cracked, often down to the pale brown brick or the weathered wood below.', basis: 'book', src: book(['TSR', 11]) };
+export const TWIN: Say = { what: 'Doors and windows open under a double point, like two arches side by side with no post between them.', basis: 'inferred', src: book(['TSR', 11], ['TSR', 38], ['TSR', 54]), why: 'Told of the doorways in the Panarch’s Palace, and of a double arch in a merchant’s house. We take it for the custom of the country.' };
+export const LACE: Say = { what: 'Stone carved like lace screens the balconies.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) };
 export const OURS: Say = { what: 'All sizes, and what stands where.', basis: 'guess', why: 'The books give no measures.' };
 
 /** Which walls of a house stand free, and how long each is. */

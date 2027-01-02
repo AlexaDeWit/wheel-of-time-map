@@ -45,7 +45,7 @@ export const standing: Building = {
 export const fallen: Building = {
   id: 'shadar-logoth-palace', name: 'A palace in Shadar Logoth', place: 'shadar-logoth', ground: GROUND, sign: null,
   says: [
-    SAYS.domes, SAYS.shells, SAYS.onion, { what: 'Towers as tall as any that Cairhien dreamed of, and others that end in jagged stone.', basis: 'book', src: src(['LoC', 21]) }, SAYS.brick, SAYS.hollow, SAYS.weeds,
+    SAYS.domes, SAYS.shells, SAYS.onion, { what: 'Some of the towers are as tall as any that Cairhien dreamed of. Others end in jagged stone.', basis: 'book', src: src(['LoC', 21]) }, SAYS.brick, SAYS.hollow, SAYS.weeds,
     { what: 'Trollocs camped in this city once, and nothing of their army was found but words smeared on walls in blood.', basis: 'book', src: src(['LoC', 21]) }, SAYS.gone, SAYS.plan,
   ],
   build(b) { street(b, ...GROUND, { clear: (x, z) => z > 84 || Math.abs(x) > 215 }); palace(b, false); for (const [x, z] of [[-110, 132], [96, 118], [188, 140]] as const) snag(b, x, z); statue(b, -76, 102, 'statue-legs', { k: 1.4 }); statue(b, 76, 102, 'statue-fallen', { k: 1.4 }); },
@@ -56,7 +56,7 @@ const R = 150;
 export const roundDome: Building = {
   id: 'shadar-logoth-round-dome', name: 'The round white dome', place: 'shadar-logoth', ground: [400, 400], sign: null,
   says: [
-    { what: 'One round, white dome as big as a hill outside, and one monstrous room inside. Nobody can say what it was for.', basis: 'book', src: E19 },
+    { what: 'The dome is round, white and as big as a hill. Inside is one monstrous room, and nobody can say what it was for.', basis: 'book', src: E19 },
     { what: 'Rand thinks that everybody in the Two Rivers could stand under it.', basis: 'book', src: E19 },
     { what: 'Three hundred feet across.', basis: 'inferred', src: E19, why: 'That gives every one of some seven thousand people a good yard and a half of floor to stand on.' },
     { what: 'The coffers inside and the open eye at the top.', basis: 'history', why: 'A dome this wide needs to be light, and a room this deep needs light.', read: [{ work: 'The Pantheon: From Antiquity to the Present', author: 'Tod A. Marder and Mark Wilson Jones (eds.)', note: 'Coffers thin the shell of the dome in Rome, and an open eye is its only window.' }] },
@@ -74,7 +74,7 @@ export const roundDome: Building = {
 export const halfDome: Building = {
   id: 'shadar-logoth-half-dome', name: 'The half dome', place: 'shadar-logoth', ground: [300, 300], sign: null,
   says: [
-    { what: 'Half of a pale dome over a street full of rubble, its broken top two hundred feet or more above the ground.', basis: 'book', src: src(['WH', 35]) },
+    { what: 'Half of a pale dome hangs over a street full of rubble, broken off two hundred feet up or more.', basis: 'book', src: src(['WH', 35]) },
     { what: 'Above the broken rim the sky holds the light of morning. Below it the air is dark, as if night were falling.', basis: 'book', src: src(['WH', 35]) },
     { what: 'This is the street that Demandred steps into, and leaves at once, on the day that the taint is cleansed.', basis: 'book', src: src(['WH', 35]) }, SAYS.shells, SAYS.brick, SAYS.gone, SAYS.plan,
   ],

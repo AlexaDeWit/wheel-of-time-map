@@ -317,15 +317,15 @@ function grounds(p: Raise) {
 }
 
 const SAYS: readonly Say[] = [
-  { what: 'It fills the whole flattened top of the tallest mountain in the city: fifty hides of domes and high balconies, like a small city, every surface in patterns of red and green.', basis: 'book', src: book('NS', 22) },
-  { what: 'The Red Horse of Kandor, prancing, flies over its largest dome. On the banner it stands on pale green.', basis: 'book', src: book('NS', 22, ['EotW', 'glossary']) },
+  { what: 'Fifty hides of domes and high balconies, like a small city, fill the whole flattened top of the tallest mountain in Chachin, and every surface is in patterns of red and green.', basis: 'book', src: book('NS', 22) },
+  { what: 'The Red Horse of Kandor, prancing, flies over its largest dome, on a banner of pale green.', basis: 'book', src: book('NS', 22, ['EotW', 'glossary']) },
   { what: 'Great bronze gates with the Red Horse in lacquer stand open under an arch of red tile. They lead into the Visitor’s Yard, paved smooth, with open balconies of stone fretwork looking down on it.', basis: 'book', src: book('NS', 22) },
-  { what: 'A formal hall has a dome painted like the sky in the middle of its high ceiling, on thin white fluted columns, over a floor of red and white tile.', basis: 'book', src: book('NS', 22) },
+  { what: 'A formal hall has thin white fluted columns and a floor of red and white tile. Its ceiling is high, and the dome in the middle has been painted to look like sky.', basis: 'book', src: book('NS', 22) },
   { what: 'On the west side a long walk with a stone rail, twenty paces wide, looks out over the roofs of the city far below. Three people fall from it to their deaths, two of them thrown.', basis: 'book', src: book('NS', 26) },
-  { what: 'Prince Brys has a place to be private: a long walk with a stone rail, one door and no window over it, two hundred feet above the roofs.', basis: 'book', src: book('NS', 22) },
+  { what: 'For privacy Prince Brys has a long walk with a stone rail, two hundred feet above the roofs, with one door and no window over it.', basis: 'book', src: book('NS', 22) },
   { what: 'Those two are one and the same walk.', basis: 'inferred', src: book('NS', 22, ['NS', 26]), why: 'Asked where Brys would go to be quite alone, Lan names the walk on the west side.' },
   { what: 'There are many more gardens than a visitor expects, with slate paths and early flowers under trees, and flagged courts, some with a marble fountain.', basis: 'book', src: book('NS', 22, ['NS', 25]) },
-  { what: 'Marble women with flowers and children at play stand along the halls.', basis: 'book', src: book('NS', 25) },
+  { what: 'Marble women with flowers and children at play line the halls.', basis: 'book', src: book('NS', 25) },
   { what: 'Soldiers live in barracks of stone. A yard where some of them train has neither fountain nor columned walk.', basis: 'book', src: book('NS', 22, ['NS', 25], ['NS', 26]) },
   { what: 'Rooms with a marble balcony look north over the city to snowy peaks, and a set of ten rooms with a garden lies on the south side.', basis: 'book', src: book('NS', 24) },
   { what: 'A balcony can be ten paces over a garden, or a good fifty feet over the paving, so each floor is drawn 16.8 feet high.', basis: 'inferred', src: book('NS', 22), why: 'The third floor is then 34 feet up and the fourth 50, close to both.' },

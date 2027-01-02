@@ -10,11 +10,11 @@ const E19 = src(['EotW', 19]), E20 = src(['EotW', 20]), A41 = src(['ACoS', 41]),
 export const shelter: Building = {
   id: 'shadar-logoth-shelter', name: 'The white building where they slept', place: 'shadar-logoth', ground: [230, 190], sign: null,
   says: [
-    { what: 'A white stone building, once twice as big as the Stag and Lion in Baerlon. It may have been an inn.', basis: 'book', src: E19 },
+    { what: 'This white stone building may have been an inn. In its day two of the Stag and Lion in Baerlon would have fitted into it.', basis: 'book', src: E19 },
     { what: 'Its upper floors are a hollow shell. The sky shows through empty window frames, but the ground floor is sound.', basis: 'book', src: E19 },
     { what: 'A doorway without a door, wide enough for two horses side by side, leads into one huge room with a dirty floor of tiles. Behind it is another as large, where the horses stood.', basis: 'book', src: E19 },
     { what: 'From the back room one way leads to an alley, and another into a dark place full of cobwebs.', basis: 'book', src: E19 }, SAYS.hollow, SAYS.weeds,
-    { what: 'The broken dome at one end.', basis: 'inferred', src: E19, why: 'Every building in the city seemed to have at least one dome.' }, SAYS.plan,
+    { what: 'The broken dome at one end.', basis: 'inferred', src: E19, why: 'Hardly a building in the city seemed to lack a dome.' }, SAYS.plan,
   ],
   build(b) {
     street(b, 230, 190, { clear: (_, z) => z > 50 || z < -70 }); const c = b.from(0, 0, -8), up = fell(3 * STOREY, 0.72, 4), sound: Fate = (x, z) => Math.max(30, up(x, z)); hall(c, 6, 4, 3, sound, { doors: [2], roof: false, inner: false, within: false });
@@ -30,7 +30,7 @@ const HALL_UP = 13;
 export const columnHall: Building = {
   id: 'shadar-logoth-column-hall', name: 'The hall where Mordeth waited', place: 'shadar-logoth', ground: [270, 300], sign: null,
   says: [
-    { what: 'A tall building behind row on row of tall stone columns, with steps before it. Here Rand, Mat and Perrin sat down to rest at sunset.', basis: 'book', src: E19 },
+    { what: 'Tall stone columns, one row behind another, rise before a tall building, and steps lead up to them. Here Rand, Mat and Perrin sat down to rest at sunset.', basis: 'book', src: E19 },
     { what: 'Mordeth came out between the columns, a sleek, bald man who said he was a treasure hunter.', basis: 'book', src: E19 },
     { what: 'Just inside, narrow steps wind down to a passage with torches, and to a room with tiled walls. Gold and jewels lie there in heaps as high as a man’s waist.', basis: 'book', src: E19 },
     { what: 'The treasure room can be seen through a breach in the side of the base.', basis: 'guess', why: 'In the book nothing shows outside, and the stair goes deep. We opened it so that a visitor can find it.' },
@@ -80,8 +80,8 @@ export const gate: Building = {
 export const arena: Building = {
   id: 'shadar-logoth-benches', name: 'The walled place with the benches', place: 'shadar-logoth', ground: [680, 680], sign: null,
   says: [
-    { what: 'A walled place, open to the sky, big enough to hold all of Emond’s Field. Row on row on row of stone benches go round it.', basis: 'book', src: E19 },
-    { what: 'Rand can almost see the people in the shadows there, staring at three boys who disturb their rest.', basis: 'book', src: E19 },
+    { what: 'All of Emond’s Field would fit within its walls, under the open sky. Rows upon rows of stone benches go round it.', basis: 'book', src: E19 },
+    { what: 'Rand can almost feel an audience still there, staring at three boys who disturb their rest.', basis: 'book', src: E19 },
     { what: 'Nobody in the story knows what it was for.', basis: 'book', src: E19 },
     { what: 'A round floor of nearly four hundred feet, twenty rows, and a wall of arches outside.', basis: 'history', why: 'The measures fit a village green with houses round it. Real places of this kind carry their benches on arches, which let a crowd in and out.', read: [{ work: 'Roman Amphitheatres: From Their Origins to the Colosseum', author: 'Katherine E. Welch', note: 'Seats in rings on vaults, and many ways in through the arches below.' }] },
     { what: 'The sand, the trees and the fallen stretch.', basis: 'guess', why: 'Nothing is told of what it looks like up close.' }, SAYS.gone,
@@ -105,7 +105,7 @@ export const waygateSquare: Building = {
   id: 'shadar-logoth-waygate', name: 'The square of the Waygate', place: 'shadar-logoth', ground: [800, 760], sign: null,
   says: [
     { what: 'One of the great squares of Aridhol, with palaces and what is left of palaces all round it. A weathered mound of rubble fills one end.', basis: 'book', src: src(['LoC', 21], ['ACoS', 41]) },
-    { what: 'In the middle, where a fountain might be, stands a Waygate: a tall slab carved with vines and leaves so fine that they seem about to stir.', basis: 'book', src: L21 },
+    { what: 'In the middle, where a fountain might be, is a Waygate, a tall slab carved with vines and leaves so fine that they seem about to stir.', basis: 'book', src: L21 },
     { what: 'Round it ran a filigree fence of bright metal, as high as an Ogier and without a spot of rust. It fell to pieces at Rand’s touch, and he wove it back together. Later its panels lie toppled in the night.', basis: 'book', src: src(['LoC', 21], ['ACoS', 41]) },
     { what: 'An Ogier grove grew here. The people cut it down within thirty years of the Ogier’s leaving, to make room for the city.', basis: 'book', src: src(['LoC', 21], ['ACoS', 41]) },
     { what: 'From a tower a little way off, whole and more than fifty paces high, with a winding stair, Rand watched this square at night for Sammael.', basis: 'book', src: A41 },
@@ -139,16 +139,16 @@ function needleStreet(b: Raise) {
   domed(nw.from(0, 0, 0), -36, 1, 0, 'round', 60, '-shard', { ring: false, turn: 1 }); domed(se, 30, 2, -6, 'melon', 62, '-half', { ring: false, turn: 2 }); walk(ne.from(0, 0, 58), 11, 0.35, { rows: 1 });
   for (const [x, z] of [[-36, 0], [40, 2], [-160, 0], [170, 0]] as const) if (Math.abs(x) > 100) fountain(b, x, z, 44); else statue(b, x, z, x < 0 ? 'statue-legs' : 'statue-headless', { k: 1.3, turn: x < 0 ? 1.57 : -1.57 }); snag(b, 30, -128); snag(b, -24, 128); spill(b.from(-70, 0, 42, Math.PI), 0, 0, 1.3); spill(b.from(-50, 0, 46, Math.PI), 0, 0, 1);
 }
-const NEEDLE = { what: 'At a crossing stands a thick needle of stone, covered with flowing script. By some miracle it is still straight.', basis: 'book', src: A41 } as const;
+const NEEDLE = { what: 'A thick needle of stone rises at a crossing, covered with flowing script. By some miracle it is still straight.', basis: 'book', src: A41 } as const;
 export const street1: Building = {
   id: 'shadar-logoth-street', name: 'The street of the needle', place: 'shadar-logoth', ground: [460, 320], sign: null,
-  says: [NEEDLE, { what: 'At every crossing there is a fountain of bronze, a spire or a statue on a pedestal. The fountains are dry, and most of the rest has fallen.', basis: 'book', src: src(['EotW', 19], ['ACoS', 41]) }, { what: 'Towards the middle of the road is the safest place to walk. Any wall may fall at any time.', basis: 'book', src: A41 }, SAYS.brick, SAYS.hollow, SAYS.weeds, SAYS.gone, SAYS.plan],
+  says: [NEEDLE, { what: 'Every crossing has its ornament: a bronze fountain, a spire, a statue raised on a base. The fountains are dry, and most of the rest has fallen.', basis: 'book', src: src(['EotW', 19], ['ACoS', 41]) }, { what: 'Towards the middle of the road is the safest place to walk. Any wall may fall at any time.', basis: 'book', src: A41 }, SAYS.brick, SAYS.hollow, SAYS.weeds, SAYS.gone, SAYS.plan],
   build: needleStreet,
 };
 export const night: Building = {
   id: 'shadar-logoth-mashadar', name: 'The same street after sunset, with Mashadar', place: 'shadar-logoth', ground: [460, 320], sign: null,
   says: [
-    { what: 'After dark a silver-gray fog comes out of the ground and the windows, with a light of its own like a full moon. Its arms grow thick as horses, and feel the air for what they want.', basis: 'book', src: src(['EotW', 20], ['ACoS', 41]) },
+    { what: 'After dark a fog comes out of the ground and the windows, silver-gray and glowing like a full moon. Its arms grow thick as horses, and feel the air for what they want.', basis: 'book', src: src(['EotW', 20], ['ACoS', 41]) },
     { what: 'It is Mashadar, made from the hate and suspicion that killed the city. To touch it is death, for Trollocs and Halfmen too.', basis: 'book', src: src(['EotW', 19], ['EotW', 20]) },
     { what: 'It doesn’t come out everywhere at once. Other streets stay clear.', basis: 'book', src: E20 }, NEEDLE, SAYS.hollow, SAYS.plan,
   ],
@@ -162,8 +162,8 @@ export const night: Building = {
 export const balconies: Building = {
   id: 'shadar-logoth-balconies', name: 'The hall of balconies', place: 'shadar-logoth', ground: [290, 260], sign: null,
   says: [
-    { what: 'A vast stone floor strewn with blocks, some as big as a man, and with dark holes where it has given way. High walls stand all round.', basis: 'book', src: A41 },
-    { what: 'Tier upon tier of deep balconies run all the way round. Of a great roof only a piece at one corner is left.', basis: 'book', src: A41 },
+    { what: 'Blocks are strewn over a vast stone floor, some as big as a man, and there are dark holes where it has given way. High walls close it in all round.', basis: 'book', src: A41 },
+    { what: 'Deep balconies run all the way round, one above another. Of a great roof only a piece at one corner is left.', basis: 'book', src: A41 },
     { what: 'Rand falls through the floor here, and a man he doesn’t know pulls him out. Mashadar pours from a balcony, and their two streams of balefire meet.', basis: 'book', src: A41 },
     { what: 'A row of open arches leads out on one side, to a broad room with trembling arches and an alley behind.', basis: 'book', src: A41 }, SAYS.gone,
     { what: 'Three tiers, and how large the hall is.', basis: 'guess', why: 'Neither is told.' },

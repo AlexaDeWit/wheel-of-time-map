@@ -7,7 +7,7 @@ import { gateway, parapet, roundTower } from '../shienar/forts';
 import { barn, chimneys, entry, hall, lamp, LANE, longer, PAVING, rows, SAYS, scrolled, SLATE, TILE, YARD, type Hall, type Light, type Side, type Walls } from './build';
 import { fly, hang } from '../heraldry/banner';
 
-const SOIL: Mat = `wood|${Biome.Rock}`, FLAG = { what: 'The flag of Ghealdan: three silver stars of six points on a field of red.', basis: 'book', src: [{ book: 'KoD', ch: 4 }, { book: 'CoT', ch: 25 }] } satisfies Say;
+const SOIL: Mat = `wood|${Biome.Rock}`, FLAG = { what: 'Three silver stars of six points shine on the red field of Ghealdan’s flag.', basis: 'book', src: [{ book: 'KoD', ch: 4 }, { book: 'CoT', ch: 25 }] } satisfies Say;
 const STYLE = (roof: string, why: string) => ({ what: `Gray stone under steep ${roof}, with scrollwork on the eaves and gables and wide windows.`, basis: 'inferred', why }) satisfies Say;
 /** The realm's flag on a mast. */
 function flag(b: Raise, x: number, y: number, z: number, tall: number, long: number) {
@@ -41,8 +41,8 @@ const royal: Building = {
   id: 'jehannah-palace', name: 'The Jheda Palace', place: 'jehannah', ground: [490, 540],
   sign: FLAG,
   says: [
-    { what: 'The royal palace of Ghealdan, in Jehannah. Its rulers sit on the Light Blessed Throne.', basis: 'book', src: [{ book: 'TFoH', ch: 39 }, { book: 'Companion' }] },
-    { what: 'A rich merchant was hauled here from his bed for a wedding in the small hours, so that a queen could be rid of the one before her.', basis: 'book', src: [{ book: 'TFoH', ch: 39 }] },
+    { what: 'In this royal palace in Jehannah, the rulers of Ghealdan sit on the Light Blessed Throne.', basis: 'book', src: [{ book: 'TFoH', ch: 39 }, { book: 'Companion' }] },
+    { what: 'In the small hours a rich merchant was hauled here from his bed to be married, so that a queen could be rid of the one before her.', basis: 'book', src: [{ book: 'TFoH', ch: 39 }] },
     { ...STYLE('dark red tiles', 'One of Samara’s finest houses is built so, and a small palace in Boannda has a red roof too. No scene shows this one closely.'), src: [{ book: 'TFoH', ch: 39 }, { book: 'TFoH', ch: 49 }] },
     { what: 'A gate with round towers, and a wall that is more for show than for war.', basis: 'guess', why: 'Samara’s gates have squat towers beside them. Of this one nothing is told.' },
     { what: 'The plan: a court between two wings, a great hall across its end, six towers, a garden and stables behind.', basis: 'guess', why: 'The books give none of it.' },
@@ -77,11 +77,11 @@ const royal: Building = {
 
 const telabin: Building = {
   id: 'telabins-palace', name: 'Lord Telabin’s palace', place: 'bethal', ground: [410, 470],
-  sign: { what: 'The scarlet banner of Queen Alliandre on the tallest tower, the only flag in the town. We draw it as Ghealdan’s own, three silver stars on red.', basis: 'inferred', src: [{ book: 'TPoD', ch: 7 }, { book: 'KoD', ch: 4 }, { book: 'CoT', ch: 25 }], why: 'Scarlet and the tower are in the book. What is on it isn’t told there.' },
+  sign: { what: 'The scarlet banner of Queen Alliandre flies on the tallest tower, the only flag in the town. We draw it as Ghealdan’s own, three silver stars on red.', basis: 'inferred', src: [{ book: 'TPoD', ch: 7 }, { book: 'KoD', ch: 4 }, { book: 'CoT', ch: 25 }], why: 'Scarlet and the tower are in the book. What is on it isn’t told there.' },
   says: [
-    { what: 'The largest palace in Bethal, a walled town of slate roofs. It has more than one tower.', basis: 'book', src: [{ book: 'TPoD', ch: 7 }] },
+    { what: 'Bethal is a walled town of slate roofs, and this is its largest palace. It has more than one tower.', basis: 'book', src: [{ book: 'TPoD', ch: 7 }] },
     { what: 'Alliandre keeps few soldiers here, and those sit mostly in the kitchens.', basis: 'book', src: [{ book: 'TPoD', ch: 8 }] },
-    { what: 'She walks alone in the gardens, morning and evening, and slips out by a gate that is hardly ever used.', basis: 'book', src: [{ book: 'TPoD', ch: 8 }, { book: 'TPoD', ch: 10 }] },
+    { what: 'Every morning and evening she walks in the gardens by herself, and slips out by a gate that is hardly ever used.', basis: 'book', src: [{ book: 'TPoD', ch: 8 }, { book: 'TPoD', ch: 10 }] },
     { what: 'There are stables.', basis: 'book', src: [{ book: 'TPoD', ch: 8 }] },
     { ...STYLE('slate', 'All Bethal is roofed in slate. The scrollwork and the windows are those of one of the finest houses in Samara.'), src: [{ book: 'TPoD', ch: 7 }, { book: 'TFoH', ch: 39 }] },
     { what: 'The kitchens in a low wing with great chimneys, three lesser towers, and where the garden gate is.', basis: 'guess', why: 'Faile’s followers draw a map of the gardens and the stables (TPoD 8), and the book does not show it to us.' },

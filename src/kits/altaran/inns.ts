@@ -35,10 +35,10 @@ const pallets = (b: Raise, x: number, y: number, z: number) => { b.put('bench', 
 
 const brawl: Building = {
   id: 'yearly-brawl', name: 'The Yearly Brawl', place: 'ebou-dar', ground: [110, 126],
-  sign: { what: 'Its name in letters of copper, and a picture of people clapping their hands.', basis: 'book', src: [{ book: 'AMoL', ch: 11 }] },
+  sign: { what: 'The name is in letters of copper, over a picture of people clapping their hands.', basis: 'book', src: [{ book: 'AMoL', ch: 11 }] },
   says: [
     { what: 'The sign hangs on a wall in an alley.', basis: 'book', src: [{ book: 'AMoL', ch: 11 }] },
-    { what: 'A dim but friendly common room, with stools along a bar, and dice.', basis: 'book', src: [{ book: 'AMoL', ch: 11 }] },
+    { what: 'The common room is dim but friendly, with stools along the bar and a game of dice going.', basis: 'book', src: [{ book: 'AMoL', ch: 11 }] },
     { what: 'A Seanchan named Jame minds the door from just inside, with a sword at his belt.', basis: 'book', src: [{ book: 'AMoL', ch: 11 }] },
     { what: 'Its walls are worn and sturdy, and not too clean.', basis: 'inferred', src: [{ book: 'AMoL', ch: 11 }], why: 'Mat looks for a tavern like that, and stays at this one.' },
     FLAT, ours('Two storeys, the houses round it, the casks, and all sizes.', 'The books tell of nothing outside but the alley and the sign.'),
@@ -67,11 +67,11 @@ function tinyPalace(b: Raise) {
   for (const k of ['left', 'right', 'back'] as const) for (const x of [-11, 0, 11]) { s[k].put('window', PLASTER, x, 17.6, 0.1, { size: [4.8, 9.4, undefined] }).put('window', PLASTER, x, 3, 0.1, { size: [4.4, 8, undefined] }); }
   domed(b, 0, h, 0, 30, GREEN);
 }
-const DOME: Say = { what: 'A tiny palace with a single dome, banded in green, and no spire.', basis: 'book', src: [{ book: 'ACoS', ch: 28 }] };
+const DOME: Say = { what: 'A tiny palace has a single dome, banded in green, and no spire.', basis: 'book', src: [{ book: 'ACoS', ch: 28 }] };
 const palace: Building = {
   id: 'ebou-dar-palace', name: 'A tiny palace near the river', place: 'ebou-dar', ground: [140, 96], sign: null,
   says: [DOME,
-    { what: 'Palaces here stand among the shops and houses of the same street.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
+    { what: 'Palaces here rub shoulders with the shops and houses of the same street.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'Two storeys, screened windows, and a balcony nobody can see into.', basis: 'inferred', src: [{ book: 'ACoS', ch: 14 }, { book: 'LoC', ch: 13 }], why: 'As at the city’s other palaces.' }, SIZES],
   build(b) {
     street(b, 134, 32, 26); b.put('yard', YARD, 0, 0, -28, { size: [128, 0.1, 24], seen: 0 });
@@ -138,7 +138,7 @@ const taverns: Plain[] = [
     id: 'stranded-goose', name: 'The Stranded Goose', shows: [['emblem-goose', PLASTER, 1], ['emblem-goose-feet', GOLD, 1]], board: BLUE,
     sign: ours('A white goose left on a sandbank.', 'The books never describe this sign. The picture comes from the name.'),
     it: { w: 74, d: 40, floors: 3, low: 13, front: 'screen', balconies: [[1, -23], [1, 23]] },
-    says: [{ what: 'Three broad storeys, on the way from the Mol Hara to the river.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] }],
+    says: [{ what: 'It is a broad house of three storeys, on the way from the Mol Hara to the river.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] }],
     more: (b, s) => about(b, s.front, [-33, -30, 34]),
   },
   {
@@ -181,7 +181,7 @@ const swans: Building = {
   id: 'golden-swans-inn', name: 'The Golden Swans of Heaven', place: 'ebou-dar', ground: [130, 110],
   sign: ours('Two golden swans among clouds.', 'The books never describe this sign. The picture comes from the name.'),
   says: [
-    { what: 'A tiny inn, squeezed in between a public stable and a shop that sells lacquered ware. Stairs without a rail climb the side of its common room.', basis: 'book', src: [{ book: 'WH', ch: 20 }] },
+    { what: 'A tiny inn is squeezed in beside a public stable, with a shop that sells lacquered ware on its other side. Stairs without a rail climb the side of its common room.', basis: 'book', src: [{ book: 'WH', ch: 20 }] },
     PLASTERED, FLAT, ours('Three narrow storeys, and all sizes.', 'A place so tight can only grow upwards.'),
   ],
   build(b) {
@@ -207,8 +207,8 @@ const knife: Building = {
   sign: ours('A curved knife in a white sheath, its hilt down.', 'The books never describe this sign. Such knives are what wives wear in Ebou Dar, on a chain at the throat.'),
   says: [
     { what: 'A little place, the first inn on the road south from Salidar, with rooms upstairs and a stable roofed in tile. Two merchants’ trains have stopped there.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },
-    { what: 'A flat roof of pale reddish tile.', basis: 'inferred', src: [{ book: 'LoC', ch: 47 }], why: 'The first village seen that day has such roofs.' },
-    { what: 'White plaster over brick.', basis: 'inferred', src: [{ book: 'LoC', ch: 47 }], why: 'Told of the first village seen that day, and of the next inn down the road.' },
+    { what: 'The roof is flat, of pale reddish tile.', basis: 'inferred', src: [{ book: 'LoC', ch: 47 }], why: 'The first village seen that day has such roofs.' },
+    { what: 'White plaster covers the brick.', basis: 'inferred', src: [{ book: 'LoC', ch: 47 }], why: 'Told of the first village seen that day, and of the next inn down the road.' },
     ours('The yard, and all sizes.', 'The books give no measures.'),
   ],
   build(b) {
@@ -227,8 +227,8 @@ const hoop: Building = {
   id: 'southern-hoop', name: 'The Southern Hoop', place: 'so-tehar', ground: [110, 100],
   sign: ours('A barrel hoop round a sun.', 'The books never describe this sign. The picture comes from the name.'),
   says: [
-    { what: 'Two scruffy storeys of brick under white plaster, in the shabby village of So Tehar.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },
-    { what: 'A flat roof of reddish tile.', basis: 'inferred', src: [{ book: 'LoC', ch: 47 }], why: 'Told of the villages on this road.' },
+    { what: 'Two scruffy storeys of brick under white plaster do for an inn in the shabby village of So Tehar.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },
+    { what: 'The roof is flat, and its tile reddish.', basis: 'inferred', src: [{ book: 'LoC', ch: 47 }], why: 'Told of the villages on this road.' },
     ours('Where the stable stands, the yard, where the plaster has come off, and all sizes.', 'The book tells of a stable, and not where it is.'),
   ],
   build(b) {

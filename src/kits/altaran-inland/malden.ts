@@ -24,10 +24,10 @@ function mass(b: Raise, x: number, z: number, w: number, d: number, h: number) {
 export const fortress: Building = {
   id: 'malden-fortress', name: 'The fortress and cistern of Malden', place: 'malden', ground: [620, 560], sign: null,
   says: [
-    { what: 'A mass of gray stone with towers, at the north end of the town, on a wide square paved with stone.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
+    { what: 'At the north end of the town, on a wide square paved with stone, is a mass of gray stone with towers.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
     { what: 'What looks like a stretch of town wall at the east end of the square, gray and thirty feet high, is the side of a great cistern. Four pumps stand there, each worked by two men.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
     { what: 'An aqueduct on high stone arches, closed over like a tunnel, fills it from a lake five miles to the east.', basis: 'book', src: [{ book: 'KoD', ch: 'prologue' }, { book: 'KoD', ch: 26 }, { book: 'CoT', ch: 9 }] },
-    { what: 'At the foot of the cistern stands a long blackwood table on lions’ feet, with washtubs on it and a copper kettle steaming at one end. The Shaido’s captives did the washing there.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
+    { what: 'The Shaido’s captives did the washing at the foot of the cistern, where a long blackwood table stands on lions’ feet, with washtubs on it and a copper kettle steaming at one end.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
     { what: 'The town has walls of gray granite, ten paces high, and gates strapped with iron between towers of stone.', basis: 'book', src: [{ book: 'CoT', ch: 9 }, { book: 'KoD', ch: 5 }, { book: 'KoD', ch: 28 }] },
     { what: 'One can go from the cistern to the fortress by the guards’ walk on the wall.', basis: 'book', src: [{ book: 'KoD', ch: 26 }] },
     { what: 'How many towers there are and their round shape, the gatehouse, the plan, and all sizes but the height of the cistern and the town wall.', basis: 'guess', why: 'The books never describe the fortress more closely.' },

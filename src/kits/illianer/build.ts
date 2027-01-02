@@ -92,8 +92,8 @@ export function house(b: Raise, p: Plot, o: Kind) {
 const src = (book: string, ch: number | string) => ({ book, ch });
 const VENICE = { work: 'Secrets of Venetian architecture, Walks of Italy', url: 'https://walksofitaly.com/blog/art-culture/venetian-palazzo-architecture-venice-italy', note: 'Read for its chimneys, balconies and water gates.' };
 export const BOOK = {
-  stone: { what: 'Nearly all of Illian is pale stone: white, gray, reddish, and even faint shades of green. A few buildings wear white plaster.', basis: 'book', src: [src('TDR', 41)] },
-  tiles: { what: 'Tiled roofs in a hundred colours, which flash in the sun.', basis: 'book', src: [src('TDR', 41), src('TPoD', 21)] },
+  stone: { what: 'Nearly all of Illian is pale stone, white or gray or reddish, and here and there a faint shade of green. A few buildings wear white plaster.', basis: 'book', src: [src('TDR', 41)] },
+  tiles: { what: 'The tiled roofs come in a hundred colours, and flash in the sun.', basis: 'book', src: [src('TDR', 41), src('TPoD', 21)] },
   finish: { what: 'In the better part of the city the stone is polished. Towards the docks it is as often left rough.', basis: 'book', src: [src('TDR', 42)] },
   canals: { what: 'Canals cross the city as thickly as streets, and men pole loaded barges along them.', basis: 'book', src: [src('TDR', 42), src('ACoS', 41)] },
   blocks: { what: 'Blocks of gray stone stand in front for getting on a horse, one almost beside the door. Boys wait there to take the horses.', basis: 'book', src: [src('TDR', 42), src('TDR', 43)] },
@@ -102,7 +102,7 @@ export const FILL = {
   slats: { what: 'Doors and shutters of tilted slats, which let the breeze through.', basis: 'inferred', src: [src('TDR', 42), src('TDR', 43)], why: 'A bedroom door at Easing the Badger is made so, and the city is hot and damp. That shutters and street doors are like it is our reading.' },
   chimneys: { what: 'Chimneys open out at the top like funnels.', basis: 'history', read: [VENICE], why: 'Venice, another crowded city of canals, built them so to stop embers from setting roofs on fire.' },
   arches: { what: 'Round-headed windows, painted shutters, mouldings, and how steep the roofs are.', basis: 'guess', why: 'No ordinary house in Illian is described beyond its stone and its tiles. Round arches go with the columned walks of the palaces.' },
-  balcony: { what: 'Stone balconies over the door.', basis: 'history', read: [VENICE], why: 'Houses packed in among the canals of Venice got their air that way. In Illian, balconies are told of only on the palaces.' },
+  balcony: { what: 'Stone balconies jut out over the door.', basis: 'history', read: [VENICE], why: 'Houses packed in among the canals of Venice got their air that way. In Illian, balconies are told of only on the palaces.' },
   size: { what: 'Its size, and where doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' },
   water: { what: 'Houses on a canal have a second door, straight onto the water.', basis: 'history', read: [VENICE], why: 'The palaces of Venice had water gates. The books tell of canals and barges, and not of how goods get from one to the other.' },
 } satisfies Record<string, Say>;

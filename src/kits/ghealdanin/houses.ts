@@ -68,12 +68,12 @@ function store(b: Raise, p: Plot) {
 }
 
 const JARRA: Say[] = [
-  { what: 'Gray stone houses with slate roofs, close together on a few narrow, muddy streets that cling to a hillside.', basis: 'book', src: book('TDR', 8) },
+  { what: 'Gray stone houses under slate crowd together on a few narrow, muddy streets that cling to a hillside.', basis: 'book', src: book('TDR', 8) },
   SAYS.upland,
   { what: 'One floor or two, and where the doors, hearths and benches are.', basis: 'guess', why: 'Only the stone, the slate and the crowding are told.' },
 ];
 const SAMARA: Say[] = [
-  { what: 'Gray shops, houses and taverns along narrow streets paved with rough, rounded stones.', basis: 'book', src: [...book('TFoH', 39), ...book('TFoH', 40)] },
+  { what: 'Gray shops, houses and taverns line narrow streets paved with rough, rounded stones.', basis: 'book', src: [...book('TFoH', 39), ...book('TFoH', 40)] },
   { what: 'Taverns have slate roofs and stables thatch. Some of the taller buildings have thatch or tile.', basis: 'book', src: [...book('TFoH', 37), ...book('TFoH', 39)] },
   { what: 'Two or three storeys, no more, yet the streets are so narrow that they lie in shadow.', basis: 'book', src: book('TFoH', 39) },
   SAYS.upland,
@@ -82,7 +82,7 @@ export const houses: House[] = [
   { id: 'jarra-house', name: 'House in Jarra', weight: 5, quarter: ['village'], bodies: ['stone'], roofs: [SLATE], w: [26, 42], deep: [20, 26], storeys: [1, 2], pitch: [0.62, 0.76], says: JARRA, build: village },
   {
     id: 'ghealdan-farmhouse', name: 'Farmhouse', weight: 2, quarter: ['village'], bodies: ['stone'], roofs: [THATCH], w: [30, 44], deep: [19, 24], storeys: [1, 1], pitch: [0.78, 0.9], build: village,
-    says: [{ what: 'Scattered farmhouses under thatch.', basis: 'book', src: book('TPoD', 7) }, { what: 'Walls of rough stone.', basis: 'inferred', src: book('TPoD', 7), why: 'One farm that burned had them, house and barn alike.' }, { what: 'Higher in the hills they are of gray stone too, on ridges and hilltops.', basis: 'book', src: book('TDR', 7) }, SAYS.upland, SAYS.sizes],
+    says: [{ what: 'The farmhouses are scattered, and thatched.', basis: 'book', src: book('TPoD', 7) }, { what: 'The walls are rough stone.', basis: 'inferred', src: book('TPoD', 7), why: 'One farm that burned had them, house and barn alike.' }, { what: 'Higher in the hills they are of gray stone too, on ridges and hilltops.', basis: 'book', src: book('TDR', 7) }, SAYS.upland, SAYS.sizes],
   },
   { id: 'samara-house', name: 'House in Samara', weight: 5, quarter: ['city'], bodies: ['stone'], roofs: [SLATE, SLATE, TILE, THATCH], w: [24, 38], deep: [24, 32], storeys: [2, 3], pitch: [0.6, 0.72], says: SAMARA, build: (b, p) => town(b, p, false) },
   {
@@ -91,14 +91,14 @@ export const houses: House[] = [
   },
   {
     id: 'samara-hut', name: 'Hut outside Samara', weight: 6, quarter: ['outer'], bodies: ['wood'], roofs: [THATCH], w: [14, 20], deep: [13, 17], storeys: [1, 1], pitch: [0.7, 0.9], build: hut,
-    says: [{ what: 'Villages of huts and rough shanties have sprung up on every side of the town wall, full of the Prophet’s followers. For miles around every tree was cut to build them or to burn.', basis: 'book', src: book('TFoH', 37) }, { what: 'Split trunks, roofs of brush, blankets and packing cases.', basis: 'guess', why: 'That they used the trees is told, and little more.' }],
+    says: [{ what: 'Villages of huts and rough shanties have sprung up on every side of the town wall, full of the Prophet’s followers. For miles around every tree was cut to build them or to burn.', basis: 'book', src: book('TFoH', 37) }, { what: 'Split trunks, blankets and packing cases went into the shelters, and brush into their roofs.', basis: 'guess', why: 'That they used the trees is told, and little more.' }],
   },
   {
     id: 'samara-warehouse', name: 'Warehouse by the docks', weight: 1, quarter: ['outer'], bodies: ['stone'], roofs: [SLATE], w: [38, 52], deep: [26, 32], storeys: [1, 2], pitch: [0.56, 0.66], build: store,
-    says: [{ what: 'A few small stone warehouses under slate stand behind Samara’s three stone docks.', basis: 'book', src: book('TFoH', 48) }, { what: 'Wide doors, high narrow windows and a hoist.', basis: 'guess', why: 'Goods need a way in, and thieves should not have one.' }],
+    says: [{ what: 'Behind Samara’s three stone docks are some small warehouses, slate over stone.', basis: 'book', src: book('TFoH', 48) }, { what: 'Wide doors, high narrow windows and a hoist.', basis: 'guess', why: 'Goods need a way in, and thieves should not have one.' }],
   },
   {
     id: 'bethal-mansion', name: 'Merchant’s house in Bethal', weight: 3, quarter: ['inner'], bodies: ['stone'], roofs: [SLATE], w: [48, 60], deep: [30, 38], storeys: [3, 3], pitch: [0.58, 0.68], build: mansion,
-    says: [{ what: 'Half a dozen tall stone buildings stand over the slate roofs of Bethal. From a ridge far off Perrin takes them for small palaces or the homes of rich merchants.', basis: 'book', src: book('TPoD', 7) }, { what: 'Scrollwork on the eaves and gables.', basis: 'inferred', src: book('TFoH', 39), why: 'A merchant’s fine house in Samara has it.' }, { what: 'Three storeys and wide windows. The largest has towers, which are not built yet.', basis: 'guess', why: 'Seen only from a ridge far off. This follows the fine house in Samara.' }],
+    says: [{ what: 'Half a dozen tall stone buildings rise over the slate roofs of Bethal. From a ridge far off Perrin takes them for small palaces or the homes of rich merchants.', basis: 'book', src: book('TPoD', 7) }, { what: 'Scrollwork runs along the eaves and gables.', basis: 'inferred', src: book('TFoH', 39), why: 'A merchant’s fine house in Samara has it.' }, { what: 'The houses have three storeys and wide windows. The largest has towers, which are not built yet.', basis: 'guess', why: 'Seen only from a ridge far off. This follows the fine house in Samara.' }],
   },
 ];

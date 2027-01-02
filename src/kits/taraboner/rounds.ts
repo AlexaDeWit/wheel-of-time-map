@@ -15,12 +15,12 @@ const round = (b: Raise, n: number, r: number): Raise[] => Array.from({ length: 
 export const circle: Building = {
   id: 'panarchs-circle', name: 'The Panarch’s Circle', place: 'tanchico', ground: [500, 500], sign: null,
   says: [
-    { what: 'A tall round wall of white stone, not half a mile from the Panarch’s Palace and a little lower on its hill.', basis: 'book', src: book(['TSR', 11]) },
-    { what: 'Inside, rows of stone benches slant down from the high wall to a broad field of packed dirt.', basis: 'book', src: book(['TSR', 11]) },
+    { what: 'The wall is round, tall and built of white stone, not half a mile from the Panarch’s Palace and a little lower on its hill.', basis: 'book', src: book(['TSR', 11]) },
+    { what: 'Inside, a high wall rings rows of stone benches, which slant down to a broad floor of packed dirt.', basis: 'book', src: book(['TSR', 11]) },
     { what: 'Such circles hold thousands, for horse races and the fireworks of the Illuminators. This is the smallest of Tanchico’s three.', basis: 'book', src: book(['TSR', 11]) },
     { what: 'In the year of Elayne’s and Nynaeve’s visit, refugees without a coin have taken the circles over, and sleep among the benches. We draw it before that.', basis: 'book', src: book(['TSR', 46]) },
     { what: 'It is as large as a Roman arena that held twenty thousand, with a way in under every fourth bay.', basis: 'history', read: [ARLES], why: 'The ring at Arles is 450 feet long and has that many seats. The books say only thousands.' },
-    { what: 'Doorways under a double point, stone lace round the top, and awnings on one side.', basis: 'guess', why: 'The doorways and the lace are how Tanchico builds elsewhere. Of this wall we know only that it is high and white.' },
+    { what: 'The doorways open under a double point, stone lace runs round the top, and there are awnings on one side.', basis: 'guess', why: 'The doorways and the lace are how Tanchico builds elsewhere. Of this wall we know only that it is high and white.' },
   ],
   build(b) {
     const N = RING.sides, OUT = 234, H = 60, wide = side(OUT, N);
@@ -46,11 +46,11 @@ function tower(b: Raise, x: number, z: number, thick: number, high: number, face
 export const fort: Building = {
   id: 'tanchico-ring-fort', name: 'A ring fort of Tanchico', place: 'tanchico', ground: [300, 310], sign: null,
   says: [
-    { what: 'A dozen fortresses stand round the harbour and guard the city on its three hilly peninsulas.', basis: 'book', src: book(['TSR', 11]) },
+    { what: 'Tanchico spreads over three hilly peninsulas, and a dozen fortresses ring the harbour to guard it.', basis: 'book', src: book(['TSR', 11]) },
     { what: 'People call them the ring forts.', basis: 'book', src: book(['TSR', 51], ['TSR', 54]) },
     { what: 'Most of the Panarch’s Legion has been sent to them.', basis: 'book', src: book(['TSR', 54]) },
-    { what: 'It is a ring: a round wall with a yard in it.', basis: 'inferred', src: book(['TSR', 51]), why: 'The name could also mean that the forts make a ring round the harbour. We take it both ways.' },
-    { what: 'White stone.', basis: 'inferred', src: book(['TSR', 11]), why: 'Most houses in the city are plastered, but its towers and larger buildings are stone, and white too.' },
+    { what: 'The fortress is a ring, a round wall with a yard in it.', basis: 'inferred', src: book(['TSR', 51]), why: 'The name could also mean that the forts make a ring round the harbour. We take it both ways.' },
+    { what: 'The stone is white.', basis: 'inferred', src: book(['TSR', 11]), why: 'Most houses in the city are plastered, but its towers and larger buildings are stone, and white too.' },
     { what: 'Four round towers, barracks against the wall, and a domed hall for the captain.', basis: 'guess', why: 'No scene goes inside one.' },
   ],
   build(b) {

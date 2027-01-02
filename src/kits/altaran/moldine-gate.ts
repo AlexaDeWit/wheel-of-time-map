@@ -10,7 +10,7 @@ const LONG = 330, THICK = 60, H = 52;
 export const gate: Building = {
   id: 'moldine-gate', name: 'The Moldine Gate', place: 'ebou-dar', ground: [340, 230], sign: null,
   says: [
-    { what: 'A broad pointed arch in a tall wall plastered white. The way through is ten spans, or sixty feet, of dim tunnel.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
+    { what: 'A broad pointed arch opens in a tall wall plastered white. The way through it is ten spans, or sixty feet, of dim tunnel.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'The race course lies a hundred paces down the road outside.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'A lit guardhouse is built into the side of the passage, with slits for bowmen, and guards wait near the outer end.', basis: 'inferred', src: [{ book: 'CoT', ch: 1 }], why: 'Told of one of the city’s gates, and all of them pass through the same wall.' },
     { what: 'Streets, squares and canals, all crowded, begin right behind it.', basis: 'inferred', src: [{ book: 'ACoS', ch: 14 }], why: 'The book tells of them as Mat walks on from the gate.' },

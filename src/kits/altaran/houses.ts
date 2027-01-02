@@ -4,9 +4,9 @@ import { BRICK, PLASTER, TEAL, TILE } from './stuffs';
 import { signs, type House, type Plot, type Raise, type Say } from '../format';
 
 type Sides = ReturnType<Raise['walls']>;
-const WHITE: Say = { what: 'White plaster over brick, like the whole city.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }, { book: 'WH', ch: 16 }] };
-const FLAT: Say = { what: 'A flat roof behind a low wall, laid with tiles and reached by a trap door.', basis: 'inferred', src: [{ book: 'ACoS', ch: 23 }, { book: 'ACoS', ch: 30 }], why: 'Told of one house and of one inn by the river.' };
-const ARCHED: Say = { what: 'Large pointed arches for doors and windows, and louvered shutters over them.', basis: 'book', src: [{ book: 'LoC', ch: 13 }, { book: 'LoC', ch: 47 }] };
+const WHITE: Say = { what: 'White plaster covers the brick, as it does all over the city.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }, { book: 'WH', ch: 16 }] };
+const FLAT: Say = { what: 'The flat roof behind its low wall is laid with tiles, and a trap door leads out to it.', basis: 'inferred', src: [{ book: 'ACoS', ch: 23 }, { book: 'ACoS', ch: 30 }], why: 'Told of one house and of one inn by the river.' };
+const ARCHED: Say = { what: 'Doors and windows open under large pointed arches, and the windows close with louvered shutters.', basis: 'book', src: [{ book: 'LoC', ch: 13 }, { book: 'LoC', ch: 47 }] };
 const OURS: Say = { what: 'Sizes, the mouldings, and which house has what.', basis: 'guess', why: 'So that neighbours differ.' };
 
 /** Which of its four walls stand free, and how long each is. */
@@ -56,7 +56,7 @@ const CITY = { w: [22, 38], deep: [24, 34], shape: 'flat', bodies: [PLASTER], ro
 export const houses: House[] = [
   {
     id: 'ebou-dar-house', name: 'White house with a balcony', weight: 4, quarter: ['city'], ...CITY, storeys: [3, 4],
-    says: [WHITE, ARCHED, FLAT, { what: 'A balcony caged in scrolled iron, painted white, so that nobody inside is seen.', basis: 'inferred', src: [{ book: 'LoC', ch: 13 }, { book: 'ACoS', ch: 14 }, { book: 'ACoS', ch: 23 }], why: 'Told of palaces and of the grander houses. A small house is noted for having none, so many must.' }, { what: 'Up to four storeys.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] }, OURS],
+    says: [WHITE, ARCHED, FLAT, { what: 'A balcony caged in scrolled iron, painted white, so that nobody inside is seen.', basis: 'inferred', src: [{ book: 'LoC', ch: 13 }, { book: 'ACoS', ch: 14 }, { book: 'ACoS', ch: 23 }], why: 'Told of palaces and of the grander houses. A small house is noted for having none, so many must.' }, { what: 'Houses go up to four storeys.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] }, OURS],
     build(b, p) {
       const s = shell(b, p), one = p.h / p.storeys, d = entry(b, p, s), up = 1 + Math.floor(b.rng() * (p.storeys - 1)), both = b.rng() < 0.4 && p.storeys > 3, low = b.rng() < 0.3;
       windows(b, p, s, (k, i) => (k === 0 && i === d.at) || (k > 0 && (k === up || both) && i === d.at));
@@ -83,7 +83,7 @@ export const houses: House[] = [
   },
   {
     id: 'circle-house-ebou-dar', name: 'Small house with cracked plaster', weight: 3, quarter: ['city'], ...CITY, w: [22, 32], storeys: [1, 2],
-    says: [{ what: 'Two storeys without a balcony, its plaster cracked and brick showing in places.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] }, { what: 'Near the river many houses are small, some of them run down.', basis: 'book', src: [{ book: 'ACoS', ch: 28 }] }, ARCHED, FLAT, { what: 'Some have only one storey.', basis: 'guess', why: 'So that the smaller streets vary.' }, OURS],
+    says: [{ what: 'The house has two storeys and no balcony. Its plaster has cracked, and brick shows in places.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] }, { what: 'Near the river many houses are small, some of them run down.', basis: 'book', src: [{ book: 'ACoS', ch: 28 }] }, ARCHED, FLAT, { what: 'Some have only one storey.', basis: 'guess', why: 'So that the smaller streets vary.' }, OURS],
     build(b, p) {
       const s = shell(b, p, { wall: 2.5, shade: 0.88 }), d = entry(b, p, s);
       windows(b, p, s, (k, i) => k === 0 && i === d.at);
@@ -94,10 +94,10 @@ export const houses: House[] = [
   {
     id: 'rahad-house', name: 'Tenement in the Rahad', weight: 2, quarter: ['outer'], ...CITY, w: [26, 40], deep: [26, 38], storeys: [5, 6],
     says: [
-      { what: 'Five or six storeys, blocky and crowded, with no balconies.', basis: 'book', src: [{ book: 'LoC', ch: 13 }, { book: 'ACoS', ch: 38 }] },
+      { what: 'The buildings are blocky and crowded, five or six storeys high, and none has a balcony.', basis: 'book', src: [{ book: 'LoC', ch: 13 }, { book: 'ACoS', ch: 38 }] },
       { what: 'Much of the plaster has come off and shows red brick that is falling apart.', basis: 'book', src: [{ book: 'ACoS', ch: 38 }] },
       { what: 'Laundry is out at about one window in three.', basis: 'book', src: [{ book: 'ACoS', ch: 38 }] },
-      { what: 'An unpainted door, and a flat roof.', basis: 'inferred', src: [{ book: 'LoC', ch: 52 }, { book: 'ACoS', ch: 38 }], why: 'Told of two houses there. All are said to look alike.' },
+      { what: 'The door was never painted, and the roof is flat.', basis: 'inferred', src: [{ book: 'LoC', ch: 52 }, { book: 'ACoS', ch: 38 }], why: 'Told of two houses there. All are said to look alike.' },
       OURS,
     ],
     build(b, p) { tenement(b, p, true); },
@@ -105,8 +105,8 @@ export const houses: House[] = [
   {
     id: 'altaran-village-house', name: 'White village house', weight: 2, quarter: ['village'], shape: 'flat', bodies: [PLASTER], roofs: [TILE], w: [24, 42], deep: [18, 26], storeys: [1, 2],
     says: [
-      { what: 'White plaster under a flat roof of pale reddish tile.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },
-      { what: 'Brick under the plaster.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },
+      { what: 'The plaster is white, and the flat roof is laid with pale reddish tile.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },
+      { what: 'There is brick under the plaster.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },
       { what: 'A stair of masonry up the side to the roof, where things are dried and people sit in the evening.', basis: 'guess', why: 'A flat roof that is tiled is made to be walked on.' },
       OURS,
     ],

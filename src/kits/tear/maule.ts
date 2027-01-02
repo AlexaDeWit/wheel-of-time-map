@@ -9,7 +9,7 @@ const MUD = `road|${Biome.City}` as const;
 export const guenna: Building = {
   id: 'mother-guennas-house', name: 'Mother Guenna’s house', place: 'tear-city', ground: [64, 130], sign: null,
   says: [
-    { what: 'A long, narrow house of two storeys on a muddy street of the Maule. An alley runs between it and a potter’s shop.', basis: 'book', src: [{ book: 'TDR', ch: 48 }] },
+    { what: 'The house is long and narrow, with two storeys, on a muddy street of the Maule. An alley runs between it and a potter’s shop.', basis: 'book', src: [{ book: 'TDR', ch: 48 }] },
     { what: 'Bunches of herbs hang in the windows.', basis: 'book', src: [{ book: 'TDR', ch: 49 }] },
     { what: 'Behind it is a small yard with a fig tree, a vegetable patch over half the ground and a line of stones to the back door. The kitchen looks out on it.', basis: 'book', src: [{ book: 'TDR', ch: 48 }] },
     { what: 'The bedrooms are on the floor above.', basis: 'book', src: [{ book: 'TDR', ch: 49 }] },
@@ -55,11 +55,11 @@ function wallIn(yard: Raise) {
 
 export const potter: Building = {
   id: 'tear-potter', name: 'The potter’s shop', place: 'tear-city', ground: [56, 66],
-  sign: { what: 'Bowls and plates.', basis: 'book', src: [{ book: 'TDR', ch: 49 }] },
+  sign: { what: 'The sign shows bowls and plates.', basis: 'book', src: [{ book: 'TDR', ch: 49 }] },
   says: [
-    { what: 'A shop with stone walls across an alley from Mother Guenna’s house.', basis: 'book', src: [{ book: 'TDR', ch: 48 }] },
+    { what: 'This shop has stone walls, and an alley parts it from Mother Guenna’s house.', basis: 'book', src: [{ book: 'TDR', ch: 48 }] },
     { what: 'It is shut up tight at night.', basis: 'book', src: [{ book: 'TDR', ch: 49 }] },
-    { what: 'One storey, with the kiln’s broad chimney at the back.', basis: 'guess', why: 'The book says only what the walls and the sign are. Every potter needs a kiln.' },
+    { what: 'It has one storey, with the kiln’s broad chimney at the back.', basis: 'guess', why: 'The book says only what the walls and the sign are. Every potter needs a kiln.' },
     BOOK.roofs, GUESS.curve, GUESS.openings,
   ],
   build(b) {
@@ -79,13 +79,13 @@ export const potter: Building = {
 
 export const smithy: Building = {
   id: 'ajalas-smithy', name: 'Dermid Ajala’s smithy', place: 'tear-city', ground: [64, 108],
-  sign: { what: 'A hammer.', basis: 'guess', why: 'The book tells of no sign. The picture comes from the trade.' },
+  sign: { what: 'The sign is a hammer.', basis: 'guess', why: 'The book tells of no sign. The picture comes from the trade.' },
   says: [
-    { what: 'Of undressed gray stone, beside the Star.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
-    { what: 'The ground floor is one large room. Its back is two long doors that stand open on a yard for shoeing horses and oxen, with a sling to hold an ox.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
+    { what: 'It is of undressed gray stone, beside the Star.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
+    { what: 'The ground floor is one large room. Its back is two long doors that open on a yard where horses and oxen are shod, with a sling to hold an ox.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
     { what: 'It has three forges.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
     { what: 'A floor above for the smith’s own rooms.', basis: 'inferred', src: [{ book: 'TDR', ch: 50 }], why: 'The book speaks of a ground floor, so there is another.' },
-    { what: 'One chimney to each forge, and cane fences round the yard.', basis: 'guess', why: 'Three fires need three flues. The pale ridged cane is what Tairen staves are cut from.' },
+    { what: 'Each forge has a chimney, and cane fences close in the yard.', basis: 'guess', why: 'Three fires need three flues. The pale ridged cane is what Tairen staves are cut from.' },
     BOOK.roofs, GUESS.curve, GUESS.openings,
   ],
   build(b) {

@@ -36,12 +36,12 @@ function royal(b: Raise, x: number, y: number, z: number, tall: number, long: nu
 
 export const palace: Building = {
   id: 'bandar-eban-palace', name: 'The king’s palace in Bandar Eban', place: 'bandar-eban', ground: [470, 510],
-  sign: { what: 'The Sword and Hand of Arad Doman: a silver hand that grips a silver sword by the blade, its point down. Over the roof fly the country’s four green stripes and three blue.', basis: 'inferred', src: [{ book: 'CoT', ch: 'prologue' }, { book: 'Companion' }], why: 'Both are the signs of crown and country. That they hang on this house is not told.' },
+  sign: { what: 'This is the Sword and Hand of Arad Doman, a silver sword, point down, with its blade in the grip of a silver hand. Over the roof fly the country’s four green stripes and three blue.', basis: 'inferred', src: [{ book: 'CoT', ch: 'prologue' }, { book: 'Companion' }], why: 'Both are the signs of crown and country. That they hang on this house is not told.' },
   says: [
     { what: 'The king has a palace in the city, and the homes of the Council of Merchants are said to put it to shame.', basis: 'book', src: book(['TGS', 29]) },
-    { what: 'Pale towers with slender, pointed domes.', basis: 'inferred', src: book(['CoT', 'prologue']), why: 'A lady’s lodge in the forest has them, and Rodel Ituralde thinks it would suit the palaces of Bandar Eban.' },
+    { what: 'Slender, pointed domes top its pale towers.', basis: 'inferred', src: book(['CoT', 'prologue']), why: 'A lady’s lodge in the forest has them, and Rodel Ituralde thinks it would suit the palaces of Bandar Eban.' },
     { what: 'Everything else is built as the city is: squares of wood, piled one on another.', basis: 'inferred', src: book(['TGS', 29]), why: 'All the city’s buildings are said to be square. No scene is set in this one.' },
-    { what: 'It stands on a low platform of much older stones.', basis: 'inferred', src: book(['LoC', 20]), why: 'Bandar Eban was raised on a city destroyed in the War of the Hundred Years, and that one on ruins older still. That some show here is our idea.' },
+    { what: 'It stands on a low platform of much older stones.', basis: 'inferred', src: book(['LoC', 20]), why: 'Bandar Eban was raised on a city that the War of the Hundred Years destroyed, and that one on ruins older still. That some show here is our idea.' },
     { what: 'The throne is no longer here. A merchant carried it home, to keep it safe from the riots, as they said.', basis: 'book', src: book(['TGS', 31]) },
     { what: 'The garden has gone over and the gates are shut.', basis: 'inferred', src: book(['TGS', 29], ['TGS', 31]), why: 'King Alsalam has vanished and the city is starving. Rand chose not to live here. The books do not say how it fared.' },
     { what: 'Its plan, its size, the court with its pool, and the green of the domes.', basis: 'guess', why: 'The books describe none of it. It is large, yet lower and plainer than a king might wish, to fit what people say.' },
@@ -101,9 +101,9 @@ export const palace: Building = {
 const HAEINSA: HistorySource = { work: 'Haeinsa Temple Janggyeong Panjeon, nomination file, UNESCO World Heritage Centre', url: 'https://whc.unesco.org/document/154150', note: 'Read for how four wooden halls round a court have kept printing blocks dry since the 1400s: slatted windows of two sizes, set the other way round front and back, and charcoal under the floors.' };
 export const library: Building = {
   id: 'terhana-library', name: 'The Terhana library', place: 'bandar-eban', ground: [300, 280],
-  sign: { what: 'A banner with an open book.', basis: 'guess', why: 'Every building in the city has its banner. This one is ours, from what is kept here.', src: book(['TGS', 29]) },
+  sign: { what: 'An open book is on the banner.', basis: 'guess', why: 'Every building in the city has its banner. This one is ours, from what is kept here.', src: book(['TGS', 29]) },
   says: [
-    { what: 'One of the great libraries of the world, and it stands in Bandar Eban.', basis: 'book', src: book(['LoC', 46], ['TGS', 31]) },
+    { what: 'One of the great libraries of the world is here in Bandar Eban.', basis: 'book', src: book(['LoC', 46], ['TGS', 31]) },
     SQUARE_TOO, FLAT,
     { what: 'Four long halls round a court.', basis: 'history', read: [HAEINSA], why: 'The library at Haeinsa is laid out so. The books of the Wheel never say how this one looks.' },
     { what: 'Windows of upright slats, tall below and small above at the front, and the other way round behind, so that damp air is drawn out.', basis: 'history', read: [HAEINSA], why: 'That is how Haeinsa keeps its wooden blocks sound. A wooden library by the sea has the same enemy.' },
@@ -145,13 +145,13 @@ export const docks: Building = {
   id: 'bandar-eban-docks', name: 'The docks of Bandar Eban', place: 'bandar-eban', ground: [1180, 760],
   sign: { what: 'A row of pennants that spells out the name of the docks’ registrar, and triangular banners before a building close by. We hang both on a hall for the registrar.', basis: 'inferred', src: book(['TGS', 31]), why: 'The pennants and the banners are in the book. The hall is ours.' },
   says: [
-    { what: 'Some of the most impressive docks anywhere, laid in a half moon at the foot of the city.', basis: 'book', src: book(['ToM', 25]) },
+    { what: 'In a half moon at the foot of the city lie some of the most impressive docks anywhere.', basis: 'book', src: book(['ToM', 25]) },
     { what: 'A long gentle slope brings the whole city down to them.', basis: 'book', src: book(['TGS', 29]) },
     { what: 'When Rand comes there are a few Sea Folk rakers with three tall masts and some fishermen’s trawlers. Later there are twice as many Sea Folk ships, some of them taken from the Seanchan.', basis: 'book', src: book(['TGS', 29], ['TGS', 31]) },
     { what: 'The Sea Folk ships lie heavy with grain for a starving city. It seems spoiled, until Rand comes back and most of it proves sound.', basis: 'book', src: book(['TGS', 31], ['ToM', 25]) },
-    { what: 'Warehouses stand along the front.', basis: 'book', src: book(['ToM', 25]) },
+    { what: 'Warehouses line the front.', basis: 'book', src: book(['ToM', 25]) },
     { what: 'In the worst days barricades of planks and broken furniture close the roads to the docks.', basis: 'book', src: book(['ToM', 25]) },
-    { what: 'Cranes turned by wheels that men walk in.', basis: 'history', read: [CRANES], why: 'Harbours of this size had them in our own Middle Ages. The books name none here.' },
+    { what: 'Men walk inside great wheels to turn the cranes.', basis: 'history', read: [CRANES], why: 'Harbours of this size had them in our own Middle Ages. The books name none here.' },
     SQUARE_TOO, BANNERS,
     { what: 'How many piers and warehouses there are, their size, the quay of stone, and which ship lies where.', basis: 'guess', why: 'The true half moon would be larger still: this is the middle of it.' },
   ],
@@ -198,7 +198,7 @@ export const lodge: Building = {
   id: 'osanas-lodge', name: 'Lady Osana’s lodge', place: null, ground: [330, 330],
   sign: null,
   says: [
-    { what: 'A hunting lodge like a palace: a crowd of pale towers and slender, pointed domes that loom up out of the forest.', basis: 'book', src: book(['CoT', 'prologue']) },
+    { what: 'Pale towers crowd together and slender domes come to a point, looming up out of the forest. It is a hunting lodge like a palace.', basis: 'book', src: book(['CoT', 'prologue']) },
     { what: 'The ground is cleared all round it, and the rooms are empty. Some windows are broken.', basis: 'book', src: book(['CoT', 'prologue']) },
     { what: 'Ornate gates bound in brass stand open on a paved court.', basis: 'book', src: book(['CoT', 'prologue']) },
     { what: 'Marble balconies and wide windows look down on the court from every side.', basis: 'book', src: book(['CoT', 'prologue']) },
