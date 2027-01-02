@@ -1,6 +1,6 @@
 // Trees on the graphics card: their shapes, their colours, and how the detail of one level eases out of the one before.
 import { BufferAttribute, BufferGeometry, Color, Vector3, Vector4 } from 'three/webgpu';
-import { attribute, clamp, cos, float, floor, fract, mix, mod, select, sin, smoothstep, uniform, uniformArray, vec3, vertexIndex, int } from 'three/tsl';
+import { attribute, clamp, cos, dot, float, floor, fract, length, mix, mod, select, sin, smoothstep, uniform, uniformArray, vec3, vertexIndex, int } from 'three/tsl';
 import type { StylePack } from '../contracts';
 import { uHere, uHereToo } from '../core/season';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
@@ -98,8 +98,10 @@ export const writhe = (at: V3, seed: F, much: F): V3 => {
   const swing = smoothstep(0, 0.25, part).mul(float(1).sub(smoothstep(0.62, 1, part))).toVar(), lash = swing.mul(sin(part.mul(TAU * 2.5)).mul(0.14).add(smoothstep(0.35, 0.6, part).mul(0.3))), way = seed.mul(TAU * 7);
   return vec3(cos(way).mul(lash).add(sin(shake.add(at.z.mul(20))).mul(0.0035)), swing.mul(smoothstep(0.35, 0.6, part)).mul(-0.16), sin(way).mul(lash).add(cos(shake.mul(0.83).add(at.x.mul(20))).mul(0.0035))).mul(high).mul(much) as V3;
 };
-/** A breath of wind, as a share of the tree's height. Tops move, feet don't, and nothing far off does. */
-export const wind = (at: V3, seed: F, near: F): V3 => {
-  const t = sceneUniforms.uTime.add(seed.mul(60)), up = clamp(at.y, 0, 1);
-  return vec3(sin(t.mul(0.9).add(at.x.mul(3))).mul(0.006), sin(t.mul(1.7).add(at.x.mul(9)).add(at.z.mul(7))).mul(0.0022), cos(t.mul(0.7).add(at.z.mul(3))).mul(0.005)).mul(up.mul(up)).mul(near) as V3;
+/** A breath of wind, as a share of the tree's height. Tops move, feet don't, and nothing far off does. A gale off the southern sea shakes them
+ *  harder and bends them all inland, whichever way each was turned: `axes` are the plant's own, and `flutter` is how much more than a tree it stirs. */
+export const wind = (at: V3, seed: F, near: F, [ax, ay, az]: readonly [V3, V3, V3], flutter = vec3(1)): V3 => {
+  const t = sceneUniforms.uTime.add(seed.mul(60)), up = clamp(at.y, 0, 1), gale = uHereToo.z, inland = vec3(-0.012, 0, -0.032), tall = length(ay).mul(gale);
+  const lean = vec3(dot(ax, inland).mul(tall).div(dot(ax, ax)), 0, dot(az, inland).mul(tall).div(dot(az, az)));
+  return vec3(sin(t.mul(0.9).add(at.x.mul(3))).mul(0.006), sin(t.mul(1.7).add(at.x.mul(9)).add(at.z.mul(7))).mul(0.0022), cos(t.mul(0.7).add(at.z.mul(3))).mul(0.005)).mul(gale.mul(2.6).add(1)).mul(flutter).add(lean).mul(up.mul(up)).mul(near) as V3;
 };
