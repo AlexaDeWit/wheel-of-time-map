@@ -22,6 +22,9 @@ export const houses: House[] = [
   { id: 'straight-boards', name: 'Wooden house', weight: 6, bodies: ['wood'], ...fits, says: SAYS, build: (b, p) => like('boarded').build(b, p) },
   { id: 'plain-stone', name: 'Stone house', weight: 2, bodies: [GRAY], ...fits, says: [...SAYS, SOME], build(b, p) { like('whitewashed').build(b, p); face(b, p, 'cobble', 1.5); } },
   { id: 'plain-brick', name: 'Brick house', weight: 1, bodies: [BRICK], ...fits, says: [...SAYS, SOME], build(b, p) { like('whitewashed').build(b, p); face(b, p, 'brick', 1.5); } },
+  { id: 'craft-house', name: 'House in the Craft Town', weight: 2, bodies: ['wood'], ...fits, storeys: [1, 2], says: [
+    { what: 'The houses of the craftsfolk are all of wood, under thatch.', basis: 'book', src: [{ book: 'Companion', note: 'Black Tower' }] },
+    { what: 'Their town is a good deal larger than the village of the Asha’man.', basis: 'book', src: book('WH', 'prologue') }, { what: 'The size of a house, its doors and windows, the woodpile and the bench.', basis: 'guess', why: 'No house there is described.' }], build: (b, p) => like('boarded').build(b, p) },
   { id: 'bleached-hut', name: 'Bleached hut', weight: 2, bodies: [BLEACHED], ...fits, w: [18, 26], deep: [18, 22], storeys: [1, 1], says: [
     { what: 'The south side has small huts with bleached walls of white wood and worn thatch.', basis: 'book', src: book('ToM', 56) }, ...SAYS.slice(2)], build: (b, p) => like('boarded').build(b, p) },
 ];

@@ -7,6 +7,7 @@ import { statusOf } from '../../story/towns';
 import { START, type When } from '../../story/when';
 import { cultureOf, type Culture } from '../settlements/kits';
 import { CAMPS } from '../settlements/camps';
+import { inCraft } from '../settlements/black-tower-ground';
 
 /** The dress of each people: the file in src/people/folk. Where nobody is dressed yet, the streets stay empty. */
 const DRESS: Partial<Record<Culture, string>> = {
@@ -14,7 +15,7 @@ const DRESS: Partial<Record<Culture, string>> = {
   illianer: 'illian', altaran: 'altara', domani: 'arad-doman', taraboner: 'tarabon', amadician: 'amadicia', ghealdanin: 'ghealdan', murandian: 'murandy', mayener: 'mayene', 'tar-valon': 'tar-valon', 'toman-head': 'toman-head', seafolk: 'sea-folk', ogier: 'ogier',
 };
 /** Cities whose dress is their own, also where the map doesn't say whether they are inhabited. */
-const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding' };
+const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding', 'black-tower': 'black-tower' };
 const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = {
@@ -38,6 +39,8 @@ export const CROWD: Record<Size, { main: number; lane: number; door: number }> =
 export const CAMPED = 0.06;
 /** In a city far too large for the few who have moved in. */
 export const FEW = 0.25;
+/** Where some hundreds live on streets meant for many more, and most of them are in class or at work by day. */
+export const HUNDREDS = 0.3;
 /** In a village that has to hold hundreds of sisters, with their servants and their soldiers. */
 export const CROWDED = 3;
 /** Feet across from which a street is a main one. Wider ones hold more: see planOf() in index.ts. */
@@ -73,6 +76,16 @@ export const SHOWS: Readonly<Record<string, { dress: string; held: Held }>> = {
   'show-sienda': { dress: 'showfolk', held: showing(1) }, 'show-samara': { dress: 'ghealdan', held: showing(1) }, 'show-ebou-dar': { dress: 'ebou-dar', held: showing(0.12) },
   'show-jurador': { dress: 'altara', held: showing(1) }, 'show-runnien-crossing': { dress: 'altara', held: showing(0.5) }, 'show-maderin': { dress: 'altara', held: showing(1) },
 };
+/** Who is out in a part of a town, by look and how common each is, in place of what the dress of its people says. */
+export type Mix = Readonly<Record<string, number>>;
+/** Most of the Asha'man's village are men in black. In the first winter fifty-one captive sisters live at its edge (WH prologue). By the end only few are about. */
+const VILLAGE: Mix = { soldier: 5, dedicated: 1.6, ashaman: 0.5, 'old-soldier': 0.5, wife: 1.6, carrier: 1, child: 1.6 }, CAPTIVES: Mix = { ...VILLAGE, captive: 0.5 };
+/** Masons, carpenters and their families a mile away (WH prologue). Hardly anybody in black lives there. */
+const CRAFTSFOLK: Mix = { mason: 2.5, workman: 2.5, wife: 2, carrier: 1, child: 2, dedicated: 0.2 };
+export function mixAt(place: string, now: When, x: number, z: number): Mix | undefined {
+  if (place !== 'black-tower') return undefined;
+  return inCraft(x, z) ? CRAFTSFOLK : ['village', 'gated'].includes(stateOf(place, now)) ? CAPTIVES : VILLAGE;
+}
 /** People to a foot of the show's streets. */
 export const THRONG = { main: 0.06, lane: 0.03, door: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
@@ -85,4 +98,4 @@ export function heldAt(place: string, now: When = START): Held | undefined {
   return day === 'battle' || day === 'fog' ? FIGHT : day === 'flight' ? AFTER : stateOf('falme-held', now) === 'gone' ? undefined : HELD;
 }
 /** How full the streets of a place are, as a share of its like. */
-export const fullness = (p: Pick<Place, 'id'>) => (p.id === 'salidar' ? CROWDED : p.id in SETTLED ? FEW : 1);
+export const fullness = (p: Pick<Place, 'id'>) => (p.id === 'black-tower' ? HUNDREDS : p.id === 'salidar' ? CROWDED : p.id in SETTLED ? FEW : 1);

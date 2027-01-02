@@ -76,6 +76,14 @@ const moves = {
   teeter: [1.5, (t) => { const s = wave(t, 0.1), line = (f: Foot): Foot => ({ ...f, at: [-0.1, f.at[1], f.at[2]], out: 0 }); return walking(t, { chest: [0, 0, wave(t, 3)], left: { to: [0.92, 0.08 + s, 0.12], elbow: [0, 0, -1] }, right: { to: [0.92, 0.08 - s, 0.12], elbow: [0, 0, -1] }, footL: line(step(t)), footR: line(step(t + 0.5)) }); }],
   /** Side on to the mark, with a bow drawn. */
   draw: [6, (t) => standing(t, { shift: [0, 0, 0], pelvis: [0, -78, 0], waist: [0, 0, 0], chest: [0, 0, 0], neck: [0, 30, 0], head: [0, 42, 0], left: { to: [0.98, 0.07, 0.08], elbow: [0, -1, 0] }, right: { to: [-0.02, 0.12, 0.3], elbow: [1, 0.1, -0.3] }, footL: { at: [-0.1, 0, 0.3], out: -40 }, footR: { at: [-0.1, 0, -0.3], out: 80 }, tool: { both: true } })],
+  /** Slowly through the forms with a practice sword in both hands: up over the head, down in front, and round to the side again. */
+  drill: [5.5, (t) => {
+    const up = t < 0.34 ? ease(t / 0.34) : t < 0.44 ? 1 : 1 - ease(Math.min(1, (t - 0.44) / 0.16)), out = t < 0.44 ? 0 : t < 0.6 ? ease((t - 0.44) / 0.16) : 1 - ease((t - 0.6) / 0.4), mix = (a: number, high: number, far: number) => a + (high - a) * up + (far - a) * out * (1 - up);
+    return standing(t, {
+      hips: 0.9 - 0.04 * out, shift: [0, 0, 0.05 * out], pelvis: [2, -18, 0], waist: [mix(3, -6, 12), mix(-10, 0, 10), 0], chest: [mix(2, -6, 8), mix(-8, 0, 10), 0], head: [0, mix(30, 18, 2), 0], footL: planted(0.04, 0.24, 6), footR: planted(0.1, -0.2, 52),
+      left: { to: [mix(-0.12, -0.12, -0.2), mix(-0.56, 0.3, -0.34), mix(0.36, 0.42, 0.66)], elbow: [0.7, -0.6, 0] }, right: { to: [mix(0.02, -0.14, -0.2), mix(-0.34, 0.46, -0.26), mix(0.34, 0.2, 0.8)], elbow: [0.8, -0.5, -0.2] }, tool: { both: true },
+    });
+  }],
   /** In the saddle, the reins in the hands. The seat is where the hips are. */
   ride: [0.9, (t) => { const b = wave(t * 2, 0.012); return { hips: 1, shift: [0, b, 0], pelvis: [2, 0, 0], waist: [3 + b * 90, 0, 0], chest: [0, 0, 0], left: { to: [0.1, -0.56 - b, 0.52] }, right: { to: [0.14, -0.58 - b, 0.5] }, footL: { at: [0.31, 0.3, 0.16], heel: -8, out: 22 }, footR: { at: [0.31, 0.3, 0.16], heel: -8, out: 22 }, cape: [6, 9] }; }],
 } satisfies Record<string, [number, (t: number) => Stance]>;
@@ -93,9 +101,9 @@ export const seatOf = (frame: Frame, m: MoveName): number => { const { hip, ankl
 /** How high the right hand holds a shaft that stands on the ground, in heights of the figure: for `guard` and `staff`. */
 export const gripOf = (frame: Frame): number => (frame === 'elder' ? 0.632 : frame === 'child' ? 0.675 : 0.707);
 
-/** What showfolk do is only baked for a man and a woman, as every row of the table costs memory on every page with people. Anybody
+/** What showfolk do, and those who learn the sword, is only baked for a man and a woman, as every row of the table costs memory on every page with people. Anybody
  *  else does the nearest plain thing. */
-const SHOW: Partial<Record<MoveName, MoveName>> = { juggle: 'stand', balance: 'stand', prop: 'stand', draw: 'stand', teeter: 'walk' };
+const SHOW: Partial<Record<MoveName, MoveName>> = { juggle: 'stand', balance: 'stand', prop: 'stand', draw: 'stand', teeter: 'walk', drill: 'stand' };
 const PLAIN = MOVES.filter((m) => !(m in SHOW)), ACTS = Object.keys(SHOW) as MoveName[], ACTORS: readonly Frame[] = ['man', 'woman'];
 
 /** Every movement of every frame, one table after another: see placeOf(). */

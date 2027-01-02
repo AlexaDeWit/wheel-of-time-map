@@ -3,6 +3,7 @@ import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
 import { addressed, ADDRESS, APART, GATES, gatesOf, LEFT_OUT } from './addresses';
 import { Use } from './basics';
+import { inCraft } from './black-tower-ground';
 import { at } from '../../story/when';
 import { onStreet } from '../../landmarks/white-tower/plan';
 import { built } from './tar-valon';
@@ -68,8 +69,11 @@ describe('the Black Tower', () => {
     expect(wall(village)).toBeLessThan(16);
   });
   it('has nearly two hundred houses, and the huts to the south', () => {
-    expect(town.homes.length).toBeGreaterThan(160);
-    expect(town.homes.length).toBeLessThan(240);
+    const village = town.homes.filter((h) => h.house !== 'craft-house'), craft = town.homes.filter((h) => h.house === 'craft-house');
+    expect(village.length).toBeGreaterThan(160);
+    expect(village.length).toBeLessThan(240);
+    expect(craft.length).toBeGreaterThan(village.length); // and the Craft Town is larger
+    expect(craft.every((h) => inCraft(h.x, h.z))).toBe(true);
     const huts = town.homes.filter((h) => h.house === 'bleached-hut');
     expect(huts.length).toBeGreaterThan(8);
     expect(huts.every((h) => h.z > 900)).toBe(true);

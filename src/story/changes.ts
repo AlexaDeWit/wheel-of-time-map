@@ -188,6 +188,11 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 3), is: 'walled', what: 'The black wall runs all the way round the Black Tower.', basis: 'book', why: 'The date is a guess. Later in the book the wall is finished.', src: book('AMoL', 3, 21) },
   ] },
 
+  // The heads on it are first told of in TPoD 14.
+  'traitors-tree': { place: 'black-tower', first: 'gone', turns: [{ from: at('TPoD', 14), is: 'as-drawn', what: 'On the way to the training grounds of the Black Tower stands a tree with three men’s heads on it. They belonged to deserters.', basis: 'book', src: book('TPoD', 14) }] },
+  'black-tower-under': { place: 'black-tower', first: 'gone', turns: [{ from: at('AMoL', 4), is: 'as-drawn', what: 'Under the foundations of the Black Tower lie tunnels and cells that hardly anybody there has heard of.', basis: 'book', src: book('AMoL', 4) }] },
+  'black-tower-watch': { place: 'black-tower', first: 'gone', turns: [{ from: at('AMoL', 4), is: 'as-drawn', basis: 'book', src: book('AMoL', 4) }, { from: at('AMoL', 15), is: 'gone', basis: 'inferred', why: 'The fight under the ground is over, and those who kept watch there have fled.', src: book('AMoL', 14) }] },
+
   // ---------- Houses, posts and villages by themselves
   'borderpost-wildrose': { place: 'blight-border-towers', first: 'gone', turns: [
     { from: at('EotW', 53), is: 'as-drawn', what: 'A wild rose is climbing the post on the border with Malkier, where there was bare stone.', basis: 'book', why: 'How far up it has grown is a guess.', src: book('EotW', 53) },
