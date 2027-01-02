@@ -13,6 +13,7 @@ import { burnt } from '../../kits/burnt';
 import { common } from '../../kits/common';
 import { bigness, Raise } from '../../kits/format';
 import { behind, type Room } from '../../kits/yards/behind';
+import { cornered } from '../../kits/yards/corner';
 import { parts as yards } from '../../kits/yards/parts';
 import { LIFT, onPosts } from '../../kits/yards/hall';
 import { waysOf } from '../../kits/yards/who';
@@ -68,7 +69,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       } else if (h.dress) {
         // The kit's own house. Its walls and roof start out as the terrace's, and the rest grows in on them.
         const { body, roof: tiles, house: fits } = grown;
-        const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', lot = { w: plot, deep, h: high, rise, storeys, place, body, roof: tiles } as const, whole = high + (h.hall ? LIFT : 0), stands = raised(h.dress, fits!, lot, Math.floor(rng() * 1e9)), parts = h.hall ? onPosts(yards, stands, lot, Math.floor(seed * 1e9)) : stands;
+        const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', lot = { w: plot, deep, h: high, rise, storeys, place, body, roof: tiles } as const, whole = high + (h.hall ? LIFT : 0), made = raised(h.dress, fits!, lot, Math.floor(rng() * 1e9)), stands = ([['left', 1, 0], ['right', 2, count - 1]] as const).reduce((all, [side, bit, at]) => ((h.corner ?? 0) & bit && i === at ? cornered(all, lot, side, Math.floor(seed * 1e9) + i) : all), made), parts = h.hall ? onPosts(yards, stands, lot, Math.floor(seed * 1e9)) : stands;
         // Many have grown a wing into the yard, or a lean-to along the back.
         const more = yard >= YARD ? added(h.dress, parts, lot, yard, Math.floor(seed * 1e9) + i) : undefined, own = parts.length;
         if (more) { taken = more.taken; parts.push(...more.parts); }

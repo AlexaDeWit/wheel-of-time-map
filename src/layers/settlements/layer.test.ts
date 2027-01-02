@@ -428,6 +428,12 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
     expect(isBuilt('fal-dara')).toBe(true);
     expect(a.parts()).toBeGreaterThan(2000);
   });
+  it('puts up a town though the ground under its neighbour goes on changing', async () => {
+    const a = await start([CAEMLYN, place('fal-dara', [9, 0], 'shienaran', 'town')]);
+    a.look([0, -3], 12_000, 0.3, -0.5);
+    for (let i = 0; i < 400; i++) { for (const sharpened of a.refine) sharpened(-3, -3, 3, 3); await a.run(1); }
+    expect([isBuilt('caemlyn'), isBuilt('fal-dara')]).toEqual([true, true]);
+  });
   it('opens a town from its file, and has the desk draw up only its streets', async () => {
     const TOWN = place('whitebridge', [0, 0], 'andoran', 'town'), eye = async (a: Awaited<ReturnType<typeof start>>) => { a.look([0, -0.15], 60, 0, -0.1); await a.run(500); return new Set(a.shown().map((p) => p.id)); };
     const a = await start([TOWN]), plain = await eye(a), [town] = (await townsOf(a.ctx.world)).towns;

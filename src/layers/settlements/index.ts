@@ -506,10 +506,17 @@ const COMING = 1.8;
 const waiting = new Set<TownState>();
 /** Drafts at once: one for the worker, and the next. Where a trip ends, nobody waits for a place in the line. Towns from files keep no worker busy. */
 const DRAFTS = 2, OPENED = 6;
+/** A town that stands already is often set down anew while the ground sharpens, sometimes in every frame of a descent, and then it
+ *  would keep a city beside it from ever going up. So the other goes first, if it is no open country. */
+const AGAIN = 0.01;
 function choose(): TownState | undefined {
   let best: TownState | undefined, rank = 0, drafts = 0, opened = 0;
   for (const t of towns) if (t.draft && due(t)) { if (filed(t)) opened++; else drafts++; }
-  for (const t of towns) if (due(t) && !waiting.has(t) && urgency(t) > rank && (!t.stale || t.draft || (filed(t) ? opened < OPENED : drafts < DRAFTS) || (t.then > SMALL && !t.country))) { rank = urgency(t); best = t; }
+  for (const t of towns) {
+    if (!due(t) || waiting.has(t)) continue;
+    const much = urgency(t) * (t.ready && !t.stale ? AGAIN : 1);
+    if (much > rank && (!t.stale || t.draft || (filed(t) ? opened < OPENED : drafts < DRAFTS) || (t.then > SMALL && !t.country))) { rank = much; best = t; }
+  }
   return best;
 }
 

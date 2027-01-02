@@ -8,6 +8,8 @@ import { hashText } from './random';
 import { COUNTRY, countrySteps, type Country } from './country';
 import { bareFt, LEVELS, livedIn, suburbs } from './lived';
 import type { Setting } from './plan';
+import { Walkable } from './spot';
+import { at as on, type When } from '../../story/when';
 
 const read = <T,>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
 const places = read<Place[]>('world/skeleton/places.json'), lines = read<Line[]>('world/skeleton/lines.json'), regions = read<Region[]>('world/skeleton/regions.json');
@@ -50,10 +52,10 @@ describe('how settled the land is', () => {
 });
 
 const ROAD = { type: 'road' as const, ax: -15_000, az: 900, bx: 15_000, bz: 3000, half: 12 }, RIVER = { type: 'river' as const, ax: -15_000, az: -6000, bx: 15_000, bz: -7000, half: 90 };
-function square(id: string, more: Partial<Country> = {}, set: Partial<Setting> = {}, biome = Biome.Grassland) {
+function square(id: string, more: Partial<Country> = {}, set: Partial<Setting> = {}, biome = Biome.Grassland, culture = 'andoran', pos: XY = [0, 0]) {
   const level = more.level ?? 3, half = COUNTRY / 2 / 6000, i = hashText(id) % 500, x = i * 7.3, y = i * 3.1;
   const steads = new Tilth({ west: -10_950, lap: 21_900, patches: [], lived: { places: [], lines: [], regions: [] } }, { level: () => level }).steadsIn(x - half, y - half, x + half, y + half).map((s) => ({ kind: s.kind, x: (s.x - x) * 6000, z: (y - s.y) * 6000, R: s.built * 6000, turn: -s.turn }));
-  const steps = countrySteps({ id, name: '', type: 'country', culture: 'andoran', region: null, importance: 5, status: 'inhabited', pos: [0, 0] } as unknown as Place,
+  const steps = countrySteps({ id, name: '', type: 'country', culture, region: null, importance: 5, status: 'inhabited', pos } as unknown as Place,
     { roads: [], blocked: () => false, biome: () => biome, ...set }, { level: 3, once: true, lines: [ROAD, RIVER], near: [], steads, ...more });
   for (;;) { const s = steps.next(); if (s.done) return s.value; }
 }
@@ -75,6 +77,30 @@ describe('a square of open country', () => {
     expect(square('g', { level: 3, near }).homes.length).toBeGreaterThan(square('g', { level: 3 }).homes.length + 20);
     expect(square('g', { level: 0, near }).homes).toHaveLength(0);
     expect(square('g', { level: 3, near }, {}, Biome.Swamp).homes).toHaveLength(0);
+  });
+  it.each(['andoran', 'shienaran', 'saldaean'])('gives its villages wells and graves, clear of the road and of all that is built: %s', (culture) => {
+    let wells = 0, graves = 0;
+    for (let k = 0; k < 24; k++) {
+      const t = square(`w${k}`, { level: 3.4 }, {}, Biome.Grassland, culture), there = new Walkable({ ...t, solid: [], details: [] });
+      for (const p of t.details) expect(t.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + 1), 'inside the ground that is kept clear').toBe(true);
+      for (const { x, z, turn, w, d } of t.solid!) for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) {
+        const px = x + u * w * Math.cos(turn) - v * d * Math.sin(turn), pz = z + u * w * Math.sin(turn) + v * d * Math.cos(turn), at = `w${k}: ${px | 0} ${pz | 0}`;
+        expect(Math.abs((pz - 900) * 30_000 - (px + 15_000) * 2100) / Math.hypot(30_000, 2100), at).toBeGreaterThan(ROAD.half);
+        expect(there.solid(px, pz, 0.5), at).toBe(false);
+      }
+      wells += new Set(t.details.filter((p) => /well-|windlass|sweep/.test(p.shape)).map((p) => p.root)).size;
+      graves += new Set(t.details.filter((p) => /grave/.test(p.shape)).map((p) => p.root)).size > 5 ? 1 : 0;
+    }
+    expect(wells).toBeGreaterThan(50);
+    expect(graves).toBeGreaterThan(8);
+    expect(JSON.stringify(square('w1', { level: 3.4 }, {}, Biome.Grassland, culture).details)).toBe(JSON.stringify(square('w1', { level: 3.4 }, {}, Biome.Grassland, culture).details));
+  });
+  it('leaves a burned village its wells and graves, with nobody\'s washing', () => {
+    const shapes = (now: When) => { const out: string[] = []; for (let k = 0; k < 24; k++) for (const p of square(`w${k}`, { level: 3.4 }, { now }, Biome.Grassland, 'cairhienin', [640, -152]).details) out.push(p.shape.split(':')[1]); return out; };
+    const before = shapes(on('TFoH', 23)), after = shapes(on('TFoH', 24));
+    const many = (of: string[], s: string) => of.filter((o) => o === s).length;
+    for (const s of ['wash-tank', 'grave']) expect(many(after, s), s).toBe(many(before, s));
+    expect(many(after, 'rinsed')).toBeLessThan(many(before, 'rinsed'));
   });
   it('builds no house where wagons turn round', () => {
     let once = 0;
