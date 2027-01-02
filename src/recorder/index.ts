@@ -109,6 +109,7 @@ function hold(keys: string[]) {
 async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolean) {
   const { ctx, flight } = map!;
   began = now();
+  flight.solid = false; // the same way each time, through a spire if need be
   for (const [i, l] of legs.entries()) {
     if (l.from) {
       leg = -1;
@@ -133,6 +134,7 @@ async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolea
   }
   leg = -1;
   hold([]);
+  flight.solid = true;
   ctx.renderer.setPixelRatio(ctx.quality.pixelRatio);
 }
 
