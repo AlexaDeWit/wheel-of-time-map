@@ -1,6 +1,7 @@
 // The parts of the kits as plain numbers, one unit across as the towns want their shapes, with how far a rich form is from
 // its plain one. That last takes long, so a worker does it. No three.js here.
 import { common } from './common';
+import { alike, setApart } from './flicker';
 import { kitOf } from './found';
 import type { Form } from './format';
 import { Model } from './model';
@@ -13,6 +14,7 @@ export interface Corners { at: Float32Array<ArrayBuffer>; out: Float32Array<Arra
 export interface Shaped { fine: Corners; plain: Corners | null; apart: [number, number, number] }
 
 function corners({ pos, shade, curves }: Model, [w, h, d]: Form['size']): Corners {
+  setApart(pos, alike(shade));
   const at = new Float32Array(pos.length);
   for (let i = 0; i < pos.length; i += 3) { at[i] = pos[i] / w; at[i + 1] = pos[i + 1] / h; at[i + 2] = pos[i + 2] / d; }
   const out = facing(at);

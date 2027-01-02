@@ -32,6 +32,7 @@ import { lone } from './lone';
 import { LONE } from './lone-places';
 import { rhuidean } from './rhuidean';
 import { shadarLogoth } from './shadar-logoth';
+import { sevenTowers } from './malkier';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
 import { choose, dressOf, lookOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type Dress } from './dress';
@@ -67,6 +68,8 @@ export interface Part {
   home?: boolean;
   /** 0 to 1: which of a style's dyes it takes, and how soon it shows. Without one it comes from its place. */
   seed?: number;
+  /** Below 1, and higher the later it came to its building: of two parts of about one size in one plane that one shows. See kits/late.ts. */
+  late?: number;
   /** Close by only: how big it looks, in feet. It grows in as that comes to a few pixels. 0 is always there. */
   seen?: number;
   /** What it starts out as when the camera comes near, so that it takes the place of a far part unnoticed. */
@@ -708,6 +711,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false, beds: false }; } // no gardens between the houses
   if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
+  if (place.id === 'seven-towers') { const { stand, clear } = yield* sevenTowers(b); return { ...done([], false, stand), clear }; }
   if (place.id in LONE) { const { stand, clear } = yield* lone(b, place.id); return { ...done([], false, stand), clear }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }

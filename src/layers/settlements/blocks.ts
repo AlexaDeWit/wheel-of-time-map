@@ -31,7 +31,7 @@ function block(homes: Home[], use: Use): Part[] {
   if (use === Use.Quarter) {
     out.push(part('body', big.body, wide, high, narrow, 0, big.shade));
     if (big.kind !== 'flat' && big.kind !== 'stack') out.push(part('gable', big.roof, wide * EAVES, rise, narrow, high, tone));
-  } else out.push(part('block', big.roof, wide, high + rise * 0.5, narrow, 0, tone));
+  } else out.push({ ...part('block', big.roof, wide, high + rise * 0.5, narrow, 0, tone), late: 0.5 }); // in front of a quarter of its very size
   return out;
 }
 
