@@ -5,7 +5,7 @@ import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contract
 import { Anchors } from '../../core/anchors';
 import { Instances, seated } from '../../core/shader';
 import type { Crossing } from './crossings';
-import { BOARDS, RAMP, ferriesAt, landingOf } from './landings';
+import { BOARDS, RAMP, ferriesAt, kitAt, kitSide, landingOf, toldOf } from './landings';
 
 const FT = 1 / FEET_PER_MILE, NEAR = 5, PULL = 0.02;
 /** Boxes of one landing in feet: middle along the road outwards from the bank, middle above the water, middle to the side, then sizes. */
@@ -30,7 +30,9 @@ export class Ferries {
     this.wood = ctx.style.material('wood', { place: seated });
     for (const c of ferriesAt(ctx, all)) {
       const land = landingOf(c, lap);
+      const near = kitAt(c) && ctx.world.places.find((p) => p.id === toldOf(c)?.near), taken = near ? kitSide(land, near.pos, lap) : -1;
       for (const side of [0, 1] as const) {
+        if (side === taken) continue; // the harbour there brings a landing of its own
         const [x, y] = land.ends[side], on = side ? -1 : 1, boxes = jetty(land.head, land.foot), mesh = new Instances(this.geometry, this.wood, boxes.length);
         mesh.visible = false;
         this.groups.push({ mesh, c, out: [land.dir[0] * on, land.dir[1] * on], boxes, shore: [x, y], foot: land.foot });

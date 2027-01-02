@@ -796,7 +796,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
 
   const square = kit.layout === 'grid', city = R > 2500, village = place.type === 'village', fort = place.type === 'fortress';
   const plotted = charts[place.id], chart = plotted && laid(plotted, set.roads);
-  const { box } = mine, edge = chart ? rim(chart.outline) : box ? (a: number) => 1 / Math.max(Math.abs(Math.cos(a)) / box[0], Math.abs(Math.sin(a)) / box[1]) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
+  const { box } = mine, edge = chart ? rim(chart.outline) : mine.outline ? rim(mine.outline as P2[]) : box ? (a: number) => 1 / Math.max(Math.abs(Math.cos(a)) / box[0], Math.abs(Math.sin(a)) / box[1]) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
   const gates = mine.ways && typeof mine.ways !== 'number' ? [...mine.ways] : square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : chart ? chart.avenues.filter((a) => a.gate).map(({ pts: [[x, z]] }) => Math.atan2(z, x)) : gatesFor(rng, roads, mine.ways ?? (city ? 7 : village ? 3 : 4));
   const known = ruined ? [] : addressed(place), middle = known.find((a) => a.seat && a.at?.[0] === 0 && a.at[1] === 0);
   const named = ruined ? { seats: [] } : seatsOf(place), heart = mine.heart ?? named.heart ?? Math.max(city ? 230 : village ? 105 : 120, middle ? Math.max(middle.w, middle.d) / 2 + 30 : 0), wild = !square && !chart, walled = (kit.walled as readonly string[]).includes(place.type);

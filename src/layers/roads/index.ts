@@ -11,6 +11,7 @@ import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
 import { Bridges } from './bridges';
 import { Ferries } from './ferries';
+import { kitBridges } from './kit-bridges';
 import { banksOf, toldOf } from './landings';
 import { crossings } from './crossings';
 import { WIDEST } from './span';
@@ -43,10 +44,11 @@ const roads: Layer = {
     const rivers = ctx.world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, ctx.terrain));
     const ways = ribbons.courses.filter((c) => c.type === 'road'), met = crossings(ways, rivers, lap), towns = planned(ctx.world);
     for (const c of met) c.road.gaps.push(c.span > WIDEST || toldOf(c) ? banksOf(c, lap) : [c.along - c.span / 2, c.along + c.span / 2]);
-    for (const c of ways) c.cuts.push(...inside(c, towns, lap));
-    const laid = (bridges = new Bridges(ctx, met));
+    const kits = kitBridges(ctx, met);
+    for (const c of ways) c.cuts.push(...inside(c, towns, lap), ...kits.over(c));
+    const laid = (bridges = new Bridges(ctx, met.filter((c) => !kits.carries(c))));
     ferries = new Ferries(ctx, met);
-    lift = [layGround((p) => laid.deckFt(p)), ...sheetsOf(ways).map(layWays)];
+    lift = [layGround((p) => laid.deckFt(p)), layGround(kits.deckFt), ...sheetsOf(ways).map(layWays)];
   },
   update(f) { ribbons?.update(f); bridges?.update(f.dt); ferries?.update(f.dt); },
   restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); ferries?.restyle(style); },

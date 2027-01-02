@@ -16,13 +16,13 @@ import type { Builder } from './plan';
 const raise = (seed: number) => Raise.from(kit.id, kit.parts, common, seed);
 
 export function* greenMansGarden(b: Builder): Generator<void, Found> {
-  const is = stateOf('green-mans-garden', b.set.now), live = is === 'as-drawn' || is === 'oak' || is === 'shedding', lost = is === 'lost', put = (r: Raise) => b.build(r.parts, 0, 0, 0);
+  const is = stateOf('green-mans-garden', b.set.now), live = is === 'as-drawn' || is === 'oak' || is === 'shedding', lost = is === 'lost', put = (r: Raise) => b.build(r.parts.filter((p) => p.shape !== (`${kit.id}:eye-way` as string)), 0, 0, 0); // behind the arch the way goes on for real: src/landmarks/eye-of-the-world
   const heart = raise(7);
   arch(heart, live ? 'whole' : lost ? 'lost' : 'bare');
   if (is === 'as-drawn') keeper(heart, KEEPER[0], KEEPER[1], -0.55); else { oak(heart, live ? 'new' : 'sung'); burnt(heart); }
   put(heart);
   // The hole that the way goes down through, and the one that fire made.
-  b.pits.push({ a: [0, -130], b: [4.5, -178], half: 11.5, square: true });
+  b.pits.push({ a: [0, -130], b: [6, -190], half: 11.5, square: true });
   if (is !== 'as-drawn') b.pits.push({ a: [91, -62], b: [93, -62], half: 17 });
   yield;
   cliff(b, lost);
@@ -38,7 +38,7 @@ export function* greenMansGarden(b: Builder): Generator<void, Found> {
     if (!live) { const r = raise(29); litter(r, 420, 430, (x, z) => !taken(x, z) && !under(x, z) && z > -210); put(r); }
   }
   // Wild trees keep off the clearing, and off the hilltop as far as the drop. Grass and flowers don't.
-  const clear = [{ x: 0, z: -4, r: lost ? 112 : 172, grassy: true }, { x: 0, z: -165, r: 100, grassy: true }, { x: 2, z: -152, r: 28 }, ...[-290, -145, 0, 145, 290].map((x) => ({ x, z: EDGE + 34, r: 92, grassy: true })), ...(is === 'as-drawn' ? [] : [{ x: 92, z: -62, r: 30 }, { x: KEEPER[0], z: KEEPER[1], r: 17 }])];
+  const clear = [{ x: 0, z: -4, r: lost ? 112 : 172, grassy: true }, { x: 0, z: -165, r: 100, grassy: true }, { x: 2, z: -152, r: 28 }, { x: 7, z: -184, r: 27 }, ...[-290, -145, 0, 145, 290].map((x) => ({ x, z: EDGE + 34, r: 92, grassy: true })), ...(is === 'as-drawn' ? [] : [{ x: 92, z: -62, r: 30 }, { x: KEEPER[0], z: KEEPER[1], r: 17 }])];
   return { stand: [26, 118], clear };
 }
 

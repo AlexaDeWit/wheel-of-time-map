@@ -9,8 +9,8 @@ import { formOf, modelled } from './shapes';
 import { START } from '../story/when';
 import { seeded } from '../layers/settlements/random';
 
-/** More rooms than all others together. It draws only those near somebody, and its tests take longer steps. */
-const isGreat = (id: string) => id === 'white-tower';
+/** Great buildings draw only the rooms near somebody, and their tests take longer steps. */
+const isGreat = (id: string) => ['white-tower', 'heart-of-the-stone', 'stone-river-gate'].includes(id);
 const all = allKits.flatMap((kit) => kit.buildings.filter((b) => b.inside).map((building) => ({ kit, building, inside: building.inside! }))), drawn = new Map<string, RoomsDrawn>();
 const draw = (i: (typeof all)[number]) => { let d = drawn.get(i.building.id); if (!d) { const steps = drawRooms(i.kit, { name: i.building.name, inside: i.inside }); for (;;) { const s = steps.next(); if (s.done) { d = s.value; break; } } drawn.set(i.building.id, d); } return d; };
 
