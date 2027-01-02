@@ -1,5 +1,6 @@
 // The upper storey of Taim's palace: a hall behind the doors, and the throne room under the great dome. See docs/ROOMS.md.
 import { DARK } from '../../layers/settlements/kits';
+import { at } from '../../story/when';
 import type { Raise } from '../format';
 import type { Finish, Inside, Rooms } from '../rooms';
 import { CEILING, COLUMNS, DOME, SIDES, WALL } from './palace-parts';
@@ -16,6 +17,7 @@ function stand(r: Rooms, b: Raise, x: number, z: number, turn: number, strength:
 }
 
 export const inside: Inside = {
+  opens: at('WH', 0), // with the village in layers/settlements/black-tower.ts
   says: [
     { what: 'In the throne room a ring of black columns, cut in spirals, carries the largest dome. It is gilded within and half full of gilded lamps on chains, and tall lamps with mirrors stand along the curved wall.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'Taim sat on a massive gilded chair, raised on a dais of white marble.', basis: 'book', src: book('KoD', 'epilogue') },

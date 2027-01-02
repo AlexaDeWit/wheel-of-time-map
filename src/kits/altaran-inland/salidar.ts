@@ -115,6 +115,7 @@ function cottage(b: Raise, w: number, d: number, door: number, panes: Record<'fr
 const leaf = { part: 'door-leaf', mat: 'wood', shade: 1.05, out: 0.3 } as const;
 
 const crowded: Inside = {
+  opens: COME,
   says: [
     { what: 'The room is tiny. Two narrow beds leave hardly any floor between them, and a small table with a tilt is wedged in the gap.', basis: 'book', src: [{ book: 'LoC', ch: 'prologue' }, { book: 'LoC', ch: 7 }] },
     { what: 'In the corner is a rickety washstand with a chipped pitcher. The yellowed plaster has holes that show the laths, and dresses hang on pegs.', basis: 'book', src: [{ book: 'LoC', ch: 7 }] },
@@ -163,6 +164,7 @@ export const crowdedHouse: Building = {
 };
 
 const quiet: Inside = {
+  opens: COME,
   says: [
     { what: 'The house has only two rooms, and its thick stone walls keep it cool.', basis: 'book', src: [{ book: 'LoC', ch: 29 }] },
     { what: 'The floor is swept clean under a red and gold carpet. Chairs and tables are well made, and no two are alike. A man sits reading by the window with his pipe.', basis: 'book', src: [{ book: 'LoC', ch: 29 }] },

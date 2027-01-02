@@ -159,7 +159,7 @@ const fateOf = (it: Building, now?: When) => (it.place && !isDated(it.id) ? burn
 export function* waysInto(now: When): Generator<void, WayIn[]> {
   const list: WayIn[] = [];
   for (const kit of allKits) for (const it of kit.buildings) {
-    if (!it.inside || ['gone', 'burnt'].includes(stateOf(it.id, now)) || fateOf(it, now)) continue;
+    if (!it.inside || now < (it.inside.opens ?? -Infinity) || ['gone', 'burnt'].includes(stateOf(it.id, now)) || fateOf(it, now)) continue;
     const way = wayInto(kit, it as typeof it & { inside: Inside }, now);
     if (way) list.push(way);
     yield;

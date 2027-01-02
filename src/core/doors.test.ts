@@ -6,7 +6,8 @@ import { ADDRESS, LEFT_OUT } from '../layers/settlements/addresses';
 import { waysInto } from '../layers/settlements/dress';
 import { insideAt, roomsOf } from '../layers/ui/inside';
 import { entryOf, find, indexOf } from '../layers/ui/find';
-import { START } from '../story/when';
+import { planTown } from '../layers/settlements/plan';
+import { at as when, START } from '../story/when';
 import { addCave, houseOf, setWaysIn, waysIn, type WayIn } from './doors';
 import { layRooms } from './rooms';
 
@@ -27,6 +28,12 @@ describe('what one can go into', () => {
     expect(names('white-tower')).toContain('white-tower'); expect(names('tar-valon')).toContain('white-tower');
     expect(names('tear-city')).toContain('heart-of-the-stone'); expect(names('emonds-field')).toEqual(['winespring-inn']);
     expect(names('dragonmount')).toEqual([]);
+  });
+  it.each(['salidar', 'black-tower', 'emonds-field', 'fal-dara'])('names no door of %s before the town has it, and none that it has lost', (id) => {
+    for (const now of [START, when('TFoH', 27), when('LoC', 42), when('WH', 0), when('KoD', 'epilogue'), when('AMoL', 30)]) {
+      const there = new Set((planTown(place(id), { roads: [], now, blocked: () => false }).insides ?? []).map((i) => i.id));
+      expect(new Set(at(now).filter((w) => w.place === id).map((w) => w.id)), `${id} at ${now}`).toEqual(there);
+    }
   });
   it('knows a landmark by the place that it stands at', () => {
     setWaysIn(at(START));
