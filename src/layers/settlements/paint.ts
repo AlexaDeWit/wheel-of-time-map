@@ -9,7 +9,7 @@ import { boxOf } from './grown';
 import type { Part, Town } from './plan';
 
 /** A way through a town, or the strip of green along one. */
-export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** Trodden ground where nothing grows: no yard or bed reaches over it. */ worn?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
+export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** Trodden ground where nothing grows: no yard or bed reaches over it. */ worn?: boolean; /** Burned over: nothing but ashes. */ ash?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
 
 /** Patches of bare earth lie over the grass, and have no corners. */
 const LIES: ReadonlyMap<Mat, { way: Way; patch?: true }> = new Map([
@@ -104,8 +104,8 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free
     }
   }
   // A great city has tens of thousands of stretches, so its streets bend in fewer and longer ones.
-  const lay = ({ pts, width, way, over, stone, worn }: Lane) => {
-    const code = codeOf(way, { over, stone }) + (town.beds && way === Way.Trodden && !over && !worn ? BEDDED : 0);
+  const lay = ({ pts, width, way, over, stone, worn, ash }: Lane) => {
+    const code = ash ? plotsOf(0, 0) - 8 : codeOf(way, { over, stone }) + (town.beds && way === Way.Trodden && !over && !worn ? BEDDED : 0);
     for (const run of runs(town, pts)) thinned(run, width, code, out, town.radius > 3000 ? width * 0.1 : undefined);
   };
   for (const m of town.markets ?? []) if (m.way !== undefined) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: m.stone, worn: true }); // nobody plants cabbages in a market

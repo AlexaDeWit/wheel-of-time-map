@@ -16,6 +16,8 @@ export interface Dress {
   kit: string; quarter: Quarter;
   /** Only these recipes, and only these materials where a recipe has them. */
   houses?: readonly string[]; bodies?: readonly Mat[]; roofs?: readonly Mat[];
+  /** How much of a long front is one row of houses, if it isn't 0.7. */
+  rows?: number;
   /** The share of doors with the Dragon's Fang on them. */
   scrawled?: number;
 }
@@ -39,6 +41,8 @@ const PLACE: Record<string, Partial<Dress> | null> = {
   'taren-ferry': { houses: ['timbered', 'boarded'] },
   alindaer: { houses: ['alindaer-house'] }, darein: { houses: ['darein-house'] }, dorlan: { houses: ['dorlan-cottage'] },
   amador: { quarter: 'inner' }, abila: { quarter: 'city' },
+  // Streets like rulers (TGH 25): long even rows, and few houses that keep to themselves.
+  'cairhien-city': { rows: 0.93 },
   // White plaster, as on Altara's coast.
   'ebou-dar': { kit: 'altaran' }, 'so-tehar': { kit: 'altaran' }, maderin: { houses: ['maderin-house'] }, jurador: { houses: ['jurador-house'] },
   malden: { houses: ['malden-house'], bodies: undefined }, 'so-habor': { kit: 'ghealdanin', houses: ['jarra-house', 'samara-house'], roofs: [SLATE] },

@@ -5,10 +5,11 @@ import { Way } from '../../core/ways';
 import { PAVING } from './kits';
 import { Use, type P2 } from './basics';
 import type { Builder, Street } from './plan';
+import type { Rng } from './random';
 
 const TAU = Math.PI * 2;
 /** About how wide a quarter is. */
-const QUARTER = 2500;
+const CITY = 2500;
 
 /** Ground without houses: all within `r` feet of a line from `a` to `b`. */
 export interface Park { a: P2; b: P2; r: number }
@@ -30,31 +31,35 @@ function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: nu
 }
 
 export interface Quilted { streets: Street[]; parks: Park[] }
+/** What to quilt with, if it isn't the New City of Caemlyn: how wide a quarter is, feet between two of its streets and to the back of
+ *  its plots, how wide those round it, those in it and its lanes are, how far all of them sway, and whether there are squares and parks. */
+export interface Cloth { quarter: number; space: readonly [number, number]; deep: number; widths: readonly [number, number, number]; way: Way; rng: Rng; sway: number; squares: boolean }
 /** Streets for all the ground that `within` allows, out to `reach`. `loose` is 0 where the city is most crowded and 1 where it is least. */
-export function* quilt(b: Builder, reach: number, within: (x: number, z: number) => boolean, loose: (x: number, z: number) => number): Generator<void, Quilted> {
-  const { rng } = b, n = Math.ceil(reach / QUARTER) + 1, seeds = new Map<string, P2>(), streets: Street[] = [], parks: Park[] = [], p = Array.from({ length: 4 }, () => rng() * TAU);
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) seeds.set(`${i}/${j}`, [(i + 0.5 * (j & 1) + b.between(-0.36, 0.36)) * QUARTER, (j + b.between(-0.36, 0.36)) * QUARTER]);
+export function* quilt(b: Builder, reach: number, within: (x: number, z: number) => boolean, loose: (x: number, z: number) => number, cloth?: Cloth): Generator<void, Quilted> {
+  const rng = cloth?.rng ?? b.rng, between = (p: number, q: number) => p + (q - p) * rng(), QUARTER = cloth?.quarter ?? CITY, scale = QUARTER / CITY, [round, inside, lane] = cloth?.widths ?? [34, 20, 16], sway = cloth?.sway ?? 1, n = Math.ceil(reach / QUARTER) + 1, seeds = new Map<string, P2>(), streets: Street[] = [], parks: Park[] = [], p = Array.from({ length: 4 }, () => rng() * TAU);
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) seeds.set(`${i}/${j}`, [(i + 0.5 * (j & 1) + between(-0.36, 0.36)) * QUARTER, (j + between(-0.36, 0.36)) * QUARTER]);
+  const lanes = cloth ? 0.4 : 1;
   /** Nothing runs quite straight, and neighbours bend alike. */
-  const bent = ([x, z]: P2): P2 => [x + 150 * Math.sin(z / 1700 + p[0]) + 60 * Math.sin((x + z) / 900 + p[1]), z + 150 * Math.sin(x / 1900 + p[2]) + 60 * Math.sin((x - z) / 1000 + p[3])];
+  const bent = ([x, z]: P2): P2 => [x + sway * (150 * Math.sin(z / 1700 / sway + p[0]) + 60 * Math.sin((x + z) / 900 / sway + p[1])), z + sway * (150 * Math.sin(x / 1900 / sway + p[2]) + 60 * Math.sin((x - z) / 1000 / sway + p[3]))];
   const lay = (a: P2, c: P2, width: number, deep: number, bare: number) => {
-    const steps = Math.max(2, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 110));
+    const steps = Math.max(2, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / (cloth ? 60 : 110)));
     let run: P2[] = [];
-    const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, bare }); run = []; };
+    const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, way: cloth?.way ?? Way.Paved, deep, bare }); run = []; };
     for (let i = 0; i <= steps; i++) { const q = bent([a[0] + ((c[0] - a[0]) * i) / steps, a[1] + ((c[1] - a[1]) * i) / steps]); if (within(...q) && !b.set.blocked(...q)) run.push(q); else end(); }
     end();
   };
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
-    const seed = seeds.get(`${i}/${j}`)!, turn = rng() * Math.PI, dice = rng(), far = b.between(0.25, 0.75);
-    if (!within(...bent(seed)) && ![0, 1, 2, 3, 4, 5].some((k) => within(...bent([seed[0] + 1100 * Math.cos(k), seed[1] + 1100 * Math.sin(k)])))) continue;
+    const seed = seeds.get(`${i}/${j}`)!, turn = rng() * Math.PI, dice = rng(), far = between(0.25, 0.75);
+    if (!within(...bent(seed)) && ![0, 1, 2, 3, 4, 5].some((k) => within(...bent([seed[0] + 1100 * scale * Math.cos(k), seed[1] + 1100 * scale * Math.sin(k)])))) continue;
     yield;
     let shape: P2[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): P2 => [seed[0] + u * 2 * QUARTER, seed[1] + v * 2 * QUARTER]), sides = [-1, -1, -1, -1];
     for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) { const other = (u || v) && seeds.get(`${i + u}/${j + v}`); if (other) [shape, sides] = nearer(shape, seed, other, (i + u + n) * 1000 + j + v + n, sides); }
-    const roomy = Math.min(1, Math.max(0, loose(...bent(seed)))), space = 280 + 420 * roomy, deep = Math.min(190, (space - 20) / 2 - 8), bare = 0.14 + 0.66 * roomy;
-    shape.forEach((a, k) => { if (sides[k] > (i + n) * 1000 + j + n || sides[k] < 0) lay(a, shape[(k + 1) % shape.length], 34, deep, bare * 0.7); });
+    const roomy = Math.min(1, Math.max(0, loose(...bent(seed)))), space = cloth ? between(...cloth.space) : 280 + 420 * roomy, deep = cloth?.deep ?? Math.min(190, (space - 20) / 2 - 8), bare = 0.14 + 0.66 * roomy;
+    shape.forEach((a, k) => { if (sides[k] > (i + n) * 1000 + j + n || sides[k] < 0) lay(a, shape[(k + 1) % shape.length], round, deep, bare * 0.7); });
     const mid = bent(seed);
-    if (dice < 0.07 && roomy > 0.25 && within(...mid)) { // a park takes the heart of some quarters
-      const long = b.between(200, 420);
-      const wide = b.between(300, 430), along: P2 = [long * Math.cos(turn), long * Math.sin(turn)];
+    if (cloth && !cloth.squares) { /* houses, right through */ } else if (dice < 0.07 && roomy > 0.25 && within(...mid)) { // a park takes the heart of some quarters
+      const long = between(200, 420);
+      const wide = between(300, 430), along: P2 = [long * Math.cos(turn), long * Math.sin(turn)];
       if (b.ground.free(...mid, 2 * (long + wide), 2 * wide, turn)) parks.push({ a: [mid[0] - along[0], mid[1] - along[1]], b: [mid[0] + along[0], mid[1] + along[1]], r: wide });
     } else if (dice < 0.22 && within(...mid) && b.ground.free(...mid, 240, 190, turn)) { // and a market square others
       b.add('strip', PAVING, Use.Ground, ...mid, turn || 0.01, 230, 1, 180, 0, 1);
@@ -66,9 +71,9 @@ export function* quilt(b: Builder, reach: number, within: (x: number, z: number)
       const cuts = shape.flatMap((_, k) => { const m = (k + 1) % shape.length, d = across[m] - across[k]; return across[k] < v !== across[m] < v ? [along[k] + ((along[m] - along[k]) * (v - across[k])) / d] : []; }).sort((x, y) => x - y);
       if (cuts.length < 2) continue;
       const at = (u: number, w: number): P2 => [u * c - w * s, u * s + w * c], [from, to] = cuts;
-      lay(at(from, v), at(to, v), 20, deep, bare);
+      lay(at(from, v), at(to, v), inside, deep, bare);
       // Lanes through to the next street, never in line with each other.
-      if (last) for (let u = Math.max(from, last[0]) + b.between(150, 600); u < Math.min(to, last[1]) - 120; u += b.between(450, 900) + 500 * roomy) lay(at(u, last[2]), at(u, v), 16, deep, Math.min(0.9, bare * 1.35));
+      if (last) for (let u = Math.max(from, last[0]) + between(150, 600) * lanes; u < Math.min(to, last[1]) - 120 * lanes; u += (between(450, 900) + 500 * roomy) * lanes) lay(at(u, last[2]), at(u, v), lane, deep, Math.min(0.9, bare * 1.35));
       last = [from, to, v];
     }
   }

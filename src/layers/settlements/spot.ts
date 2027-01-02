@@ -45,7 +45,7 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
   }
   for (const s of town.solid ?? []) list.push(s);
   for (const p of town.parts) {
-    if (/:(ramp|wild-great-root)$/.test(p.shape)) continue; // paths go over a Great Tree's roots
+    if (/:(ramp|street-stair|wild-great-root)$/.test(p.shape)) continue; // paths go over a Great Tree's roots, and up stairs
     if (p.up > 14 || p.home || p.h < 5 || p.use === Use.Ground || p.shape === 'field' || p.shape === 'strip' || p.shape === 'floor' || p.shape === 'bridge') continue;
     if (treeOf(p.shape)) list.push({ ...p, w: p.w * BOLE, d: p.d * BOLE }); else list.push(p);
   }

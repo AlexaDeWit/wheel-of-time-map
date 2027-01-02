@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 349 to make, 32 that stand only in the gallery, and 47 that stand on the map, 38 of them with a next step written down. Of 398 finished models, 333 are on the map.
+80 jobs hold 428 things: 348 to make, 32 that stand only in the gallery, and 48 that stand on the map, 39 of them with a next step written down. Of 398 finished models, 333 are on the map.
 
 ## Levels
 
@@ -120,7 +120,6 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 
 ## Standing, with a next step
 
-- Ash, chimneys and tents where the Foregate stood, and the camps round the city (level 1). Its houses burn on the map. Add the ash, the chimneys, the tents and the camps.
 - The Library, like a wave frozen at its peak in blue-streaked pale stone (level 1). Give it its own shape.
 - Trees that clutch and move on the way there (level 1). The Blight has clawing trees. Make them move.
 - The gray-roofed forge by the black stream (level 1). Model it closely: cramped windows, racks of blades, the stream beside it.
@@ -137,12 +136,10 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Whitebridge and its square at the foot of the bridge (level 2). Lay the square out by hand, with the Wayfarers’ Rest open.
 - Baerlon inside its palisade (level 2). Walk from the gate to the Stag and Lion, and fill what is missing.
 - The buried man of stone with a crystal ball twenty paces across in his hand (level 2). Give the diggers their camp, their wagons on the ramp and the king’s guards on the rim.
-- The Foregate: painted halls, lanes at all angles, puppets as tall as houses (level 2). Lay it out as its own maze with its puppeteers and open halls.
 - Ships that cast off, sail out and come in (level 2). Harbour ships are still, and traffic starts beyond them. Join the two.
 - Hawkwing’s fallen statue (level 2). Look at it from the three friends’ camp at night.
 - Seranda Palace’s garden of horses and bears cut from bushes (level 2). See that the topiary stands on the map’s slope.
 - The great stone hand and its crystal ball on a hill of Tremalking (level 2). Put the Amayar round the hill, who keep watch over the hand.
-- The Topless Towers, burned and jagged, far above the wall (level 2). Check their height against the wall from the river.
 - The striped pavilion on a dais, for its one day (level 2). It stands at every date now. Date it.
 - Four Kings in the rain (level 2). Lay out its wide wagon yards.
 - The Ogier Grove: Great Trees inside a ring of white arches, with a fenced Waygate (level 2). Add the arches, the iron fence and the Waygate, and use the stedding’s Great Trees.
@@ -155,9 +152,13 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
+- Ash, chimneys and tents where the Foregate stood, and the camps round the city (level 3). Set up the camps of the Aiel, of Rand and of Toram Riatin outside the city.
 - Broad empty avenues between unfinished palaces and towers, with no small house anywhere (level 3). Open a palace or two, so that one can look down on the plaza from Rand’s high room.
 - The two twisted redstone doorframes, one in the Stone’s Great Holding and one in Rhuidean’s plaza (level 3). Stand one in the Great Holding once visitors can go in, and let the other melt on Cairhien’s docks (TFoH 53).
+- The Foregate: painted halls, lanes at all angles, puppets as tall as houses (level 3). Let the puppets walk, with drummers and dancers before them.
+- The Topless Towers, burned and jagged, far above the wall (level 3). Put masons and their hoists to work on them.
 - The Crowning Stone (level 3). The Stone itself, closer, with what the years have done to it
+- Hills cut into straight level steps, inside the wall and out (level 3). Cut the hills outside the walls too, and give the terraces railings and gardens of their own.
 
 ## House shapes per people
 
