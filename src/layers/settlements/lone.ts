@@ -11,6 +11,7 @@ import { Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
 import { digPit } from './dig';
 import { floorsOf, onFloor, standing } from './dress';
+import { bloodSprings, fordOfKandor, gapBattles } from './battlegrounds';
 import { dumaisWells } from './fields-of-battle';
 import { greenMansGarden } from './green-mans-garden';
 import { LONE } from './lone-places';
@@ -64,6 +65,9 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
   if (place === 'field-of-merrilor') return yield* merrilor(b);
+  if (place === 'tarwins-gap') return yield* gapBattles(b);
+  if (place === 'blood-springs') return yield* bloodSprings(b);
+  if (place === 'kandor-ford') return yield* fordOfKandor(b);
   if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;

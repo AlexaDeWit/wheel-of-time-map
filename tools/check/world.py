@@ -220,11 +220,13 @@ def check_valleys(world, tiles, say):
         if r["type"] == "lake" and len(r.get("levelsFt", [])) != len(r["rings"]):
             say(f"lake {r['id']} has no level for each of its rings")
             continue
-        for ring, level in zip(r["rings"], r.get("levelsFt", [])) if r["type"] == "lake" else ():
-            x, y = np.mean(ring, axis=0)
+        middles = np.array([np.mean(ring, axis=0) for ring in r["rings"]]) if r["type"] == "lake" else []
+        for ring, level, (x, y) in zip(r["rings"], r.get("levelsFt", []), middles) if r["type"] == "lake" else ():
+            # Samples lie up to two miles apart, so one of a small lake in a chain may belong to the next lake.
+            chain = [l for l, m in zip(r["levelsFt"], middles) if math.dist(m, (x, y)) < 2.5]
             # Tiles of depth 4 hold heights in steps of 8 ft.
             spots = [at(x + (px - x) * k, y + (py - y) * k) for px, py in ring[::5] for k in (0, 0.5, 0.8)]
-            off = [s[1] - level for s in spots if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and abs(s[1] - level) > 5]
+            off = [s[1] - level for s in spots if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and all(abs(s[1] - l) > 5 for l in chain)]
             if off:
                 say(f"lake {r['id']} is not level: {max(off, key=abs):.0f} ft off at {round(x)}, {round(y)}")
             shore = []

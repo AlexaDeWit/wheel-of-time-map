@@ -19,7 +19,7 @@ it.each(Object.keys(LONE))('%s stands on the map, where its building says that i
   for (const [b] of LONE[id].stands) if (b !== 'waygate' && !id.startsWith('malkier-borderfort-')) expect(allKits.flatMap((k) => k.buildings).find((x) => x.id === b)?.place).toBe(id);
   if (id === 'river-kings') return;
   const t = plan(id);
-  expect(t.parts.length).toBeGreaterThan(3);
+  if (!['blood-springs', 'kandor-ford'].includes(id)) expect(t.parts.length).toBeGreaterThan(3); // open country, until an army comes: battlegrounds.test.ts
   for (const p of [...t.parts, ...t.details]) expect(Math.hypot(p.x, p.z), p.shape).toBeLessThan(radiusFt(place) * 1.35);
   expect(JSON.stringify(plan(id).parts)).toBe(JSON.stringify(t.parts));
 });

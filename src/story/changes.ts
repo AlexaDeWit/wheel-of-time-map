@@ -351,6 +351,40 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('ACoS', 1), is: 'graves', what: 'The fighting at Dumai’s Wells is over, and ravens cover the field. Those who won it have camped on a hill to the south, where the Banner of Light flies, and the graves of their own dead are on the slopes to either side. The Shaido lie where they fell.', basis: 'book', why: 'Where the hills lie follows the book. How each of them looks is a guess.', src: book('ACoS', 1, 2) },
     { from: at('ACoS', 3), is: 'left', what: 'Everyone has gone from Dumai’s Wells except the dead and the birds. About a thousand Aiel are buried standing in the slope to the west, so that they can see the sun rise.', basis: 'inferred', why: 'The book shows the graves, and how everyone went away. It doesn’t come back to the place, so what stayed behind is our reading.', src: book('ACoS', 2, 3) },
   ] },
+  // ---------- Battles in the Borderlands. core/reshape/battlegrounds.ts makes the land, by the three subjects that end in -land.
+  'tarwins-gap-land': { place: 'tarwins-gap', turns: [
+    { from: at('EotW', 51), is: 'broken', basis: 'book', why: 'Ridges of earth run away to the north, and what fell from the mountains lies against both walls. How far it reaches is a guess, and so is that it still lies there in the later books.', src: book('EotW', 51, 53) },
+    { from: at('AMoL', 7), is: 'heaped', basis: 'book', src: book('AMoL', 7) },
+  ] },
+  'tarwins-gap': { place: 'tarwins-gap', turns: [
+    { from: at('EotW', 51), is: 'battle', what: 'The lances of Shienar are fighting the Trollocs in Tarwin’s Gap. A wall of fire has gone roaring up the pass from south to north, and behind it the ground rose and rolled like the sea.', basis: 'book', why: 'Who stood where along the pass is a guess. We show the banners and the loose horses, and leave out the two armies.', src: book('EotW', 51) },
+    { from: at('EotW', 53), is: 'won', what: 'The battle in Tarwin’s Gap is won. In Fal Dara the soldiers talk of a miracle, and of mountains that fell on the Trollocs and buried them.', basis: 'book', why: 'The graves at the mouth of the pass are ours.', src: book('EotW', 53) },
+    { from: at('TGH', 1), is: 'quiet', basis: 'inferred', why: 'The soldiers are home, and no book comes back here for a long time.', src: book('EotW', 53) },
+    { from: at('ToM', 'epilogue'), is: 'riders', what: 'Lan has come home to Tarwin’s Gap, with everyone who joined him on the way. At the far end of the pass wait at least ten times as many Trollocs.', basis: 'book', why: 'The tents are a guess. The book tells of a camp behind his lines a little later.', src: book('ToM', 'epilogue') },
+    { from: at('AMoL', 6), is: 'held', what: 'Lan and his riders have driven the Trollocs back into Tarwin’s Gap, and hold them where the pass is narrow. Their wounded are in a camp on the plain behind them.', basis: 'book', why: 'The size of the camp is a guess.', src: book('AMoL', 6) },
+    { from: at('AMoL', 7), is: 'host', what: 'The armies of the Borderlands have come to help Lan at Tarwin’s Gap. Bonfires burn round their camp all night. Across the mouth of the pass Asha’man have heaped up the dead Trollocs like a row of low hills, and set them on fire.', basis: 'book', why: 'Which nation camps where is a guess. The map draws the heaps as burnt earth.', src: book('AMoL', 7, 9) },
+    { from: at('AMoL', 11), is: 'left', what: 'The Borderlanders have given up Tarwin’s Gap and are falling back through Shienar. They burn the fields behind them, so that the Trollocs find nothing to eat.', basis: 'book', src: book('AMoL', 9, 11) },
+  ] },
+  'blood-springs-land': { place: 'blood-springs', turns: [{ from: at('AMoL', 28), is: 'scarred', basis: 'inferred', why: 'The book tells of lightning that Dreadlords called down on the lines. Where it struck is a guess.', src: book('AMoL', 25, 28) }] },
+  'blood-springs': { place: 'blood-springs', turns: [
+    { from: at('AMoL', 24), is: 'host', what: 'The Borderlanders have made a stand by the Mora, with the river to guard their western side and archers on the hills.', basis: 'inferred', why: 'Agelmar plans to fight at Blood Springs in an earlier chapter. We take the next battle by the river to be that one. Which hill each of them stands on is a guess.', src: book('AMoL', 18, 24) },
+    { from: at('AMoL', 28), is: 'battle', what: 'The battle by the Mora is going badly. Lightning falls on the lines of the Borderlanders, and there is almost nothing left of their command tent but its roof.', basis: 'book', why: 'That it is at Blood Springs is our reading.', src: book('AMoL', 25, 28, 29) },
+    { from: at('AMoL', 32), is: 'left', what: 'The Borderlanders have lost the battle by the Mora, and nearly two in three of them are dead. Lan is alive.', basis: 'book', why: 'The news reaches another camp, and the book doesn’t come back to this field.', src: book('AMoL', 29, 32) },
+  ] },
+  'kandor-ford-land': { place: 'kandor-ford', turns: [
+    { from: at('AMoL', 13), is: 'scarred', basis: 'book', why: 'Aes Sedai tear up the plain below the hills. Where each blow fell is a guess.', src: book('AMoL', 13) },
+    { from: at('AMoL', 20), is: 'burnt', basis: 'book', src: book('AMoL', 20) },
+    { from: at('AMoL', 27), is: 'torn', basis: 'book', why: 'The fighting by the ford rips up both banks. Where each blow fell is a guess.', src: book('AMoL', 27, 29) },
+  ] },
+  'kandor-ford': { place: 'kandor-ford', turns: [
+    { from: at('AMoL', 9), is: 'camped', what: 'Egwene’s army has come to the hills in the south-east of Kandor to meet the Trollocs. Its tents stand in a valley west of the river.', basis: 'book', why: 'Which valley it is, and how many tents, are guesses.', src: book('AMoL', 9) },
+    { from: at('AMoL', 13), is: 'fought', what: 'A long line of Aes Sedai has broken the first attack on the hills of Kandor, and the plain in front of them is torn and black.', basis: 'book', src: book('AMoL', 13, 18) },
+    { from: at('AMoL', 20), is: 'gateway', what: 'Behind Egwene’s camp in Kandor a gateway has opened that is almost as wide as the camp itself. An army nobody knows has come through it, and the tents are on fire.', basis: 'book', why: 'We show the gateway and not the army. How high it is, is a guess.', src: book('AMoL', 20) },
+    { from: at('AMoL', 21), is: 'taken', what: 'Sharans hold what is left of the camp in the hills of Kandor. Half the tents have burned.', basis: 'book', why: 'How many still stand is a guess.', src: book('AMoL', 20, 22, 23) },
+    { from: at('AMoL', 25), is: 'ford', what: 'What was left of Egwene’s army has drawn up by the ford into Arafel, with its back to the river. The Sharans are gathering on the plain, a mile or two to the west.', basis: 'book', why: 'The Sharans’ tents are ours.', src: book('AMoL', 25) },
+    { from: at('AMoL', 27), is: 'burning', what: 'There is fighting on both banks of the ford into Arafel, and smoke over the camp on the Arafellin side. The Seanchan have come to help, and camp along the river.', basis: 'book', why: 'The Seanchan have a camp farther south on the river. Just where, and how large, is a guess.', src: book('AMoL', 27, 29, 31) },
+    { from: at('AMoL', 33), is: 'left', what: 'Mat has taken the armies away from the ford into Arafel. He doesn’t like the ground.', basis: 'inferred', why: 'He gives the order in the chapter before. How the place looked afterwards is our reading.', src: book('AMoL', 32) },
+  ] },
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
   ] },
