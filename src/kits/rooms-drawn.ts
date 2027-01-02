@@ -22,7 +22,7 @@ import { formOf, modelled } from './shapes';
  *  it sways: 128 for not at all. */
 export interface Skin { mat: Mat; /** The part of the building that it belongs to: see `Room.part`. */ part: string; /** The change in story/changes.ts that it is there for, if not always. */ when?: string; /** It turns about this point, once in so many seconds, and its corners count from there. */ spin?: { at: readonly [number, number, number]; seconds: number }; at: Float32Array<ArrayBuffer>; out: Int8Array<ArrayBuffer>; light: Uint8Array<ArrayBuffer> }
 /** A door to the open air. Its leaf is drawn round the middle of its hinge, and swings inwards about it. */
-export interface Gate { leaf: Skin[]; hinge: [x: number, y: number, z: number]; /** The way out, as for Raise.from. */ turn: number; /** The middle of its sill, where the outside ends. */ at: [x: number, y: number, z: number]; w: number; h: number; /** From how many feet outside one sees in, if its doors always stand open. */ stands?: number; /** The part that one comes into. */ part: string }
+export interface Gate { leaf: Skin[]; hinge: [x: number, y: number, z: number]; /** The other half of a double door, which swings the other way. */ twin?: { leaf: Skin[]; hinge: [x: number, y: number, z: number] }; /** The way out, as for Raise.from. */ turn: number; /** The middle of its sill, where the outside ends. */ at: [x: number, y: number, z: number]; w: number; h: number; /** From how many feet outside one sees in, if its doors always stand open. */ stands?: number; /** The part that one comes into. */ part: string }
 export interface RoomsDrawn {
   /** The building's name. */
   name: string;
@@ -454,11 +454,20 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     if (d.out === undefined) continue;
     part = roomOf([d.at[0] + Math.sin(d.turn) * 1.5, d.y + 2, d.at[1] - Math.cos(d.turn) * 1.5])?.part ?? '';
     const leaf = new Map<string, Cloth>(), marks = new Map<string, Cloth>(), hang = d.leaf?.out ?? 0, hinge: P3 = [d.at[0] - (d.w / 2) * c - hang * s, d.y, d.at[1] - (d.w / 2) * s + hang * c];
-    if (d.leaf) { const { part, mat, shade = 1, size } = d.leaf, own = shapeOf(full(part)).size, o = stretched(full(part), size?.[0] ?? own[0], size?.[1] ?? own[1], own[2]); solid(mat, o.pos, o.shade, shade, { x: d.at[0] - hang * s, y: d.y, z: d.at[1] + hang * c, turn: d.turn }, { ...sunny, day: 0.6, lamp: 0.2 }, leaf);
-      const on: Placed = { shape: full(part) as Placed['shape'], mat, use: Use.Wall, order: 0, x: d.at[0] - hang * s, z: d.at[1] + hang * c, up: d.y, turn: d.turn, w: size?.[0] ?? own[0], h: size?.[1] ?? own[1], d: own[2], shade, seen: 0, seed: 0 };
-      for (const p of d.leaf.mark ? scrawl([on]).slice(1) : []) { const o = stretched(p.shape, p.w, p.h, p.d); solid(p.mat, o.pos, o.shade, p.shade, { x: p.x, y: p.up, z: p.z, turn: p.turn }, { ...sunny, day: 0.6, lamp: 0.2 }, marks); }
+    const two = !!d.leaf?.twin, other = new Map<string, Cloth>(), sill: Lit = { ...sunny, day: 0.6, lamp: 0.2 };
+    if (d.leaf) {
+      const { part, mat, shade = 1, size } = d.leaf, own = shapeOf(full(part)).size, w = size?.[0] ?? own[0], h = size?.[1] ?? own[1], o = stretched(full(part), w, h, own[2]);
+      /** A point on the door: along it, and out from `at`. */
+      const spot = (x: number, out: number) => ({ x: d.at[0] + x * c - out * s, z: d.at[1] + x * s + out * c });
+      for (const [mid, cloth, signs] of two ? [[-d.w / 4, leaf, d.leaf.on], [d.w / 4, other, d.leaf.twin]] as const : [[0, leaf, d.leaf.on]] as const) {
+        solid(mat, o.pos, o.shade, shade, { ...spot(mid, hang), y: d.y, turn: d.turn }, sill, cloth);
+        for (const q of signs ?? []) { const it = shapeOf(full(q.part)); solid(q.mat, it.pos, it.shade, q.shade ?? 1, { ...spot(mid + (q.x ?? 0), q.out), y: d.y + q.y, turn: d.turn }, sill, cloth); }
+      }
+      const on: Placed = { shape: full(part) as Placed['shape'], mat, use: Use.Wall, order: 0, ...spot(0, hang), up: d.y, turn: d.turn, w, h, d: own[2], shade, seen: 0, seed: 0 };
+      for (const p of d.leaf.mark ? scrawl([on]).slice(1) : []) { const o = stretched(p.shape, p.w, p.h, p.d); solid(p.mat, o.pos, o.shade, p.shade, { x: p.x, y: p.up, z: p.z, turn: p.turn }, sill, marks); }
     }
-    gates.push({ leaf: [...[...leaf.values()].map((o) => o.skin(hinge)), ...[...marks.values()].map((o) => ({ ...o.skin(hinge), when: d.leaf?.mark }))], hinge, part, ...(d.stands && { stands: d.stands }), turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
+    const far: P3 = [d.at[0] + (d.w / 2) * c - hang * s, d.y, d.at[1] + (d.w / 2) * s + hang * c];
+    gates.push({ leaf: [...[...leaf.values()].map((o) => o.skin(hinge)), ...[...marks.values()].map((o) => ({ ...o.skin(hinge), when: d.leaf?.mark }))], hinge, ...(two && { twin: { leaf: [...other.values()].map((o) => o.skin(far)), hinge: far } }), part, ...(d.stands && { stands: d.stands }), turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
   }
   const people = peopled(r.figures, plan, (p, n) => { const o = roomOf(p); return o ? lightAt(lits.get(o)!, p, n) : null; });
   return { name, people, skins: [...cloths.values()].map((c) => c.skin()), gates, plan, panes: [...panes.values()].map((c) => c.skin()), shells: [...shells].map(([p, at]) => ({ part: p, at: Float32Array.from(at) })), spell: spell(inside, now) };

@@ -121,6 +121,13 @@ export class Rig {
   /** In a room one walks by every means: nothing slides or swings the camera through a wall. */
   get within() { return this.quarters?.inside ?? false; }
   get travelling() { return this.trip !== null; }
+  /** Where the trip that it is on ends, and how high above the sea. */
+  get destination(): { pos: XY; up: number } | null {
+    const { trip } = this;
+    if (!trip) return null;
+    const { xMin, xMax } = this.meta, x = trip.from[0] + trip.dx, pos: XY = [x - Math.floor((x - xMin) / (xMax - xMin)) * (xMax - xMin), trip.from[1] + trip.dy];
+    return { pos, up: trip.lands ? this.shown(this.groundFt(pos)) + MIN_CLEAR : trip.alt1 };
+  }
 
   /** Miles over the ground from one place to another close by, east and north. */
   way(a: XY, b: XY): XY { return this.globe.between(a, b); }
