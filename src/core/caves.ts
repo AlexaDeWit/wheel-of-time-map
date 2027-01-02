@@ -4,12 +4,14 @@ import type { XY } from '../contracts';
 
 /** What a cave has at a point, in feet above the sea. */
 export interface Cave {
-  floorFt: number; roofFt: number;
+  floorFt: number; /** Infinity where one only stands on something, under the open sky. */ roofFt: number;
   /** Rock: nobody goes here. */
   wall?: boolean;
   /** Far below the rest, such as a lake under a ledge. Nobody on foot steps off. */
   drop?: boolean;
 }
+/** Miles round a place whose caves lie so shallow that the flaps under the edges of the land's tiles would hang down into them. There the land has none. */
+export const SHALLOW: Record<string, number> = { 'eye-of-the-world': 0.2 };
 /** Null where the point is not in the cave, nor in the rock close round it. `ft` is the height of the eye above the sea. */
 export type Under = (p: XY, ft: number) => Cave | null;
 const caves = new Set<Under>();
