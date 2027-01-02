@@ -238,7 +238,7 @@ export const sizeOf = (s: Species) => plans[s].size;
 /** The round boughs of its crown, in feet: the middle of each, and its half width and half height. */
 export const roundsOf = (s: Species) => plans[s].boughs.map(({ at: [x, y, z], r, h }): readonly [V, number, number] => [[x, y + h * 0.32, z], r, h * 0.68]);
 /** Numbers per species in Packed.dye. */
-export const DYES = 2, LEVEL = 64, CORNER = 256;
+export const DYES = 2, LEVEL = 128, CORNER = 512;
 /** A species at one level, one unit wide and tall. `lush` is the share of its leaves that it gets. */
 export const cutTree = (s: Species, level: Level, lush = 1): Packed => build(plans[s], level, lush).pack(plans[s].size, SPECIES.indexOf(s) * DYES + level * LEVEL);
 
