@@ -59,7 +59,7 @@ interface District extends Omit<DistrictNumbers, 'far'> {
   row: [houses: number, fields: number, ground: number, walls: number];
 }
 /** A town as it was laid out. `key` is what the desk knows it by. */
-interface Laid { key: number; /** If it came from a file of the bake: what the desk draws up the same town from. */ filed: { site: Site; now: When; /** Tells whether that is the same town: see gist.ts. */ gist: number } | null; /** What the file lacks, while it is being drawn up. */ backing: Job<QuietNumbers> | null; /** Has the desk its plan, so that it can be asked for districts? */ planned: boolean; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** Feet to the last part that is no field. */ built: number; /** The ground was too coarse to tell land from water. */ drowned: boolean; /** What takes its streets and rooms off the land. */ lifts: (() => void)[] }
+interface Laid { key: number; /** If it came from a file of the bake: what the desk draws up the same town from. */ filed: { site: Site; now: When; /** Tells whether that is the same town: see gist.ts. */ gist: number; /** Which look of the place it has: the date may have moved on since. */ look: string } | null; /** What the file lacks, while it is being drawn up. */ backing: Job<QuietNumbers> | null; /** Has the desk its plan, so that it can be asked for districts? */ planned: boolean; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** Feet to the last part that is no field. */ built: number; /** The ground was too coarse to tell land from water. */ drowned: boolean; /** What takes its streets and rooms off the land. */ lifts: (() => void)[] }
 
 interface TownState extends Settled {
   pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number;
@@ -141,22 +141,24 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
   const { now } = story, key = ++keys, far = distant(t);
   t.look = lookAt(t.place, now);
-  let ready: { site: Site; shift: [number, number] } | undefined;
-  // The bake has laid it out already, on the finest ground there is.
+  let ready: { site: Site; shift: [number, number] } | undefined, seenHere = true;
+  // The release has laid it out already, on finer ground than the page has yet.
   if (files.has(t.place.id, t.look)) {
     const opening: Opening = files.get(t.place.id, t.look, far);
     while (!opening.done && !opening.failed) yield true;
     if (opening.done && filed(t)) {
-      const { site, shift, town, gist } = opening.done, shapes = desk.shapes(town.keys.map((k) => k.split('/')[0])), from = { site, now, gist }, plan = !far && isClose(t) ? (t.job = planOf(t, key, from)) : null;
+      const { site, shift, town, gist } = opening.done, shapes = desk.shapes(town.keys.map((k) => k.split('/')[0])), from = { site, now, gist, look: t.look }, plan = !far && isClose(t) ? (t.job = planOf(t, key, from)) : null;
       if (plan) t.asked = key;
-      while (!shapes.done) yield desk.waits(shapes);
-      yield* stand(t, { key, distant: far, filed: from, drowned: site.drowned }, town, shift);
+      try {
+        while (!shapes.done) yield desk.waits(shapes);
+        yield* stand(t, { key, distant: far, filed: from, drowned: site.drowned }, town, shift, shapes);
+      } finally { desk.cancel(shapes); }
       t.laid!.backing = plan;
       t.job = null;
       t.asked = 0;
       return;
     }
-    ready = opening.done ?? undefined;
+    if (opening.done) { ready = opening.done; seenHere = false; }
   }
   if (!ready) {
     const looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : surveyOf(ctx, t);
@@ -168,13 +170,13 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
-  yield* stand(t, { key, distant: far, filed: null, drowned: site.drowned }, job.done, shift);
+  yield* stand(t, { key, distant: far, filed: null, drowned: site.drowned }, job.done, shift, job);
   t.asked = 0;
-  t.shores = t.port || t.country ? undefined : shoresOf(site, t.R);
+  t.shores = t.port || t.country || !seenHere ? undefined : shoresOf(site, t.R); // a file's shores are finer than what the page sees at first, and comparing them would have it start over
   letIn(t, job.done);
 }
-/** Puts up what was laid out, in place of what stood there. */
-function* stand(t: TownState, laid: Pick<Laid, 'key' | 'distant' | 'filed' | 'drowned'>, { urban, paint, districts, reach, built, toward, spots, keys: names, mats }: Shown, shift: [number, number]): Generator<boolean, void> {
+/** Puts up what was laid out, in place of what stood there. `job` is what brought its shapes. */
+function* stand(t: TownState, laid: Pick<Laid, 'key' | 'distant' | 'filed' | 'drowned'>, { urban, paint, districts, reach, built, toward, spots, keys: names, mats }: Shown, shift: [number, number], job: Job<unknown>): Generator<boolean, void> {
   const style = ctx.style, list: District[] = [], claims: Claim[] = [];
   try {
   for (const d of districts) { claims.push(pool.claim(names, d.far.uses)); yield false; }
@@ -185,7 +187,7 @@ function* stand(t: TownState, laid: Pick<Laid, 'key' | 'distant' | 'filed' | 'dr
   }
   if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
   claims.length = 0; // the districts have them now
-  } finally { for (const c of claims) c.free(); }
+  } finally { desk.taken(job); for (const c of claims) c.free(); }
   t.reach = reach;
   const was = t.pos;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
@@ -250,7 +252,7 @@ function back(until: number) {
     if (!job.done) continue;
     laid.backing = null;
     if (job.done.gist === laid.filed.gist) letIn(t, job.done);
-    else { t.refuted = t.look; t.stale = true; laid.filed = null; } // what stands there stays until the new one is ready
+    else { t.refuted = laid.filed.look; t.stale = true; laid.filed = null; } // what stands there stays until the new one is ready
   }
 }
 
@@ -463,13 +465,14 @@ function comeClose(until: number, what: Nearby) {
   const first = [...mine].filter((d) => d.town.laid!.planned).sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, desk.ahead);
   let fresh = 0;
   for (const d of first) {
-    if (!d[what] && fresh++) continue; // one a frame, as looking at its ground takes a moment
+    if (!d[what] && fresh++ && performance.now() > until) continue; // looking at its ground takes a moment
     const t = d.town, c = (d[what] ??= { job: desk.close({ key: t.laid!.key, district: d.nth, ...(what === 'stones' && { stones: true }), wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), taking: null, claim: null, stock: null, part: 0, stale: false, ready: false, age: 0 });
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
       if (!c.job.done) continue;
       const { stock, keys, mats } = c.job.done;
       c.claim ??= pool.claim(keys, stock.uses);
+      desk.taken(c.job);
       if (!pool.made(c.claim)) continue;
       c.taking = stocked(stock, c.claim.kinds, mats, ctx.style);
       c.job = null;
@@ -607,6 +610,7 @@ const settlements: Layer = {
     drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
+    pool.forget = (names) => pool.forgot(desk.forget(names));
     for (const key of USUAL) pool.kind(key);
     readLines(c);
     const offDate = story.on((now, settled) => {

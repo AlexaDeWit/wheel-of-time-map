@@ -23,7 +23,7 @@ await Promise.all(Array.from({ length: hands }, () => new Promise((done, fail) =
     hand.send(left.shift() ?? null);
   });
   hand.on('error', fail);
-  hand.on('exit', (status) => (status ? fail(new Error('A town could not be laid out: see above')) : done()));
+  hand.on('exit', (status, signal) => (status === 0 ? done() : fail(new Error(`A town could not be laid out: see above (${signal ?? status})`)))); // killed for want of memory it has no status
 }))).catch((e) => { console.error(e.message); exit(1); });
 
 const path = join(root, 'world.json'), world = JSON.parse(readFileSync(path, 'utf8'));

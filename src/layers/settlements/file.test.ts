@@ -33,6 +33,7 @@ it('a town comes out of its file as it went in, to an inch', () => {
   const inch = 1 / 12 / 6000;
   for (const a of [0, 2, AT.tall, AT.up, AT.x, AT.z, AT.seen + 2]) expect(off.get(a), `number ${a}`).toBeLessThan(inch);
   expect(off.get(AT.order)).toBeLessThan(1e-5);
+  expect(off.get(AT.first)).toBeLessThan(0.01);
   for (const a of [1, AT.what, AT.ground]) expect(off.get(a), `number ${a}`).toBe(0);
   for (const a of [AT.deep, AT.seen, AT.seen + 1]) expect(off.get(a), `number ${a}`).toBeLessThan(0.02);
   expect(Math.max(...now.town.paint.map((v, i) => Math.abs(v - was.town.paint[i])))).toBeLessThan(0.02);

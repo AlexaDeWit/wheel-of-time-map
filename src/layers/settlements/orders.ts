@@ -22,6 +22,14 @@ export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, Tow
   return yield* by.close(close);
 }
 
+/** An answer as it goes over: its numbers in one piece of memory, but each shape in its own. The page lets go of those one by
+ *  one, and in one piece they would all keep each other. */
+export function packed(done: unknown): [unknown, ArrayBuffer[]] {
+  const shapes = (done as { shapes?: Record<string, Shaped> }).shapes;
+  if (!shapes) { const [all, buffer] = inOne(done); return [all, [buffer]]; }
+  const apart = Object.entries(shapes).map(([name, s]) => [name, ...inOne(s)] as const);
+  return [{ shapes: Object.fromEntries(apart.map(([name, s]) => [name, s])) }, apart.map(([, , b]) => b)];
+}
 /** A copy of a message with all its arrays in one piece of memory, which goes over in no time however many they are. */
 export function inOne<T>(message: T): [T, ArrayBuffer] {
   type Numeric = Float32Array | Int8Array | Uint32Array | Int32Array | Int16Array | Uint8Array;

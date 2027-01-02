@@ -1,6 +1,6 @@
 // Draws up towns away from the page: see draft.ts. desk.ts keeps a few of these and shares the work out among them.
 import { Draughtsman } from './draft';
-import { carryOut, inOne, type FromWorker, type Order, type ToWorker } from './orders';
+import { carryOut, packed, type FromWorker, type Order, type ToWorker } from './orders';
 
 const port = self as unknown as { onmessage: (e: MessageEvent<ToWorker>) => void; postMessage(m: FromWorker, move?: Transferable[]): void };
 interface Task { order: Order; steps: Generator<void, unknown>; ms: number }
@@ -30,8 +30,8 @@ turn.port1.onmessage = () => {
       const step = task.steps.next();
       if (!step.done) continue;
       todo.delete(n);
-      const [done, buffer] = inOne(step.value);
-      port.postMessage({ n, done, ms: task.ms + performance.now() - start }, [buffer]);
+      const [done, buffers] = packed(step.value);
+      port.postMessage({ n, done, ms: task.ms + performance.now() - start }, buffers);
       break;
     }
   } catch (e) { todo.delete(n); port.postMessage({ n, error: String(e) }); }
