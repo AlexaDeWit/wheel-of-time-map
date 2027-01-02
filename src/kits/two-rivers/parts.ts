@@ -5,6 +5,7 @@ import { foundationParts } from './foundation';
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { inside, shutEaves } from '../roofs';
+import { belTineParts } from './bel-tine-parts';
 import { laterParts } from './later-parts';
 import { villageParts } from './village-parts';
 import { ferryParts } from './ferry-parts';
@@ -102,7 +103,7 @@ function cobbles(m: Model, half = 0, high = 0) {
 const plank = (i: number) => 0.9 + 0.2 * chance(i, 2);
 
 export const parts: Forms = {
-  ...villageParts, ...laterParts, ...foundationParts,
+  ...villageParts, ...belTineParts, ...laterParts, ...foundationParts,
   ...ferryParts, ...townParts,
   thatch: { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, false), plain: (m) => shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD) },
   'thatch-end': { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, true), plain: (m) => inside(shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD), TW, TH, TD) },
