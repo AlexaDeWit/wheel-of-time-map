@@ -385,7 +385,7 @@ export function house(b: Builder, kit: Kit, look: Look, x: number, z: number, tu
   b.seed = undefined;
 }
 
-function towerAt(b: Builder, kind: 'tower' | 'square', mat: Mat, cap: Mat | undefined, use: Use, x: number, z: number, turn: number, w: number, h: number, capH = w * 0.9, shade = 1) {
+export function towerAt(b: Builder, kind: 'tower' | 'square', mat: Mat, cap: Mat | undefined, use: Use, x: number, z: number, turn: number, w: number, h: number, capH = w * 0.9, shade = 1) {
   b.add(kind === 'tower' ? 'tower' : 'block', mat, use, x, z, turn, w, h, w, 0, shade);
   if (cap) b.add(kind === 'tower' ? 'cone' : 'hip', cap, use, x, z, turn, w, capH, w, h, 1);
 }

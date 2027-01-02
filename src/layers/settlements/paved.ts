@@ -32,6 +32,8 @@ const TOLD: Record<string, { broad: Stones | null; lanes: Stones | null }> = {
   'taren-ferry': { broad: st('cobble', GRAY, 0.4), lanes: null },
   // Cobblestones, in the streets and in an alley for carts (TGH 29, 45).
   falme: both(st('cobble', DARK, 0.35)),
+  // Once it is a town, some of its streets have smooth, well-fitted stones that nobody has worn yet (WH 26). Before that it has dirt: see its plan.
+  'emonds-field': both(st('flag', GRAY, 0)),
   // Most streets are hard-packed dirt (LoC 5).
   maerone: { broad: null, lanes: null },
 };

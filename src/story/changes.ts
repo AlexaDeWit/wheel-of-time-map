@@ -93,6 +93,12 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TSR', 29), is: 'as-drawn', what: 'The Dragon’s Fang has been scrawled on a few doors in the Two Rivers.', basis: 'book', why: 'Which doors is a guess.', src: book('TSR', 29, 33) },
     { from: at('TSR', 45), is: 'gone', basis: 'guess', why: 'The village forbids it when it takes in the Whitecloaks.', src: book('TSR', 45) },
   ] },
+  'emonds-field-town': { place: 'emonds-field', turns: [
+    { from: at('TSR', 42), is: 'staked', what: 'Sharpened stakes ring Emond’s Field, with six catapults behind them. The forest has been cut back a long bowshot, and a red wolf’s head flies over the Green.', basis: 'book', why: 'Where each catapult stands is a guess.', src: book('TSR', 42, 44, 45) },
+    { from: at('TFoH', 49), is: 'growing', what: 'Emond’s Field has more houses than before, and the frames of others are going up. On the Green stands a tall stone carved all over with names.', basis: 'book', why: 'No book says when the stakes came out. The great house going up just outside is taken for Perrin’s.', src: book('TFoH', 49) },
+    { from: at('WH', 26), is: 'town', what: 'Emond’s Field is a town now. A third of its houses are stone, tiles outnumber thatch, and a wall with towers is going up around it.', basis: 'book', why: 'Where the streets and the wall run is a guess.', src: book('WH', 26) },
+    { from: at('ToM', 18), is: 'walled', what: 'The stone wall round Emond’s Field is finished.', basis: 'inferred', why: 'Perrin sees the town with its wall in the wolf dream, and nothing about it seems unfinished.', src: book('ToM', 18) },
+  ] },
   'al-thor-farm': { place: 'al-thor-farm', turns: [
     { from: at('TSR', 29), is: 'burnt', what: 'The al’Thor farm has burned. A chimney is still standing, and so is the stone sheep pen.', basis: 'book', src: book('TSR', 29) },
   ] },

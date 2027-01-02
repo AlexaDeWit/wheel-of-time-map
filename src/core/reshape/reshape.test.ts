@@ -4,7 +4,8 @@ import { pack, unpack, work } from '../../layers/terrain/keep';
 import { at, START } from '../../story/when';
 import { TILE_STRIDE, tileSize } from '../tiles';
 import { datedLakes, shapedIn } from './dated';
-import { lookOfShaped, reshape, shapedNear } from '.';
+import { bareIn, lookOfShaped, reshape, shapedNear } from '.';
+import { emondsField } from './emonds-field';
 import { floorFt, LAKE_FT, rhuidean } from './rhuidean';
 
 const world = { places: [{ id: 'rhuidean', pos: [1019.1, -271.4], elevFt: 2400 }, { id: 'baerlon', pos: [0, 0], elevFt: 10 }], meta: { xMin: -16950, xMax: 4950 } } as unknown as World;
@@ -55,4 +56,18 @@ it('makes the same land on both sides of a tile’s edge, and keeps what finer t
   for (let r = 0; r < n; r++) expect(Math.abs(a.heightFt[r * n + n - 2] - b.heightFt[r * n + 1])).toBeLessThan(0.5);
   expect(a.rawBiome!.every((v) => v === Biome.Steppe)).toBe(true);
   expect(Math.max(...a.rawFt!.map((v) => Math.abs(v - 900)))).toBeLessThan(200);
+});
+
+describe('the land round Emond’s Field', () => {
+  const home = { places: [{ id: 'emonds-field', pos: [0, 0], elevFt: 400 }], meta: { xMin: -16950, xMax: 4950 } } as unknown as World;
+  it('loses the nearest of the Westwood once the village gets ready to fight, and never changes its height', () => {
+    const then = (x: number, state: string) => { const out = { ft: 400, biome: Biome.Forest as number }; emondsField.shape(x, 0, state, 400, out); return out; };
+    expect([then(-2000, 'as-drawn').biome, then(-2000, 'staked').biome, then(-3050, 'staked').biome]).toEqual([Biome.Forest, Biome.Grassland, Biome.Forest]);
+    expect(then(-2000, 'walled').ft).toBe(400);
+  });
+  it('has no fields or hedges close by from then on', () => {
+    expect(bareIn(shapedIn(home, START))).toEqual([]);
+    const [round] = bareIn(shapedIn(home, at('TSR', 42)));
+    expect(round.r * FEET_PER_MILE).toBeCloseTo(2450);
+  });
 });

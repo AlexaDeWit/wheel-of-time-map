@@ -15,20 +15,27 @@
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
 import { Way } from '../../core/ways';
 import { EARTH, GRASS, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
-import { choose, standing } from './dress';
+import { choose, houseOf, standing } from './dress';
 import { SOOT } from '../../kits/burnt';
 import { stateOf } from '../../story/changes';
 import { curve, SPRING, stream, streamAt } from './stream';
 import { armOf, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
+import { grownWall, outTo, RINGS, stageOf, standingStakes, within } from './emonds-field-grown';
+import { hash } from '../../core/noise';
+import { hashText, seeded } from './random';
 
 const TAU = Math.PI * 2;
 /** How its houses are built. */
 const KEPT = { kit: 'two-rivers', quarter: 'village' } as const;
+/** And those that it builds once it is a town. */
+const TOWN = { kit: 'two-rivers', quarter: 'city' } as const;
 const MILL: P2 = [1000, 62];
 
 export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   const { ground } = b, use = Use.Field, { now } = b.set, DRESS = { ...KEPT, scrawled: stateOf('fang-two-rivers', now) === 'as-drawn' ? 1 / 10 : undefined };
   if (stateOf('emonds-field-houses', now) === 'burnt') b.burning = 0.5;
+  // What the fight and the years after it make of the village: emonds-field-grown.ts.
+  const stage = stageOf(now), cleared = stage !== 'village', bigger = stage === 'growing' || stage === 'town' || stage === 'walled', built = stage === 'town' || stage === 'walled', STREET = built ? Way.Paved : Way.Dirt;
   /** Details come in order: crops first, then trees, then the things in the yards. */
   const detail = (order: number, from: number) => { for (let i = from, last = 0; i < b.parts.length; i++) {
     const p = b.parts[i], q = b.parts[i - 1];
@@ -56,20 +63,26 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   const inRoad = (x: number, z: number, room: number) => roads.some(([u, v], i) => { if (!i) return false; const [pu, pv] = roads[i - 1], dx = u - pu, dz = v - pv, t = Math.min(1, Math.max(0, ((x - pu) * dx + (z - pv) * dz) / (dx * dx + dz * dz || 1))); return dx * dx + dz * dz < 1e4 && Math.hypot(x - pu - t * dx, z - pv - t * dz) < room; });
   /** Ground kept open for the Green, from the road to the western houses. */
   const inGreen = (x: number, z: number) => { const a = z < 0 ? north : south; return x < along(a, Math.abs(z / Math.sin(a)))[0] - 8 && Math.abs((x + 420) / 420) ** 7 + Math.abs((z - 3) / 192) ** 7 < 1; };
-  const lane = (pts: P2[], width: number, draw = true) => {
-    if (draw) b.lane(pts, width);
-    for (const [x, z, turn] of walk(curve(pts, 60), () => 24)) ground.take(x, z, 30, width + 8, turn);
+  const lane = (pts: P2[], width: number, way = Way.Dirt, room = width) => { // `room` stays the same whatever the town does, and so do the houses beside it
+    b.lane(pts, width, way);
+    for (const [x, z, turn] of walk(curve(pts, 60), () => 24)) ground.take(x, z, 30, room + 8, turn);
   };
   const NORTH_BACK: P2[] = [[-900, -372], [-640, -398], [-380, -384], [-160, -400], along(north, 392)], SOUTH_BACK: P2[] = [[-860, 392], [-620, 408], [-380, 398], [-180, 410], along(south, 420)];
   const MILL_LANE: P2[] = [along(north, 74), [210, -92], [420, -58], [640, -112], [860, -84], [MILL[0], -44]];
-  lane(road(north, 20, 1500), 26);
-  lane(road(south, 20, 1500), 26);
-  lane(road(west, 40, 1700), 22);
+  for (const [a, from, to, width] of [[north, 20, 1500, 26], [south, 20, 1500, 26], [west, 40, 1700, 22]] as const) {
+    const gate = built ? Math.min(to - 60, outTo((r) => along(a, r), RINGS.wall)) : from;
+    if (built) lane(road(a, from, gate), width + 4, Way.Paved, width);
+    lane(road(a, gate, to), width);
+  }
   // A cart track goes all round the Green, past every door.
   const ROUND: P2[] = [along(north, 196, -6), [-420, -189], [-770, -184], [-818, -168], [-832, -120], [-834, 130], [-818, 176], [-770, 192], [-420, 197], along(south, 204, 6)];
-  lane(ROUND, 11);
-  lane(NORTH_BACK, 16); lane(SOUTH_BACK, 16); lane(MILL_LANE, 16);
+  lane(ROUND, built ? 16 : 11, STREET, 11);
+  lane(NORTH_BACK, 16, STREET); lane(SOUTH_BACK, 16, STREET); lane(MILL_LANE, 16, STREET);
   lane([[-640, -186], [-640, -398], [-690, -640]], 14); lane([[-300, -186], [-290, -390]], 12); lane([[-470, 190], [-480, 404], [-440, 680]], 14);
+  // Ground that stays empty until the story builds on it, so that every older house keeps its place.
+  const MANOR = along(north, 1390, -270);
+  for (const [a, r] of [[north, 690], [south, 700]] as const) { const [x, z] = along(a, r); ground.take(x, z, 460, 34, 0); }
+  ground.take(...MANOR, 200, 150, 0);
   yield;
 
   // Village grass under it all. The farmland around is the ground's own.
@@ -108,7 +121,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
     b.build(standing('green-footbridges', b.set.now), x, s.z, b.between(-0.1, 0.1));
     lane([[x, s.z + s.wide / 2 + 10], [x + 14, 190]], 5); lane([[x, s.z - s.wide / 2 - 10], [x - 10, -184]], 5);
   }
-  b.build(standing('wagon-bridge', b.set.now), 0, 0, (north + south) / 2);
+  b.build(standing(built ? 'wagon-bridge-stone' : 'wagon-bridge', now), 0, 0, (north + south) / 2);
   yield;
 
   // The Winespring Inn, its stable and yard, and the old foundation with the oak.
@@ -123,6 +136,11 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   const fx = ix + 4, fz = iz + 158;
   b.build(standing('winespring-foundation', b.set.now), fx, fz, 0);
   ground.take(fx, fz, 176, 176, 0);
+  const ax = fx + 24, az = fz + 190; // the new inn, across the foundation from the old one
+  ground.take(ax, az, 224, 190, 0);
+  if (built) b.build(standing('archers-inn', now), ax, az, Math.PI);
+  if (stage === 'staked') b.build(standing('emonds-field-banner', now), -420, -74, 0);
+  if (bigger) b.build(standing('emonds-field-name-stone', now), -420, -80, 0);
 
   // Willows from the Green to the mill and beyond: hanging ones, and lopped ones where cattle graze.
   let from = b.parts.length;
@@ -153,9 +171,16 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   yield;
 
   // Houses along the lanes, fronts to the lane, each with its own plot behind.
+  let fresh = false; // on a street that came after the battle
   const cottage = (x: number, z: number, turn: number, w: number, d: number, away: P2, tall: boolean) => {
-    const storeys = tall ? 2 : 1;
-    homeOf(b, DRESS, choose(b.rng, DRESS, { storeys, w, deep: d }), x, z, away[1] * Math.cos(turn) - away[0] * Math.sin(turn) > 0 ? turn + Math.PI : turn, w, d, storeys, 1);
+    const storeys = tall ? 2 : 1, front = away[1] * Math.cos(turn) - away[0] * Math.sin(turn) > 0 ? turn + Math.PI : turn, old = choose(b.rng, DRESS, { storeys, w, deep: d });
+    const lot = hash(Math.round(x), Math.round(z), 11), stony = built && lot < 0.32, tiled = built && !stony && lot < (fresh ? 0.75 : 0.5), before = b.parts.length;
+    homeOf(b, DRESS, old, x, z, front, w, d, storeys, 1);
+    if (stony || tiled) { // rebuilt on the same plot, with dice of its own, so that the next house along stays where it was
+      b.homes.pop(); b.parts.length = before;
+      homeOf(Object.assign(b.on(b.set), { rng: seeded(hashText(`emonds-field ${lot}`)) }), TOWN, houseOf(TOWN, stony ? 'dressed-stone-house' : 'tiled-house'), x, z, front, w, d, stony && lot < 0.12 ? 3 : stony ? 2 : storeys, 1);
+    }
+    if (fresh && stage === 'growing' && lot > 0.7) { b.homes.pop(); b.parts.length = before; b.build(standing('emonds-field-new-house', now), x, z, front + Math.PI); }
   };
   const row = (pts: P2[], sides: number[], gap: [number, number], skip: number, width = 16) => {
     from = b.parts.length;
@@ -196,6 +221,33 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   yield;
   row(road(west, 860, 1420), [-1, 1], [50, 150], 0.28, 20); row(MILL_LANE, [-1], [40, 110], 0.2);
   row([[-650, -430], [-690, -640]], [-1, 1], [50, 90], 0.2, 14); row([[-475, 440], [-440, 680]], [-1, 1], [50, 90], 0.2, 14);
+  // The streets that come after the battle, and then those of the town.
+  if (built) grownWall(b, [north, south, west], along, stage === 'walled'); // first, so that no garden runs through it
+  if (bigger) {
+    fresh = true;
+    const N2: P2[] = [[-1090, -640], [-700, -670], [-380, -700], along(north, 690), [420, -640], [650, -420], [720, -190], [690, -106]], S2: P2[] = [[-1060, 600], [-760, 690], [-440, 690], along(south, 700), [440, 600], [680, 430], [740, 220]];
+    const W2: P2[] = [[-1090, -640], [-1180, -330], along(west, 1190), [-1180, 300], [-1060, 600]];
+    for (const pts of [N2, S2, W2]) lane(pts, 16, STREET);
+    yield;
+    for (const pts of [N2, S2, W2]) row(pts, [-1, 1], [18, 60], 0.14);
+    if (built) {
+      const N3: P2[] = [[-1180, -860], [-800, -960], [-400, -980], along(north, 985), [420, -900], [700, -680]], S3: P2[] = [[-1160, 850], [-800, 950], [-400, 970], along(south, 980), [420, 880], [690, 690]], W3: P2[] = [[-1180, -860], [-1480, -560], [-1560, -260], along(west, 1560), [-1560, 260], [-1470, 560], [-1160, 850]];
+      for (const pts of [N3, S3, W3]) lane(pts, 16);
+      yield;
+      for (const pts of [N3, S3, W3]) row(pts.filter(([x, z]) => within(RINGS.wall, x, z, 60)), [-1, 1], [14, 46], 0.12);
+    }
+    fresh = false;
+    b.build(standing('perrins-manor', now), ...MANOR, 0);
+    lane([[MANOR[0] + 20, MANOR[1] + 50], along(north, 1290)], 14);
+  }
+  yield;
+  if (stage === 'staked') standingStakes(b, [north, south, west], along);
+  if (built) {
+    b.build(standing('emonds-field-foundry', now), 1210, 330, -0.3); ground.take(1210, 330, 130, 110, -0.3);
+    lane([[mx + 20, 104], [1100, 220], [1200, 300]], 14);
+    fresh = true; row(road(north, 1560, 1950), [1], [30, 70], 0.1, 24); row(road(south, 1330, 1800), [-1, 1], [30, 70], 0.1, 24); fresh = false; // the weavers' workshops
+  }
+
   // Beyond the mill, apart from everyone, the house for people whose sickness can spread.
   from = b.parts.length;
   cottage(1500, -60, 0.1, 52, 24, [0, -1], false);
@@ -207,7 +259,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   const fair = stateOf('bel-tine', now), [px, pz] = along(north, 1080, -170);
   for (const [i, off] of [-62, 0, 62].entries()) {
     const x = px + off * Math.cos(north), z = pz + off * Math.sin(north);
-    b.add('strip', EARTH, Use.Ground, x, z, north, 64, 2, 110, 0, 0.9); if (fair !== 'gone') b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
+    if (!cleared) b.add('strip', EARTH, Use.Ground, x, z, north, 64, 2, 110, 0, 0.9); if (fair !== 'gone' && !cleared) b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
   }
   ground.take(px, pz, 220, 130, north);
   if (fair === 'as-drawn') b.add('tower', 'wood', Use.Mark, -690, 62, 0, 0.9, 10, 0.9, 0, 1.2);
@@ -215,14 +267,17 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
 
   // The Westwood, whose last trees stand among the houses on that side.
   const woods = (x: number, z: number) => Math.min(1, Math.max(0, (-x - 860 + 120 * Math.sin(z / 210)) / 620));
+  // The fight cuts it back to 500 paces from the houses, and leaves the trees between them (TSR 42).
+  const kept = (x: number, z: number) => !cleared || within(RINGS.stakes, x, z);
   for (let x = -2400; x < -1000; x += 120) for (let z = -1950; z <= 1950; z += 120) { // its dark floor
-    if (woods(x, z) > 0.3 && Math.hypot(x, z) < 2400 && Math.abs(z) < -x * 1.35) b.add('floor', WOODLAND, Use.Ground, x, z, 0, 122, 1.2, 122, 0, b.between(0.92, 1.06));
+    if (woods(x, z) > 0.3 && kept(x, z) && Math.hypot(x, z) < 2400 && Math.abs(z) < -x * 1.35) b.add('floor', WOODLAND, Use.Ground, x, z, 0, 122, 1.2, 122, 0, b.between(0.92, 1.06));
   }
   from = b.parts.length;
   for (let i = 0; i < 1250; i++) {
     const a = Math.PI + b.between(-0.95, 0.95) , r = 880 + 1500 * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a);
     const thick = woods(x, z);
     if (b.rng() > thick * 0.85 + 0.05 || (Math.abs(x) < 2400 && Math.abs(z) < 2400 && !ground.free(x, z, 22, 22, 0))) continue;
+    if (!kept(x, z)) { if (stage === 'staked' || stage === 'growing') b.add('tower', 'wood', use, x, z, 0, b.between(1.8, 3), 0.9, 2.4, 0, 1.3); continue; }
     ground.take(x, z, 26, 26, 0);
     tree(x, z, b.between(34, 62), b.rng() < 0.4);
   }

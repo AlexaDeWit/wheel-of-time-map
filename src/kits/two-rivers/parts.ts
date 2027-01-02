@@ -8,6 +8,7 @@ import { inside, shutEaves } from '../roofs';
 import { laterParts } from './later-parts';
 import { villageParts } from './village-parts';
 import { ferryParts } from './ferry-parts';
+import { townParts } from './town-parts';
 
 /** Both slopes of a roof in the simple form: what the town's plain roof covers, one bay of it. */
 const slopes = (m: Model, w: number, h: number, d: number) => m.quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, h, 0], [-w / 2, h, 0]).quad([w / 2, 0, -d / 2], [-w / 2, 0, -d / 2], [-w / 2, h, 0], [w / 2, h, 0]);
@@ -86,7 +87,7 @@ const plank = (i: number) => 0.9 + 0.2 * chance(i, 2);
 
 export const parts: Forms = {
   ...villageParts, ...laterParts, ...foundationParts,
-  ...ferryParts,
+  ...ferryParts, ...townParts,
   thatch: { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, false), plain: (m) => shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD) },
   'thatch-end': { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, true), plain: (m) => inside(shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD), TW, TH, TD) },
   tiles: { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, false), plain: (m) => shutEaves(soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD), LW, LH, LD) },

@@ -8,12 +8,13 @@ import { archers, goose, whiteBoar } from './inns';
 import { manor, sickhouse } from './manor';
 import { range } from './own/range';
 import { parts } from './parts';
+import { catapult, foundry, frameHouse, nameStone, roadBlock, stakes, townHouses, wallWorks, wolfPole } from './town';
 import { ferryInn, landing, REDSTONE } from './taren-ferry';
 import { footbridge, forge, mill, stoneBridge, wagonBridge } from './village';
 import { inn } from './winespring-inn';
 
 const kit: CultureKit = {
-  id: 'two-rivers', name: 'The Two Rivers', people: 'two-rivers', lasts: ['stone', BRICK, REDSTONE], parts, houses: [...houses, ...range],
-  buildings: [inn, foundation, farm, forge, mill, wagonBridge, footbridge, stoneBridge, archers, manor, sickhouse, whiteBoar, goose, landing, ferryInn],
+  id: 'two-rivers', name: 'The Two Rivers', people: 'two-rivers', lasts: ['stone', BRICK, REDSTONE], parts, houses: [...houses, ...range, ...townHouses],
+  buildings: [inn, foundation, farm, forge, mill, wagonBridge, footbridge, stoneBridge, archers, manor, sickhouse, whiteBoar, goose, landing, ferryInn, stakes, catapult, roadBlock, wolfPole, nameStone, frameHouse, foundry, wallWorks],
 };
 export default kit;
