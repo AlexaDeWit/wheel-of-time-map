@@ -67,6 +67,7 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
     'merrilor-pavilion', 'merrilor-palisade', 'merrilor-command-post', 'rebel-hall', 'rebel-study', 'rebel-quarter', 'rebel-stockade', 'rebel-snow-tents', 'frozen-lake-pavilion', 'salidar-army'],
   'is drawn by the garden itself': ['green-mans-garden', 'green-mans-oak'],
   'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian', 'turaks-rooms'],
+  'stands in a landmark': ['heart-of-the-stone', 'stone-river-gate'],
   'shows another time': ['seven-towers', 'abila-burnt-house', 'abila-pulled-down', 'bowl-of-the-winds-after'],
 };
 /** A gate from the kits that stands in its town's own wall. */
