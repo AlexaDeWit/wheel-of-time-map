@@ -162,7 +162,7 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 ### Named buildings
 
-`says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
+`says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers, as a rectangle. If a large building leaves the corners of that free, give its outline in `covers`, and the town builds up to it.
 
 A palace runs out of its allowance of parts on wall facing and ornament. Face it in broad bays (Ghealdan's `hall({ broad: true })` and `longer()`, Arad Doman's `broadly()`), and keep the small bays for houses.
 
@@ -342,7 +342,7 @@ Put the sheet in front of you again after every change, and say in the pull requ
 
 ### No holes
 
-Only the front of a face is drawn, so a wall without an end, or a roof without an underside, is a hole that one looks straight through. `hollow.test.ts` walks round every building, near and from afar, looks up at it from the street, and walks round what ruin and fire leave of it, and names the part that shows its inside. Most of what it finds is one of these:
+Only the front of a face is drawn, so a wall without an end, or a roof without an underside, is a hole that one looks straight through. `hollow.test.ts` walks round every building, near and from afar, looks up at it from the street, and walks round what ruin and fire leave of it, and names the part that shows its inside. Ships, wagons and the beasts that draw them belong to no building, so `src/layers/traffic/traffic.test.ts` walks round those, and there a hole as large as a hand is too much. Most of what the tests find is one of these:
 
 - A wall or a beam needs both its ends and its top, unless another part always covers them. A wall that stands free needs a back.
 - A cloth, a shell or a flat leaf has two sides: wrap its drawing in `lined()`, or give `plate()` a back.

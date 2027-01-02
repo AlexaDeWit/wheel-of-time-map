@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { allKits } from './found';
 import { common } from './common';
 import { Raise } from './format';
@@ -22,11 +22,24 @@ const draw = (i: (typeof all)[number]) => { let d = drawn.get(i.building.id); if
 const LADEN: readonly MoveName[] = ['guard', 'staff', 'carry', 'hold', 'shoulder', 'hoe', 'hammer'];
 const STEP = 0.5;
 type Spot = { x: number; z: number; floor: number };
+const known = new WeakMap<Plan, Map<string, ReturnType<typeof footing>>>();
+/** What footing() says of a spot. A plan doesn't change, and the walks out of a building's rooms cross the same floors again and again. */
+function stands(plan: Plan, at: Spot, ask: string) {
+  let of = known.get(plan);
+  if (!of) known.set(plan, (of = new Map()));
+  let f = of.get(ask);
+  if (f === undefined) of.set(ask, (f = footing(plan, at.x, at.z, at.floor + EYE)));
+  return f;
+}
 /** Every spot that somebody can walk to from a point, in steps of half a foot if not told otherwise. */
 function walked(plan: Plan, from: Spot, until: (s: Spot, out: boolean) => boolean = () => false, step = STEP): Spot[] {
   const seen = new Map<string, Spot>(), todo: Spot[] = [from];
+  const asked = new Set<string>(); // four neighbours lead to each spot, and asking once will do
   while (todo.length) {
-    const at = todo.pop()!, f = footing(plan, at.x, at.z, at.floor + EYE);
+    const at = todo.pop()!, ask = `${at.x},${at.z},${at.floor}`;
+    if (asked.has(ask)) continue;
+    asked.add(ask);
+    const f = stands(plan, at, ask);
     if (!f?.free) continue;
     const spot = { ...at, floor: f.floor }, key = `${at.x},${at.z},${Math.round(f.floor / 2)}`;
     if (seen.has(key)) continue;
@@ -41,6 +54,7 @@ const before = ({ at, turn }: RoomsDrawn['gates'][number], out: number): Spot =>
 
 describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_, it_) => {
   const { kit, building, inside } = it_;
+  beforeAll(() => { draw(it_); }, 30_000); // a great building takes ten seconds, which are no fault of the test that comes first
   it('can all be walked to from its front door, and out of again', () => {
     const { plan, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP, spots = walked(plan, before(gates[0], 2), undefined, step);
     const reached = new Map<string | undefined, Spot>(); // in the order in which one comes to them
@@ -55,7 +69,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
       good.add(id);
     }
     for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) <= step), 'a door that leads nowhere').toBe(true);
-  }, 30_000);
+  });
   it('have room for everybody in them, and for whoever comes by', () => {
     const { plan, people, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP;
     if (!people.length) return;
@@ -81,7 +95,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
     for (const g of gates) for (const b of still) { const { out, off } = past({ ...g, open: 0 }, b.x, b.z); expect(off < 2 && out > -11 && out < 6 && Math.abs(b.y[0] - g.at[1]) < 3, 'somebody stands in the front door').toBe(false); }
     // Nobody walks through anybody who stands.
     for (const p of people) if (p.parts.length > 1) for (const q of points(p)) for (const b of still) expect(Math.abs(q.y - b.y[0]) < 3 && Math.hypot(q.x - b.x, q.z - b.z) < 1.7, `${p.look} walks into somebody at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`).toBe(false);
-  }, 30_000);
+  });
   it('fit in the room there is on the card', () => {
     const { skins, shells } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
     const great = isGreat(building.id);
@@ -104,7 +118,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
       seen++;
     }
     expect(seen).toBeLessThan(plan.rooms.length * rays * 0.3);
-  }, 30_000);
+  });
   it('are not barred by the door that the building shows from afar', () => {
     // Inside one sees the back of the whole outside, which isn't drawn. A plank with sides would hang in the open doorway.
     const { gates } = draw(it_);

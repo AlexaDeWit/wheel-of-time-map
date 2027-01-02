@@ -255,7 +255,7 @@ const townsfolk: Layer = {
     crowd.at.copy(eye);
     crowd.update(camera, dt);
     // Slowly, so that nobody jumps in or out of sight.
-    const { people } = crowd.stats, most = MOST[quality.tier] - shown.roads;
+    const { people } = crowd.stats, most = MOST[quality.tier] - shown.roads - shown.boats;
     if (people > most) crowd.sparse = Math.min(4, crowd.sparse * (1 + 0.3 * dt)); else if (people < most * 0.8) crowd.sparse = Math.max(1, crowd.sparse * (1 - 0.15 * dt));
   },
   restyle(style) {

@@ -71,7 +71,8 @@ export const hull = (h: Hull, n = 22) => (m: Model, rich: boolean) => {
       for (let j = 1; j < A.length; j++) { const above = j - (rich ? 3 : open ? 1 : 2); m.at(above < 0 ? 0.7 : j >= rows.length ? (above % 2 ? 1.02 : 1.16) : rich ? tones[above % tones.length] + 0.05 * (chance(i * 0.5 | 0, j) - 0.5) : 0.99); facing(m, s, skin(h, a, A[j - 1], s), skin(h, b, B[j - 1], s), skin(h, b, B[j], s), skin(h, a, A[j], s)); }
       const inner = (t: number, y: number): V => within(t, y, s);
       m.at(0.62);
-      if (rich) facing(m, s, inner(b, rail(b) - h.well), inner(a, rail(a) - h.well), inner(a, rail(a)), inner(b, rail(b)));
+      // Row by row, as the planks outside go. One flat wall would come out through them where they bend most, near the ends.
+      if (rich) for (let j = 1, la = rail(a) - h.well, lb = rail(b) - h.well; j < A.length; j++) { if (A[j] > la + 0.01 || B[j] > lb + 0.01) facing(m, s, inner(a, Math.max(la, A[j - 1])), inner(a, Math.max(la, A[j])), inner(b, Math.max(lb, B[j])), inner(b, Math.max(lb, B[j - 1]))); }
       else for (let j = 1; j < A.length; j++) if (A[j] > rail(a) - h.well || B[j] > rail(b) - h.well) facing(m, -s, skin(h, a, A[j - 1], s), skin(h, b, B[j - 1], s), skin(h, b, B[j], s), skin(h, a, A[j], s)); // the outside turned round, as so few faces can't follow it any closer
       if (rich || !open) m.at(1.24), facing(m, s, skin(h, a, rail(a), s), skin(h, b, rail(b), s), inner(b, rail(b)), inner(a, rail(a)));
     }
@@ -79,14 +80,17 @@ export const hull = (h: Hull, n = 22) => (m: Model, rich: boolean) => {
     m.at(1.1 + (rich ? 0.06 * (i % 2) : 0)).quad(d(a, 1), d(b, 1), d(b, -1), d(a, -1));
     if (up !== was) { // the wall at a step, with its door
       const x = skin(h, a, railAt(h, a), 1)[0], on = (y: number, side: number): V => { const p = skin(h, a, y, 1); return [p[0] + s * 0.02, y, side * p[2]]; }, lo = railAt(h, a) + Math.min(up, was) - h.well, hi = railAt(h, a) + Math.max(up, was), w = skin(h, a, railAt(h, a), 1)[2], s = up > was ? -1 : 1; // it faces the lower side
-      m.at(0.95); facing(m, s, on(lo, 1), on(lo, -1), on(hi, -1), on(hi, 1)); facing(m, -s, on(hi - h.well, 1), on(hi - h.well, -1), on(hi, -1), on(hi, 1)); // and the back of its rail
-      if (rich) for (const z of w > 7 ? [-w * 0.45, w * 0.45] : [0]) { const X = Math.max(s * x, s * on(lo + 5.6, 1)[0]) * s; m.at(0.25); facing(m, s, [X + s * 0.08, lo, z + 1.4], [X + s * 0.08, lo, z - 1.4], [X + s * 0.08, lo + 5.6, z - 1.4], [X + s * 0.08, lo + 5.6, z + 1.4]); }
+      const high = Math.max(up, was), R = railAt(h, a), ys = [lo, ...rows.filter((r) => r > 0).map((r) => r * R), ...(rich ? [R + 0.12 * high] : []), hi].filter((y, i, l) => y >= lo && (i === 0 || y > Math.max(lo, l[i - 1]) + 0.01)); // as the planks at its ends bend
+      m.at(0.95); for (let j = 1; j < ys.length; j++) facing(m, s, on(ys[j - 1], 1), on(ys[j - 1], -1), on(ys[j], -1), on(ys[j], 1)); facing(m, -s, on(hi - h.well, 1), on(hi - h.well, -1), on(hi, -1), on(hi, 1)); // and the back of its rail
+      if (rich && hi - lo > 5.8) for (const z of w > 7 ? [-w * 0.45, w * 0.45] : [0]) { const X = Math.max(s * x, s * on(lo + 5.6, 1)[0]) * s; m.at(0.25); facing(m, s, [X + s * 0.08, lo, z + 1.4], [X + s * 0.08, lo, z - 1.4], [X + s * 0.08, lo + 5.6, z - 1.4], [X + s * 0.08, lo + 5.6, z + 1.4]); }
       if (rich && hi - lo > 5) for (let k = 0; k < 7; k++) m.at(1.05).box(x + s * (4.2 - k * 0.6) - 0.4, lo, -1.6, x + s * (4.2 - k * 0.6) + 0.4, lo + ((hi - lo - h.well * 0.6) * (k + 1)) / 7, 1.6, 'b');
     }
   }
+  // The stem, and the sternpost of a boat that is sharp at both ends: the planks end on them. Without them one looks in between.
+  for (const t of h.stern ? [1] : [1, -1]) { const post = Math.max(0.34, h.beam / 45), y = railAt(h, t) + lift(h, t), a = skin(h, t, keelAt(h, t), 1), b = skin(h, t, y, 1); m.at(0.86).beam([a[0], a[1], 0], [b[0], y + 0.12, 0], post, post); }
   // The flat stern, its windows, and the rudder.
   if (h.stern) {
-    const top = railAt(h, -1) + lift(h, -1), ys = [keelAt(h, -1), 0, railAt(h, -1), top].filter((y, i, l) => i === 0 || y > l[i - 1] + 0.01);
+    const top = railAt(h, -1) + lift(h, -1), ys = [...rows.map((r) => (r < 0 ? -r * keelAt(h, -1) : r * railAt(h, -1))), ...(rich ? [railAt(h, -1) + 0.12 * lift(h, -1)] : []), top].filter((y, i, l) => i === 0 || y > l[i - 1] + 0.01);
     for (let j = 1; j < ys.length; j++) m.at(0.92 + 0.07 * (j % 2)).quad(skin(h, -1, ys[j - 1], -1), skin(h, -1, ys[j - 1], 1), skin(h, -1, ys[j], 1), skin(h, -1, ys[j], -1));
     const sill = skin(h, -1, top - h.well, 1), edge = skin(h, -1, top, 1); m.at(0.62).quad(sill, skin(h, -1, top - h.well, -1), skin(h, -1, top, -1), edge).at(1.2).box(edge[0] - 0.05, top - 0.3, -edge[2], edge[0] + 0.3, top, edge[2], 'b'); // seen from on board
     const spot = (y: number, z: number, out: number): V => { const p = skin(h, -1, y, 1); return [p[0] - out, y, z]; };

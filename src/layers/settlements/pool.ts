@@ -10,6 +10,7 @@ import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, kindIn, LOST, PAINT, PART, RISES, ROW, STEPS, upTo, useIn, whatOf, WHATS, type Numbers } from './stock';
 import { isBrought, nameOf } from './brought';
 import { brought, forget, shape, type Shape } from './shapes';
+import { skinOf, solidOf, type Skin } from './solid';
 import { uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
 import { treeOf, type TreeShape } from './trees';
@@ -194,9 +195,9 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks there can be on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
- *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each
- *  takes 2.5 KB, so there is room for START of them until a city needs more. */
-const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const, START = 4_000;
+ *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn there or in Caemlyn needs 37,000 and 44,000.
+ *  With less, a desktop would send most of it again at every turn. A phone does. Each takes 2.5 KB, so there is room for START of them until a city needs more. */
+const BLOCKS = { low: 20_000, mid: 40_000, high: 45_000 } as const, START = 4_000;
 /** Frames with little in sight before the card gives back the room that a city took. */
 const CALM = 600;
 /** Milliseconds after which a block that does not show may make way before more room is made. */
@@ -205,6 +206,10 @@ const PAST = 15_000;
 const SPARE = 12e6;
 /** Stands where a shape was let go. */
 const NONE = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(9), 3)).setAttribute('normal', new BufferAttribute(new Float32Array(9), 3)).setAttribute('aBand', new BufferAttribute(new Float32Array(3), 1));
+
+/** Milliseconds after a search for room that found next to none, until it is worth the time to look again. With a city filling all there is,
+ *  each of its districts would go through every block of the map for the one or two that had just been left. */
+const AGAIN = 250;
 
 /** The blocks of a stock that it takes to show so much of it. */
 function blocksOf(s: Stock, show: Show): number[] {
@@ -238,6 +243,8 @@ export class Pool {
   private readonly stocks = new Set<Stock>();
   private now = 0;
   private some = false;
+  /** When to look for room again. */
+  private again = 0;
   private calm = 0; private turn = 0;
   /** What `now` was the last time PAST had gone by, and the time before that: what was used no later is some time ago. */
   private marked = 0; private before = -1; private clock = 0;
@@ -245,7 +252,7 @@ export class Pool {
   private readonly loose = new Set<number>();
   /** Shapes from kits that nobody claims, with their bytes in the page, those let go of first at the front. And places whose shape is gone. */
   private readonly past = new Map<string, number>(); private readonly empty = new Set<number>();
-  /** Who is asked to let go of shapes, and calls forgot() when it may be done. */
+  /** Who is told of shapes to let go of, and calls forgot() with those that no town on its way needs. */
   forget: ((names: string[]) => void) | null = null;
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds = KINDS) {
     const { tier } = ctx.quality;
@@ -284,6 +291,14 @@ export class Pool {
     all.forEach((g, i) => { const mesh = k + i < this.picked.meshes.length ? this.picked.replace(k + i, g) : this.picked.add(g); this.mats[k + i] = mat; this.material(mat, mesh); this.ctx.scene.add(mesh); });
     return k;
   }
+  /** What the camera can't fly through of a kind, or null: see solid.ts. */
+  skin = (k: number): Skin | null => {
+    const key = this.keys[k];
+    let s = this.skins.get(key);
+    if (s === undefined) this.skins.set(key, (s = solidOf(key)));
+    return skinOf(s);
+  };
+  private readonly skins = new Map<string, ReturnType<typeof solidOf>>();
   /** Room for a kind: new, or that of one which nobody claims any more. -1 if there is none. */
   private spare(n: number): number {
     for (const k of this.empty) if (this.places[k] === n) { this.empty.delete(k); return k; }
@@ -333,6 +348,8 @@ export class Pool {
   private room(mine: Stock): number {
     const slot = this.picked.take();
     if (slot >= 0) return slot;
+    const time = performance.now();
+    if (time < this.again) return -1;
     // Block by block: the plain houses of a street that is drawn in full can go while the street itself stands.
     const idle: [number, Stock, number][] = [];
     for (const s of this.stocks) {
@@ -344,6 +361,7 @@ export class Pool {
     }
     const share = Math.ceil(this.picked.room / 20), past = idle.filter(([used]) => used <= this.before);
     if (past.length < share && this.picked.grow(this.ctx.renderer)) return this.picked.take();
+    if (idle.length < share) this.again = time + AGAIN;
     idle.sort((a, b) => a[0] - b[0]);
     for (const [, s, b] of past.length < share ? idle.slice(0, share) : past) { this.picked.give(s.slots[b]); s.slots[b] = -1; }
     return this.picked.take();
@@ -424,6 +442,7 @@ export class Pool {
     for (const s of this.stocks) { const on = new Set(s.shown); if (s.slots.some((at, b) => at >= 0 && !on.has(b) && s.used[b] > this.before)) return; } // sent ahead for a town that is about to show
     const rows = this.picked.rows;
     this.picked.clear(this.ctx.renderer);
+    this.again = 0;
     for (const s of this.stocks) {
       const were = s.slots.slice();
       s.slots.fill(-1);

@@ -9,7 +9,8 @@ import { instance, Instances, turned, warm, type F, type V3 } from '../../core/s
 import { LIGHT, dotFt, dyed, ease, Lanterns, lightOf, nightNow, own, spreadOf } from './light';
 import type { Passage } from './ferries';
 import { Afoot } from './afoot';
-import { chance, gone, type Party, type Stand, type Way } from './rounds';
+import { Meeting } from './giveway';
+import { chance, gone, SORTS, type How, type Party, type Stand, type Way } from './rounds';
 import { PACES, Timetable, type Spot, type Trip } from './timetable';
 import { wayfarers } from './stretches';
 import { LAMP, LONG, TEAMS, WHEEL, cartOr, isFlock, riderOf, type Team } from './rigs';
@@ -135,8 +136,13 @@ function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
 
 /** A cart of a timetable, as something that goes along: its middle is at 0. */
 let table: Timetable, way: Trip;
-const along = { at: (d: number, aside: number, out: Stand) => { const q = table.at(way, -d * FEET_PER_MILE, aside, spot2); out.x = q.x; out.y = q.y; out.s = q.s; return out; }, middle: (d: number, out: Stand) => along.at(d, 0, out) };
+const along = { at: (d: number, aside: number, out: Stand, how?: How) => { const q = table.at(way, -d * FEET_PER_MILE, aside, spot2, how); out.x = q.x; out.y = q.y; out.s = q.s; return out; }, middle: (d: number, out: Stand) => along.at(d, 0, out) };
 const rolling = (t: Timetable, trip: Trip) => { table = t; way = trip; return along; };
+
+/** Who is near on one road at this moment, and how far each has given way. */
+const meeting = new Meeting(), met: { party?: Party; d: number; come: number; e?: Road['tables'][number]; trip: Trip; how: How }[] = [], lean: How = { time: 0, by: 0, rate: 0 };
+let many = 0;
+const note = (how: How, d: number, come: number, party?: Party, e?: Road['tables'][number], trip?: Trip) => { const o = (met[many++] ??= { trip: {} } as (typeof met)[number]); o.how = how; o.d = d; o.come = come; o.party = party; o.e = e; if (trip) Object.assign(o.trip, trip); };
 
 const layer: Layer = {
   name: 'wayfarers',
@@ -166,18 +172,20 @@ const layer: Layer = {
     for (const o of crowds.values()) if (o.ready) o.come = Math.min(1, o.come + dt / COME);
     const high = ease((altitudeMiles - HIGH[0]) / (HIGH[1] - HIGH[0]));
     const reachOf = (team: Team) => (LONG[team] * pixels * FT) / SEEN, most = Math.max(reachOf('wagon'), night > 0 ? LIGHT.far : 0);
-    const draw = (round: Pick<Way, 'middle' | 'at' | 'onBoards'>, sort: Team, seed: number, s: number, aside: number, rolled: number, come: number) => {
+    const draw = (round: Pick<Way, 'middle' | 'at' | 'onBoards'>, sort: Team, seed: number, s: number, aside: number, rolled: number, come: number, how: How, mph: number) => {
       const team = sort === 'rider' ? riderOf(seed) : sort, lamp = LAMP[team];
       const crowd = crowds.get(team);
       if (!crowd?.ready || (!cloth && crowd.inked)) return;
-      const p = round.at(s, aside, a), at0: XY = [p.x, p.y];
+      const p = round.at(s, aside, a, how), at0: XY = [p.x, p.y];
       // Over a bridge all go by what lies under the middle of the road, so that nobody hangs over its edge.
       const mid = round.middle(s, m), boards = round.onBoards?.(s), aboard = boards?.much ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
       const on = aboard > 0 ? (round as Passage).ferry.land.c : undefined, ground = over ? deck : terrain.elevFt(at0), ft = on ? ground + Math.max(0, on.river.waterFt(on.downstream) + boards!.ft - ground) * aboard : ground;
       space.toScene([p.x, p.y], ft, at);
       const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, far = Math.hypot(x, y, z), here = Math.min(crowd.come, come), grown = here * ease(reachOf(team) / far - 1), spread = here * night * spreadOf(far, dot);
       if ((grown <= 0.01 && spread <= 0.01) || x * look.x + y * look.y + z * look.z < -LONG[team] * FT) return; // too far, or behind the eye
-      const half = LONG[team] * 0.32, f = round.at(s + half * FT, aside, b), r = round.at(s - half * FT, aside, c), run = Math.hypot(f.x - r.x, f.y - r.y) || 1, cx = (f.x - r.x) / run, cy = (f.y - r.y) / run;
+      // Its front is where the whole of it will be in a moment, so it turns as it gives way.
+      const half = LONG[team] * 0.32, soon = (half * 3600) / (mph * FEET_PER_MILE), tip = (k: number) => { lean.time = how.time; lean.by = Math.min(1, Math.max(0, how.by + how.rate * soon * k)); return lean; };
+      const f = round.at(s + half * FT, aside, b, tip(1)), r = round.at(s - half * FT, aside, c, tip(-1)), run = Math.hypot(f.x - r.x, f.y - r.y) || 1, cx = (f.x - r.x) / run, cy = (f.y - r.y) / run;
       const fore = feet ? feet(half) : terrain.elevFt([f.x, f.y]), rear = feet ? feet(-half) : terrain.elevFt([r.x, r.y]), pitch = (fore - rear) / (2 * half), sit = ((fore + rear) / 2 + ft) / 2 - ft; // half way between the middle and both ends, so neither floats much
       const roll = far < LEAN && !over && !aboard ? (terrain.elevFt([p.x - cy * 3 * FT, p.y + cx * 3 * FT]) - terrain.elevFt([p.x + cy * 3 * FT, p.y - cx * 3 * FT])) / 6 : 0;
       const ahead = [cx, pitch, -cy], up = [-pitch * cx + roll * cy, 1, pitch * cy + roll * cx], side = [cy, -roll, cx], Y = y + sit * FT;
@@ -195,17 +203,18 @@ const layer: Layer = {
       let from = Infinity, to = -Infinity, near = Infinity;
       for (const r of runs) { const far = Math.hypot(off(r.x), r.y - ey) - r.r; if (far < most) { from = Math.min(from, r.s); to = Math.max(to, r.s + RUN); } near = Math.min(near, far); }
       if (to < from) continue;
+      meeting.clear(now); many = 0;
       for (const g of groups) {
         g.come = Math.min(1, g.come + dt / COME);
         among(g, from, to, (party) => {
-          const { round, members, long } = party, d = gone(party, now), mid = round.at(d - (long / 2) * FT, 0, a);
+          const { round, long } = party, d = gone(party, now), mid = round.at(d - (long / 2) * FT, 0, a);
           if (Math.hypot(off(mid.x), mid.y - ey) > most + long * FT) return;
+          note(meeting.party(party, d), d, g.come, party);
           if (party.foot && Math.hypot(off(mid.x), mid.y - ey) < walk + long * FT) afoot!.follow(party, d, PULL, LIFT, (x, y) => Math.hypot(off(x), y - ey) < walk);
-          for (const { team, behind, aside, seed } of members) { const s = d - behind * FT; draw(round, team, seed, s, aside, round.walked ? round.walked(d - (long / 2) * FT) + (long / 2 - behind) * FT : s, g.come); }
         });
       }
       for (const e of tables) {
-        const { t, n } = e, { office } = t, carts = office.pace === PACES.carts, lo = office.way > 0 ? office.gate : office.gate - office.room;
+        const { t } = e, { office } = t, carts = office.pace === PACES.carts, lo = office.way > 0 ? office.gate : office.gate - office.room;
         e.come = Math.min(1, e.come + dt / COME);
         if (lo > to || lo + office.room < from || (!carts && near > walk)) continue;
         // The piece of road within reach, looked for more closely: those on foot show only from near by.
@@ -220,13 +229,24 @@ const layer: Layer = {
         t.visit(now, s0 - LOOK / 2, s1 + LOOK / 2, 60, (trip) => {
           const q = t.at(trip, 0, 0, spot), far = Math.hypot(off(q.x), q.y - ey);
           if (far > reach) return;
-          if (carts) {
-            const seed = chance(trip.slot + trip.turn * 131, office.seed);
-            const team = cartOr(trip, office);
-            draw(rolling(t, trip), team, seed, 0, 0, spot.walked * FT, isFlock(team) ? e.come * afoot!.day : e.come);
-          }
-          if (far < walk) afoot!.show(t, n, trip);
+          note(meeting.trip(t, trip), far, e.come, undefined, e, trip);
         });
+      }
+      meeting.settle();
+      for (let i = 0; i < many; i++) {
+        const { party, d, come, e, trip, how } = met[i];
+        if (party) {
+          const { round, members, long, sort } = party;
+          for (const { team, behind, aside, seed } of members) { const s = d - behind * FT; draw(round, team, seed, s, aside, round.walked ? round.walked(d - (long / 2) * FT) + (long / 2 - behind) * FT : s, come, how, SORTS[sort].mph); }
+          continue;
+        }
+        const { t, n } = e!, { office } = t;
+        if (office.pace === PACES.carts) {
+          const team = cartOr(trip, office);
+          t.at(trip, 0, 0, spot);
+          draw(rolling(t, trip), team, chance(trip.slot + trip.turn * 131, office.seed), 0, 0, spot.walked * FT, isFlock(team) ? come * afoot!.day : come, how, PACES.carts.mph);
+        }
+        if (d < walk) afoot!.show(t, n, trip, how);
       }
     }
     afoot!.end();
