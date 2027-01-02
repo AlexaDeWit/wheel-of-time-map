@@ -2,8 +2,8 @@
 // plan.ts lays a town out, kits.ts says how a culture builds, draft.ts turns that into numbers in a worker, and
 // pool.ts draws them all together.
 //
-// A town is split into districts, and each picks its own detail. Far off, a few big shapes stand for many
-// houses. Nearer, every terrace is there at its own size. Within a short walk, close.ts builds the real thing.
+// A town is split into districts, and each picks its own detail. Every row of houses is there at its own size, for as
+// far as it can be seen. Within a short walk, close.ts builds the real thing in its place.
 import { Frustum, Sphere, Vector3 } from 'three/webgpu';
 import { sightOf } from '../../core/view';
 import { deadline } from '../../core/motion';
@@ -32,17 +32,17 @@ import { surveyOf, townsOf, type Settled } from './who';
 import { Files, type Opening } from './filed';
 import { liftAt, WORKS } from './works';
 import { Walkable } from './spot';
-import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
+import { colour, EASE, Pool, type Claim, RISEN, stocked, uSeen, uWards, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, RISES, ROW, useIn } from './stock';
 import { isWet, readLines, shoresMoved, shoresOf, surveyCountry, wetNow, type Shores, type Clear, type Site } from './site';
 
-const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
+const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once, other than houses
 /** Triangles drawn at once. Over this, details come in later. */
 const NEAR = { low: 550_000, mid: 800_000, high: 1_300_000 } as const;
 /** How many pixels high a thing is when it begins to show. It is fully there at twice that. */
 const BEGINS = { low: 1.3, mid: 1.4, high: 1.2 } as const;
-/** How many pixels wide a house of 55 ft is when it has given way to a block. */
-const SMALLEST = { low: 3.2, mid: 2.6, high: 2 } as const;
+/** How many pixels wide a block of 190 ft is when it has taken the place of its houses: too few to see that it isn't them. */
+const SMALLEST = { low: 2, mid: 1.4, high: 1 } as const;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;             // building time a frame
 
 /** Miles from the place: x0, y0, x1, y1. */
@@ -71,7 +71,7 @@ interface TownState extends Settled {
   wetness: number; wet: number; /** Is there water anywhere about it, where its outer houses may have been put before the shore was known? */ damp: boolean; /** What a town's own plan took for water. */ shores?: Shores;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
-  grown: number; /** Its radius in pixels. */ px: number; /** The same from the end of the trip that the camera is on, and 0 without one. */ then: number; /** From 1 in the middle of the view to 0 at its edge. */ mid: number; /** Miles along a side of the finest ground that has come for it, and how many seconds longer it may wait for finer. */ grain: number; patience: number; /** Feet from the camera to its middle. */ away: number; /** The same from the end of the trip that the camera is on. */ soon: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
+  grown: number; /** Its radius in pixels. */ px: number; /** The same from the end of the trip that the camera is on, and 0 without one. */ then: number; /** From 1 in the middle of the view to 0 at its edge. */ mid: number; /** Miles along a side of the finest ground that has come for it, and how many seconds longer it may wait for finer. */ grain: number; patience: number; /** Feet from the camera to its middle. */ away: number; /** The same from the end of the trip that the camera is on. */ soon: number; /** How far its houses have come up: 0 while it has none, then up to 1 once they arrive. */ up: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a square of open country: how settled it is, and whether it ever was. */
   country?: { level: number; once: boolean };
   /** What the story had made of it when it was last laid out (story/changes.ts). */
@@ -115,13 +115,12 @@ function leaveAll(d: District) { for (const what of NEARBY) { leave(d, what); ne
 
 /** Can water be told from land here? */
 const dryLand = (t: TownState) => !t.level && !!t.laid && !t.laid.drowned;
-/** Is a town so far off that its largest blocks are all there is to see of its houses? Great cities are seen from
- *  hundreds of miles, and all their houses would fill the memory of a phone. They are sent for from four times the
- *  distance at which the first of them could show, so that they are there in time. */
+/** Is a town so far off that blocks are all there is to see of its houses? Great cities are seen from hundreds of
+ *  miles, and all their houses would fill the memory of a phone. They are sent for from twice the distance at which
+ *  the first of them could show, so that they are there in time. */
 function distant(t: TownState): boolean {
   if (t.port) return false;
-  const first = (190 * pixels()) / SMALLEST[ctx.quality.tier];
-  return Math.min(t.away, t.soon) - t.reach > first * (t.laid && !t.laid.distant ? 8 : 4);
+  return Math.min(t.away, t.soon) - t.reach > wardsAt() * (t.laid && !t.laid.distant ? 4 : 2);
 }
 /** Gives up a draft that nobody will see. */
 function abandon(t: TownState) {
@@ -223,7 +222,7 @@ function letIn(t: TownState, { walk, insides }: Pick<QuietNumbers, 'walk' | 'ins
   };
   if (!t.port) setWays(t.place.id, {
     streets: { place: t.place, pos, reach: built, walkable },
-    built: () => t.ready && !t.laid?.distant && t.grown > 0.5,
+    built: () => t.ready && !t.laid?.distant && t.grown > 0.5 && t.up > 0.5,
     blocked(p) { const [x, z] = from(p); return Math.hypot(x, z) < built && walkable.solid(x, z); },
     spot(p) {
       const [x, z] = from(p), spot = Math.hypot(x, z) < built * 1.2 + 600 ? walkable.spot(x, z, (u, v) => dryLand(t) && isWet(ctx.terrain, [t.pos[0] + u / FEET_PER_MILE, t.pos[1] - v / FEET_PER_MILE])) : null;
@@ -281,7 +280,7 @@ function rootOf(t: TownState, { roots, rootFt, read }: Stock, k: number): number
 }
 /** Stores the ground under one part. With a box, only if it stands in there. */
 function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) {
-  const own = b.data, r = i * PART, dx = own[r + AT.x], dy = -own[r + AT.z], e = r + AT.ground, lean = r + AT.deep + 1, use = useIn(own[r + AT.what]), house = use === Use.House || use === Use.Quarter || use === Use.Ward;
+  const own = b.data, r = i * PART, dx = own[r + AT.x], dy = -own[r + AT.z], e = r + AT.ground, lean = r + AT.deep + 1, use = useIn(own[r + AT.what]), house = use === Use.House || use === Use.Ward;
   if (box) {
     const x = t.pos[0] - t.place.pos[0] + dx, y = t.pos[1] - t.place.pos[1] + dy;
     if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) return;
@@ -343,16 +342,14 @@ const SMALL = 90;
 const FIELDS = 22;
 /** Smaller than this a town is a loose speck, and its name says enough. */
 const SPECK = 3.5;
-/** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
+/** How far off things begin to show, as a share of what BEGINS asks for, and how thinly fields and floors lie. Both
  *  move slowly, so that a busy view loses detail without a jump. */
-let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes (up to 2, as a city that is a little too much would take half a minute to rest), and which way it last went. */ gain = 1, lately = 1;
+let finer = 1, wanted = 1, thinned = 1, /** How boldly `thinned` changes (up to 2, as a city that is a little too much would take half a minute to rest), and which way it last went. */ gain = 1, lately = 1;
 /** The same two for `finer`. */
 let tuned = 1, turned = 1;
-/** Houses give way to blocks where a small one comes to about 3 pixels, and those to larger ones where they do. */
-function swapAt() {
-  const far = (pixels() / SMALLEST[ctx.quality.tier]) * give;
-  uBlocks.value.set(55 * far, 190 * far);
-}
+/** Feet at which houses have given way to blocks. It goes by size on screen alone: however busy the view or late the houses,
+ *  nobody should come near enough to a block to see that it is none of them. */
+const wardsAt = () => (190 * pixels()) / SMALLEST[ctx.quality.tier];
 const stood: { pos: XY; miles: number } = { pos: [0, 0], miles: Infinity };
 
 /** Seconds in which every district has been looked at once. Each frame looks at an even share of them, so that
@@ -364,12 +361,11 @@ const near: Record<Nearby, Set<District>> = { close: new Set(), stones: new Set(
 /** Where the camera looked when the round began. */
 const facing = new Vector3(), aim = new Vector3();
 function begin(whole = true) {
-  // Too much in view thins out the far houses of every town alike.
+  // Too much in view thins out the fields and floors of every town alike, and never the houses.
   const cap = BUDGET[ctx.quality.tier];
   const off = drawn > cap ? Math.max(0.8, cap / drawn) : drawn < cap * 0.8 ? Math.min(1.06, 1 / thinned) : 1;
-  // Not while the last change is still easing in. Seen from straight above, a whole city changes over at one
-  // distance, so the steps get smaller each time one went too far, or this would swing for ever.
-  if (whole && off !== 1 && Math.abs(give - Math.sqrt(thinned)) < 0.01) {
+  // The steps get smaller each time one went too far, or this would swing for ever.
+  if (whole && off !== 1) {
     gain = off < 1 === lately < 1 ? Math.min(2, gain * 1.3) : gain * 0.4;
     lately = off;
     thinned *= off ** gain;
@@ -413,19 +409,17 @@ function look(d: District, ahead = false): Show | null {
   const c = d.close?.ready && d.feet < reach * 1.05 ? d.close : null;
   if (d.close?.stock && (!c || !d.inView)) pool.want(d.close.stock, null);
   if (!d.inView) { if (!ahead) pool.want(d.far, null); return null; }
-  const px = ((2 * d.half * k) / Math.max(away, d.half * k)) * pixels(), { x: first, y: second } = uBlocks.value, last = d.feet + d.half * 3.2;
+  const px = ((2 * d.half * k) / Math.max(away, d.half * k)) * pixels(), first = uWards.value, last = d.feet + d.half * 3.2;
   // The card swaps houses for blocks by distance. Here, only which of them a district can need at all.
-  const houses = !c && d.feet < first ? 1 : 0, quarters = last > first * (RISEN - 0.2) && d.feet < second ? 1 : 0, wards = t.hold > 0 || last > second * (RISEN - 0.2) ? 1 : 0;
+  const houses = !c && d.feet < first ? 1 : 0, wards = last > first * (RISEN - 0.2) ? 1 : 0;
   // Fields go by the whole town while it is small, and slowly each district by itself as it comes near.
   const begun = ramp(t.px, FIELDS, SMALL) ** 2, wide = ((2 * d.half) / t.R) * t.px, apart = ramp(t.px, SMALL, SMALL * 2), tilled = (quality.tier === 'low' ? 0.04 : 0.08) * thin;
   const fields = t.px > FIELDS && d.fields ? (1 - apart) * begun * Math.min(1, (wide * wide * tilled * t.quilts) / t.fields) + apart * Math.min(1, (px * px * tilled) / d.fields) : 0;
   const walls = ramp(t.px * thin, 9, 13), ground = c && t.laid!.urban ? 0 : ramp(t.px * thin, 9, 13) * (1 - FLOOR) + FLOOR * ramp(t.px * Math.sqrt(thin), SPECK, SPECK + 1);
-  // To count them, by how much of its depth lies within each distance, or the count would jump as one is crossed.
-  const within = (feet: number) => Math.min(1, Math.max(0, (feet - d.feet) / (last - d.feet)));
-  if (front && !ahead) drawn += (c ? 0 : within(first)) * d.houses + Math.max(0, within(second) - within(first * (RISEN - 0.1))) * d.amount[0] + (1 - within(second * (RISEN - 0.1))) * d.amount[1] + (walls ? d.others : 0) + ground * d.ground + fields * d.fields;
+  if (front && !ahead) drawn += (walls ? d.others : 0) + ground * d.ground + fields * d.fields;
   d.row = [houses, fields, ground, walls];
   const grow = (share: number) => share * (1 + EASE) * 1.05;
-  const show = { houses, quarters, wards, walls: walls && 1, ground: grow(ground), fields: grow(fields) };
+  const show = { houses, wards, walls: walls && 1, ground: grow(ground), fields: grow(fields) };
   if (ahead) return show;
   pool.want(d.far, show);
   // With some to spare, as the card looks again every frame.
@@ -433,7 +427,7 @@ function look(d: District, ahead = false): Show | null {
   return show;
 }
 /** All districts at once, after a jump. */
-function lookAll() { todo = []; for (let i = 0; i < 5; i++) { begin(); give = Math.sqrt(thinned); swapAt(); for (const d of todo) look(d); todo = []; if (drawn <= BUDGET[ctx.quality.tier]) break; } }
+function lookAll() { todo = []; for (let i = 0; i < 5; i++) { begin(); for (const d of todo) look(d); todo = []; if (drawn <= BUDGET[ctx.quality.tier]) break; } }
 
 /** Asks the card how much it drew, and lets details come in later if that is too much. */
 function weigh() {
@@ -534,7 +528,7 @@ const boxOf = ([x, y]: XY): [number, number, number, number] => { const half = C
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
   place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, then: 0, mid: 0, grain: Infinity, patience: PATIENCE, away: Infinity, soon: Infinity, hold: 0, shown: false, old: [], look: lookAt(place, story.now),
+  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, then: 0, mid: 0, grain: Infinity, patience: PATIENCE, away: Infinity, soon: Infinity, up: 1, shown: false, old: [], look: lookAt(place, story.now),
 });
 /** Lets go of a town's plan and all that came of it. */
 function forget(t: TownState) {
@@ -656,13 +650,12 @@ const settlements: Layer = {
       at.add(camera.position);
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));
       if (Math.max(t.px, t.then) < SPECK / 2) { if (t.draft) abandon(t); if (t.laid) forget(t); } // far behind
-      // Its blocks stand until its houses are there, and then sink among them.
-      if (t.laid?.distant || t.old.length) { if (t.laid?.distant) t.hold = 1; } else if (t.hold && t.ready) t.hold = Math.max(0, t.hold - f.dt / COMING);
+      // Houses that a far town was without come up one by one when they arrive. Mostly that is long before anybody could see them.
+      if (t.laid?.distant) { if (!t.old.length) t.up = 0; } else if (t.up < 1 && t.ready) t.up = Math.min(1, t.up + f.dt / COMING);
       if (t.shown && t.grown < 1) t.grown = Math.min(1, t.grown + f.dt / COMING);
     }
     waiting.clear();
-    give += (Math.sqrt(thinned) - give) * Math.min(1, f.dt);
-    swapAt();
+    uWards.value = wardsAt();
     uSeen.value = (k / BEGINS[quality.tier]) * (finer += (wanted - finer) * Math.min(1, f.dt * 3));
     // Lay out and seat towns a few milliseconds at a time, the largest on screen first. A machine that draws only a
     // few frames a second may take longer, or its towns would never be done.
@@ -702,7 +695,7 @@ const settlements: Layer = {
       const list = t.old.length ? t.old : t.districts;
       if (!t.shown || !list.length) continue;
       space.toScene(t.pos, t.elevFt, at);
-      row[0] = at.x - camera.position.x; row[1] = at.z - camera.position.z; row[2] = t.hold * t.hold * (3 - 2 * t.hold); row[3] = 1; row[4] = t.port ? AFLOAT : 0; row[6] = t.grown;
+      row[0] = at.x - camera.position.x; row[1] = at.z - camera.position.z; row[2] = t.up; row[3] = 1; row[4] = t.port ? AFLOAT : 0; row[6] = t.grown;
       for (const d of list) {
         const { close, stones } = d;
         if (!d.far.shown.length && !close?.stock?.shown.length && !stones?.stock?.shown.length) continue;
@@ -722,7 +715,7 @@ const settlements: Layer = {
       }
     }
     // Pictures taken by the checks wait for what is missing.
-    const missing = near.close.size > 0 || near.stones.size > 0 || young || towns.some((t) => t.known && t.inView && t.px > SPECK && !(t.ready && t.grown === 1));
+    const missing = near.close.size > 0 || near.stones.size > 0 || young || towns.some((t) => t.known && t.inView && t.px > SPECK && !(t.ready && t.grown === 1 && (t.laid?.distant ? t.away - t.reach > uWards.value : t.up === 1)));
     if (missing !== counted) { warmth.waiting += missing ? 1 : -1; counted = missing; }
     pool.flush(camera, frustum);
   },
@@ -731,7 +724,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); for (const what of NEARBY) if (d[what]?.taking) leave(d, what); else if (d[what]?.stock) colour(d[what].stock, style); }
     lookAll();
   },
-  dispose() { drawer.of = null; planned.ids = null; stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) for (const lift of t.laid?.lifts ?? []) lift(); pool.dispose(); desk.dispose(); files.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { drawer.of = null; planned.ids = null; stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) for (const lift of t.laid?.lifts ?? []) lift(); pool.dispose(); desk.dispose(); files.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 /** Rivers are drawn a little nearer to the eye than they are (pull() in water/ribbons.ts), and that would fill low boats. So

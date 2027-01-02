@@ -26,7 +26,7 @@ it('a town comes out of its file as it went in, to an inch', () => {
   now.town.districts.forEach(({ far }, i) => {
     const old = was.town.districts[i].far;
     expect(far.root).toEqual(old.root); expect(far.leans).toEqual(old.leans);
-    for (let k = 0; k < far.n; k++, parts++) for (let a = 0; a < PART; a++) if (a !== AT.lost && !(a === AT.order && [Use.House, Use.Quarter, Use.Ward].includes(useIn(old.data[k * PART + AT.what])))) off.set(a, Math.max(off.get(a) ?? 0, Math.abs(far.data[k * PART + a] - old.data[k * PART + a])));
+    for (let k = 0; k < far.n; k++, parts++) for (let a = 0; a < PART; a++) if (a !== AT.lost && !(a === AT.order && [Use.House, Use.Ward].includes(useIn(old.data[k * PART + AT.what])))) off.set(a, Math.max(off.get(a) ?? 0, Math.abs(far.data[k * PART + a] - old.data[k * PART + a])));
     for (let k = 0; k < far.paint.length; k++) expect(Math.abs(far.paint[k] - old.paint[k])).toBeLessThan(0.01);
   });
   expect(parts).toBeGreaterThan(2000);
@@ -39,13 +39,13 @@ it('a town comes out of its file as it went in, to an inch', () => {
 });
 it('from far off it comes without its houses', () => {
   const { districts } = read(bytes, true).town, kinds = new Set<number>();
-  districts.forEach(({ far, houses, amount }, i) => {
-    expect([houses, amount[0]]).toEqual([0, 0]);
+  districts.forEach(({ far, houses }, i) => {
+    expect(houses).toBe(0);
     expect(far.n).toBe(far.ends.at(-1));
     const old = was.town.districts[i].far, wards = (f: typeof far) => Array.from({ length: f.n }, (_, k) => f.data[k * PART + AT.what]).filter((w) => useIn(w) === Use.Ward).length;
     expect(wards(far)).toBe(wards(old));
     for (let k = 0; k < far.n; k++) { const what = far.data[k * PART + AT.what]; kinds.add(useIn(what)); expect([...far.uses]).toContain(kindIn(what)); }
   });
-  expect(kinds.has(Use.House) || kinds.has(Use.Quarter)).toBe(false);
+  expect(kinds.has(Use.House)).toBe(false);
   expect(kinds.has(Use.Ward)).toBe(true);
 });

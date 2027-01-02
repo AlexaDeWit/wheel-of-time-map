@@ -17,11 +17,11 @@ export interface Filed {
 }
 type Spot = NonNullable<Shown['spots']>[number];
 /** Goes up when a file is put together differently. */
-const FORM = 1;
+const FORM = 2;
 const FT = 1 / 6000;
 /** Steps in a foot: for what stands for houses from afar, and for walls and great buildings, which one comes close to. */
 const ROUGH = 32, FINE = 256;
-const stepsOf = (use: number) => (use === Use.House || use === Use.Quarter || use === Use.Ward || use === Use.Field || use === Use.Ground ? ROUGH : FINE);
+const stepsOf = (use: number) => (use === Use.House || use === Use.Ward || use === Use.Field || use === Use.Ground ? ROUGH : FINE);
 const SHADES = 128, LATE = 200, ORDERS = 2 ** 20, WAYS = 32, SPOTS = 8, TURN = 32768 / Math.PI;
 /** By how much two seeds move a part forward: firstOf() in stock.ts. */
 const jitter = (seed: number) => ((seed * 7.31) % 1) * 0.04;
@@ -75,7 +75,7 @@ type Columns = Record<(typeof COLUMNS)[number], Int32Array>;
 /** Those that the two halves of a house, its walls and its roof, have in common. They follow each other, so the difference is mostly nothing. */
 const SHARED = ['x', 'z', 'turn', 'd', 'seed', 'shade'] as const;
 /** Houses and what stands for them show by distance alone, and never by their order. */
-const ordered = (use: number) => use !== Use.House && use !== Use.Quarter && use !== Use.Ward;
+const ordered = (use: number) => use !== Use.House && use !== Use.Ward;
 const big = (v: number, of: string) => { if (!(Math.abs(v) < 2 ** 30)) throw new Error(`${of} is ${v}, too large for a file`); return v; };
 
 export function write({ site, shift, town, gist }: Filed): Uint8Array<ArrayBuffer> {
@@ -119,7 +119,7 @@ export function write({ site, shift, town, gist }: Filed): Uint8Array<ArrayBuffe
   return out.done({ form: FORM, shift, gist, land, trees: trees.length, rooted, n, spots: spots?.length, town: rest, districts: districts.map(({ far, ...d }) => ({ ...d, n: far.n, roots: far.roots.length })) });
 }
 
-/** `distant`: without its houses and the smaller of their blocks, as draft.ts leaves them out for a town far off, and without the streets that nobody can see from there. */
+/** `distant`: without its houses, as draft.ts leaves them out for a town far off, and without the streets that nobody can see from there. */
 export function read(bytes: Uint8Array, distant = false): Filed {
   const from = new Reader(bytes);
   if (from.head.form !== FORM) throw new Error(`A town's file has form ${from.head.form}, not ${FORM}`);
@@ -138,7 +138,7 @@ export function read(bytes: Uint8Array, distant = false): Filed {
   const out = districts.map(({ n, roots: holds, ...d }, at): DistrictNumbers => {
     const far = parts(c, first, n, d, ends.slice(at * USES, (at + 1) * USES), roots.subarray(firstRoot, firstRoot + holds), distant);
     first += n; firstRoot += holds;
-    return distant ? { ...d, houses: 0, amount: [0, d.amount[1]], far } : { ...d, far };
+    return distant ? { ...d, houses: 0, far } : { ...d, far };
   });
   return { site, shift, gist, town: { ...town, spots, paint: distant ? paint.filter((_, i) => paint[i - (i % 6) + 4] * 2 >= WINDOWS[1].least) : paint, districts: out } };
 }
@@ -149,12 +149,12 @@ export async function open(body: ArrayBuffer, distant: boolean): Promise<Filed> 
 }
 /** The numbers of one district, as numberSteps() in stock.ts had them. */
 function parts(c: Columns, first: number, all: number, { x, z }: { x: number; z: number }, upTo: Int32Array, roots: Int32Array, distant: boolean): Numbers {
-  const ends = Uint32Array.from(upTo), left = [Use.House, Use.Quarter].map((use) => [ends[use - 1], ends[use]]), less = distant ? left.reduce((n, [a, b]) => n + b - a, 0) : 0, n = all - less;
+  const ends = Uint32Array.from(upTo), from = ends[Use.House - 1], to = ends[Use.House], less = distant ? to - from : 0, n = all - less;
   const data = new Float32Array(n * PART), paint = new Float32Array(n * PAINT), leans = new Uint8Array(n), root = new Int32Array(n * 2), uses = new Set<number>();
   for (let j = 0, k = 0, order = 0, stands = -1; j < all; j++) {
     const i = first + j, use = c.kind[i] % WHATS, kind = (c.kind[i] - use) / WHATS;
     order = c.order[i] + (j && use === c.kind[i - 1] % WHATS ? order : 0); stands += c.root[i];
-    if (distant && left.some(([a, b]) => j >= a && j < b)) continue;
+    if (distant && j >= from && j < to) continue;
     const step = stepsOf(use), ft = FT / step, seed = c.seed[i] / SEEDS, turn = c.turn[i] / TURN, w = c.w[i] * ft, h = c.h[i] * ft, px = (x + c.x[i] / step) * FT, pz = (z + c.z[i] / step) * FT, o = k * PART;
     data[o] = Math.cos(turn) * w; data[o + 2] = Math.sin(turn) * w; data[o + AT.tall] = h; data[o + AT.deep] = w ? c.d[i] / c.w[i] : 0; data[o + AT.up] = c.up[i] * ft;
     data[o + AT.what] = kind * WHATS + use + seed; data[o + AT.x] = px; data[o + AT.z] = pz; data[o + AT.order] = order / ORDERS;
@@ -164,6 +164,6 @@ function parts(c: Columns, first: number, all: number, { x, z }: { x: number; z:
     leans[k] = c.leans[i]; root[k * 2] = stands; root[k * 2 + 1] = stands + c.from[i];
     uses.add(kind); k++;
   }
-  if (distant) ends.forEach((end, use) => { for (const [a, b] of left) if (end >= b) ends[use] -= b - a; });
+  ends.forEach((end, use) => { if (end >= to) ends[use] -= less; });
   return { n, data, ends, leans, paint, root, roots: Float32Array.from(roots, (v) => v / ROUGH), uses: Uint16Array.from(uses) };
 }

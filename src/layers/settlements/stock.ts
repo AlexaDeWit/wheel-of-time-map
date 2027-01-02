@@ -20,7 +20,7 @@ export const WHATS = RISES + 1, SEEDS = 512;
 export const whatOf = (kind: number, use: number, seed: number) => kind * WHATS + use + Math.min(SEEDS - 2, Math.max(2, Math.round(seed * SEEDS))) / SEEDS;
 export const kindIn = (what: number) => Math.floor(what / WHATS);
 export const useIn = (what: number) => Math.floor(what) % WHATS;
-/** Numbers in a block's row: the town's centre from the camera (x, z), how far its largest blocks stand however near they are, 1 if it shows; how
+/** Numbers in a block's row: the town's centre from the camera (x, z), how far its houses have come up since they arrived, 1 if it shows; how
  *  much nearer it is drawn, one that is free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
 export const ROW = 12;
 /** Parts in a block. */
@@ -86,7 +86,7 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<
     data[o] = c * w; data[o + 2] = s * w; data[o + AT.tall] = p.h * FT;
     data[o + AT.deep] = w ? d / w : 0; data[o + AT.up] = p.up * FT;
     data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.order] = p.order;
-    data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
+    data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use === Use.Ward ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
     data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
     const kind = keys.of(keyOf(p));
     data[o + AT.what] = whatOf(kind, p.rises ? RISES : p.use, seed);
