@@ -316,9 +316,11 @@ function terrain(s: Surface): V4 {
     const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet, stone } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
     If(dot(lie, vec4(1)).add(wet).add(stone.x).greaterThan(0.002), () => {
       const grass = mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
+      // Where its stones stand, what shows is the earth in their joints.
+      const street = mix(flags.mul(pow(stone.y.div(max(stone.x, 0.001)), 1 / 2.2)), dark(Biome.City).mul(0.8), float(0.6).sub(smoothstep(0.008, 0.035, s.viewMiles).mul(0.6)));
       // Small water runs in slow sheets, and is darkest at its banks.
       const sheet = sin(swell(w, 24, uTime.mul(0.03)).mul(22).sub(uTime.mul(0.5))).mul(0.5).add(0.5), stream = mix(dark(Biome.Shallows), light(Biome.Shallows), sheet.mul(0.6).mul(smoothstep(0.5, 1, wet)).add(0.1));
-      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet).sub(stone.x))).add(stream.mul(wet)).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(dirt.mul(lie.z)).add(paved.mul(lie.w)).add(flags.mul(pow(stone.y.div(max(stone.x, 0.001)), 1 / 2.2)).mul(stone.x)).mul(worn)));
+      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet).sub(stone.x))).add(stream.mul(wet)).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(dirt.mul(lie.z)).add(paved.mul(lie.w)).add(street.mul(stone.x)).mul(worn)));
     });
   }
   const shown = sunlit(c, n, s.viewMiles, w.hatch).mul(w.bright).toVar();

@@ -764,7 +764,9 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     }
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3 && (!chart?.water || Math.cos(set.shore.angle - chart.water.facing) > 0.5)) docks(b, set.shore, R);
-  return done(streets, !village, undefined, (x, z) => !!mine.inner && (oval ? inward(x, z) < 1 : Math.hypot(x, z) < R * edge(Math.atan2(z, x)) * mine.inner.radius));
+  // The streets from the gates run on into the square in the middle, if nothing stands there.
+  const met = village || square || chart || middle ? streets : streets.map((st): Street => { const [x, z] = st.pts[0]; return st.width >= 30 && !st.canal && Math.abs(Math.hypot(x, z) - heart) < 2 ? { ...st, pts: [[x * 0.6, z * 0.6], ...st.pts] } : st; });
+  return done(met, !village, undefined, (x, z) => !!mine.inner && (oval ? inward(x, z) < 1 : Math.hypot(x, z) < R * edge(Math.atan2(z, x)) * mine.inner.radius));
 }
 
 function docks(b: Builder, shore: NonNullable<Setting['shore']>, R: number) {

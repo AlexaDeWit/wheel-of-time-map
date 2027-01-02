@@ -83,7 +83,7 @@ export const WAYS = {
     ],
   },
   illianer: {
-    paved: { village: null, outer: st('cobble', S.WARM, 0.45), city: st('flag', S.PALE, 0.5), inner: st('flag', S.WHITE, 0.12, { kerb: true }) }, trade: ['fish', 'fruit', 'pots', 'porter', 'sedan', 'stall'], home: ['mounting', 'tub', 'stone-bench', 'mounting'], lamps: 130, cloth: [[S.GREEN, S.LINEN], [S.RED, S.LINEN]], stone: S.PALE,
+    paved: { village: null, outer: st('cobble', S.PALE, 0.45), city: st('flag', S.PALE, 0.5), inner: st('flag', S.WHITE, 0.12, { kerb: true }) }, trade: ['fish', 'fruit', 'pots', 'porter', 'sedan', 'stall'], home: ['mounting', 'tub', 'stone-bench', 'mounting'], lamps: 130, cloth: [[S.GREEN, S.LINEN], [S.RED, S.LINEN]], stone: S.PALE,
     says: [
       book('The paving is rough and uneven, and slippery in rain.', ['TDR', 42], ['TDR', 43], ['TDR', 44]),
       book('Blocks of gray stone for getting up on a horse stand in front of an inn.', ['TDR', 42], ['TDR', 43]),
@@ -170,7 +170,7 @@ export const WAYS = {
     ],
   },
   mayener: {
-    paved: { village: null, outer: null, city: st('cobble', S.WARM, 0.3), inner: st('flag', S.PALE, 0.1, { kerb: true }) }, trade: ['fish', 'fish', 'pots', 'fruit', 'porter'], home: ['stone-bench', 'tub', 'barrel'], lamps: 80, cloth: [[S.BLUE, S.LINEN], [S.GOLD, S.BLUE]], stone: S.PALE,
+    paved: { village: null, outer: null, city: st('cobble', S.PALE, 0.3), inner: st('flag', S.PALE, 0.1, { kerb: true }) }, trade: ['fish', 'fish', 'pots', 'fruit', 'porter'], home: ['stone-bench', 'tub', 'barrel'], lamps: 80, cloth: [[S.BLUE, S.LINEN], [S.GOLD, S.BLUE]], stone: S.PALE,
     says: [guess('Cobbles, with flags round the palace, and lamps that burn the city’s own oil.', 'No street in Mayene is described. It lives by lamp oil.')],
   },
   aiel: {

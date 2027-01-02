@@ -90,6 +90,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
     for (const t of along({ way, width, people, life, busy, lit, only, most, rng: seeded(seed), but: (s, side) => { const p = way.beside(s, side * (width / 2 - most / 2)); return !clear(p.x, p.z) || kept(p.x, p.z, CROSSING); } })) {
       const { long, deep } = THINGS[t.name] as Thing, c = Math.cos(t.turn), s = Math.sin(t.turn);
       if (t.name === 'sedan' && life === 'home' && hashText(`${t.x} ${t.z}`) % 12) continue; // not at every other door
+      if (life === 'home' && !solid(t.x + 12 * s, t.z - 12 * c, 14)) continue; // a barrel belongs by somebody's wall
       if ([-0.5, 0, 0.5].some((u) => { const x = t.x + u * long * c, z = t.z + u * long * s; return !clear(x, z) || town.blocked(x, z) || solid(x, z, deep / 2 + 0.5); })) continue;
       things.push({ name: t.name, x: t.x, z: t.z, turn: t.turn, up });
     }
@@ -132,7 +133,7 @@ export function* thingsIn({ people, things }: Laying, { x0, z0, x1, z1 }: Cell):
 /** The stones of one district. A street is laid in the same way for each district that it runs through, and each keeps its own. */
 export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0, x1, z1 }: Cell, town: Pick<Town, 'blocked' | 'named'>): Generator<void, Part[]> {
   const out: Part[] = [], away = (x: number, z: number) => x < x0 || x >= x1 || z < z0 || z >= z1 || town.blocked(x, z);
-  const take = (placed: readonly Placed[]) => { for (const { as: _, foot: __, seed: ___, ...p } of placed) out.push({ ...p, use: Use.Wall, rises: true, seen: Math.min(STONES_SEEN, (p.seen ?? 1) * NEARER) }); };
+  const take = (placed: readonly Placed[]) => { for (const { as: _, foot: __, ...p } of placed) out.push({ ...p, /* one for the whole town where a style picks the dye by it */ seed: p.mat.includes('|') ? undefined : 0.5, use: Use.Wall, rises: true, seen: Math.min(STONES_SEEN, (p.seen ?? 1) * NEARER) }); };
   for (const [i, { way, width, stones, seed, box }] of stretches.entries()) {
     if (!stones || box[2] < x0 || box[0] >= x1 || box[3] < z0 || box[1] >= z1) continue;
     yield;

@@ -568,8 +568,8 @@ const settlements: Layer = {
     // few frames a second may take longer, or its towns would never be done.
     const start = performance.now(), slice = f.dt > 0.05 ? f.dt * 100 : SLICE_MS[quality.tier], until = start + slice;
     let next = choose();
-    comeClose(start + slice * 0.6, 'close'); // the street in front of the eye comes first
-    comeClose(start + slice * 0.7, 'stones');
+    comeClose(start + slice * 0.5, 'close'); // the street in front of the eye comes first
+    comeClose(start + slice * 0.75, 'stones');
     while (next && performance.now() < until) {
       if (next.stale) {
         next.draft ??= layOut(next);

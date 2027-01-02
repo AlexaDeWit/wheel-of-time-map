@@ -9,7 +9,7 @@ import { Way } from '../../core/ways';
 import type { Quarter } from '../../kits/format';
 import type { Stones } from '../../kits/streets/lay';
 import { stonesOf, WAYS, type People } from '../../kits/streets/people';
-import { BROWNSTONE, GRANITE, GRAY, WARM, YELLOW } from '../../kits/streets/stuffs';
+import { DARK, GRANITE, GRAY, YELLOW } from '../../kits/streets/stuffs';
 import { cultureOf } from './kits';
 import type { Street } from './plan';
 
@@ -29,7 +29,7 @@ const TOLD: Record<string, { broad: Stones | null; lanes: Stones | null }> = {
   // A cobbled street (AMoL 1).
   'taren-ferry': { broad: st('cobble', GRAY, 0.4), lanes: null },
   // Cobblestones, in the streets and in an alley for carts (TGH 29, 45).
-  falme: both(st('cobble', WARM, 0.35)),
+  falme: both(st('cobble', DARK, 0.35)),
   // Most streets are hard-packed dirt (LoC 5).
   maerone: { broad: null, lanes: null },
 };
@@ -58,7 +58,7 @@ export function quarterOf({ type }: Pick<Place, 'type'>, width: number, inner: b
 /** What a town's squares are paved with is what its broadest street would be. */
 export const SQUARE: Pick<Street, 'width' | 'quarter' | 'canal'> = { width: 99, canal: false, quarter: 'city' };
 /** How light stones look beside the palest there are, by what they are cut from. */
-const LIGHT: Record<string, number> = { whitestone: 0.95, stone: 0.62, [YELLOW[0]]: 0.55, [BROWNSTONE[0]]: 0.45 };
+const LIGHT: Record<string, number> = { whitestone: 0.95, [YELLOW[0]]: 0.55 };
 export const lightOf = (stones: Stones | null): number | undefined => (stones ? Math.min(0.95, (stones.shade ?? 1) * (LIGHT[stones.mat] ?? 1)) : undefined);
 /** Says of each street what it is made of, where its plan doesn't. */
 export const madeOf = (place: Where, streets: readonly Street[], inner: (x: number, z: number) => boolean = () => false): Street[] => streets.map((s) => {
