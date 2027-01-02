@@ -3,6 +3,8 @@ import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
 import { addressed, ADDRESS, APART, GATES, gatesOf, LEFT_OUT } from './addresses';
 import { Use } from './basics';
+import { onStreet } from '../../landmarks/white-tower/plan';
+import { built } from './tar-valon';
 import { planTown, type Plot, type Setting, type Town } from './plan';
 
 const buildings = allKits.filter((k) => !APART.includes(k.id)).flatMap((k) => k.buildings), ids = new Set(buildings.map((b) => b.id));
@@ -30,7 +32,7 @@ describe('the addresses of named buildings', () => {
   });
 });
 
-describe.each([['cairhien-city', 'cairhienin', 'city', open], ['tear-city', 'tairen', 'city', wet], ['ebou-dar', 'altaran', 'city', wet], ['chachin', 'kandori', 'city', open], ['fal-dara', 'shienaran', 'fortress', open], ['samara', 'ghealdanin', 'town', open], ['sienda', 'amadician', 'village', open], ['watch-hill', 'two-rivers', 'village', open]] as const)('%s', (id, culture, type, set) => {
+describe.each([['cairhien-city', 'cairhienin', 'city', open], ['tear-city', 'tairen', 'city', wet], ['ebou-dar', 'altaran', 'city', wet], ['chachin', 'kandori', 'city', open], ['fal-dara', 'shienaran', 'fortress', open], ['samara', 'ghealdanin', 'town', open], ['sienda', 'amadician', 'village', open], ['watch-hill', 'two-rivers', 'village', open], ['tar-valon', 'tar-valon', 'city', open]] as const)('%s', (id, culture, type, set) => {
   const town = planTown(place(id, culture, type), set), plots = town.named!.filter((p) => !gateIds.includes(p.id)), all = addressed({ id });
   it('shows every one of its named buildings once, on dry ground', () => {
     expect(plots.map((p) => p.id).sort()).toEqual(all.map((a) => a.id).sort());
@@ -84,4 +86,14 @@ describe.each([['cairhien-city', 'cairhienin', 'city'], ['caemlyn', 'andoran', '
   it('have a street behind each', () => {
     for (const p of gates) expect(Math.min(...streets.flatMap((t) => t.pts).map(([x, z]) => Math.hypot(x - p.x, z - p.z)))).toBeLessThan(p.d / 2 + 100);
   });
+});
+
+it('leave the avenues, gardens and towers of Tar Valon clear', () => {
+  const { named, solid } = planTown(place('tar-valon', 'tar-valon', 'city'), open);
+  expect(named!.length).toBeGreaterThan(6);
+  for (const p of named!) for (const [u, v] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [0, 0]]) {
+    const c = Math.cos(p.turn), s = Math.sin(p.turn), x = p.x + u * p.w * c - v * p.d * s, z = p.z + u * p.w * s + v * p.d * c;
+    expect([p.id, built(x, z), onStreet(x / 6000, z / 6000, 0.01)]).toEqual([p.id, true, false]);
+    for (const g of solid!) expect(Math.hypot(g.x - x, g.z - z)).toBeGreaterThan(g.w / 2);
+  }
 });
