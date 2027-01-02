@@ -13,6 +13,7 @@ export { COUNTRY };
 import { dressOf, lookOf } from './dress';
 import { hashText, seeded } from './random';
 import { armsOf, distance, type Stretch } from './site';
+import { ravagedAt } from '../../story/towns';
 import type { Stead } from '../../farmland/tilth';
 import { VERGE } from '../traffic/rounds';
 
@@ -88,6 +89,8 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
     for (const l of from.lanes) lanes.push({ ...l, pts: l.pts.map(([u, v]) => [u + x, v + z]) });
     for (const s of ways) streets.push({ ...s, pts: s.pts.map(([u, v]) => [u + x, v + z]) });
   };
+  // Each farm and village burned or was spared as a whole. The dice are its own, so that nothing else in the square moves.
+  const ravaged = ravagedAt(place.pos, set.now), flames = seeded(hashText(`${place.id} fire`)), burns = () => flames() < (ravaged?.burnt ?? 0);
   /** The ground seen from the middle of something in the square. */
   const ground = (x: number, z: number): Setting => ({ roads: [], blocked: (u, v) => set.blocked(x + u, z + v) });
 
@@ -103,13 +106,17 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
     const { kind, R } = s, at = homeFor(s, R * 1.5);
     if (!at) continue;
     const [x, z] = at, road = roads.find((l) => distance(l, x, z) < R), turn = road ? Math.atan2(road.bz - road.az, road.bx - road.ax) : s.turn, id = `${place.id}/${kind}${k}`;
-    const sub = yield* planSteps({ ...place, id, type: 'village', importance: kind === 'village' ? 4 : 5 }, hereOn(x, z, turn, R), R);
+    const sub = yield* planSteps({ ...place, id, type: 'village', importance: kind === 'village' ? 4 : 5 }, { ...hereOn(x, z, turn, R), ...(burns() && { fate: { ...ravaged, burnt: 0.9 } }) }, R);
     keep(x, z, R * 1.5, (u, v, w, d, t) => sub.free(u - x, v - z, w, d, t));
     bring(x, z, sub, sub.streets);
   }
 
   const strip = new Builder(rng, ground(0, 0), near.some((t) => t.run > 0) ? half : 100).ground;
-  const lone = (reach: number, x: number, z: number) => new Builder(rng, ground(x, z), reach);
+  const lone = (reach: number, x: number, z: number) => {
+    const b = new Builder(rng, ground(x, z), reach);
+    if (burns()) { b.burning = 1; b.shells = !!ravaged?.walls; }
+    return b;
+  };
   const settle = (b: Builder, x: number, z: number, r: number, open = true) => { keep(x, z, r, (u, v, w, d, t) => b.ground.free(u - x, v - z, w, d, t), open); bring(x, z, b); };
   for (let k = count('manor'); k > 0; k--) { const at = find(620, 10, roads, 700, 2600); if (at) { const b = lone(620, at[0], at[1]); manor(b, kit, at[2]); settle(b, at[0], at[1], 620); } }
   for (let k = count('inn'); k > 0; k--) { const at = find(230, 12, roads, 50, 80, null, true); if (at) { const b = lone(260, at[0], at[1]); inn(b, kit, at[2]); settle(b, at[0], at[1], 230); } }

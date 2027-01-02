@@ -6,14 +6,14 @@
 import { AlwaysDepth, LessDepth, BufferAttribute, BufferGeometry, Group, Mesh, NodeMaterial, Vector3 } from 'three/webgpu';
 import { Discard, Fn, attribute, cameraProjectionMatrix, dot, min, mix, positionGeometry, sin, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
-import { drawer, houses, into, open, past, type Drawing, type House, type Open } from '../../core/rooms';
+import { drawer, houses, into, open, past, roomAt, type Drawing, type House, type Open } from '../../core/rooms';
 import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { columnOf, modelAt, sceneUniforms, still, toClip, warm, warmth, type F, type V2, type V3 } from '../../core/shader';
 import type { RoomsDrawn, Skin } from '../../kits/rooms-drawn';
 import { tint } from '../settlements/pool';
 
-/** Feet from a building's middle, beyond its nearest door, at which its rooms are drawn up and let go of. */
+/** Feet from a building's middle, or from its walls if it is large, at which its rooms are drawn up and let go of. */
 const ASKS = 240, LEAVES = 420;
 /** Feet from a door at which it opens and shuts, and the height of an eye over its sill from which it stays shut. */
 const OPENS = 24, SHUTS = 32, HIGH = 16;
@@ -60,21 +60,23 @@ class Inside {
   readonly group = new Group();
   readonly open: Open;
   private readonly skins: { mesh: Solid; mat: string }[] = [];
-  /** What is there for a part of the story only. */
-  private readonly dated: { mesh: Solid; veil: Solid; when: string }[] = [];
-  private readonly veils: Solid[] = []; private readonly wall: Solid;
-  /** What closes the windows as seen from outside, and its veil. */
-  private readonly panes: Solid[] = [];
+  /** All that is drawn of each part of the building, and what may be seen of it from outside alone. */
+  private readonly parts: { mesh: Solid; veil: Solid; part: string; pane: boolean; when?: string }[] = [];
+  private readonly walls: { mesh: Solid; part: string }[] = [];
+  /** The part somebody was in last. */
+  private part = '';
   private readonly leaves: Group[] = [];
   ready = false; gone = false;
-  constructor(public house: House, drawn: RoomsDrawn, private readonly ctx: Ctx) {
+  constructor(public house: House, private readonly drawn: RoomsDrawn, private readonly ctx: Ctx) {
     const { xMin, xMax } = ctx.world.meta;
-    this.open = { name: drawn.name, house, plan: drawn.plan, lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 0 })) };
+    this.open = { name: drawn.name, house, plan: drawn.plan, lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h, stands, part }) => ({ at, turn, w, h, open: 0, stands, part })) };
     const veil = mask(true), add = (mesh: Solid, to: Group, order: number) => { mesh.renderOrder = order; mesh.frustumCulled = false; to.add(mesh); return mesh; };
-    const skin = (s: Skin, to: Group) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); if (s === drawn.panes) this.panes.push(mesh); this.veils.push(over); if (s.when) this.dated.push({ mesh, veil: over, when: s.when }); };
-    for (const s of [...drawn.skins, drawn.panes]) skin(s, this.group);
+    const skin = (s: Skin, to: Group, pane = false) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); this.parts.push({ mesh, veil: over, part: s.part, pane, when: s.when }); };
+    for (const s of drawn.skins) skin(s, this.group);
+    for (const s of drawn.panes) skin(s, this.group, true);
     for (const { leaf, hinge } of drawn.gates) { const g = new Group(); g.position.set(...hinge); this.group.add(g); this.leaves.push(g); for (const s of leaf) skin(s, g); }
-    this.wall = add(new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(drawn.shell, 3)), mask(false)), this.group, -99);
+    const shut = mask(false);
+    for (const { part, at } of drawn.shells) this.walls.push({ part, mesh: add(new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3)), shut), this.group, -99) });
     this.group.scale.setScalar(1 / MILE);
     this.group.rotation.y = -house.turn;
     this.group.visible = false;
@@ -89,7 +91,7 @@ class Inside {
       let m = made.get(s.mat);
       if (!m) {
         const [role, dye] = s.mat.split('|') as [Role, string?];
-        made.set(s.mat, (m = style.material(dye === undefined || role === 'crystal' ? role : 'wall', { ...(dye !== undefined && { tint: tint(style, dye) }), place: place(role === 'glow') }) as NodeMaterial));
+        made.set(s.mat, (m = style.material(dye === undefined || role === 'crystal' || role === 'glow' ? role : 'wall', { ...(dye !== undefined && { tint: tint(style, dye) }), place: place(role === 'glow') }) as NodeMaterial));
       }
       s.mesh.material = m;
     }
@@ -103,26 +105,37 @@ class Inside {
     const [x, z] = into(this.open, this.ctx.flight.pos);
     return [x, (this.ctx.camera.position.y - this.group.position.y) * MILE, z];
   }
+  /** Takes the place of the same building at another date, also round somebody who is in there. */
+  follow(was: Inside) {
+    this.part = was.part;
+    this.open.gates.forEach((g, i) => { g.open = was.open.gates[i]?.open ?? 0; });
+    if (open.now === was.open) open.now = this.open;
+    was.dispose();
+  }
+  /** Is it as the story has it at a date? */
+  holdsAt(now: number) { const [from, until] = this.drawn.spell; return now >= from && now < until; }
   update(dt: number) {
     this.stand();
     const [x, y, z] = this.eye(), { gates } = this.open, inside = this.ready && open.indoors && open.now === this.open;
     let seen = -1, nearest = Infinity;
     gates.forEach((g, i) => {
       const { out, off } = past(g, x, z), up = y - g.at[1], far = Math.hypot(out, off, Math.max(0, up - g.h, -up));
-      const wants = this.ready && far < (g.open > 0 ? SHUTS : OPENS) && up < HIGH && up > -2;
+      const wants = this.ready && far < (g.stands ?? (g.open > 0 ? SHUTS : OPENS)) && up < (g.stands ?? HIGH) && up > -2;
       const { open: was } = g;
-      g.open = calm ? (wants ? 1 : 0) : Math.min(1, Math.max(0, was + ((wants ? 1 : -1) * dt) / SWING));
+      g.open = calm || g.stands ? (wants ? 1 : 0) : Math.min(1, Math.max(0, was + ((wants ? 1 : -1) * dt) / SWING));
       const t = g.open * g.open * (3 - 2 * g.open);
       this.leaves[i].rotation.y = t * WIDE;
       if (g.open > 0 && out > 0 && far < nearest) { nearest = far; seen = i; }
     });
     open.now = this.ready ? this.open : null;
     this.group.visible = inside || seen >= 0;
-    this.wall.visible = inside;
-    for (const v of this.veils) v.visible = !inside;
-    for (const p of this.panes) p.visible = !inside;
-    for (const d of this.dated) { d.mesh.visible = isThere(d.when, story.now); d.veil.visible &&= d.mesh.visible; }
-    if (inside || seen < 0) return;
+    if (!this.group.visible) return;
+    // What lies more than two doors away can't be seen from here.
+    if (inside) this.part = roomAt(this.open.plan, x, z, y)?.part ?? this.part; else this.part = gates[seen].part;
+    const near = this.open.plan.sees[this.part] ?? Object.keys(this.open.plan.sees); // everything, while somebody is in no room yet
+    for (const p of this.parts) { p.mesh.visible = near.includes(p.part) && !(p.pane && inside) && isThere(p.when, story.now); p.veil.visible = p.mesh.visible && !inside; }
+    for (const w of this.walls) w.mesh.visible = inside && near.includes(w.part);
+    if (inside) return;
     const { at, turn, w, h } = gates[seen];
     const c = Math.cos(this.house.turn), s = Math.sin(this.house.turn), lie = (v: Vector3, x: number, y: number, z: number) => v.set(x * c - z * s, y, x * s + z * c);
     lie(uSill.value, at[0] - x, at[1] - y, at[2] - z); lie(uWay.value, -Math.sin(turn), 0, Math.cos(turn)); lie(uAcross.value, Math.cos(turn), 0, Math.sin(turn)); uSize.value.set(w, h, 0);
@@ -132,22 +145,26 @@ class Inside {
     this.ctx.scene.remove(this.group);
     for (const { mesh } of this.skins) mesh.geometry.dispose();
     for (const m of this.worn) m.dispose();
-    for (const v of this.veils) v.geometry.dispose();
-    this.veils[0]?.material.dispose();
-    this.wall.geometry.dispose(); this.wall.material.dispose();
+    for (const { veil } of this.parts) veil.geometry.dispose();
+    this.parts[0]?.veil.material.dispose();
+    for (const { mesh } of this.walls) mesh.geometry.dispose();
+    this.walls[0]?.mesh.material.dispose();
     if (open.now === this.open) { open.now = null; open.indoors = false; }
   }
 }
 
 /** For people who ask their device for less motion, doors don't swing. */
 const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ctx: Ctx, inside: Inside | null = null, asked: { house: House; job: Drawing } | null = null, time = 0;
+let ctx: Ctx, inside: Inside | null = null, /** The same building at another date, until it can be drawn. */ next: Inside | null = null, asked: { house: House; job: Drawing } | null = null, time = 0;
+const ask = (house: House) => { drop(); asked = { house, job: drawer.of!(house.id, story.now) }; warmth.waiting++; };
 const drop = () => { asked?.job.cancel(); if (asked) warmth.waiting--; asked = null; };
-/** Feet from the camera to the middle of a building. */
+/** Feet from the camera to the middle of a building, or to the walls of a large one. */
 function feetTo(h: House): number {
   const { flight: { pos }, space, camera, world: { meta } } = ctx, lap = meta.xMax - meta.xMin, far = h.pos[0] - pos[0], east = (far - Math.round(far / lap) * lap) * MILE, north = (h.pos[1] - pos[1]) * MILE;
-  if (Math.abs(east) > LEAVES * 2 || Math.abs(north) > LEAVES * 2) return Infinity;
-  return Math.hypot(east, north, (camera.position.y - space.toScene(h.pos, h.elevFt(), at).y) * MILE);
+  const [w, d] = h.ground ?? [0, 0], most = LEAVES * 2 + w + d;
+  if (Math.abs(east) > most || Math.abs(north) > most) return Infinity;
+  const c = Math.cos(h.turn), s = Math.sin(h.turn), x = -east * c + north * s, z = north * c + east * s;
+  return Math.hypot(Math.max(0, Math.abs(x) - w / 2), Math.max(0, Math.abs(z) - d / 2), (camera.position.y - space.toScene(h.pos, h.elevFt(), at).y) * MILE);
 }
 const at = new Vector3();
 
@@ -158,20 +175,24 @@ const layer: Layer = {
     time += dt;
     uFlicker.value = 1 + 0.045 * Math.sin(time * 9.1) * Math.sin(time * 2.3) + 0.035 * Math.sin(time * 14.7 + 2 * Math.sin(time * 1.9));
     if (inside && (!houses.has(inside.house) || (!open.indoors && feetTo(inside.house) > LEAVES))) { // a town that is laid out anew has new houses in the old places
-      const was = inside, next = [...houses].find((h) => h !== was.house && h.id === was.house.id && Math.hypot(h.pos[0] - was.house.pos[0], h.pos[1] - was.house.pos[1]) < 1e-6 && h.turn === was.house.turn);
-      if (next && !houses.has(was.house)) was.house = was.open.house = next; else { inside.dispose(); inside = null; }
+      const was = inside, again = [...houses].find((h) => h !== was.house && h.id === was.house.id && Math.hypot(h.pos[0] - was.house.pos[0], h.pos[1] - was.house.pos[1]) < 1e-6 && h.turn === was.house.turn);
+      next?.dispose(); next = null;
+      if (again && !houses.has(was.house)) was.house = was.open.house = again; else { inside.dispose(); inside = null; }
     }
     if (asked && (!houses.has(asked.house) || feetTo(asked.house) > LEAVES)) drop();
     if (!open.indoors) {
       let best: House | null = null, least = ASKS;
       for (const h of houses) { const far = feetTo(h); if (far < least) { least = far; best = h; } }
-      if (best && best !== inside?.house && best !== asked?.house && drawer.of && (!inside || least < feetTo(inside.house) * 0.7)) { drop(); asked = { house: best, job: drawer.of(best.id) }; warmth.waiting++; }
+      if (best && best !== inside?.house && best !== asked?.house && drawer.of && (!inside || least < feetTo(inside.house) * 0.7)) ask(best);
     }
+    // The story has gone on to where these rooms look otherwise. The new ones take the place of the old when they are there, also round somebody.
+    if (inside && !asked && !next && drawer.of && story.settled && houses.has(inside.house) && !inside.holdsAt(story.now)) ask(inside.house);
     const done = asked?.job.done();
-    if (asked && done) { const { house } = asked; asked = null; warmth.waiting--; inside?.dispose(); inside = new Inside(house, done, ctx); }
+    if (asked && done) { const { house } = asked; asked = null; warmth.waiting--; next?.dispose(); next = new Inside(house, done, ctx); if (house !== inside?.house) { inside?.dispose(); inside = next; next = null; } }
+    if (next?.ready) { const was = inside; inside = next; next = null; if (was) inside.follow(was); }
     inside?.update(dt);
   },
-  restyle(style) { inside?.dress(style); },
-  dispose() { drop(); inside?.dispose(); inside = null; },
+  restyle(style) { inside?.dress(style); next?.dress(style); },
+  dispose() { drop(); next?.dispose(); inside?.dispose(); next = inside = null; },
 };
 export default layer;

@@ -17,7 +17,7 @@ import { GRAY, STONE } from '../../kits/ogier/stuffs';
 import kit from '../../kits/tar-valon';
 import { theLibrary } from '../../kits/tar-valon/library';
 import { WHITE } from '../../kits/tar-valon/mats';
-import { theTower, type Hurt } from '../../kits/tar-valon/tower';
+import { theTower, type Hall, type Hurt } from '../../kits/tar-valon/tower';
 import { MONUMENTS, ONE_OFFS, queen } from '../../kits/tar-valon/wonders';
 import { BRIDGES, GROVE, GROUNDS, inland, SHELLS, SQUARES, SQUARE_FT, TOWER_TURN } from '../../landmarks/white-tower/plan';
 import type { Species } from '../../trees/species';
@@ -92,8 +92,10 @@ export function* towerGrounds(b: Builder): Generator<void, void> {
   for (const { pts, width, way } of PATHS) b.lane(pts, width, way, true);
   b.lane(STREAM, 11, Way.Water, true);
 
-  theTower(all.from(0, 0, 0, TOWER_TURN), stateOf('white-tower', now) === 'as-drawn' ? 'whole' : 'holed' satisfies Hurt);
+  const hall = stateOf('tower-hall', now);
+  theTower(all.from(0, 0, 0, TOWER_TURN), stateOf('white-tower', now) === 'as-drawn' ? 'whole' : 'holed' satisfies Hurt, hall === 'as-drawn' ? 'whole' : hall as Hall);
   b.build(far(all.parts.splice(0), 900, 18), 0, 0, 0);
+  b.insides.push({ id: 'white-tower', x: 0, z: 0, turn: TOWER_TURN, up: 0, ground: [900, 670] });
   yield;
   theLibrary(all.from(...across(LIBRARY), TOWER_TURN)); b.build(far(all.parts.splice(0), 700, 9), 0, 0, 0);
   yield;

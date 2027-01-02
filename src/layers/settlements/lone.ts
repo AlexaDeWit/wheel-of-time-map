@@ -5,8 +5,7 @@ import { Raise, type Placed } from '../../kits/format';
 import { common } from '../../kits/common';
 import { allKits } from '../../kits/found';
 import { ruin, type Decay } from '../../kits/ruin';
-import { BARE, BRUSH, STONE, TURF } from '../../kits/old-stones/stuffs';
-import { Biome } from '../../contracts';
+import { BARE, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
 import { alcairDal } from './alcair-dal';
@@ -16,8 +15,10 @@ import { dumaisWells } from './fields-of-battle';
 import { greenMansGarden } from './green-mans-garden';
 import { LONE } from './lone-places';
 import { merrilor } from './merrilor';
-import type { Builder, P2 } from './plan';
+import { sistersCamp } from './sisters-camps';
+import type { Builder, P2, Street } from './plan';
 import { hashText } from './random';
+import { isWaygate, waygate } from './waygates';
 
 const HILL = /:(wild-hill|wild-rim|wild-slope|wild-cliff|terrace-)/;
 /** What lies loose follows the ground where it lies. Walls, and all that stands on a hill of their own, keep one foot. */
@@ -57,7 +58,7 @@ function roadBy(b: Builder): P2 | undefined {
 const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
 
 /** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
-export interface Found { stand: P2; clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[] }
+export interface Found { stand: P2; clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[]; /** Where people walk. */ streets?: Street[] }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
@@ -65,6 +66,7 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
   if (place === 'alcair-dal') return yield* alcairDal(b);
+  if (place.startsWith('rebel-') || place === 'salidar-camp') return yield* sistersCamp(b, place);
   if (place === 'field-of-merrilor') return yield* merrilor(b);
   if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
   for (const [k, [id, ...spot]] of stands.entries()) {
@@ -80,12 +82,13 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
     }
     const again = k > 0 && id === stands[0][0];
     if (b.set.blocked(x, z) || again && b.set.roads.some((a) => Math.abs(x * Math.sin(a) - z * Math.cos(a)) < 190 && x * Math.cos(a) + z * Math.sin(a) > 0)) continue; // copies keep off the road
-    const parts = id === 'waygate' ? slab(hashText(place)) : settled(left ? wrecked(id, left, hashText(place)) : standing(id, b.set.now).filter(only));
-    // One sword and one Waygate. The rest of the ground is like it, without them.
-    const mine = again ? parts.filter((p) => !/:(waygate|wild-stone-sword)$/.test(p.shape)) : parts;
+    const parts = settled(left ? wrecked(id, left, hashText(place)) : standing(id, b.set.now).filter(only));
+    // One sword. The rest of the ground is like it, without one. Manetheren's Waygate is a place of its own.
+    const mine = parts.filter((p) => !(again && p.shape.endsWith(':wild-stone-sword')) && !(place === 'manetheren-city' && p.shape.endsWith(':waygate')));
     b.build(dug && !dig.after ? sunk(mine, dig.deep) : mine, x, z, turn);
     clear.push({ x, z, r: 190 });
   }
+  if (isWaygate(place)) { const found = yield* waygate(b, place); return { stand: found.stand, clear: found.clear }; }
   if (dug) {
     yield* digPit(b, dig);
     clear.push({ x: 0, z: 0, r: dig.radius + 90 });
@@ -99,14 +102,6 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
 export function wrecked(id: string, left: Decay, seed: number): Placed[] {
   const of = allKits.find((k) => k.buildings.some((b) => b.id === id))!;
   return ruin(of, standing(id).filter(only), left, seed).map((p) => ({ ...p, shade: p.shade * 0.72 })); // and darker, for the rain of all those years
-}
-
-/** A Waygate by itself, in brush as tall as an Ogier. */
-function slab(seed: number): Placed[] {
-  const r = Raise.from(kit.id, kit.parts, common, seed);
-  r.put('waygate', `stone|${Biome.Ice}`, 0, -0.5, 0, { size: [13, 14.5, 2.6], seen: 0, shade: 0.56 });
-  for (let i = 0; i < 16; i++) { const a = i * 2.4, q = r.between(9, 26); if (Math.abs(a % 6.283 - 1.57) < 0.5 && q < 20) continue; r.apart(q * Math.cos(a), q * Math.sin(a)).put('wild-bramble', i % 3 ? TURF : BRUSH, 0, -0.3, 0, { size: [r.between(8, 15), r.between(5, 10), r.between(7, 12)], turn: i, seen: 0, shade: r.between(0.8, 1.1) }); }
-  return r.parts;
 }
 
 /** The carved rulers, side by side along both banks, all looking over the water. Those upriver are the older and the more worn. */
