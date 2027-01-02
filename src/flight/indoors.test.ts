@@ -13,13 +13,20 @@ const meta = { xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, equatorY: 0, 
 const globe = new Globe(meta, plainTable()), LAND = 640, idle: Steer = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
 const inn = (() => { const { kit, building } = insideOf('winespring-inn', allKits)!, steps = drawRooms(kit, building); for (;;) { const s = steps.next(); if (s.done) return s.value; } })();
 
+/** A room forty feet up with a door to a balcony, and behind it a court open to the sky. */
+const high = (() => {
+  const mat = 'whitestone' as const, box = (id: string, z: [number, number], y: [number, number]) => ({ id, name: id, x: [-10, 10] as [number, number], z, y, floor: { mat }, walls: { mat }, ceiling: { mat } });
+  const steps = drawRooms(insideOf('winespring-inn', allKits)!.kit, { name: 'tower', inside: { says: [], build(r) { r.room({ ...box('study', [-10, 10], [40, 50]), spot: [0, 0, 0] }); r.room({ ...box('court', [-60, -11], [0, 60]), sky: true, spot: [-7, -50, 0, 30] }); r.door({ at: [0, 11], turn: 0, w: 5, h: 8, y: 40, out: 1, mat }); r.climb({ x: [-10, -4], z: [-60, -11], y: [30, 30], up: '+z', mat, smooth: true, unseen: true, thick: 0.7 }); } } }, 0);
+  for (;;) { const s = steps.next(); if (s.done) return s.value; }
+})();
+
 /** The inn on a plain, turned as in Emond's Field, its walls 78 by 38 ft solid from outside. */
-function stand(turn = Math.PI / 2) {
-  const o: Open = { name: inn.name, house: { id: 'inn', pos: [-1210, -640], turn, elevFt: () => LAND }, plan: inn.plan, lap: 21900, gates: inn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 1, part: '' })) };
+function stand(turn = Math.PI / 2, house = inn, half = [39, 19]) {
+  const o: Open = { name: house.name, house: { id: 'inn', pos: [-1210, -640], turn, elevFt: () => LAND }, plan: house.plan, lap: 21900, gates: house.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 1, part: '' })) };
   open.now = o;
   open.indoors = false;
   let rig: Rig | undefined;
-  const indoors = new Indoors(() => rig, () => LAND, (p) => { const [x, z] = into(o, p); return Math.abs(x) < 39 && Math.abs(z) < 19; });
+  const indoors = new Indoors(() => rig, () => LAND, (p) => { const [x, z] = into(o, p); return Math.abs(x) < half[0] && Math.abs(z) < half[1]; });
   rig = new Rig(meta, globe, indoors.groundFt, indoors.blocked);
   const mine = rig, eye = () => { const [x, z] = into(o, mine.pos); return { x, z, y: mine.y * 6000 - LAND }; };
   const put = (x: number, z: number, y: number, heading: number) => { mine.set({ p: outOf(o, x, z), y: (y + LAND) / 6000, heading, pitch: 0 }); indoors.settle(true); };
@@ -31,6 +38,22 @@ function stand(turn = Math.PI / 2) {
 }
 afterEach(() => { open.now = null; open.indoors = false; open.close = 0; });
 
+describe('high over the land', () => {
+  it.each([['with the stick', false], ['with the keys', true]])('leaves one in the air past the end of a balcony, and lets one in again, %s', (_, free) => {
+    const a = stand(0, high, [12, 12]);
+    a.put(0, 0, 40 + EYE, 0);
+    expect(a.walkTo(0, 14, free)).toBe(true); expect(open.indoors).toBe(false); expect(a.eye().y).toBeCloseTo(40 + EYE, 0);
+    expect(a.walkTo(0, 30, free)).toBe(true); a.go({}, 4); expect(a.eye().y).toBeGreaterThan(42);
+    expect(a.indoors.offer).toMatchObject({ in: false });
+    const way = a.indoors.enter()!; let at = null, next; while ((next = way(0.1))) at = next;
+    a.rig.lead(at!, 0); a.indoors.settle(true); expect(a.room()).toBe('study');
+  });
+  it('ends at the top of a court, also in line with a door', () => {
+    const a = stand(0, high, [12, 12]);
+    for (const x of [0, 8]) { a.put(x, -40, 50, 0); expect(open.indoors).toBe(true); a.put(x, -40, 90, 0); expect(open.indoors, `at ${x}`).toBe(false); }
+  });
+  it('sets one down on the gallery that a room names', () => { const a = stand(0, high, [12, 12]); a.put(0, 0, 40 + EYE, 0); expect(a.indoors.rooms.map((r) => r.id)).toEqual(['study', 'court']); const pose = a.indoors.spotIn('court')!; expect(pose.y * 6000 - LAND).toBeCloseTo(30 + EYE, 1); });
+});
 describe('indoors', () => {
   it.each([['with the stick', false], ['with the keys', true]])('walks in at the front door and through the house, %s', (_, free) => {
     const a = stand();

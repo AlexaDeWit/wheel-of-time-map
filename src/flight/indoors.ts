@@ -1,7 +1,7 @@
 // Walking through doors and about in rooms: what one stands on there, what is in the way, and how one always gets out again.
 // The camera's own rules are in rig.ts. Where rooms are is in core/rooms.ts.
 import { FEET_PER_MILE, type XY } from '../contracts';
-import { headingOf, into, isHigh, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
+import { headingOf, HIGH_SILL, into, isHigh, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
 import { EXAGGERATION } from '../core/scale';
 import { EYE, footing, HEAD, roomAt } from '../kits/rooms';
 import type { Quarters, Rig, Pose } from './rig';
@@ -26,6 +26,8 @@ const LOW_ROOM = 9;
 export class Indoors {
   /** The floor that somebody in there stands on, in the building's frame. */
   private floor = 0;
+  /** On a floor high over the land. */
+  private aloft = false;
   /** The building whose rooms were there in the last frame, and how high it stands. */
   private known: Open | null = null;
   private stands = 0;
@@ -89,12 +91,17 @@ export class Indoors {
       rig.y = Math.min(rig.y, (under(f) + 0.3 + o.house.elevFt()) * FT);
     }
     rig.quarters = q;
+    // Past the end of a balcony one is in the air, and stays as high as one is.
+    const aloft = (open.indoors ? this.floor : f?.out && eye < f.top ? f.floor : 0) > HIGH_SILL;
+    if (this.aloft && !aloft && !open.indoors) rig.letGo();
+    this.aloft = aloft;
     if (!open.indoors) rig.bump = 0;
     open.close = open.indoors ? 1 : k;
   }
-  /** A free spot near a point of a floor. */
+  /** A free spot near a point of a floor, with room to walk away from it, so that nobody lands behind a cupboard. */
   private roomNear(o: Open, x: number, z: number, eye: number): { x: number; z: number } | null {
-    for (let far = 1; far < 24; far++) for (let i = 0; i < 12; i++) { const u = x + far * Math.cos((i * Math.PI) / 6), v = z + far * Math.sin((i * Math.PI) / 6), f = footing(o.plan, u, v, eye, this.floor); if (f?.free && !f.out) return { x: u, z: v }; }
+    const wide = (u: number, v: number) => { let n = 0; for (let i = 0; i < 8; i++) if (footing(o.plan, u + 1.5 * Math.cos((i * Math.PI) / 4), v + 1.5 * Math.sin((i * Math.PI) / 4), eye, this.floor)?.free) n++; return n > 5; };
+    for (let far = 1; far < 24; far++) for (let i = 0; i < 12; i++) { const u = x + far * Math.cos((i * Math.PI) / 6), v = z + far * Math.sin((i * Math.PI) / 6), f = footing(o.plan, u, v, eye, this.floor); if (f?.free && !f.out && wide(u, v)) return { x: u, z: v }; }
     return null;
   }
   /** Rooms that one can be taken to, in the order of the recipe. */
@@ -103,8 +110,8 @@ export class Indoors {
   spotIn(id: string): Pose | null {
     const o = open.now, r = o?.plan.rooms.find((q) => q.id === id && q.spot);
     if (!o || !r) return null;
-    const [x, z, turn] = r.spot!, f = footing(o.plan, x, z, r.y[0] + EYE);
-    return { p: outOf(o, x, z), y: ((f?.floor ?? r.y[0]) + EYE + o.house.elevFt()) * FT, heading: headingOf(o, turn), pitch: 0 };
+    const [x, z, turn, y = r.y[0]] = r.spot!, f = footing(o.plan, x, z, y + EYE);
+    return { p: outOf(o, x, z), y: ((f?.floor ?? y) + EYE + o.house.elevFt()) * FT, heading: headingOf(o, turn), pitch: 0 };
   }
   /** Has somebody pushed so long against the ceiling that they want out? */
   get pressed(): boolean { return open.indoors && (this.rig()?.bump ?? 0) > PRESSED; }

@@ -17,6 +17,7 @@ export class Door {
   private readonly more = document.createElement('button');
   private readonly list = document.createElement('ul');
   private shown = '';
+  private listed = '';
 
   constructor(ui: HTMLElement, go: () => void, private readonly goTo: (id: string) => void, signal: AbortSignal) {
     const { box, where, button, veil, more, list } = this, key = document.createElement('kbd');
@@ -54,11 +55,16 @@ export class Door {
   private offers(goals: readonly Goal[], here?: string) {
     this.more.hidden = goals.length < 3;
     if (this.more.hidden) this.unfold(false);
+    const now = goals.map((g) => g.id).join(); // the same buttons stay, so that somebody among them with the Tab key keeps their place
+    if (now !== this.listed) this.fill(goals);
+    this.listed = now;
+    goals.forEach(({ name }, i) => { const b = this.list.children[i].firstElementChild!; if (name === here) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  private fill(goals: readonly Goal[]) {
     this.list.replaceChildren(...goals.map(({ id, name }) => {
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button';
       b.textContent = name;
-      if (name === here) b.setAttribute('aria-current', 'true');
       b.onclick = () => { this.unfold(false); b.blur(); this.goTo(id); };
       li.append(b);
       return li;

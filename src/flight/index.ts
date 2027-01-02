@@ -78,7 +78,8 @@ function goTo(id: string) {
   takeOver();
   landing.cancel();
   rig?.stop();
-  void door.through(() => { const pose = indoors.spotIn(id); if (pose && rig) { rig.set(pose); indoors.settle(true); } });
+  const mine = moves;
+  void door.through(() => { const pose = moves === mine ? indoors.spotIn(id) : null; if (pose && rig) { rig.set(pose); indoors.settle(true); } });
 }
 
 const service: FlightService = {

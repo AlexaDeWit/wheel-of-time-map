@@ -136,7 +136,7 @@ class Inside {
     // What lies more than two doors away can't be seen from here.
     if (inside) this.part = roomAt(this.open.plan, x, z, y)?.part ?? this.part; else this.part = gates[seen].part;
     for (const { group, seconds } of this.turning) group.rotation.y = calm ? 0 : (performance.now() / 1000 / seconds) * 2 * Math.PI;
-    const near = this.open.plan.sees[this.part];
+    const near = this.open.plan.sees[this.part] ?? Object.keys(this.open.plan.sees); // everything, while somebody is in no room yet
     for (const p of this.parts) { p.mesh.visible = near.includes(p.part) && !(p.pane && inside) && isThere(p.when, story.now); p.veil.visible = p.mesh.visible && !inside; }
     for (const w of this.walls) w.mesh.visible = inside && near.includes(w.part);
     if (inside) return;
