@@ -7,6 +7,7 @@ import { standingFt } from '../../core/ground';
 import { forget, wake } from '../../core/motion';
 import { instance, Instances, turned, warm, type F, type V3 } from '../../core/shader';
 import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
+import type { Passage } from './ferries';
 import { gone, type Party, type Stand } from './rounds';
 import { wayfarers } from './stretches';
 import { LAMP, LONG, TEAMS, WHEEL, type Team, type teamsOf } from './teams';
@@ -119,17 +120,17 @@ const layer: Layer = {
           if (!crowd?.ready) continue;
           const s = d - behind * FT, p = round.at(s, aside, a), at0: XY = [p.x, p.y];
           // Over a bridge all go by what lies under the middle of the road, so that nobody hangs over its edge.
-          const mid = round.middle(s, m), deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : null;
-          const ft = over ? deck : terrain.elevFt(at0);
+          const mid = round.middle(s, m), boards = round.onBoards?.(s), aboard = boards?.much ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
+          const on = aboard > 0 ? (round as Passage).ferry.land.c : undefined, ground = over ? deck : terrain.elevFt(at0), ft = on ? ground + Math.max(0, on.river.waterFt(on.downstream) + boards!.ft - ground) * aboard : ground;
           space.toScene([p.x, p.y], ft, at);
           const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, far = Math.hypot(x, y, z), come = Math.min(crowd.come, g.come), grown = come * ease(reachOf(team) / far - 1), spread = come * night * spreadOf(far, dot);
           if ((grown <= 0.01 && spread <= 0.01) || x * look.x + y * look.y + z * look.z < -LONG[team] * FT) continue; // too far, or behind the eye
           const half = LONG[team] * 0.32, f = round.at(s + half * FT, aside, b), r = round.at(s - half * FT, aside, c), run = Math.hypot(f.x - r.x, f.y - r.y) || 1, cx = (f.x - r.x) / run, cy = (f.y - r.y) / run;
           const fore = feet ? feet(half) : terrain.elevFt([f.x, f.y]), rear = feet ? feet(-half) : terrain.elevFt([r.x, r.y]), pitch = (fore - rear) / (2 * half), sit = ((fore + rear) / 2 + ft) / 2 - ft; // half way between the middle and both ends, so neither floats much
-          const roll = far < LEAN && !over ? (terrain.elevFt([p.x - cy * 3 * FT, p.y + cx * 3 * FT]) - terrain.elevFt([p.x + cy * 3 * FT, p.y - cx * 3 * FT])) / 6 : 0;
+          const roll = far < LEAN && !over && !aboard ? (terrain.elevFt([p.x - cy * 3 * FT, p.y + cx * 3 * FT]) - terrain.elevFt([p.x + cy * 3 * FT, p.y - cx * 3 * FT])) / 6 : 0;
           const ahead = [cx, pitch, -cy], up = [-pitch * cx + roll * cy, 1, pitch * cy + roll * cx], side = [cy, -roll, cx], Y = y + sit * FT;
-          const turn = ((s * FEET_PER_MILE) / WHEEL + seed * 40) % (6 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
-          const above = Math.max(over, high), near = 1 - PULL * above, rise = LIFT * above * far;
+          const turn = (((round.walked ? round.walked(d - (long / 2) * FT) + (long / 2 - behind) * FT : s) * FEET_PER_MILE) / WHEEL + seed * 40) % (6 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
+          const above = Math.max(over, high, aboard), near = 1 - PULL * above, rise = LIFT * above * far;
           const put = (size: number, [X, H]: readonly [number, number] = [0, 0]) => { const k = size * near; return [...ahead.map((v) => v * k), 0, ...up.map((v) => v * k), 0, ...side.map((v) => v * k), 0, (x + (ahead[0] * X + up[0] * H) * FT) * near, (Y + rise + (ahead[1] * X + up[1] * H) * FT) * near, (z + (ahead[2] * X + up[2] * H) * FT) * near, 1]; };
           if (grown > 0.01) write(crowd.meshes[far > FINE * (0.75 + seed / 2) * pixels * FT ? 1 : 0], put(FT * grown), extra);
           const light = Math.max(grown * 0.6 * Math.min(1, night * 3), spread);

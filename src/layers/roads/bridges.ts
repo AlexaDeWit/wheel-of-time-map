@@ -1,10 +1,10 @@
 // Plain stone bridges over narrow rivers: rows of one arch, one draw call a bridge, only the nearest few.
-import trade from '../../../world/trade.json';
 import { type Material, BufferGeometry, ExtrudeGeometry, Matrix4, Shape } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
 import { Instances, seated } from '../../core/shader';
 import type { Crossing } from './crossings';
+import { isKeptOpen, toldOf } from './landings';
 import { WIDEST } from './span';
 
 const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14;
@@ -37,9 +37,6 @@ export function seatOf(k: number, half: number): { rise: number; tilt: number } 
     : { rise: (-DECK_FT * out) / RAMP, tilt: (-Math.sign(k) * DECK_FT) / RAMP / ARCH_FT };
 }
 
-/** Masts must pass here, so no plain bridge may stand in the way. */
-export const isKeptOpen = (c: Crossing) => trade.unbridged.some((u) => u.river === c.river.line.id && u.road === c.road.line.id);
-
 export class Bridges {
   private readonly groups: { at: XY; mesh: Instances; c: Crossing }[] = [];
   private readonly anchors = new Anchors();
@@ -53,7 +50,7 @@ export class Bridges {
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     // No plain bridge near one with its own model, where the books have a ferry, or over the way of tall ships.
     const taken = ctx.world.places.filter((p) => p.landmark?.includes('bridge') || /\bferry\b/i.test(`${p.name} ${p.look} ${p.terrain}`));
-    const mine = all.filter((c) => c.span <= WIDEST && !isKeptOpen(c) && !taken.some(({ pos: [x, y] }) =>
+    const mine = all.filter((c) => c.span <= WIDEST && !isKeptOpen(c) && !toldOf(c) && !taken.some(({ pos: [x, y] }) =>
       Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
     const stone = this.material(ctx.style);
     for (const c of mine) {

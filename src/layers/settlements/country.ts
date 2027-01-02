@@ -19,7 +19,9 @@ import { VERGE } from '../traffic/rounds';
 /** A town near by: where it is, in feet from the square's centre, how far its walls reach, and how far its houses run on along its roads. */
 export interface Neighbour { x: number; z: number; r: number; run: number; /** And its fields. */ fields: number }
 /** What a square has to know besides its ground. `level` is what lived.ts says; `once`: people lived here long ago. */
-export interface Country { level: number; once: boolean; lines: Stretch[]; near: Neighbour[]; /** Who lives there, with fields round them: see src/farmland/tilth.ts. */ steads: Home[] }
+export interface Country {
+  /** Fields where travellers turn round, kept clear of houses. In feet, like the lines. */
+  fields?: { x: number; z: number; r: number }[]; level: number; once: boolean; lines: Stretch[]; near: Neighbour[]; /** Who lives there, with fields round them: see src/farmland/tilth.ts. */ steads: Home[] }
 /** A Stead in feet from the square's centre. */
 export interface Home { x: number; z: number; R: number; turn: number; kind: Stead['kind'] }
 /** Ground that people keep clear of trees, in feet from the centre. */
@@ -35,7 +37,7 @@ const PER: Record<'manor' | 'inn' | 'mill' | 'left' | 'stones', readonly number[
 };
 const WILD = new Set<number>([Biome.Forest, Biome.Conifer, Biome.Jungle, Biome.Swamp]), BARREN = new Set<number>([Biome.Desert, Biome.Snow, Biome.Ice, Biome.Rock, Biome.Blight, Biome.BlastedLands, Biome.Drowned, Biome.City]);
 
-export function* countrySteps(place: Place, set: Setting & { biome(x: number, z: number): number }, { level, once, lines, near, steads }: Country): Generator<void, Town & { spots: Spot[] }> {
+export function* countrySteps(place: Place, set: Setting & { biome(x: number, z: number): number }, { level, once, lines, near, steads, fields = [] }: Country): Generator<void, Town & { spots: Spot[] }> {
   const kit: Kit = { ...kits[cultureOf(place)], dress: dressOf(place) }, rng = seeded(hashText(place.id)), half = COUNTRY / 2;
   const parts: Part[] = [], homes: Town['homes'] = [], streets: Street[] = [], lanes: Town['lanes'] = [], spots: Spot[] = [], taken: (Spot & { free: Town['free'] })[] = [];
   const roads = lines.filter((l) => l.type === 'road'), rivers = lines.filter((l) => l.type === 'river');
@@ -70,8 +72,8 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
     return null;
   };
   const keep = (x: number, z: number, r: number, free: Town['free'], open = true) => { taken.push({ x, z, r, free }); if (open) spots.push({ x, z, r }); };
-  /** Feet from a point to the edge of the nearest road, its verge included. */
-  const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - Math.max(l.half, VERGE)), Infinity);
+  /** Feet from a point to the edge of the nearest road, its verge included, or of a field where travellers turn. */
+  const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - Math.max(l.half, VERGE)), fields.reduce((n, f) => Math.min(n, Math.hypot(f.x - x, f.z - z) - f.r), Infinity));
   /** Takes in something that was laid out round its own middle, but for what would stand on a road. */
   const details: Part[] = [];
   const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; homes: Town['homes']; lanes: Town['lanes'] }, ways: Street[] = []) => {
