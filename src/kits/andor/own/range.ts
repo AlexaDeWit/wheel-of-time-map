@@ -114,18 +114,19 @@ function innerRow(b: Raise, p: Plot) {
   if (b.rng() < 0.5) corners(walls, p, trim, ['front']);
   entrance(front, spot(p, n, door), trim, Math.min(10.8, floor + 0.2));
   if (b.rng() < 0.6) lamp(front, spot(p, n, door) + (door ? -4.4 : 4.4), 5.8);
-  for (let k = 0; k < p.storeys; k++) for (let i = 0; i < n; i++) if (k || i !== door) tall(front, spot(p, n, i), k * floor + 1.7, trim, Math.min(7.8, floor - 2.3) * (k > 2 ? 0.88 : 1), 4.7);
+  for (let k = 0; k < p.storeys; k++) for (let i = 0; i < n; i++) if (k || i !== door) tall(front, spot(p, n, i), k * floor + 1.7, trim, Math.max(6.2, Math.min(7.8, floor - 2.3) * (k > 2 ? 0.88 : 1)), 4.7);
   if (b.rng() < 0.45) front.put('balcony', DARK, spot(p, n, door ? 0 : n - 1), floor - 0.05, 0.15, { size: [8.4, 3.7, 3] });
-  for (let k = 0; k < p.storeys; k++) for (const x of [-0.25, 0.25]) if (k || x > 0) back.put('window-tall', 'wood', x * p.w, k * floor + 2.5, 0.22, { size: [undefined, Math.min(6, floor - 4), undefined] });
+  // The yard side is plainer, as it was in any such house: one window to a floor, over the stairs and then over the door.
+  for (let k = 0; k < p.storeys; k++) back.put('window-tall', 'wood', (k % 2 ? -0.25 : 0.25) * p.w, k * floor + 2.5, 0.22, { size: [undefined, Math.min(6, floor - 4), undefined] });
   back.put('door', 'wood', -p.w * 0.25, 0.2, 0.2, { size: [4, 7.2, undefined] });
-  if (b.rng() < 0.6) for (const x of n > 2 ? [-0.22, 0.22] : [0]) dormer(b, x * p.w, 0.26, { ...p, up: p.h }, p.roof, SLATED, 1, 0.9);
-  stack(b, p, p.place === 'left' ? -0.42 : 0.42, true);
+  if (b.rng() < 0.4) for (const x of n > 2 ? [-0.22, 0.22] : [0]) dormer(b, x * p.w, 0.26, { ...p, up: p.h }, p.roof, SLATED, 1, 0.9);
+  if (p.place !== 'middle' || b.rng() < 0.45) stack(b, p, p.place === 'left' ? -0.42 : 0.42, true); // in a row, neighbours share the one on the wall between them
 }
 /** Stables with rooms over them, kitchens and workshops: what the great houses need near by, under a roof that stays low. */
 function innerLow(b: Raise, p: Plot) {
-  const walls = shell(b, p, p.roof === SLATE ? 'slates' : 'tiles'), { front, back } = walls, floor = p.h / p.storeys, side = b.rng() < 0.5 ? -1 : 1, wide = p.w > 24 && b.rng() < 0.6, at = side * p.w * 0.22;
+  const walls = shell(b, p, p.roof === SLATE ? 'slates' : 'tiles'), { front, back } = walls, floor = p.h / p.storeys, side = b.rng() < 0.5 ? -1 : 1, wide = p.w > 24 && floor > 11 && b.rng() < 0.6, at = side * p.w * 0.22;
   clad(walls, p, 'ashlar', p.body, open(p));
-  if (wide) front.put('coach-doors', 'wood', at, 0, 0.2, { size: [9.4, Math.min(8.8, floor - 0.6), undefined], shade: b.between(0.85, 1.15) }); else front.put('window', 'wood', at, 3, 0.25, { size: [5.6, Math.min(5, floor - 4.2), undefined] });
+  if (wide) front.put('coach-doors', 'wood', at, 0, 0.2, { size: [9.4, Math.min(11, floor - 0.6), undefined], shade: b.between(0.85, 1.15) }); else front.put('window', 'wood', at, 3, 0.25, { size: [5.6, Math.min(5, floor - 4.2), undefined] });
   front.put('door', 'wood', -side * p.w * 0.28, 0.3, 0.25, { size: [4.2, Math.min(7.4, floor - 1), undefined], shade: b.between(0.85, 1.25) });
   for (let k = 1; k < p.storeys; k++) for (const x of [-0.26, 0.26]) front.put('window', 'wood', x * p.w, k * floor + 2.9, 0.25, { size: [5.2, Math.min(4.8, floor - 4.2), undefined] });
   for (let k = 0; k < p.storeys; k++) back.put('window', 'wood', side * p.w * 0.24, k * floor + 3, 0.25, { size: [5, Math.min(4.6, floor - 4.4), undefined] });
@@ -169,7 +170,7 @@ export const range: House[] = [
   { id: 'court-house', name: 'House with a court', weight: 2, quarter: ['city'], bodies: ['stone', BRICK, 'whitestone'], roofs: [TILE], w: [42, 54], deep: [28, 36], storeys: [2, 3], pitch: [0.46, 0.54], says: MADE('An arch lets carts through to the court behind, and the best rooms lie over it.', ACTS), build: courtHouse },
   { id: 'terrace-house', name: 'Terrace on a hill', weight: 3, quarter: ['city'], bodies: ['stone', 'whitestone', BRICK], roofs: [TILE], w: [22, 28], deep: [30, 36], storeys: [3, 3], pitch: [0.46, 0.52], says: MADE('Alike as sisters, with rails before them, because one master built the whole row.', 'Caemlyn climbs its hills in steps, and even rows suit streets that are all steps.'), build: terrace },
   { id: 'inner-row', name: 'Tall house near the Palace', weight: 6, quarter: ['inner'], bodies: ['stone', 'stone', 'whitestone'], roofs: [SLATE], w: [22, 30], deep: [34, 42], storeys: [2, 5], pitch: [0.44, 0.52], says: [...INNER, { what: 'Its height, its door and its balcony.', basis: 'guess', why: 'Land near a palace is dear, so people build up.' }], build: innerRow },
-  { id: 'inner-low', name: 'Coach house in the Inner City', weight: 0.6, quarter: ['inner'], bodies: ['stone', 'whitestone'], roofs: [SLATE, TILE], w: [22, 32], deep: [22, 28], storeys: [1, 2], pitch: [0.4, 0.48], says: [{ what: 'The Inner City was laid out to be looked at from its streets, and what stands before a view is kept low.', basis: 'inferred', src: [{ book: 'EotW', ch: 39 }], why: 'Rand comes on one view after another as the streets curve, and from the wall he sees over rooftops to the plaza.' }, { what: 'Coaches and horses below, and rooms for those who mind them above.', basis: 'guess', why: 'Great houses need stables near by, and a stable loses nothing by a low roof.' }], build: innerLow },
+  { id: 'inner-low', name: 'Coach house in the Inner City', weight: 0.6, quarter: ['inner'], bodies: ['stone', 'whitestone'], roofs: [SLATE, TILE], w: [22, 32], deep: [26, 30], storeys: [1, 2], pitch: [0.46, 0.52], says: [{ what: 'The Inner City was laid out to be looked at from its streets, and what stands before a view is kept low.', basis: 'inferred', src: [{ book: 'EotW', ch: 39 }], why: 'Rand comes on one view after another as the streets curve, and from the wall he sees over rooftops to the plaza.' }, { what: 'Coaches and horses below, and rooms for those who mind them above.', basis: 'guess', why: 'Great houses need stables near by, and a stable loses nothing by a low roof.' }], build: innerLow },
   { id: 'work-house', name: 'Workshop with a loft', weight: 2, quarter: ['outer'], bodies: [BRICK, 'stone'], roofs: [TILE], w: [26, 36], deep: [24, 32], storeys: [2, 2], pitch: [0.52, 0.62], says: MADE('Wide doors for the work, and a hoist to the loft.', ACTS), build: workHouse },
   { id: 'brewhouse', name: 'Brewhouse', weight: 0.5, quarter: ['outer'], bodies: [BRICK, 'stone'], roofs: [TILE], w: [36, 46], deep: [26, 34], storeys: [2, 2], pitch: [0.5, 0.58], says: MADE('Steam leaves through slats on the ridge, and barrels wait at the doors.', 'Every inn on the Caemlyn Road pours ale, and somebody has to brew it.'), build: brewhouse },
 ];
