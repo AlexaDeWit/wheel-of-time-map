@@ -43,7 +43,7 @@ export interface Window extends Hole { out: number; /** Panes across and up. */ 
 export interface Door extends Hole {
   /** What swings in it: a part one foot thick or less, its back at z = 0, and how far its foot lies out from `at`. Only a door to the
    *  open air moves. One between rooms has none and stays open, unless `b` puts a closed one on the wall. */
-  leaf?: { part: string; mat: Mat; shade?: number; out: number; size?: readonly [w: number, h: number] };
+  leaf?: { part: string; mat: Mat; shade?: number; out: number; size?: readonly [w: number, h: number]; /** The change in story/changes.ts that scrawls the Dragon's Fang on it, as in scrawl(). For a front door. */ mark?: string };
 }
 export interface Stairs { x: Span; z: Span; y: Span; /** The way one goes up. */ up: '+x' | '-x' | '+z' | '-z'; mat: Mat; shade?: number; /** Feet of stone or timber under the steps, if not all the way down. */ thick?: number }
 /** A hole from a ceiling to the floor above it. */

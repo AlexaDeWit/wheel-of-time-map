@@ -106,6 +106,36 @@ describe('indoors', () => {
       expect(Math.hypot(u1, v1)).toBeGreaterThan(Math.hypot(u, v));
     }
   });
+  it('lets no hand, wheel, compass or double tap carry one through a wall', () => {
+    const a = stand(), chance = seeded(9);
+    for (const r of a.o.plan.rooms) for (let tries = 0; tries < 30; tries++) {
+      const [x, z] = r.corners.reduce((s, c, _, { length }) => [s[0] + c[0] / length, s[1] + c[1] / length], [0, 0]), u = x + (chance() - 0.5) * 8, v = z + (chance() - 0.5) * 6, f = footing(a.o.plan, u, v, r.y[0] + EYE);
+      if (!f?.free || f.floor > r.y[0] + 1 || roomAt(a.o.plan, u, v, r.y[0] + EYE)?.id !== r.id) continue;
+      a.put(u, v, r.y[0] + EYE, chance() * 360);
+      a.rig.pitch = -40 * chance();
+      const here = a.eye(), at = [chance() * 2 - 1, -chance()] as const, g = a.rig.grip(...at);
+      a.rig.zoom(0.1, g.elevFt); a.rig.put(g, ...at); a.rig.orbit(90, 0); a.indoors.settle();
+      expect(Math.hypot(a.eye().x - here.x, a.eye().z - here.z)).toBeLessThan(0.01);
+      expect(a.rig.holds(...at)).toBe(false);
+      void a.rig.stepTo(g.p);
+      for (let i = 0; i < 240; i++) { const was = a.eye(); a.rig.step(1 / 60, idle); a.indoors.settle(); const to = a.eye(), n = 20; // no wall between two frames, though a table’s corner may be
+        for (let k = 0; k <= n; k++) { const q = footing(a.o.plan, was.x + ((to.x - was.x) * k) / n, was.z + ((to.z - was.z) * k) / n, to.y, f.floor); expect(!open.indoors || q, `${r.id} ${JSON.stringify([here, to])}`).toBeTruthy(); } }
+      a.rig.stop();
+    }
+  });
+  it('knows who is in there when the rooms come to be round them, and keeps them in while in the thickness of a wall', () => {
+    const a = stand(), o = a.o;
+    a.put(5, 0, 1 + EYE, 0);
+    open.now = null; a.indoors.settle();
+    expect(open.indoors).toBe(false);
+    open.now = o; a.indoors.settle();
+    expect(open.indoors).toBe(true);
+    expect(a.indoors.offer).toMatchObject({ in: true });
+    a.rig.set({ p: outOf(o, 19.5, 8), y: a.rig.y, heading: 0, pitch: 0 }); a.indoors.settle(); // between the common room and the dining room
+    expect(open.indoors).toBe(true);
+    a.face(5, 8); a.go({ ahead: 1 }, 0.5);
+    expect(a.room()).toBe('common');
+  });
   it('offers the door to whoever stands before it, and takes them in', () => {
     const a = stand(0.7);
     a.put(12, 45, EYE, 77);

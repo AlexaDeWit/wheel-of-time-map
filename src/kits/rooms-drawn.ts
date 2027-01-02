@@ -10,12 +10,14 @@ import { common } from './common';
 import { Raise, type Building, type CultureKit, type Placed } from './format';
 import { chance } from './model';
 import { inBox, Rooms, type Box, type Door, type Finish, type Inside, type Plan, type Room, type Span, type Window } from './rooms';
+import { Use } from '../layers/settlements/basics';
+import { scrawl } from './scrawl';
 import { formOf, modelled } from './shapes';
 
 /** Triangles of one material. Three numbers a corner, in feet; four, -127 to 127, for the way it faces; and four, 0 to 255: its
  *  brightness, the day and the lamplight on it, each at 128 for 1, and a number of its own. Of what glows, the day says instead how far
  *  it sways: 128 for not at all. */
-export interface Skin { mat: Mat; at: Float32Array<ArrayBuffer>; out: Int8Array<ArrayBuffer>; light: Uint8Array<ArrayBuffer> }
+export interface Skin { mat: Mat; /** The change in story/changes.ts that it is there for, if not always. */ when?: string; at: Float32Array<ArrayBuffer>; out: Int8Array<ArrayBuffer>; light: Uint8Array<ArrayBuffer> }
 /** A door to the open air. Its leaf is drawn round the middle of its hinge, and swings inwards about it. */
 export interface Gate { leaf: Skin[]; hinge: [x: number, y: number, z: number]; /** The way out, as for Raise.from. */ turn: number; /** The middle of its sill, where the outside ends. */ at: [x: number, y: number, z: number]; w: number; h: number }
 export interface RoomsDrawn {
@@ -317,9 +319,12 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
   for (const d of r.doors) {
     const c = Math.cos(d.turn), s = Math.sin(d.turn), sunny: Lit = { ...outside };
     if (d.out === undefined) continue;
-    const leaf = new Map<Mat, Cloth>(), hang = d.leaf?.out ?? 0, hinge: P3 = [d.at[0] - (d.w / 2) * c - hang * s, d.y, d.at[1] - (d.w / 2) * s + hang * c];
-    if (d.leaf) { const { part, mat, shade = 1, size } = d.leaf, own = shapeOf(full(part)).size, o = stretched(full(part), size?.[0] ?? own[0], size?.[1] ?? own[1], own[2]); solid(mat, o.pos, o.shade, shade, { x: d.at[0] - hang * s, y: d.y, z: d.at[1] + hang * c, turn: d.turn }, { ...sunny, day: 0.6, lamp: 0.2 }, leaf); }
-    gates.push({ leaf: [...leaf].map(([mat, o]) => o.skin(mat, hinge)), hinge, turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
+    const leaf = new Map<Mat, Cloth>(), marks = new Map<Mat, Cloth>(), hang = d.leaf?.out ?? 0, hinge: P3 = [d.at[0] - (d.w / 2) * c - hang * s, d.y, d.at[1] - (d.w / 2) * s + hang * c];
+    if (d.leaf) { const { part, mat, shade = 1, size } = d.leaf, own = shapeOf(full(part)).size, o = stretched(full(part), size?.[0] ?? own[0], size?.[1] ?? own[1], own[2]); solid(mat, o.pos, o.shade, shade, { x: d.at[0] - hang * s, y: d.y, z: d.at[1] + hang * c, turn: d.turn }, { ...sunny, day: 0.6, lamp: 0.2 }, leaf);
+      const on: Placed = { shape: full(part) as Placed['shape'], mat, use: Use.Wall, order: 0, x: d.at[0] - hang * s, z: d.at[1] + hang * c, up: d.y, turn: d.turn, w: size?.[0] ?? own[0], h: size?.[1] ?? own[1], d: own[2], shade, seen: 0, seed: 0 };
+      for (const p of d.leaf.mark ? scrawl([on]).slice(1) : []) { const o = stretched(p.shape, p.w, p.h, p.d); solid(p.mat, o.pos, o.shade, p.shade, { x: p.x, y: p.up, z: p.z, turn: p.turn }, { ...sunny, day: 0.6, lamp: 0.2 }, marks); }
+    }
+    gates.push({ leaf: [...[...leaf].map(([mat, o]) => o.skin(mat, hinge)), ...[...marks].map(([mat, o]) => ({ ...o.skin(mat, hinge), when: d.leaf?.mark }))], hinge, turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
   }
   return { name, skins: [...cloths].map(([mat, c]) => c.skin(mat)), gates, plan, shell: Float32Array.from(shell) };
 }

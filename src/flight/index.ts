@@ -56,7 +56,7 @@ async function outside(then?: () => unknown): Promise<void> {
     const mine = moves, { p, heading } = step;
     rig.stop();
     leaving = true;
-    await door.through(() => { leaving = false; rig?.place(p, MIN_CLEAR, heading, 0); indoors.settle(true); });
+    await door.through(() => { leaving = false; if (!house.indoors) return; rig?.place(p, MIN_CLEAR, heading, 0); indoors.settle(true); }); // unless put elsewhere meanwhile
     if (moves !== mine && then) return; // somebody wants something else by now
   }
   await then?.();

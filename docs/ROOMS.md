@@ -23,7 +23,7 @@ Then give the recipe `inside`, as in `winespring-inn.ts`. Everything is in feet,
 
 - **A room** is a box, or any shape without a hollow corner by `plan`. Its `x`, `z` and `y` are the faces of its walls, floor and ceiling. Leave about half a foot between two rooms. The `name` is what a visitor reads on coming in.
 - **A door or window** is a hole. It cuts every wall within about 3 feet of `at` that runs along it, and gets sides of its own between them, so one door serves two rooms. `turn` is the way out through it, as in `Raise.from`: 0 is +z and a quarter turn is -x.
-- **To the open air** a hole needs `out`: how many feet the building's outside lies beyond `at`, door frame included. A `leaf` there swings by itself when somebody comes. Between rooms a doorway stays open. For a room you know nothing of, put a shut `door` on the wall.
+- **To the open air** a hole needs `out`: how many feet the building's outside lies beyond `at`, door frame included. A `leaf` there swings by itself when somebody comes. Its `mark` names a change in `src/story/changes.ts` that scrawls the Dragon's Fang on it. Between rooms a doorway stays open. For a room you know nothing of, put a shut `door` on the wall.
 - **Stairs** are `climb`, and the hole above them is `well`. With `thick` the steps are only that deep, and one can walk under the high end. Leave 6 feet over people's heads all the way up, and 4 feet of floor before the first step.
 - **Furniture** comes from `r.on(room)`, which is a `Raise` with y = 0 on that room's floor. Use parts of `src/kits/furniture`, of `common` or of the kit. Town shapes such as `body` don't work in here.
 - **Light** comes by itself from windows and doors. Each flame needs an `r.light` too, a little in front of it: 1 is a good lamp, 4 a great fire. It is worked out once and kept in the corners of the walls, so it costs nothing to draw. Tables and chairs throw shadows.
@@ -82,7 +82,7 @@ The one rule for controls holds in here too: see [ENGINE.md](ENGINE.md). Besides
 - pushing up against the ceiling for a moment, by key, button or pinch
 - any trip, such as a search or a journey
 
-Each sets one down on the doorstep of the nearest door, behind a short veil. If you add another way for the camera to move, send it through `outside()` in `src/flight/index.ts` first.
+Each sets one down on the doorstep of the nearest door, behind a short veil. A new trip goes through `outside()` in `src/flight/index.ts` first. What only moves one about has to walk: `shift()`, `step()` and `stepTo()` of `rig.ts` ask what is in the way, and `put()`, which drags the ground to the finger, does nothing while `rig.within`. So in a room a drag slides one along, and the wheel and a pinch only change the height.
 
 ## Left to do
 

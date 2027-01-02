@@ -56,10 +56,11 @@ export const inside: Inside = {
   says: [
     { what: 'The common room is big and square. Its fireplace of river rock takes up half a wall, under a lintel as high as a man’s shoulder.', basis: 'book', src: [{ book: 'EotW', ch: 2 }] },
     { what: 'High-backed chairs face the fire, where the Village Council meets. Bran’s few dozen books have a shelf across from it, and the casks lie along another wall.', basis: 'book', src: [{ book: 'EotW', ch: 2 }] },
+    { what: 'Scratch, the inn’s yellow cat, sleeps on top of a cask.', basis: 'book', src: [{ book: 'EotW', ch: 2 }, { book: 'TSR', ch: 29 }] },
     { what: 'A tabac canister and a clock stand on the mantel.', basis: 'book', src: [{ book: 'EotW', ch: 2 }, { book: 'TSR', ch: 29 }] },
     { what: 'The kitchen has two iron stoves and more than one hearth. A lamp hangs over the cellar stairs beside its door.', basis: 'book', src: [{ book: 'EotW', ch: 2 }, { book: 'TSR', ch: 30 }] },
     { what: 'Upstairs a narrow hallway leads past the guest rooms, with their small fireplaces, feather beds and white curtains.', basis: 'book', src: [{ book: 'EotW', ch: 7 }, { book: 'TSR', ch: 44 }] },
-    { what: 'The small dining room, the pantry, and where each table, bed and cupboard has its place.', basis: 'guess', why: 'The books mention what is in the rooms far more often than where it stands.' },
+    { what: 'The small dining room, the pantry and the closed doors upstairs, what fills the shelves, the food and the games on the tables, and where each piece of furniture has its place.', basis: 'guess', why: 'The books mention few things in these rooms, and seldom say where they are.' },
   ],
   build(r) {
     // ---------- The rooms ----------
@@ -74,7 +75,7 @@ export const inside: Inside = {
     r.room({ id: 'front-room', name: 'A guest room over the Green', x: [-21.5, -0.9], z: [2.7, 21.8], y: UP, floor: boards, walls: plaster, ceiling: plaster });
     r.room({ id: 'side-room', name: 'A guest room', x: [-0.4, 21.5], z: [2.7, 21.8], y: UP, floor: boards, walls: plaster, ceiling: plaster });
 
-    r.door({ at: [0, 19], turn: 0, w: 4.1, h: 7.55, y: 1, out: 0.97, mat: 'wood', shade: 0.9, trim: 'wood', leaf: { part: 'door-leaf', mat: 'wood', shade: 1.15, out: 0.3, size: [4.1, 7.55] } });
+    r.door({ at: [0, 19], turn: 0, w: 4.1, h: 7.55, y: 1, out: 0.97, mat: 'wood', shade: 0.9, trim: 'wood', leaf: { part: 'door-leaf', mat: 'wood', shade: 1.15, out: 0.3, mark: 'fang-winespring', size: [4.1, 7.55] } });
     r.door({ at: [-25, -19], turn: Math.PI, w: 3.5, h: 7, y: 1, out: 0.9, mat: 'wood', shade: 0.9, trim: 'wood', leaf: { part: 'door-leaf', mat: 'wood', out: 0.3 } });
     const way = (x: number, z: number, turn: number, w = 3.6, y = 1, h = 7.2) => r.door({ at: [x, z], turn, w, h, y, mat: 'wood', trim: 'wood' });
     way(-15.75, -9.5, Q); way(-20.25, -9.5, Q); way(-22.8, 4.55, 0, 3.2); way(19.5, 14.7, Q, 3.4);

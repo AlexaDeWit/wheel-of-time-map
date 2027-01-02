@@ -24,10 +24,15 @@ const CLOSE = 600;
 export class Indoors {
   /** The floor that somebody in there stands on, in the building's frame. */
   private floor = 0;
+  /** The building whose rooms were there in the last frame, and how high it stands. */
+  private known: Open | null = null;
+  private stands = 0;
   constructor(private readonly rig: () => Rig | undefined, private readonly outsideFt: (p: XY) => number, private readonly outsideBlocked: (p: XY) => boolean) {}
 
   /** How high the eye is in the building's frame. */
-  private eye(o: Open): number { return (this.rig()?.y ?? 0) / FT - o.house.elevFt(); }
+  private eye(o: Open): number { return (this.rig()?.y ?? 0) / FT - this.up(o); }
+  /** Feet above the sea of its y = 0. Asked once a frame, as each step asks a thousand times what is in the way. */
+  private up(o: Open): number { return o === this.known ? this.stands : o.house.elevFt(); }
   /** The floor at a point as somebody at this height would find it, in there or in a doorway before one. */
   private at(o: Open, p: XY) {
     const [x, z] = into(o, p);
@@ -39,7 +44,7 @@ export class Indoors {
   groundFt = (p: XY): number => {
     const o = open.now;
     if (!o) return this.outsideFt(p);
-    const { x, z, f } = this.at(o, p), up = o.house.elevFt();
+    const { x, z, f } = this.at(o, p), up = this.up(o);
     if (open.indoors) return f ? f.floor + up : this.isOut(o, x, z) ? this.outsideFt(p) : this.floor + up;
     return f ? Math.max(this.outsideFt(p), f.floor + up) : this.outsideFt(p);
   };
@@ -53,14 +58,21 @@ export class Indoors {
   /** Before a door, as seen from in there. */
   private isOut(o: Open, x: number, z: number) { return o.gates.some((g) => { const { out, off } = past(g, x, z); return out > 0 && out < 30 && off < out; }); }
 
+  /** Is somebody in the thickness of a wall or a floor, and not far over or beside the house? */
+  private amid(o: Open, x: number, z: number, eye: number) { return o.plan.rooms.some((r) => eye < r.y[1] + 1 && r.corners.some(([u]) => u < x + 3) && r.corners.some(([u]) => u > x - 3) && r.corners.some(([, v]) => v < z + 3) && r.corners.some(([, v]) => v > z - 3)); }
+
   /** After each move of the camera. `placed` is for one that was put where it is, and came by no door. */
   settle(placed = false) {
     const rig = this.rig(), o = open.now;
+    const fresh = o !== this.known;
+    this.known = o;
+    if (o) this.stands = o.house.elevFt();
     if (!rig || !o) { open.indoors = false; open.close = 0; if (rig) rig.quarters = null; return; }
     const [x, z] = into(o, rig.pos), eye = this.eye(o), far = Math.max(Math.abs(x), Math.abs(z));
     if (far > CLOSE) { open.indoors = false; open.close = 0; rig.quarters = null; return; }
     const was = open.indoors, door = nearest(o, x, z, eye);
-    open.indoors = isInside(o, x, z, eye) && (was || placed || o.gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out > -5; }));
+    // Rooms may come to be round somebody who is there already, as when the page starts anew. And whoever is in the thickness of a wall is still in.
+    open.indoors = isInside(o, x, z, eye) ? was || placed || fresh || o.gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out > -5; }) : was && !placed && !fresh && !this.isOut(o, x, z) && this.amid(o, x, z, eye);
     const f = footing(o.plan, x, z, eye, open.indoors && was && !placed ? this.floor : undefined);
     if (open.indoors && f) this.floor = f.floor;
     const k = open.indoors ? 1 : smooth(1.3 - door.feet / NEARS), q: Quarters | null = k > 0 ? { arm: (ARM + (7.8 - ARM) * (1 - k)) / FEET_PER_MILE, pace: 0.36 + 0.64 * (1 - k), inside: open.indoors, top: Infinity } : null;

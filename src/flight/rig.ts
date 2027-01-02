@@ -99,6 +99,8 @@ export class Rig {
   groundAt(p: XY) { return this.shown(this.groundFt(p)); }
   /** Height above the ground right below. */
   get clear() { return Math.max(MIN_CLEAR, this.y - this.shown(this.groundFt(this.pos))); }
+  /** In a room one walks by every means: nothing slides or swings the camera through a wall. */
+  get within() { return this.quarters?.inside ?? false; }
   get travelling() { return this.trip !== null; }
 
   /** Miles over the ground from one place to another close by, east and north. */
@@ -193,12 +195,13 @@ export class Rig {
   }
   /** Moves the camera sideways so that the held ground sits at a screen point. */
   put(g: Grip, sx: number, sy: number) {
+    if (this.within) return;
     for (let i = 0; i < 3; i++) this.arrive(this.globe.carry(this.pos, this.meet(ray(this.lens, this.heading, this.pitch, sx, sy), g.elevFt), this.globe.at(g.p[0], g.p[1])));
     this.hold = this.keep = null;
     this.stayAboveGround();
   }
-  /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon. */
-  holds(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
+  /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon, nor in a room. */
+  holds(sx: number, sy: number) { return !this.within && ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
   /** Moves the map by a drag at a screen point, in radians of view to the right and down, without holding the ground.
    *  Where the ground can't be held, the map moves as fast as at the furthest point where it can. */
   slide(sx: number, sy: number, right: number, down: number) {
@@ -208,7 +211,7 @@ export class Rig {
   }
   private shift(dx: number, dy: number) {
     const far = Math.hypot(dx, dy);
-    if ((this.quarters?.inside || this.clear < AFOOT) && far) { // through streets, in steps too short to hop over a wall
+    if ((this.within || this.clear < AFOOT) && far) { // through streets, in steps too short to hop over a wall
       const n = Math.min(8, Math.ceil(far / this.arm)), k = Math.min(1 / n, this.arm / far);
       for (let i = 0; i < n; i++) this.stride(dx * k, dy * k);
     } else this.go(dx, dy);
@@ -226,7 +229,7 @@ export class Rig {
     this.lean(was, this.clear);
   }
   /** Somebody wants higher than the room allows. */
-  private press(by: number) { if (this.quarters?.inside && this.y > this.quarters.top - MIN_CLEAR * 0.02) this.bump += by; }
+  private press(by: number) { if (this.within && this.y > this.quarters!.top - MIN_CLEAR * 0.02) this.bump += by; }
   private lean(from: number, to: number) {
     const nod = comfortPitch(to) - comfortPitch(from); // never up past level: who looked ahead from high up keeps looking ahead
     this.pitch = clamp(nod > 0 ? Math.min(this.pitch + nod, Math.max(this.pitch, comfortPitch(to))) : this.pitch + nod, PITCH_MIN, PITCH_MAX);
@@ -238,7 +241,7 @@ export class Rig {
   /** Swings round the ground in the middle of the screen, keeping its distance. */
   orbit(turnDeg: number, tiltDeg: number) {
     const next = clamp(this.pitch + tiltDeg, PITCH_MIN, PITCH_MAX);
-    if (this.pitch > ORBIT_ABOVE || next > ORBIT_ABOVE) { this.look(turnDeg, tiltDeg); return; }
+    if (this.within || this.pitch > ORBIT_ABOVE || next > ORBIT_ABOVE) { this.look(turnDeg, tiltDeg); return; }
     const g = this.grip(0, 0), dist = (this.y - this.shown(g.elevFt)) / Math.sin(-this.pitch * RAD);
     this.look(turnDeg, tiltDeg);
     this.y = this.above(g.elevFt, Math.max(MIN_CLEAR, dist * Math.sin(-this.pitch * RAD)));
@@ -287,9 +290,9 @@ export class Rig {
   }
   /** Walks to a point, not too far in one go, facing the way one goes. */
   stepTo(p: XY) {
-    const { arm } = this, dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy);
+    const { arm } = this, look = this.quarters ? arm / 6 : arm, dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy); // walls between rooms are thin
     let k = Math.min(1, 0.12 / Math.max(far, 1e-9));
-    if (!this.blocked(this.pos)) for (let d = arm; d < far * k + arm; d += arm) { // as far as the first wall
+    if (this.within || !this.blocked(this.pos)) for (let d = look; d < far * k + arm; d += look) { // as far as the first wall
       if (this.blocked([this.pos[0] + (dx * d) / far, this.pos[1] + (dy * d) / far])) { k = Math.max(0, d - 2 * arm) / far; break; }
     }
     return this.flyTo([this.pos[0] + dx * k, this.pos[1] + dy * k], { land: this.heading, seconds: 0.5 + far * k * 12 });
@@ -433,7 +436,7 @@ export class Rig {
       return !want && Math.abs(next) < 0.004 ? 0 : next;
     };
     if (steering) this.free = Boolean(s.free);
-    const { free, quarters } = this, within = quarters?.inside ?? false, afoot = within || (this.hold ?? this.clear) < AFOOT;
+    const { free, quarters } = this, within = this.within, afoot = within || (this.hold ?? this.clear) < AFOOT;
     const fast = s.fast * (free ? Math.min(this.gear, afoot ? 1 : Infinity) : 1); // nobody runs through streets that fast
     v.ahead = follow(v.ahead, s.ahead * fast);
     v.side = follow(v.side, s.side * fast);

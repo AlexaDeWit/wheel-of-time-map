@@ -7,6 +7,8 @@ import { AlwaysDepth, LessDepth, BufferAttribute, BufferGeometry, Group, Mesh, N
 import { Discard, Fn, attribute, cameraProjectionMatrix, dot, min, mix, positionGeometry, sin, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
 import { drawer, houses, into, open, past, type Drawing, type House, type Open } from '../../core/rooms';
+import { stateOf } from '../../story/changes';
+import { story } from '../../story/date';
 import { columnOf, modelAt, sceneUniforms, still, toClip, warm, warmth, type F, type V2, type V3 } from '../../core/shader';
 import type { RoomsDrawn, Skin } from '../../kits/rooms-drawn';
 import { tint } from '../settlements/pool';
@@ -58,6 +60,8 @@ class Inside {
   readonly group = new Group();
   readonly open: Open;
   private readonly skins: { mesh: Solid; mat: string }[] = [];
+  /** What is there for a part of the story only. */
+  private readonly dated: { mesh: Solid; veil: Solid; when: string }[] = [];
   private readonly veils: Solid[] = []; private readonly wall: Solid;
   private readonly leaves: Group[] = [];
   ready = false; gone = false;
@@ -65,7 +69,7 @@ class Inside {
     const { xMin, xMax } = ctx.world.meta;
     this.open = { name: drawn.name, house, plan: drawn.plan, lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 0 })) };
     const veil = mask(true), add = (mesh: Solid, to: Group, order: number) => { mesh.renderOrder = order; mesh.frustumCulled = false; to.add(mesh); return mesh; };
-    const skin = (s: Skin, to: Group) => { const g = shapeOf(s); this.skins.push({ mesh: add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), mat: s.mat }); this.veils.push(add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99)); };
+    const skin = (s: Skin, to: Group) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); this.veils.push(over); if (s.when) this.dated.push({ mesh, veil: over, when: s.when }); };
     for (const s of drawn.skins) skin(s, this.group);
     for (const { leaf, hinge } of drawn.gates) { const g = new Group(); g.position.set(...hinge); this.group.add(g); this.leaves.push(g); for (const s of leaf) skin(s, g); }
     this.wall = add(new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(drawn.shell, 3)), mask(false)), this.group, -99);
@@ -114,6 +118,7 @@ class Inside {
     this.group.visible = inside || seen >= 0;
     this.wall.visible = inside;
     for (const v of this.veils) v.visible = !inside;
+    for (const d of this.dated) { d.mesh.visible = stateOf(d.when, story.now) === 'as-drawn'; d.veil.visible &&= d.mesh.visible; }
     if (inside || seen < 0) return;
     const { at, turn, w, h } = gates[seen];
     uEye.value.set(x, y, z); uSill.value.set(...at); uWay.value.set(-Math.sin(turn), 0, Math.cos(turn)); uAcross.value.set(Math.cos(turn), 0, Math.sin(turn)); uSize.value.set(w, h, 0);
