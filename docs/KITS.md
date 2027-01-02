@@ -298,7 +298,7 @@ It also has the aqueduct. `length()` lays 36 feet of it for any height you ask, 
 
 ## The siege of Caemlyn
 
-`src/kits/camp-siege` has no shapes of its own apart from banners. Its army pitches what the other camps pitch, and what sets it apart is that every lord camps apart. `grounds()` in `settlements/siege-camps.ts` scatters a few dozen of their clumps, each with fires, a pole with a sign or a strip of cloth, and a muddle of tents round it, and keeps the long horse lines well away from all of them. Call it with another seed for another camp. It also leaves a road free if one passes through, as it does in four of the eight camps.
+`src/kits/camp-siege` has no shapes of its own apart from banners. Its army pitches what the other camps pitch, and what sets it apart is that every lord camps apart. `grounds()` in `settlements/siege-camps.ts` scatters a few dozen of their clumps, each with fires, a pole with a sign or a strip of cloth, and a muddle of tents round it, and keeps the long horse lines well away from all of them. Call it with another seed for another camp. It also leaves a road free if one passes through, as it does in four of the eight camps. All eight come and go together (`changes.ts`), and on the day of the attack their horse lines stand empty.
 
 The signs of eight Houses of Andor are in `heraldry/arms.ts`. Where the books tell of a sign without its colors, the entry says so.
 
