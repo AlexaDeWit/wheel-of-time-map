@@ -16,9 +16,9 @@ export const saltHouse: Building = {
   says: [
     { what: 'Three storeys of stone where the neighbours have two, on about eight times their ground.', basis: 'book', src: [{ book: 'CoT', ch: 29 }] },
     { what: 'A walk between columns looks over the street, with white ironwork closing the gaps.', basis: 'book', src: [{ book: 'CoT', ch: 29 }] },
-    { what: 'A roof of reddish tile.', basis: 'book', src: [{ book: 'CoT', ch: 29 }] },
-    { what: 'Iron screens on the lower windows.', basis: 'inferred', src: [{ book: 'CoT', ch: 29 }], why: 'Most houses in the town have them.' },
-    { what: 'A court behind with a well, closed by a wall with a gate for wagons.', basis: 'guess', why: 'Nothing is told of the inside. So large a house needs light in its middle, and the salt has to come and go.' },
+    { what: 'Reddish tile covers the roof.', basis: 'book', src: [{ book: 'CoT', ch: 29 }] },
+    { what: 'Iron screens guard the lower windows.', basis: 'inferred', src: [{ book: 'CoT', ch: 29 }], why: 'Most houses in the town have them.' },
+    { what: 'The court behind has a well, and a wall closes it in, with a gate for wagons.', basis: 'guess', why: 'Nothing is told of the inside. So large a house needs light in its middle, and the salt has to come and go.' },
     { what: 'Which floor the walk is on, and all sizes but the share of ground.', basis: 'guess', why: 'It is only said to overlook the street.' },
   ],
   build(b) {

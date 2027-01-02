@@ -45,13 +45,13 @@ function keep(k: Raise, first: boolean) {
 export const silverwall: Building = {
   id: 'silverwall-keeps', name: 'The Silverwall Keeps', place: 'silverwall-keeps', ground: [372, 412], sign: null,
   says: [
-    { what: 'Two fortresses in one. Each is built up a sheer side of a narrow pass, and together they stand like the two sides of a huge doorway.', basis: 'book', src: book('ToM', 42) },
+    { what: 'Silverwall is two fortresses in one. Each climbs a sheer side of a narrow pass, and together they look like the two sides of a huge doorway.', basis: 'book', src: book('ToM', 42) },
     { what: 'The road runs a long way between high stone walls full of arrowslits. Lan felt a thousand archers aiming at him.', basis: 'book', src: book('ToM', 42) },
     { what: 'Gates stand between the two keeps, with a guard post where goods are looked over and a tariff is paid.', basis: 'book', src: book('ToM', 42) },
     { what: 'The keep on the left, as one looks back from Arafel, has a window over the road. From it Prince Kaisel of Kandor knew Lan by his horse.', basis: 'book', src: book('ToM', 42) },
     { what: 'The pass marks the border of Kandor and bars the way to Shol Arbela. Arafel has held out here against Trollocs more than once.', basis: 'book', src: book('ToM', 42, ['Companion', 'Firchon Pass']) },
     { what: 'Each keep climbs the rock in three steps, with a great tower at the top.', basis: 'guess', why: 'The book says built up the wall of the pass. This is one way to do it.' },
-    { what: 'Pale stone.', basis: 'guess', why: 'It goes with the name. The book gives no colour and does not explain the name.' },
+    { what: 'The stone is pale.', basis: 'guess', why: 'It goes with the name. The book gives no colour and does not explain the name.' },
     { what: 'The road is 84 feet wide, the rock 150 feet high and the keeps 236 feet long.', basis: 'guess', why: 'No measure is given. It had to be narrow, and take a while to ride through.' },
     { what: 'The two walls of rock belong to this model only. On the map they will have to come from the land.', basis: 'guess', why: 'In the gallery there is no pass to stand in.' },
     { what: 'The Roses on the walls, and an alarm bell over each hall.', basis: 'guess', why: 'The colours are those of the banner in the Companion. Bells are the mark of this country in all our kit.' },

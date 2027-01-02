@@ -50,8 +50,8 @@ const worm: Beast = {
     glide('rear', 4, 0, WORM, {}, (t) => { const s = Math.sin(TAU * t), w = waving(WORM, t, { side: 0.16, waves: 1 }); for (const [i, a] of [[0, 0.62], [1, 0.42], [2, 0.1], [3, -0.42], [4, -0.5]] as const) w[`c${i}`] = [a, w[`c${i}`][1], 0]; return { turns: { ...w, ...gape(0.75 + 0.2 * s) } }; }),
   ],
   says: [
-    { what: 'Huge, and purplish. They hunt the Blight in packs, piping as they come, and even a Myrddraal does not stand against one. Nothing less than cutting it to pieces kills it.', basis: 'book', src: [{ book: 'EotW', ch: 49 }, { book: 'ToM', ch: 'prologue' }] },
-    { what: 'Forty-two feet long, ringed, with five lips full of teeth and a fringe of hooks to crawl on.', basis: 'guess', why: 'Nobody in the books looks long enough to tell. It is ours, drawn from the bristle worms of the sea.' }],
+    { what: 'The worms are huge and purplish. They hunt the Blight in packs, piping as they come, and even a Myrddraal does not stand against one. Nothing less than cutting it to pieces kills it.', basis: 'book', src: [{ book: 'EotW', ch: 49 }, { book: 'ToM', ch: 'prologue' }] },
+    { what: 'The worm is forty-two feet long and ringed. Its five lips are full of teeth, and it crawls on a fringe of hooks.', basis: 'guess', why: 'Nobody in the books looks long enough to tell. It is ours, drawn from the bristle worms of the sea.' }],
 };
 
 // ---------- Snakes ----------
@@ -60,7 +60,7 @@ const snake: Beast = {
   id: 'marsh-snake', name: 'Great snake of the marshes', group: 'wild', bones: chain(Array.from({ length: SNAKE }, (_, i): V => [0, 0.33, snakeLong * (0.5 - (i + 1) / SNAKE)])), high: 0.76, coats: [BRINDLE], poses: [['', 'rest', 0.1], ['crawl', 'crawl', 0.1]],
   coat: ([x, y, z]) => (y < 0.2 ? 1.5 : Math.abs(x) < 0.2 + 0.14 * Math.sin(z * 3.2) ? 0.5 : 1), skin: (f) => { f.loft(coil, { sides: 8, few: 4 }); f.both((s) => f.bead('c0', [s * 0.19, 0.32, snakeLong * 0.478], 0.035, 0.1, 5)); },
   gaits: [glide('rest', 8, 0, SNAKE, { side: 0.8, waves: 2.1 }, (t) => { const w = waving(SNAKE, 0.1, { side: 0.8, waves: 2.1 }); w.c0 = [w.c0[0], w.c0[1] + 0.15 * Math.sin(TAU * t), 0]; return { turns: w }; }), glide('crawl', 2.4, 9, SNAKE, { side: 0.6, waves: 2 })],
-  says: [{ what: 'Luca shows a huge snake from the marshes of Illian, four times as long as a man.', basis: 'book', src: [{ book: 'TFoH', ch: 37 }] }, real('Mottled, and as thick as a man’s thigh.', 'The build of the great constrictors of warm marshes.')],
+  says: [{ what: 'Luca shows a huge snake that came from the marshes of Illian. It is as long as four men.', basis: 'book', src: [{ book: 'TFoH', ch: 37 }] }, real('Mottled, and as thick as a man’s thigh.', 'The build of the great constrictors of warm marshes.')],
 };
 
 // ---------- Dolphins ----------
@@ -96,8 +96,8 @@ const WATER: Four = { ...scaled(LOW, 9), head: ([[0.37, 0.18, 0.09, 0.07], [0.44
 const ridge = (f: Flesh) => { const n = f.rich ? 16 : 5; for (let i = 0; i < n; i++) { const z = 2.4 - (i / (n - 1)) * 10, q = [...WATER.tail.slice(1)].reverse().concat(WATER.trunk), j = Math.max(1, q.findIndex((v) => v[0] >= z)), a = q[j - 1], b = q[j], u = (z - a[0]) / (b[0] - a[0]), top = a[1] + a[3] + (b[1] + b[3] - a[1] - a[3]) * u, bone = z > 0 ? 'chest' : z > -2.8 ? 'root' : z > -5.94 ? 'tail' : 'tail2', l = f.rich ? 0.34 : 0.9; for (const x of f.rich && z > -5.9 ? [-0.3, 0.3] : [0]) f.leaf([[bone, x, top - 0.1, z + l], [bone, x, top - 0.1, z - l], [bone, x, top + 0.24, z - l * 0.6]], 0.7); } };
 const lizards: Beast[] = [
   lizard('gara', 'Gara, a lizard of the Waste', LOW, 0.27, [['metal', 0.42]], ([x, , z]) => (Math.abs(x) < 0.13 && Math.sin(z * 34) > 0.35 ? 2.3 : 0.9), (f) => eyes(f, [0.1, 0.225, 0.5], 0.014), [
-    { what: 'Two feet long and thick, with yellow stripes down its bronze scales. It is slow, and its bite can kill a bull.', basis: 'book', src: [{ book: 'TSR', ch: 48 }] }]),
+    { what: 'It is thick and grows to two feet, with yellow stripes on bronze scales. It is slow, yet its bite can kill a bull.', basis: 'book', src: [{ book: 'TSR', ch: 48 }] }]),
   lizard('water-lizard', 'Toothed water lizard', WATER, 2.5, [[`wood|${Biome.Blight}`, 0.6]], ([, y, z]) => (y < 1 ? 1.5 : Math.sin(z * 3) > 0.5 ? 0.75 : 1), (f) => { ridge(f); f.both((s) => { f.bead('head', [s * 0.5, 2.2, 4.3], 0.17, 0.9, 6); f.bead('head', [s * 0.58, 2.24, 4.38], 0.1, 0.1, 5); if (f.rich) for (let i = 0; i < 9; i++) { const z = 5 + i * 0.3, x = 0.8 - i * 0.036; f.leaf([['head', s * x, 1.3, z - 0.08], ['head', s * x, 1.3, z + 0.08], ['head', s * (x + 0.02), 1.02, z]], 3.4, false); } }); }, [
-    { what: 'Toothed water lizards three spans long are among the dangers that Moiraine meets in her testing.', basis: 'book', src: [{ book: 'NS', ch: 10 }] }, real('The build of a crocodile.', 'It is the only beast of today that fits the words.')]),
+    { what: 'Among the dangers that Moiraine meets in her testing are water lizards, three spans from end to end and full of teeth.', basis: 'book', src: [{ book: 'NS', ch: 10 }] }, real('The build of a crocodile.', 'It is the only beast of today that fits the words.')]),
 ];
 export const creeping: Beast[] = [worm, snake, dolphin, ...lizards];

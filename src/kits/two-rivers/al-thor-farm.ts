@@ -16,7 +16,7 @@ export const farm: Building = {
   says: [
     { what: 'The house is a plain rectangle with most of its rooms on one floor, and two bedrooms and a storeroom under steep thatch.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'Its walls are stout wood, and winter has worn most of the whitewash off them.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
-    { what: 'House, barn and stone sheep pen stand in a triangle round the farmyard, with an open shearing shed and a stone dipping trough by the pen.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
+    { what: 'The barn, the house and the stone pen for the sheep make a triangle round the farmyard. By the pen are an open shed for shearing and a dipping trough of stone.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'The curing shed is a tall, tight-walled cone at the edge of the fields. There is a smokehouse and a well.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'Firewood is stacked against the side of the house, most of it up to the eaves.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'All sizes and distances, and which way each building faces.', basis: 'guess', why: 'The book gives the arrangement and no measures.' },
@@ -45,9 +45,11 @@ export const farm: Building = {
     const pen = b.apart(62, 36), side = pen.walls(48, 40);
     for (const k of all) {
       if (k !== 'left') { side[k].bays('stone-wall', 'stone', k === 'right' ? 40 : 48, 0, { seen: 0 }); continue; }
-      for (const x of [-14, 14]) side.left.put('stone-wall', 'stone', x, 0, 0, { size: [10, undefined, undefined], seen: 0 });
+      for (const x of [-14.5, 14.5]) side.left.put('stone-wall', 'stone', x, 0, 0, { size: [10, undefined, undefined], seen: 0 });
       for (const x of [-4.5, 4.5]) side.left.put('fence', 'wood', x, 0, 0);
     }
+    for (const z of [-20, 20]) for (const x of [-24, 24]) pen.put('wall-head', 'stone', x, 0, z, { seen: 0 });
+    for (const z of [-9.6, 9.6]) pen.put('wall-head', 'stone', -24, 0, z, { seen: 0 });
     const shed = b.apart(56, -6), S = { w: 26, d: 14, h: 8, rise: 11 };
     for (const x of [-12, 0, 12]) for (const z of [-6, 6]) shed.put('box', 'wood', x, -1, z, { size: [0.9, S.h + 2, 0.9], seen: 0, shade: 0.85 });
     shed.roof('thatch', THATCH, { w: S.w, deep: S.d, rise: S.rise, up: S.h }).gables('wood', { w: S.w, deep: S.d, rise: S.rise, up: S.h });

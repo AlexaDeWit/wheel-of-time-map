@@ -58,7 +58,7 @@ export const turak: Building = {
 export const damane: Building = {
   id: 'damane-house-falme', name: 'The houses of the damane', place: 'falme', ground: [196, 196], sign: null,
   says: [
-    { what: 'Five tall stone houses, among the largest in the town, that fill a block between the High Lord’s street and the next one. Gray steps lead up to the doors, and nothing outside marks them.', basis: 'book', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 45 }, { book: 'TGH', ch: 46 }] },
+    { what: 'Few houses in the town are as large as these five, all tall and of stone. They fill a block between the High Lord’s street and the next one. Gray steps lead up to the doors, and nothing outside marks them.', basis: 'book', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 45 }, { book: 'TGH', ch: 46 }] },
     { what: 'The walls between their gardens have been torn down to make one, where women walk in pairs and sit on benches. From the High Lord’s house one looks into it over a wall.', basis: 'book', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 45 }] },
     { what: 'The one where Egwene is held has four floors. Up under the eaves rough wooden walls cut the rooms into cells, along a narrow passage to a window.', basis: 'book', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 46 }] },
     { what: 'That fourth floor is the one in the roof, behind the dormers.', basis: 'inferred', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 46 }], why: 'One chapter climbs to a fourth floor with low ceilings, and the other puts the cell under the eaves.' },

@@ -5,14 +5,14 @@
   "cultures": ["altaran"],
   "places": [],
   "details": [
-    {"about": "town", "what": "Ebou Dar is white, and sliced through by canals full of barges. Shops line the bigger bridges and hang over the water.", "basis": "book", "src": [{"book": "ACoS", "ch": 13}, {"book": "ACoS", "ch": 14}]},
-    {"about": "power", "what": "Loyalty goes to a town or a lord before the crown, whose word carries little beyond the capital.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "customs", "what": "In and around Ebou Dar a wife wears a marriage knife at her neck. Its stones tell of her children, living and dead.", "basis": "book", "src": [{"book": "ACoS", "ch": 16}]},
-    {"about": "customs", "what": "Duels are common in the capital, among women as well as men, and the man waits for the woman to propose.", "basis": "book", "src": [{"book": "ACoS", "ch": 16}, {"book": "LoC", "ch": 13}, {"book": "Companion"}]},
-    {"about": "dress", "what": "Guilds can be told by their vests: white for saltworkers, upright stripes for weavers, level stripes for printers.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
-    {"about": "work", "what": "Jurador lives on its salt, and olive groves cover the hills behind Ebou Dar.", "basis": "book", "src": [{"book": "CoT", "ch": 29}, {"book": "TPoD", "ch": 6}]},
-    {"about": "feasts", "what": "Ebou Dar holds one festival after another. For Swovan Night people tie up pine branches and wear sprigs of evergreen in their hair.", "basis": "book", "src": [{"book": "ACoS", "ch": 16}, {"book": "ACoS", "ch": 17}, {"book": "ACoS", "ch": 21}, {"book": "ACoS", "ch": 38}]},
-    {"about": "feasts", "what": "Crowds pack earthen banks outside the city for the horse races at the Silver Circuit.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
+    {"about": "town", "what": "Ebou Dar is a white city, sliced through by canals full of barges. On the bigger bridges there are shops, and they hang out over the water.", "basis": "book", "src": [{"book": "ACoS", "ch": 13}, {"book": "ACoS", "ch": 14}]},
+    {"about": "power", "what": "An Altaran’s loyalty goes to a town or a lord first, and to the crown after that. Beyond the capital its word doesn’t carry far.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "customs", "what": "In and around Ebou Dar a wife wears a marriage knife at her neck, and its stones tell of her children, the living and the dead.", "basis": "book", "src": [{"book": "ACoS", "ch": 16}]},
+    {"about": "customs", "what": "Duels are common in the capital, and women fight them as well as men. When it comes to marriage, though, the man must wait until the woman asks.", "basis": "book", "src": [{"book": "ACoS", "ch": 16}, {"book": "LoC", "ch": 13}, {"book": "Companion"}]},
+    {"about": "dress", "what": "A vest tells you the guild. Saltworkers wear plain white, weavers have upright stripes, and printers have theirs level.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
+    {"about": "work", "what": "Jurador lives on its salt. Behind Ebou Dar the hills are covered with olive groves.", "basis": "book", "src": [{"book": "CoT", "ch": 29}, {"book": "TPoD", "ch": 6}]},
+    {"about": "feasts", "what": "In Ebou Dar one festival is hardly over before the next begins. For Swovan Night people tie up pine branches, and put a bit of evergreen in their hair.", "basis": "book", "src": [{"book": "ACoS", "ch": 16}, {"book": "ACoS", "ch": 17}, {"book": "ACoS", "ch": 21}, {"book": "ACoS", "ch": 38}]},
+    {"about": "feasts", "what": "When there are horse races at the Silver Circuit, outside the city, crowds pack the earthen banks.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
     {"about": "neighbours", "what": "The marriage knife belongs to Ebou Dar and the country near it. Duels are fought all over Altara.", "basis": "book", "src": [{"book": "Companion"}]}
   ],
   "above": [

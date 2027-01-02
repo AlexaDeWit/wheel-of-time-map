@@ -13,10 +13,10 @@ const SIGNS = { what: 'The shapes of the signs.', basis: 'guess', why: 'A few ar
 export const ghenjei: Building = {
   id: 'tower-of-ghenjei', name: 'The Tower of Ghenjei', place: 'tower-of-ghenjei', ground: [360, 360], sign: null,
   says: [
-    { what: 'A tower of bright metal like burnished steel, two hundred feet high and forty thick, without a seam, a mark or a trace of rust.', basis: 'book', src: src(['EotW', 24], ['TSR', 28], ['ToM', 53]) },
+    { what: 'The tower is of bright metal, like polished steel, and is forty feet thick and two hundred high. It has no seam, no mark and no rust.', basis: 'book', src: src(['EotW', 24], ['TSR', 28], ['ToM', 53]) },
     { what: 'It has no door and no window. It leads to the Aelfinn and Eelfinn, and it is hard to leave.', basis: 'book', src: src(['TSR', 28], ['ToM', 53]) },
     { what: 'The way in is a triangle, point down, drawn on the wall with a bronze knife, and a wavy line through it. White lines glow, and the steel between them goes.', basis: 'book', src: src(['ToM', 53]) },
-    { what: 'Flat land with grass and thickets round it, a little way from the Arinelle.', basis: 'book', src: src(['EotW', 24], ['ToM', 53]) },
+    { what: 'The land round it is flat, with grass and thickets, and the Arinelle is a little way off.', basis: 'book', src: src(['EotW', 24], ['ToM', 53]) },
     { what: 'The door is drawn here as it was for a few moments only.', basis: 'inferred', src: src(['ToM', 53]), why: 'Otherwise there would be nothing at all to see on it.' },
     { what: 'Where each thicket stands.', basis: 'guess', why: 'Only the open ground next to the tower is told.' },
   ],
@@ -29,7 +29,7 @@ const COLOURS = [`wall|${Biome.Ocean}`, `wall|${Biome.Shallows}`, `wall|${Biome.
 export const steps: Building = {
   id: 'portal-stone-hollow', name: 'The Portal Stone with seven rings of steps', place: 'kinslayers-dagger', ground: [290, 290], sign: null,
   says: [
-    { what: 'A hollow in the hills with a floor of white stone, and broad steps round it. Each ring of the seven is of another colour.', basis: 'book', src: src(['TGH', 13]) },
+    { what: 'The hollow in the hills has a floor of white stone. Broad steps go round it in seven rings, and each ring has a colour of its own.', basis: 'book', src: src(['TGH', 13]) },
     { what: 'In the middle stands a tall gray cylinder, three spans high and a pace thick, covered with hundreds of signs, each with a line of script round it.', basis: 'book', src: src(['TGH', 13]) },
     { what: 'This is how it stands in a faded world that might have been, where Rand, Loial and Hurin woke up. In their own world it was a hollow with a half-buried stone.', basis: 'book', src: src(['TGH', 13]) }, STONES, SIGNS,
     { what: 'How wide and how high each step is.', basis: 'guess', why: 'They are only called broad.' },
@@ -42,7 +42,7 @@ export const steps: Building = {
 export const end: Building = {
   id: 'portal-stone-hardan', name: 'The half-buried stone in Hardan', place: 'portal-stone-hardan', ground: [300, 300], sign: null,
   says: [
-    { what: 'A deep, nearly round hollow in Hardan, where Ingtar makes camp. Loial sits down on a half-buried stone and finds that it was once a column, with marks on it.', basis: 'book', src: src(['TGH', 11]) },
+    { what: 'Ingtar makes camp in a hollow in Hardan, deep and nearly round. Loial sits down on a half-buried stone and finds that it was once a column, with marks on it.', basis: 'book', src: src(['TGH', 11]) },
     { what: 'Rand, Loial and Hurin sleep beside it, and wake up in another world.', basis: 'book', src: src(['TGH', 11], ['TGH', 13]) }, STONES, SIGNS,
     { what: 'How much of the stone shows, and where each bush stands.', basis: 'guess', why: 'It is called half buried. Scrub oak and leatherleaf grow in the hollow.' },
   ],
@@ -82,7 +82,7 @@ export const manetheren: Building = {
     { what: 'Stone lies in lumps and sheets with a glaze on it. It glitters in the sun like glass.', basis: 'book', src: src(['TSR', 27], ['TSR', 42]) },
     { what: 'Small trees, bent and shaped by the wind, grow where they can.', basis: 'book', src: src(['TSR', 27], ['TSR', 42]) },
     { what: 'Only the Waygate still stands, high in the mountains over the valley. Perrin comes out of it on his way home.', basis: 'book', src: src(['TSR', 27]) },
-    { what: 'A narrow brook, with stunted hemlocks beside it.', basis: 'book', src: src(['TSR', 42]) },
+    { what: 'A narrow brook runs here, with stunted hemlocks beside it.', basis: 'book', src: src(['TSR', 42]) },
     { what: 'The ring of glass round an empty middle, and the stumps that stand out of it like candle ends.', basis: 'guess', why: 'No shape is told. It marks where the towers of the city may have been.' },
   ],
   build(b) {
@@ -97,7 +97,7 @@ export const spire: Building = {
   id: 'black-hills-golden-spire', name: 'The golden spire in the Black Hills', place: 'black-hills-spire', ground: [330, 260], sign: null,
   says: [
     { what: 'A slim spire, gleaming like golden lace, slants out of a bare hillside, half buried in it. Some seventy paces of it still clear the trees.', basis: 'book', src: src(['TPoD', 'prologue']) },
-    { what: 'It is a relic of the Age of Legends, it is said. The people of the hills fear it and keep away.', basis: 'book', src: src(['TPoD', 'prologue']) },
+    { what: 'People say that it is a relic of the Age of Legends. The people of the hills fear it and keep away.', basis: 'book', src: src(['TPoD', 'prologue']) },
     { what: 'The rulers of the four Borderlands choose a place in sight of it to meet and swear their oath.', basis: 'book', src: src(['TPoD', 'prologue']) },
     { what: 'The pattern of the lace: bands that wind both ways, with rings over them.', basis: 'guess', why: 'It is only called lace. Bands that cross let so thin a thing stand.' },
   ],

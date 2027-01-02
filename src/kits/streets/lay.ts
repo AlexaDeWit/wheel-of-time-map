@@ -36,7 +36,8 @@ export interface Spot { x: number; z: number; way: number; s: number }
 export class Line {
   private readonly pts: Spot[] = [];
   readonly length: number;
-  constructor(line: readonly P2[], width: number) {
+  /** `round` is the least radius of its bends, in feet, where its stretches are long enough for that. */
+  constructor(line: readonly P2[], width: number, round = width * 1.25) {
     const put = (x: number, z: number, way: number) => {
       const p = this.pts[this.pts.length - 1], turn = p ? way - p.way : 0, w = p ? p.way + turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI : way;
       this.pts.push({ x, z, way: w, s: p ? p.s + Math.hypot(x - p.x, z - p.z) : 0 });
@@ -46,7 +47,7 @@ export class Line {
     for (let i = 1; i < n - 1; i++) {
       const [a, b, c] = [line[i - 1], line[i], line[i + 1]], u = way(a, b), v0 = way(b, c), bend = v0 - u - Math.round((v0 - u) / (2 * Math.PI)) * 2 * Math.PI;
       if (Math.abs(bend) < 1e-4) { put(...b, u); continue; }
-      const half = Math.tan(Math.abs(bend) / 2), cut = Math.min(width * 1.25 * half, 0.5 * Math.hypot(b[0] - a[0], b[1] - a[1]), 0.5 * Math.hypot(c[0] - b[0], c[1] - b[1])), r = cut / half, side = Math.sign(bend);
+      const half = Math.tan(Math.abs(bend) / 2), cut = Math.min(round * half, 0.5 * Math.hypot(b[0] - a[0], b[1] - a[1]), 0.5 * Math.hypot(c[0] - b[0], c[1] - b[1])), r = cut / half, side = Math.sign(bend);
       const x0 = b[0] - cut * Math.cos(u), z0 = b[1] - cut * Math.sin(u), mx = x0 - side * r * Math.sin(u), mz = z0 + side * r * Math.cos(u), steps = Math.max(2, Math.ceil(Math.abs(bend) / 0.02));
       for (let k = 0; k <= steps; k++) { const t = u + (bend * k) / steps; put(mx + side * r * Math.sin(t), mz - side * r * Math.cos(t), t); }
     }
@@ -55,12 +56,38 @@ export class Line {
   }
   /** Whether it is anything but one straight line. */
   get bends(): boolean { return this.pts.some((p) => Math.abs(p.way - this.pts[0].way) > 1e-3); }
+  /** Only what lies between two of its points. */
+  part(from: number, to: number): Line {
+    const pts = [this.at(from), ...this.pts.filter((p) => p.s > from + 1e-6 && p.s < to - 1e-6), this.at(to)].map((p) => ({ ...p, s: p.s - from }));
+    return Object.assign(Object.create(Line.prototype) as Line, { pts, length: to - from });
+  }
   at(s: number): Spot {
     const p = this.pts;
     let i = 1, last = p.length - 1;
     while (i < last) { const mid = (i + last) >> 1; if (p[mid].s < s) i = mid + 1; else last = mid; }
     const a = p[i - 1], b = p[i], t = b.s > a.s ? (s - a.s) / (b.s - a.s) : 0;
     return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, way: a.way + (b.way - a.way) * Math.min(1, Math.max(0, t)), s };
+  }
+  /** Points along it, no more than `step` feet apart, with both ends. */
+  *steps(step: number): Generator<number> { const n = Math.max(1, Math.ceil(this.length / step)); for (let i = 0; i <= n; i++) yield (i / n) * this.length; }
+  /** How many pieces it is made of. */
+  get pieces(): number { return this.pts.length - 1; }
+  /** The ends of one. */
+  piece(i: number): readonly [Spot, Spot] { return [this.pts[i], this.pts[i + 1]]; }
+  /** How far a point is from it, or from the nearest of some of its pieces. */
+  off(x: number, z: number, from = 0, to = this.pieces): number {
+    let least = Infinity;
+    for (let i = from + 1; i <= to; i++) {
+      const a = this.pts[i - 1], b = this.pts[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      least = Math.min(least, (x - a.x - t * dx) ** 2 + (z - a.z - t * dz) ** 2);
+    }
+    return Math.sqrt(least);
+  }
+  /** The corners of what it takes with so much on either side. */
+  box(more: number): [x0: number, z0: number, x1: number, z1: number] {
+    const out: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const { x, z } of this.pts) { out[0] = Math.min(out[0], x - more); out[1] = Math.min(out[1], z - more); out[2] = Math.max(out[2], x + more); out[3] = Math.max(out[3], z + more); }
+    return out;
   }
   /** How far one has come in a lane `right` feet to the right of the line: less on the inside of a bend. */
   inLane(s: number, right: number): number { return s - this.at(s).way * right; }
@@ -83,11 +110,13 @@ const grow = (b: Raise, x: number, z: number, w: number, d: number, turn: number
 /** One piece laid: its corners on the ground, for whoever checks that none lie over each other. */
 export type Laid = readonly P2[];
 
-/** Paves a street. Gives back the pieces. */
-export function pave(b: Raise, line: readonly P2[] | Line, width: number, stones: Stones): Laid[] {
+/** Is this left out: a piece whose middle is here? */
+export type Left = (x: number, z: number, kerb: boolean) => boolean;
+/** Paves a street. Gives back the pieces. What `left` leaves out changes nothing about the rest. */
+export function pave(b: Raise, line: readonly P2[] | Line, width: number, stones: Stones, left?: Left): Laid[] {
   const way = line instanceof Line ? line : new Line(line, width);
   // Waves only fit one another on a straight street. In a bend the same stones lie in plain courses.
-  if (stones.kind === 'fan' && way.bends) return pave(b, way, width, { ...stones, kind: 'sett' });
+  if (stones.kind === 'fan' && way.bends) return pave(b, way, width, { ...stones, kind: 'sett' }, left);
   const { kind, mat, shade = 1, wear = 0.2, kerb, drain, open = drain ? 1.8 : 0, weeds = 0 } = stones, k = KINDS[kind], full = width - 2 * inside(width, !!kerb), ends = kind === 'fan' ? WAVE : 0;
   const out: Laid[] = [], side = open ? (full - open) / 2 : full, rim = kerb ? 0.95 : 0;
   // Lanes of beds side by side. An open middle has lanes on both sides, and its own kerbs.
@@ -102,11 +131,13 @@ export function pave(b: Raise, line: readonly P2[] | Line, width: number, stones
     // Rounded stones may lean on each other a little, and close the gap on the outside.
     const deep = name.startsWith('course') && 'round' in k ? chord - bend * to : Math.min(chord - bend * (to - one / 2), chord - bend * (to + one / 2));
     if (deep < long / 1.45) return; // too tight a bend for stones on its inside
-    const d = Math.min(deep, long * 1.45), x = (a.x + e.x) / 2 - Math.sin(turn) * to, z = (a.z + e.z) / 2 + Math.cos(turn) * to;
-    b.put(`${kind}-${name}`, mat, x, 0, z, { size: [one, undefined, d], turn: turn - Math.PI / 2 + half, seen: seenOf(k), shade: shade * (0.96 + 0.08 * b.rng()) });
-    const c = Math.cos(turn - Math.PI / 2), q = Math.sin(turn - Math.PI / 2); n++;
+    const d = Math.min(deep, long * 1.45), x = (a.x + e.x) / 2 - Math.sin(turn) * to, z = (a.z + e.z) / 2 + Math.cos(turn) * to, tone = shade * (0.96 + 0.08 * b.rng()), green = !name.startsWith('course') && b.rng() < weeds;
+    n++;
+    if (left?.(x, z, false)) return;
+    b.put(`${kind}-${name}`, mat, x, 0, z, { size: [one, undefined, d], turn: turn - Math.PI / 2 + half, seen: seenOf(k), shade: tone });
+    const c = Math.cos(turn - Math.PI / 2), q = Math.sin(turn - Math.PI / 2);
     out.push(([[-one, -d], [one, -d], [one, d], [-one, d]] as const).map(([u, v]): P2 => [x + (u * c - v * q) / 2, z + (u * q + v * c) / 2]));
-    if (!name.startsWith('course') && b.rng() < weeds) grow(b, x, z, one, d, turn + half);
+    if (green) grow(b, x, z, one, d, turn + half);
   };
   const last = way.length - ends, short = k.d / k.rows;
   for (const { from, to: till, bent } of way.runs(ends, last, k.d * 0.72, GAPE / (k.d * one))) {
@@ -119,11 +150,11 @@ export function pave(b: Raise, line: readonly P2[] | Line, width: number, stones
       for (let i = 0; i < many; i++) put(i % 2 ? 'course-b' : 'course', ends[i], ends[i + 1], to, short, b.rng() < 0.5 ? Math.PI : 0);
     }
   }
-  if (n === 0) throw new Error('A street too narrow or too short to pave');
+  if (n === 0 && !left) throw new Error('A street too narrow or too short to pave');
   const along = (name: string, [m, tone]: readonly [Mat, number], rights: readonly number[], wide: number) => {
     for (let s = 0; s < way.length - 0.01;) {
       const most = Math.min(6, way.length - s), bend = Math.abs(way.at(s + most).way - way.at(s).way), d = Math.min(most, bend > 0.04 ? Math.max(1.9, (0.04 / bend) * most) : most), last = way.length - s - d < 1.9 ? way.length - s : d, a = way.at(s), e = way.at(s + last), turn = (a.way + e.way) / 2, long = Math.hypot(e.x - a.x, e.z - a.z);
-      for (const r of rights) b.put(name, m, (a.x + e.x) / 2 - Math.sin(turn) * r, 0, (a.z + e.z) / 2 + Math.cos(turn) * r, { size: [wide, undefined, Math.max(1.9, long - Math.abs(e.way - a.way) * wide * 0.5 - (e.way - a.way) * r)], turn: turn - Math.PI / 2, seen: SEEN, shade: tone });
+      for (const r of rights) { const x = (a.x + e.x) / 2 - Math.sin(turn) * r, z = (a.z + e.z) / 2 + Math.cos(turn) * r; if (!left?.(x, z, true)) b.put(name, m, x, 0, z, { size: [wide, undefined, Math.max(1.9, long - Math.abs(e.way - a.way) * wide * 0.5 - (e.way - a.way) * r)], turn: turn - Math.PI / 2, seen: SEEN, shade: tone }); }
       s += last;
     }
   };
@@ -140,10 +171,10 @@ export function field(b: Raise, x: number, z: number, w: number, d: number, { ki
   if (kind === 'fan') d -= 2 * WAVE;
   const k = KINDS[kind], nx = Math.max(1, Math.round(w / k.w)), nz = Math.max(1, Math.round(d / k.d)), one = w / nx, deep = d / nz, out: Laid[] = [];
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    const px = x - w / 2 + (i + 0.5) * one, pz = z - d / 2 + (j + 0.5) * deep, half = !('swing' in k) && b.rng() < 0.5 ? Math.PI : 0;
-    if (but(px, pz, one, deep)) continue;
-    b.put(`${kind}-${bedOf(b, wear)}`, mat, px, 0, pz, { size: [one, undefined, deep], turn: half, seen: seenOf(k), shade: shade * (0.96 + 0.08 * b.rng()) });
-    if (b.rng() < weeds) grow(b, px, pz, one, deep, half);
+    const px = x - w / 2 + (i + 0.5) * one, pz = z - d / 2 + (j + 0.5) * deep, half = !('swing' in k) && b.rng() < 0.5 ? Math.PI : 0, bed = bedOf(b, wear), tone = shade * (0.96 + 0.08 * b.rng()), green = b.rng() < weeds;
+    if (but(px, pz, one, deep)) continue; // and nothing changes about the rest
+    b.put(`${kind}-${bed}`, mat, px, 0, pz, { size: [one, undefined, deep], turn: half, seen: seenOf(k), shade: tone });
+    if (green) grow(b, px, pz, one, deep, half);
     out.push([[px - one / 2, pz - deep / 2], [px + one / 2, pz - deep / 2], [px + one / 2, pz + deep / 2], [px - one / 2, pz + deep / 2]]);
   }
   return out;

@@ -68,7 +68,7 @@ function drawResults() {
   results = matches.map((m) => m.feature);
   active = asked && results.length ? 0 : -1;
   list.replaceChildren(
-    ...(asked ? [] : [h('li', { class: 'quiet', role: 'presentation' }, 'Places to start with')]),
+    ...(asked ? [] : [h('li', { class: 'quiet', role: 'presentation' }, 'Good places to begin')]),
     ...matches.map(({ feature, alias }, i) => h('li', {
       id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => visit(feature),
     }, h('span', {}, feature.data.name), h('span', { class: 'quiet' }, [alias && `also ${alias}`, subtitle(feature, ctx.world)].filter(Boolean).join(' \u00b7 ')))),
@@ -131,14 +131,14 @@ function openNews() {
   const line = firstVisit ? (news[0]?.release ?? 0) - 1 : since;
   const fresh = news.filter((n) => n.release > line), older = news.filter((n) => n.release <= line);
   panel.replaceChildren(
-    h('header', {}, h('h2', { tabindex: '-1' }, fresh.length && !firstVisit ? 'New since your last visit' : 'What\u2019s new'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => closeNews() }, '\u2715')),
+    h('header', {}, h('h2', { tabindex: '-1' }, fresh.length && !firstVisit ? 'New since you were last here' : 'What\u2019s new'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => closeNews() }, '\u2715')),
     h('div', { class: 'body' },
-      fresh.length > 0 ? h('ul', {}, ...fresh.map(newsItem)) : h('p', {}, firstVisit ? 'This is the first version of the map.' : 'Nothing has changed since your last visit.'),
-      older.length > 0 && h('details', {}, h('summary', {}, 'Earlier work'), h('ul', {}, ...older.map(newsItem))),
+      fresh.length > 0 ? h('ul', {}, ...fresh.map(newsItem)) : h('p', {}, firstVisit ? 'This is the very first version of the map.' : 'Nothing has changed since you were last here.'),
+      older.length > 0 && h('details', {}, h('summary', {}, 'Older news'), h('ul', {}, ...older.map(newsItem))),
       h('h3', {}, 'How to read the map'),
-      h('p', {}, 'A filled dot marks a place whose position is fairly sure. A ring marks one we could only place roughly.'),
-      h('p', {}, 'Each place card keeps four things apart: what the books say, what we inferred from them, what we imagined from real history, and what we only guessed.'),
-      h('p', {}, `This is release ${ctx.world.meta.release} of the map.`)),
+      h('p', {}, 'Where you see a filled dot, we are fairly sure of the spot. A ring means that the place is somewhere about there.'),
+      h('p', {}, 'The card for a place keeps four kinds of things apart. Some the books tell us, and some we worked out from what they tell. Others we imagined with the help of real history, and the rest we guessed.'),
+      h('p', {}, `You are looking at release ${ctx.world.meta.release} of the map.`)),
   );
   panel.hidden = false;
   root.classList.add('reading');
@@ -167,7 +167,7 @@ function announce() {
   if (!n) return;
   newsButton.classList.add('fresh');
   note.replaceChildren(
-    h('button', { onclick: () => openNews() }, n === 1 ? 'One thing is new since your last visit' : `${n} things are new since your last visit`),
+    h('button', { onclick: () => openNews() }, n === 1 ? 'One thing is new since you were last here' : `${n} things are new since you were last here`),
     h('button', { class: 'icon', 'aria-label': 'Dismiss', onclick: () => seen() }, '\u2715'));
   note.hidden = false;
 }

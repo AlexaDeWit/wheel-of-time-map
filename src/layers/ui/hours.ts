@@ -16,7 +16,7 @@ slider.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropag
 slider.addEventListener('pointerup', () => slider.blur()); // and after a drag the keys fly again
 
 function tell(hour: number) {
-  const now = nameOf(hour), does = clock.held ? 'Let time pass' : 'Stop time here';
+  const now = nameOf(hour), does = clock.held ? 'Let time pass' : 'Hold this hour';
   const minutes = Math.round(hour * 10) * 6, said = `${now}, ${Math.floor(minutes / 60) % 24}:${String(minutes % 60).padStart(2, '0')}`;
   if (name.textContent !== now) name.textContent = now;
   if (slider.getAttribute('aria-valuetext') !== said) slider.setAttribute('aria-valuetext', said);

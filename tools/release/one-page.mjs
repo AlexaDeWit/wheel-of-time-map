@@ -50,9 +50,9 @@ export function onePage(output) {
 export function releaseNotes({ release, areas, spots, news: notes = [] }) {
   const news = [...[...areas, ...spots].flatMap((a) => a.improved), ...notes].filter((n) => n.release === release).map((n) => `- ${n.note}`);
   return [
-    'The map is live at https://alexadewit.github.io/wheel-of-time-map/.',
-    '**To keep a copy and open it yourself:** download `wheel-of-time-map.zip`, unzip the whole folder, then open `index.html` in an up-to-date Chrome or Edge. Nothing needs to be installed, and it works without an internet connection.',
+    'Fly the map at https://alexadewit.github.io/wheel-of-time-map/.',
+    'If you would rather keep a copy, download `wheel-of-time-map.zip`, unzip the whole folder and open `index.html` in an up-to-date Chrome or Edge. There is nothing to install, and it works without an internet connection.',
     ...(news.length ? [`**New in this release**\n\n${[...new Set(news)].join('\n')}`] : []),
-    'This is an unofficial fan project. See the notice and the license in the folder.',
+    'This is an unofficial fan project. The notice and the license are in the folder.',
   ].join('\n\n') + '\n';
 }

@@ -64,7 +64,7 @@ const weaver: Building = {
   id: 'tear-weavers-shop', name: 'The weaver’s shop by the Star', place: 'tear-city', ground: [156, 90],
   sign: { what: 'A loom.', basis: 'inferred', src: [{ book: 'TDR', ch: 48 }], why: 'Weavers’ signs in the streets by the docks show one.' },
   says: [
-    { what: 'A shop of wood next to the Star, with a narrow alley between the two. Looms rattle inside.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
+    { what: 'A narrow alley parts the Star from a shop of wood next door. Looms rattle inside.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
     { what: 'Past the inn, on its other side, is a smithy.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
     { what: 'Two storeys, cloth hung out of the upper windows, and all sizes. Only the near end of the Star is shown, in plain boards.', basis: 'guess', why: 'The book tells no more of the shop. The Star has an entry of its own.' },
     BOOK.roofs, { what: 'Inside the wall the streets are paved with stone.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] }, GUESS.curve, GUESS.openings,

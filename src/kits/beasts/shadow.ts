@@ -81,7 +81,7 @@ const spear = (f: Flesh, [x, y, z]: V, k: number) => { shaft(f, [x, y, z], -2.4 
 const scythe = (f: Flesh, [x, y, z]: V, k: number) => { shaft(f, [x, y, z], -0.35 * k, 0.25 * k, 0.05 * k); const n = f.rich ? 8 : 4, at = (i: number, e: number) => { const u = i / n, a = u * 1.25, r = 2.9 - e * (0.24 * (1 - u) + 0.01); return ['handR', x, y + (2.9 - r * Math.cos(a)) * k * 0.9 - 0.05 * k, z + (0.25 + r * Math.sin(a) * 1.05) * k] as const; }; for (let i = 0; i < n; i++) f.leaf([at(i, 0), at(i + 1, 0), at(i + 1, 1), at(i, 1)], 1.15, false); f.loft([['handR', x, y - 0.2 * k, z + 0.25 * k, 0.05 * k, 0.05 * k], ['handR', x, y + 0.22 * k, z + 0.25 * k, 0.05 * k, 0.05 * k]], { sides: 4, few: 0, tone: 0.9 }, false); };
 const grown = (k: number, v: V): V => [v[0] * k, v[1] * k, v[2] * k], grownAll = (k: number, v: readonly V[]) => v.map((p) => grown(k, p));
 const WILD_SAYS: Beast['says'] = [
-  { what: 'Taller than any man by far, with a man’s eyes in a beast’s face, and a man’s hands. Trollocs wear black mail with spikes at the shoulders and elbows.', basis: 'book', src: [{ book: 'EotW', ch: 5 }, { book: 'TFoH', ch: 22 }] }];
+  { what: 'A Trolloc is taller than any man by far, with a man’s eyes in a beast’s face, and a man’s hands. It wears black mail with spikes at the shoulders and elbows.', basis: 'book', src: [{ book: 'EotW', ch: 5 }, { book: 'TFoH', ch: 22 }] }];
 
 const trollocs: Beast[] = [
   trolloc({ id: 'trolloc-wolf', name: 'Trolloc with a wolf’s muzzle', tall: 8.8, heavy: 1.25, foot: 'paw', head: [[-0.02, 5.62, 0.24, 0.26], [0.18, 5.72, 0.31, 0.3], [0.42, 5.62, 0.27, 0.27], [0.58, 5.5, 0.17, 0.18], [0.86, 5.4, 0.13, 0.14], [0.95, 5.38, 0.08, 0.09, 0.3]], coats: [DARK, [GRAY[0], 0.36]], arm: scythe,
@@ -135,7 +135,7 @@ const myrddraal: Beast = {
     riding(1.02, { 'arm-upL': [-0.5, 0, 0], 'arm-upR': [-0.5, 0, 0], 'arm-lowL': [-0.8, 0, 0], 'arm-lowR': [-0.8, 0, 0], handR: [0.8, 0, 0] }),
   ],
   says: [
-    { what: 'As tall as a tall man, and lean, with a dead white face that has no eyes. The black armor laps like the scales of a snake.', basis: 'book', src: [{ book: 'EotW', ch: 17 }, { book: 'CoT', ch: 21 }] },
+    { what: 'It is as tall as a tall man, and lean, with a dead white face that has no eyes. The black armour laps like the scales of a snake.', basis: 'book', src: [{ book: 'EotW', ch: 17 }, { book: 'CoT', ch: 21 }] },
     { what: 'The black cloak hangs still, whatever the wind does. The sword is black and was forged at Thakan’dar.', basis: 'book', src: [{ book: 'TSR', ch: 10 }, { book: 'TFoH', ch: 55 }] }],
 };
 
@@ -167,7 +167,7 @@ const darkhound: Beast = hunter({
   more: (f) => { ears(f, [0.24, 5.16, 2.75], [0.16, 0.5, -0.2], 0.16, 0.9, 0.35); eyes(f, [0.33, 5.1, 3.45], 0.075, 6); if (f.rich) f.both((s) => { for (let i = 0; i < 5; i++) { const z = 3.55 + i * 0.16, x = 0.25 - i * 0.012; f.leaf([['head', s * x, 4.5 - i * 0.015, z - 0.05], ['head', s * x, 4.5 - i * 0.015, z + 0.05], ['head', s * x, 4.34 - (i === 3 ? 0.1 : 0), z]], 6, false); } }); },
   poses: [['', 'stand', 0.1], ['walk', 'trot', 0.1], ['run', 'gallop', 0.1]],
   says: [
-    { what: 'A hound the size of a small pony, blacker than the night, with eyes that shine like silver and teeth like burnished metal.', basis: 'book', src: [{ book: 'TDR', ch: 44 }] },
-    { what: 'They run in packs of ten or twelve. They leave no mark on soft ground, and print their feet in stone.', basis: 'book', src: [{ book: 'TDR', ch: 43 }, { book: 'CoT', ch: 'glossary' }] }],
+    { what: 'The hound is the size of a small pony and blacker than the night, with eyes that shine like silver and teeth like burnished metal.', basis: 'book', src: [{ book: 'TDR', ch: 44 }] },
+    { what: 'Ten or twelve of them make a pack. They leave no mark on soft ground, and print their feet in stone.', basis: 'book', src: [{ book: 'TDR', ch: 43 }, { book: 'CoT', ch: 'glossary' }] }],
 });
 export const shadow: Beast[] = [...trollocs, myrddraal, draghkar, darkhound];

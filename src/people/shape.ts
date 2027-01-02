@@ -16,6 +16,8 @@ export interface Net {
   round?: boolean;
   /** Turn it inside out. */
   flip?: boolean;
+  /** Cloth that hangs open, which one sees from inside too. */
+  lined?: boolean;
   /** Each patch keeps its own flat face, for armor and boxes. */
   flat?: boolean;
 }
@@ -29,7 +31,8 @@ export class Shape {
     return k;
   }
   /** A net of points, rows from the bottom up and columns anticlockwise from above, drawn smooth. */
-  net(rows: readonly (readonly V[])[], { weigh, paint, round = false, flip = false, flat = false }: Net): this {
+  net(rows: readonly (readonly V[])[], { weigh, paint, round = false, flip = false, flat = false, lined = false }: Net): this {
+    if (lined) this.net(rows, { weigh, round, flat, flip: !flip, paint: (...at) => { const p = typeof paint === 'function' ? paint(...at) : paint; return p && (typeof p === 'string' ? [p, 0.72] : [p[0], p[1] * 0.72]); } });
     const R = rows.length, C = rows[0].length, last = round ? C : C - 1, normals = rows.map((r) => r.map((): V => [0, 0, 0]));
     const at = (c: number) => (round ? c % C : c);
     const faces: [number, number, V][] = [];

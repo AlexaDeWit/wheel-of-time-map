@@ -28,9 +28,11 @@ function wreck(m: Model, rich: boolean) {
     m.quad(q(k - r, y, o), q(k + r, y, o), q(k + r, y + 1.1, o), q(k - r, y + 1.1, o)).at(0.7).quad(q(k - r, y, t), q(k + r, y, t), q(k + r, y, o), q(k - r, y, o)).quad(q(k - r, y + 1.1, o), q(k + r, y + 1.1, o), q(k + r, y + 1.1, t), q(k - r, y + 1.1, t));
   }
 }
+/** Both ends of a bay of dry-stone wall, `low` and `high` from its middle at the foot and the top, so that it is solid where it stops. */
+const wallEnds = (m: Model, top: number, low: number, high: number) => { for (const s of [1, -1]) m.at(0.85).quad([s * 4, -1, s * low], [s * 4, -1, -s * low], [s * 4, top, -s * high], [s * 4, top, s * high]); return m; };
 /** Roots from the top of a wall 9 ft high, down over its faces and out along the ground. */
 function grip(m: Model, rich: boolean) {
-  const n = 8, steps = rich ? 6 : 2;
+  const n = rich ? 8 : 6, steps = rich ? 6 : 2;
   for (const s of [1, -1]) for (let i = 0; i < n; i++) {
     const end = -4.4 + (8.8 * (i + 0.5)) / n, pts: V[] = [[end * 0.15, 9.2, 0]], thick = 0.35 + 0.45 * chance(i, 110 + s) ** 2;
     for (let k = 0; k <= steps; k++) { const t = k / steps; pts.push([end * (0.25 + 0.6 * t ** 0.7) + (rich ? 0.5 * (chance(i * 7 + k, 111 + s) - 0.5) : 0), 9 - 9 * t, s * (1.3 + 0.15 * Math.sin(k + i))]); }
@@ -56,6 +58,7 @@ function scoured(m: Model, rich: boolean) {
 function drift(m: Model, n: number, steps: number) {
   const p = (i: number, k: number): V => { const u = (i / n) * 2 - 1, t = k / steps, side = Math.max(0, 1 - u * u); return [5 * u, k === steps ? -0.25 : 3 * side ** 1.3 * (1 - t) ** 1.7 - 0.02, 5 * t * (0.35 + 0.65 * Math.sqrt(side))]; };
   for (let k = 0; k < steps; k++) for (let i = 0; i < n; i++) m.at(1).quad(p(i, k + 1), p(i + 1, k + 1), p(i + 1, k), p(i, k));
+  for (let i = 0; i < n; i++) { const a = p(i, 0), b = p(i + 1, 0); m.at(0.9).quad([b[0], -0.25, 0], [a[0], -0.25, 0], a, b); } // for where no wall is left behind it
 }
 /** A heap the wind made: a long slope up, a crest, and a short steep side. */
 function dune(m: Model, n: number, steps: number) {
@@ -169,7 +172,7 @@ export const common: Forms = {
   firewood: {
     size: [8, 5, 1.8], stretch: [1.6, 1.5, 1.2],
     fine: (m) => {
-      m.at(0.5).box(-3.9, 0, 0, 3.9, 4.6, 1.3, 'k');
+      m.at(0.5).box(-3.9, 0, 0, 3.9, 4.6, 1.3, 'b');
       for (let j = 0; j < 9; j++) for (let i = 0; i < 14; i++) {
         const x = -3.9 + (i + (j % 2 ? 0.75 : 0.25)) * 0.555, y = 0.3 + j * 0.53, r = 0.27 + 0.05 * chance(i, j), z = 1.45 + 0.3 * chance(j, i);
         if (x > 3.85) continue;
@@ -178,7 +181,7 @@ export const common: Forms = {
         for (let k = 0; k < sides; k++) { m.at(1.25).tri([x, y, z], p(k, z), p(k + 1, z)).at(0.7).quad(p(k, 1.25), p(k + 1, 1.25), p(k + 1, z), p(k, z)); }
       }
     },
-    plain: (m) => m.at(0.9).box(-3.95, 0, 0, 3.95, 4.9, 1.6, 'k'),
+    plain: (m) => m.at(0.84).box(-3.95, 0, 0, 3.95, 4.9, 1.6, 'b'),
   },
   /** A round well with a little roof over its winch. */
   well: {
@@ -192,15 +195,15 @@ export const common: Forms = {
       for (let k = 0; k < 4; k++) for (const s of [-1, 1]) { // a few courses of boards
         const z = (v: number) => s * (2.5 - v * 0.62), y = (v: number) => 7 + v * 0.5, a = -3, b = 3, lift = 0.08;
         m.at(0.62 + 0.07 * k); const q = [[a, y(k) + lift, z(k)], [b, y(k) + lift, z(k)], [b, y(k + 1), z(k + 1)], [a, y(k + 1), z(k + 1)]] as [number, number, number][];
-        if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]);
+        if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
         const u = q.map(([x, yy, zz]) => [x, yy - 0.14, zz] as [number, number, number]);
-        if (s > 0) m.quad(u[3], u[2], u[1], u[0]); else m.quad(u[2], u[3], u[0], u[1]);
+        if (s > 0) m.quad(u[2], u[1], u[0], u[3]); else m.quad(u[2], u[3], u[0], u[1]);
       }
     },
     plain: (m) => {
       m.lathe([[2.55, -0.8], [2.65, 2.95], [1.9, 2.95], [1.9, 1.2], [0, 1.2]], 7, [1, 1.1, 0.5, 0.3]);
       for (const x of [-2.3, 2.3]) m.at(0.55).box(x - 0.2, 2.9, -0.2, x + 0.2, 7.3, 0.2, 'tb');
-      m.at(0.6).beam([-2.9, 5.2, 0], [2.6, 5.2, 0], 0.45).at(0.72).quad([-3, 7, 2.5], [3, 7, 2.5], [3, 9, 0], [-3, 9, 0]).quad([3, 7, -2.5], [-3, 7, -2.5], [-3, 9, 0], [3, 9, 0]).at(0.5).quad([-3, 9, 0], [3, 9, 0], [3, 7, 2.5], [-3, 7, 2.5]).quad([3, 9, 0], [-3, 9, 0], [-3, 7, -2.5], [3, 7, -2.5]);
+      m.at(0.6).beam([-2.9, 5.2, 0], [2.6, 5.2, 0], 0.45).at(0.72).quad([-3, 7, 2.5], [3, 7, 2.5], [3, 9, 0], [-3, 9, 0]).quad([3, 7, -2.5], [-3, 7, -2.5], [-3, 9, 0], [3, 9, 0]).at(0.5).quad([3, 9, 0], [3, 7, 2.5], [-3, 7, 2.5], [-3, 9, 0]).quad([-3, 9, 0], [-3, 7, -2.5], [3, 7, -2.5], [3, 9, 0]);
     },
   },
   /** A bay of split-rail fence. */
@@ -230,8 +233,22 @@ export const common: Forms = {
         }
       }
       for (let i = 0; i < 9; i++) { const x = -4 + (i + 0.5) * (8 / 9); m.at(0.92 + 0.2 * chance(i, 31)).box(x - 0.4, 3.6, -0.68, x + 0.38, 4.1 + 0.25 * chance(i, 5), 0.68, 'b'); } // stones on edge along the top
+      wallEnds(m, 3.7, 0.98, 0.51);
     },
-    plain: (m) => m.at(0.98).quad([-4, -1, 1.1], [4, -1, 1.1], [4, 4.15, 0.65], [-4, 4.15, 0.65]).quad([4, -1, -1.1], [-4, -1, -1.1], [-4, 4.15, -0.65], [4, 4.15, -0.65]).quad([-4, 4.15, 0.65], [4, 4.15, 0.65], [4, 4.15, -0.65], [-4, 4.15, -0.65]),
+    plain: (m) => wallEnds(m, 4.15, 1.1, 0.65).at(0.98).quad([-4, -1, 1.1], [4, -1, 1.1], [4, 4.15, 0.65], [-4, 4.15, 0.65]).quad([4, -1, -1.1], [-4, -1, -1.1], [-4, 4.15, -0.65], [4, 4.15, -0.65]).quad([-4, 4.15, 0.65], [4, 4.15, 0.65], [4, 4.15, -0.65], [-4, 4.15, -0.65]),
+  },
+
+  /** Where a dry-stone wall stops or turns: long stones laid crosswise by turns, a little proud of both its faces. */
+  'wall-head': {
+    size: [2.5, 4.5, 2.5], stretch: 1.3,
+    fine: (m) => {
+      for (let j = 0, y = -1; j < 6; j++) {
+        const h = j ? 0.84 : 1, a = 1.22 - 0.04 * j - 0.1 * chance(j, 3), c = 1.06 - 0.04 * j, [x, z] = j % 2 ? [a, c] : [c, a];
+        m.at(0.9 + 0.2 * chance(j, 11)).box(-x, y, -z, x, y + h - 0.03, z, 'b'); y += h;
+      }
+      m.at(1.08).box(-1.14, 4.17, -1.14, 1.14, 4.5, 1.14, 'b');
+    },
+    plain: (m) => m.at(0.98).box(-1.15, -1, -1.15, 1.15, 4.5, 1.15, 'b'),
   },
 
   // ---------- What time leaves, for ruin.ts ----------
@@ -255,19 +272,19 @@ export const common: Forms = {
   /** Leaves climbing a wall, in sheets that lap over each other. */
   creeper: {
     size: [8, 9, 0.7], stretch: [1.6, 1.8, 1.5], plain: 'bare', keep: 3,
-    fine: (m) => {
+    fine: (m) => m.lined(() => {
       for (let j = 10; j >= 0; j--) for (let i = 0; i < 6; i++) { // each row laps over the one above it
         const x = -4 + (i + (j % 2 ? 0.75 : 0.25)) * 1.33, y = j * 0.78, high = 8.6 * (0.62 + 0.38 * Math.sin(x * 0.9 + 1.2) * Math.sin(x * 2.1));
         if (y > high || chance(i, j + 70) < 0.06) continue;
         const r = Math.min(0.95, 4 - Math.abs(x)) , z = 0.25 + 0.3 * chance(i, j + 80), low = Math.max(0, y - 0.3);
         m.at(0.72 + 0.5 * (y / 9) + 0.12 * chance(i, j)).quad([x - r, y + 0.55, z * 0.4], [x - r * 0.45, low, z], [x + r * 0.45, low, z], [x + r, y + 0.55, z * 0.4]).quad([x - r, y + 0.55, z * 0.4], [x + r, y + 0.55, z * 0.4], [x + r * 0.5, y + 1.25, 0.05], [x - r * 0.5, y + 1.25, 0.05]);
       }
-    },
+    }),
   },
   /** The roots of a tree that stands on a wall, spilling down both its faces. y = 0 is the ground. */
   roots: {
     size: [9, 9, 6], stretch: [1.5, 9, 1.5],
-    fine: (m) => grip(m, true), plain: (m) => grip(m, false),
+    fine: (m) => grip(m, true), plain: (m) => m.lined((o) => grip(o, false)),
   },
   /** The same bay of wall as `broken-wall`, after centuries of wind and sand. */
   'worn-wall': { size: [8, 9, 2.2], stretch: [1.4, 9, 1.5], fine: (m) => scoured(m, true), plain: (m) => scoured(m, false) },

@@ -7,7 +7,7 @@ import { GRAY, GREEN, GROUND, RED, SLATE, STONE, tone } from './stuffs';
 export const book = (b: string, ch: number | string, ...more: [string, number | string][]) => [[b, ch], ...more].map(([book, ch]) => ({ book: String(book), ch }));
 export const SIZES: Say = { what: 'Its exact size, and where its doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' };
 export const LAMPS: Say = { what: 'Lamps burn high on its walls all night, as on every building of a city in Kandor.', basis: 'book', src: book('NS', 15, ['NS', 19]) };
-export const TILES: Say = { what: 'A band of coloured tile under the upper windows, and bright paint on doors and shutters.', basis: 'guess', why: 'Great houses here are tiled all over and everyone wears bright embroidery. A plain house would have a little of both.' };
+export const TILES: Say = { what: 'A band of coloured tile runs under the upper windows, and the doors and shutters are bright with paint.', basis: 'guess', why: 'Great houses here are tiled all over and everyone wears bright embroidery. A plain house would have a little of both.' };
 export const unsigned = (what: string): Say => ({ what, basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' });
 export type Shows = Parameters<typeof signs>[3];
 

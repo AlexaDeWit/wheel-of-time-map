@@ -24,7 +24,7 @@ export const spar = (m: Model, a: V, b: V, r0: number, r1: number, n: number) =>
 };
 const line = (m: Model, a: V, b: V, r = 0.14) => spar(m, a, b, r, r, 3);
 const on = (k: Mast, y: number): V => [k.x - (k.lean * y) / k.h, y, 0];
-const both = (m: Model, a: V, b: V, c: V, d: V, tone: number) => m.at(tone).quad(a, b, c, d).at(tone * 0.9).quad(d, c, b, a);
+const both = (m: Model, a: V, b: V, c: V, d: V, tone: number) => m.at(tone).quad(a, b, c, d).at(tone * 0.9).quad(c, b, a, d);
 /** The two ends of a slanted yard: the low one in front and the high one behind. Both are a little off the mast. */
 const yardOf = (k: Mast): [V, V] => { const s = k.slant!, c = on(k, k.h * s.at), f = s.fore ?? 0.36, d: V = [Math.cos(s.steep), -Math.sin(s.steep), 0.12]; return [add([c[0], c[1], k.r + 0.5], d, s.yard * f), add([c[0], c[1], k.r + 0.5], d, -s.yard * (1 - f))]; };
 const clew = (h: Hull, k: Mast): V => { const [a, b] = yardOf(k), t = Math.max(-1, b[0] / (h.long / 2)); return [Math.max(b[0] + 0.1 * (a[0] - b[0]), -h.long / 2 - 2), Math.max(a[1], railAt(h, t) + 3), 2.5]; };

@@ -12,7 +12,7 @@ const folk: Folk = {
       id: 'warrior', name: 'A warrior', build: { frame: 'man', girth: 1.04 }, tall: [6, 6.6], weight: 2.5, moves: ['stand', 'walk', 'squat'],
       dyes: { a: ['graybrown', 'brown', 'tan', 'gray'], c: ['graybrown', 'brown', 'gray'], d: ['graybrown', 'tan', 'gray'] },
       wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.54 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).patches(['graybrown', 'tan', 'gray']).belt('leather', { knife: true }).shoufa('d').slung('spears').hair('cropped').tail().buckler('leather'),
-      says: [book('The cadin\'sor is a coat and breeches, with soft boots laced to the knee.', 'TGH 28', 'TSR 50'), book('A round shield of hide, short spears in the same hand, a cased bow on the back, a quiver and a heavy knife.', 'TGH 28', 'TDR 38'), book('Short hair, but for a tail at the nape. The cloth round the neck wraps the head, and its black veil goes up before he kills.', 'TGH 28')],
+      says: [book('The cadin\'sor is a coat and breeches, and the soft boots lace up to the knee.', 'TGH 28', 'TSR 50'), book('A round shield of hide, short spears in the same hand, a cased bow on the back, a quiver and a heavy knife.', 'TGH 28', 'TDR 38'), book('The hair is short except at the nape, where a tail is left. The cloth round the neck wraps the head, and its black veil goes up before he kills.', 'TGH 28')],
     },
     {
       id: 'maiden', name: 'A Maiden of the Spear', build: { frame: 'woman', girth: 1 }, tall: [5.6, 6.1], weight: 2, moves: ['stand', 'walk', 'squat'],
@@ -30,7 +30,7 @@ const folk: Folk = {
       id: 'woman', name: 'A woman of the hold', build: { frame: 'woman', girth: 1.06 }, tall: [5.5, 6], weight: 3, moves: ['stand', 'walk', 'carry', 'talk'],
       dyes: { a: ['graybrown', 'brown', 'charcoal', 'darkbrown'], b: ['cream', 'white'], d: ['graybrown', 'gray', 'brown'], e: ['gray', 'graybrown', 'brown'] },
       wear: (t) => t.flesh().boots('tan', { to: 0.2, laced: true }).skirt('a', { hem: 0.055, flare: 0.46 }).shirt('b', { hem: 0.6, loose: 0.06, sleeves: { loose: 0.07, wide: 0.08 } }).hair('back').long(0.62).kerchief('e').beads(['ivory', 'brass', 'ivory']).shawl('d', { hem: 0.66 }),
-      says: [book('Full, dark skirts, a loose blouse of pale algode, a shawl, a folded scarf round the brow and hair to the waist.', 'TSR 49', 'TSR 57', 'TFoH 7'), book('Necklaces and bracelets of ivory and gold.', 'TSR 49', 'TFoH 7')],
+      says: [book('Full, dark skirts, a loose blouse of pale algode, a shawl, a folded scarf round the brow and hair to the waist.', 'TSR 49', 'TSR 57', 'TFoH 7'), book('Gold and ivory, in bracelets and necklaces.', 'TSR 49', 'TFoH 7')],
     },
     {
       id: 'elder', name: 'An old woman of the hold', build: { frame: 'elder', woman: true }, tall: [5.3, 5.8], weight: 1, moves: ['squat', 'stand'],

@@ -17,6 +17,7 @@ describe('a street', () => {
     expect(all.reduce((n, s) => n + s.long, 0)).toBeCloseTo(1800, 0);
     expect(Math.max(...all.map((s) => s.long))).toBeLessThan(641);
     expect(all.at(-1)).toMatchObject({ width: 18, long: 200 });
+    expect(stretches(ways, 3, new Uint8Array([1, 1, 0])).map((s) => s.stony)).toEqual(all.map((s) => s.width === 24));
   });
   const folk = peopled(street, 0.07, () => false);
   it('has walkers and people who stand, always the same ones', () => {

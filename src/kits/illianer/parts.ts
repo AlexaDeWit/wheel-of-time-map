@@ -73,8 +73,8 @@ const walk = (m: Model, rich: boolean) => {
   m.at(1).box(-BAY / 2, -0.5, 0, BAY / 2, 0.6, OUT + 0.4, 'lrkb');
   for (const s of [-1, 1]) {
     const pts = half.map(([x, y]): P => [s * (BAY / 2 - x), y]);
-    for (let i = 1; i < pts.length; i++) { const [a, b] = s > 0 ? [pts[i - 1], pts[i]] : [pts[i], pts[i - 1]]; m.at(0.98).quad([...a, front], [...b, front], [b[0], top, front], [a[0], top, front]).at(0.7).quad([...a, back], [...b, back], [...b, front], [...a, front]); }
-    const [a, b] = s > 0 ? [0, pts[0][0]] : [pts[0][0], 0]; m.at(0.98).quad([a, spring, front], [b, spring, front], [b, top, front], [a, top, front]);
+    for (let i = 1; i < pts.length; i++) { const [a, b] = s > 0 ? [pts[i - 1], pts[i]] : [pts[i], pts[i - 1]]; m.at(0.98).quad([...a, front], [...b, front], [b[0], top, front], [a[0], top, front]).at(0.68).quad([...b, back], [...a, back], [a[0], top, back], [b[0], top, back]).at(0.7).quad([...a, back], [...b, back], [...b, front], [...a, front]); }
+    const [a, b] = s > 0 ? [0, pts[0][0]] : [pts[0][0], 0]; m.at(0.98).quad([a, spring, front], [b, spring, front], [b, top, front], [a, top, front]).at(0.68).quad([b, spring, back], [a, spring, back], [a, top, back], [b, top, back]);
   }
   m.at(0.42).quad([-BAY / 2, 0.6, 0.45], [BAY / 2, 0.6, 0.45], [BAY / 2, top, 0.45], [-BAY / 2, top, 0.45]).at(0.4).quad([-BAY / 2, top, 0], [BAY / 2, top, 0], [BAY / 2, top, back], [-BAY / 2, top, back]);
   m.at(1.05).box(-BAY / 2, top, 0, BAY / 2, HIGH, OUT + 0.7, 'lrk');

@@ -32,7 +32,7 @@ import { shadarLogoth } from './shadar-logoth';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
 import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type Dress } from './dress';
-import type { House, Placed } from '../../kits/format';
+import type { House, Placed, Quarter } from '../../kits/format';
 import { hillsOf, riseFt } from '../../core/hills';
 import { SOOT } from '../../kits/burnt';
 import { stateOf } from '../../story/changes';
@@ -43,6 +43,7 @@ import { kinsFarm } from './kins-farm';
 import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
+import { lightOf, madeOf, SQUARE, stonesIn } from './paved';
 import type { Lane } from './paint';
 
 export interface Part {
@@ -66,6 +67,8 @@ export interface Part {
   root?: Root;
   /** The same for what it takes the place of. */
   from?: Root;
+  /** Close by only: it comes up out of the ground at its full width, and leans as the ground does. */
+  rises?: true;
 }
 /** Feet from the town's centre. */
 export interface Root { readonly x: number; readonly z: number }
@@ -101,6 +104,8 @@ export interface Town {
   free(x: number, z: number, w: number, d: number, turn: number): boolean;
   /** Is its ground paved or trodden, rather than grass? */
   urban: boolean;
+  /** How light the stones of its squares are, if it is known. */
+  stone?: number;
   /** The kinds of tree that grow round it. */
   trees?: readonly Species[];
   /** Where its ground is a landmark's and there are no floor parts: where people could walk. */
@@ -142,7 +147,8 @@ class Ground {
   take(x: number, z: number, w: number, d: number, turn: number) { this.each(x, z, w, d, turn, (i) => { this.used[i >> 3] |= 1 << (i & 7); return true; }); }
 }
 
-export interface Street { pts: P2[]; width: number; canal: boolean; /** Dirt, if it doesn't say. */ way?: Way; /** Feet of ground to each house, from the street back, how much wider than usual the gaps between them are, and what share of the street has only gardens. */ deep?: number; gap?: number; bare?: number; /** Feet of grass down its middle. */ open?: number }
+export interface Street { pts: P2[]; width: number; canal: boolean; /** Dirt, if it doesn't say. */ way?: Way; /** Feet of ground to each house, from the street back, how much wider than usual the gaps between them are, and what share of the street has only gardens. */ deep?: number; gap?: number; bare?: number; /** Feet of grass down its middle. */ open?: number;
+  /** The quarter whose paving it has: see paved.ts. */ quarter?: Quarter; /** How light its stones are, 0 to 1, for the land to have their colour from afar. */ stone?: number }
 
 /** The road that leaves town in this direction, if one does. */
 export function armOf({ arms = [] }: Setting, heading: number): P2[] | undefined {
@@ -260,7 +266,7 @@ function gridStreets(b: Builder, R: number, spacing: number): Street[] {
 }
 
 /** Distance from a point to a stretch of line. */
-function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
+export function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
   const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(x - ax - t * dx, z - az - t * dz);
 }
@@ -647,7 +653,7 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place, set.now) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, lanes: b.lanes, pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
+  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
 
   if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
@@ -825,7 +831,9 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   if (chart?.across) {
     yield* rahad(b, kit, chart.across.look, [chart.across.at[0] * R, chart.across.at[1] * R], hashText('rahad'));
   }
-  return done(streets, !village);
+  // The streets from the gates run on into the square in the middle, if nothing stands there.
+  const met = village || square || chart || middle ? streets : streets.map((st): Street => { const [x, z] = st.pts[0]; return st.width >= 30 && !st.canal && Math.abs(Math.hypot(x, z) - heart) < 2 ? { ...st, pts: [[x * 0.6, z * 0.6], ...st.pts] } : st; });
+  return done(met, !village, undefined, (x, z) => !!mine.inner && (oval ? inward(x, z) < 1 : Math.hypot(x, z) < R * edge(Math.atan2(z, x)) * mine.inner.radius));
 }
 
 /** Mixed evenly, so that the first few houses already sketch the whole town. A roof keeps its walls' order. */

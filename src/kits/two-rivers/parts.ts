@@ -4,6 +4,7 @@
 import { foundationParts } from './foundation';
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
+import { inside, shutEaves } from '../roofs';
 import { laterParts } from './later-parts';
 import { villageParts } from './village-parts';
 import { ferryParts } from './ferry-parts';
@@ -17,12 +18,12 @@ const soffit = (m: Model, w: number, d: number) => m.at(0.5).quad([-w / 2, 0.02,
 const TW = 10, TH = 20, TD = 29;
 /** A bay of thatch: thick, in soft layers, cut round at the eaves, with a scalloped cap along the ridge. */
 const thatch = (m: Model, end: boolean) => {
-  soffit(m, TW, TD);
+  shutEaves(soffit(m, TW, TD), TW, TH, TD);
   const COURSES = 6, N = 5, x0 = -TW / 2, x1 = TW / 2 + (end ? 0.9 : 0), run = Math.hypot(TH, TD / 2), nz = TH / run, ny = TD / 2 / run; // out of the slope
   const on = (x: number, t: number, lift: number, s: number): V => [s * x, TH * (1 - t) + lift * ny, s * ((TD / 2) * t + lift * nz)];
   for (const s of [1, -1]) {
     // A turned bay must meet its neighbour, so nothing wavers at the edges.
-    const X = (i: number) => x0 + ((x1 - x0) * i) / N, soft = (i: number, k: number) => (i === 0 || i === N ? 0 : 0.2 * (chance(i * 3 + k, k) - 0.5));
+    const from = s > 0 ? x0 : -x1, X = (i: number) => from + ((x1 - x0) * i) / N, soft = (i: number, k: number) => (i === 0 || i === N ? 0 : 0.2 * (chance(i * 3 + k, k) - 0.5));
     for (let k = 0; k < COURSES; k++) for (let i = 0; i < N; i++) {
       const a = k / COURSES, b = (k + 1) / COURSES, top = 0.28, low = 0.5, e = (j: number, t: number) => t + (k === COURSES - 1 ? 0 : soft(j, k) * 0.12), f = (j: number) => a + (k ? soft(j, k - 1) * 0.12 : 0);
       const [xa, xb] = s > 0 ? [X(i), X(i + 1)] : [X(i), X(i + 1)];
@@ -37,16 +38,19 @@ const thatch = (m: Model, end: boolean) => {
     // The cap, with points cut along its lower edge.
     const deep = 0.15, points = 4, w = (x1 - x0) / points;
     for (let i = 0; i < points; i++) {
-      const a = x0 + i * w, c = a + w / 2, b = a + w, up = 0.72;
+      const a = from + i * w, c = a + w / 2, b = a + w, up = 0.72;
       m.at(0.8).quad(on(a, deep, up, s), on(b, deep, up, s), on(b, 0, up, s), on(a, 0, up, s)).at(0.76).tri(on(a, deep, up, s), on(c, deep + 0.07, up, s), on(b, deep, up, s));
       m.at(0.5).quad(on(a, deep, 0.3, s), on(c, deep + 0.07, 0.3, s), on(c, deep + 0.07, up, s), on(a, deep, up, s)).quad(on(c, deep + 0.07, 0.3, s), on(b, deep, 0.3, s), on(b, deep, up, s), on(c, deep + 0.07, up, s));
       for (const t of [0.05, 0.1]) m.at(0.6).quad(on(a, t + 0.008, up + 0.05, s), on(b, t + 0.008, up + 0.05, s), on(b, t, up + 0.05, s), on(a, t, up + 0.05, s)); // hazel rods
     }
   }
+  const top = (x: number, s: number, l: number): V => [x, TH + l * ny, s * l * nz]; // where the two slopes of the cap meet, and its ends
+  m.at(0.82).quad(top(x0, 1, 0.72), top(x1, 1, 0.72), top(x1, -1, 0.72), top(x0, -1, 0.72));
+  for (const x of [x0, x1]) for (const s of [1, -1]) { const q = [on(s * x, 0.15, 0, s), on(s * x, 0, 0, s), on(s * x, 0, 0.72, s), on(s * x, 0.15, 0.72, s)], r: V[] = [[x, TH, 0], top(x, s, 0.72), [x, TH + 0.72 * ny, 0]]; m.at(0.7); if ((x === x1) === (s > 0)) m.quad(q[0], q[1], q[2], q[3]).tri(r[0], r[2], r[1]); else m.quad(q[2], q[1], q[0], q[3]).tri(r[0], r[1], r[2]); }
   if (end) for (const s of [1, -1]) {
     const at = (x: number, t: number, l: number): V => [x, TH * (1 - t) + l * ny, s * ((TD / 2) * t + l * nz)], e = TW / 2 + 0.9, i = TW / 2 - 0.3;
-    const q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
-    for (let k = 0; k < 3; k++) { const a = k / 3, b = (k + 1) / 3; m.at(0.72 + 0.05 * k); q(at(e, b, -0.55), at(e, a, -0.55), at(e, a, k ? 0.42 : 0.72), at(e, b, 0.42)); }
+    const q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d));
+    for (let k = 0; k < COURSES; k++) { const a = k / COURSES, b = (k + 1) / COURSES; m.at(0.72 + 0.025 * k); q(at(e, b, -0.55), at(e, a, -0.55), at(e, a, 0.28), at(e, b, 0.5)); } q(at(e, 1.01, -0.55), at(e, 1, -0.55), at(e, 1, 0.5), at(e, 1.035, 0.1));
     m.at(0.5); q(at(i, 1, -0.55), at(i, 0, -0.55), at(e, 0, -0.55), at(e, 1, -0.55));
   }
 };
@@ -54,7 +58,7 @@ const thatch = (m: Model, end: boolean) => {
 const LW = 8, LH = 27, LD = 55;
 /** A bay of clay tile: each course overlaps the next, and each tile is a shallow wave. */
 const tiles = (m: Model, end: boolean) => {
-  soffit(m, LW, LD);
+  shutEaves(soffit(m, LW, LD), LW, LH, LD);
   const COURSES = 20, EACH = 7, run = Math.hypot(LH, LD / 2), nz = LH / run, ny = LD / 2 / run, tile = LW / EACH;
   const on = (x: number, t: number, lift: number, s: number): V => [s * x, LH * (1 - t) + lift * ny, s * ((LD / 2) * t + lift * nz)];
   for (const s of [1, -1]) {
@@ -70,7 +74,7 @@ const tiles = (m: Model, end: boolean) => {
   }
   for (let i = 0; i < 4; i++) { // ridge tiles, each lapping the next
     const a = -LW / 2 + i * 2, b = a + 2, h = (u: number, v: number, o: number): V => [u, LH + 0.5 + o - Math.abs(v) * 0.75, v];
-    for (const s of [1, -1]) { m.at(0.88 + 0.08 * (i % 2)); const q = [h(a, 0.75 * s, 0), h(b, 0.75 * s, 0.1), h(b, 0, 0.1), h(a, 0, 0)]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+    for (const s of [1, -1]) { m.at(0.88 + 0.08 * (i % 2)); const q = [h(a, 0.75 * s, 0), h(b, 0.75 * s, 0.1), h(b, 0, 0.1), h(a, 0, 0)]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   }
   if (end) for (const s of [1, -1]) { // boards along the gable's edge
     const a: V = [LW / 2 + 0.25, LH + 0.1, 0], b: V = [LW / 2 + 0.25, -0.2, s * (LD / 2 + 0.1)];
@@ -83,10 +87,10 @@ const plank = (i: number) => 0.9 + 0.2 * chance(i, 2);
 export const parts: Forms = {
   ...villageParts, ...laterParts, ...foundationParts,
   ...ferryParts,
-  thatch: { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, false), plain: (m) => soffit(slopes(m, TW, TH, TD), TW, TD) },
-  'thatch-end': { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, true), plain: (m) => soffit(slopes(m, TW, TH, TD), TW, TD) },
-  tiles: { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, false), plain: (m) => soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD) },
-  'tiles-end': { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, true), plain: (m) => soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD) },
+  thatch: { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, false), plain: (m) => shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD) },
+  'thatch-end': { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, true), plain: (m) => inside(shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD), TW, TH, TD) },
+  tiles: { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, false), plain: (m) => shutEaves(soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD), LW, LH, LD) },
+  'tiles-end': { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, true), plain: (m) => inside(shutEaves(soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD), LW, LH, LD), LW, LH, LD) },
 
   /** A face of river rock: round stones of all sizes, laid in rough courses in deep mortar. */
   cobble: {
@@ -132,12 +136,12 @@ export const parts: Forms = {
   door: {
     size: [4.6, 7.6, 0.55], stretch: 1.25,
     fine: (m) => {
-      m.at(0.62).slab(-2.3, 0, 0, -1.75, 7.1, 0.4).slab(1.75, 0, 0, 2.3, 7.1, 0.4).slab(-2.45, 7, 0, 2.45, 7.6, 0.5).slab(-1.9, -0.15, 0, 1.9, 0.12, 0.55);
+      m.at(0.8).quad([2.3, 0, 0], [-2.3, 0, 0], [-2.3, 7.6, 0], [2.3, 7.6, 0]).at(0.62).slab(-2.3, 0, 0, -1.75, 7.1, 0.4).slab(1.75, 0, 0, 2.3, 7.1, 0.4).slab(-2.45, 7, 0, 2.45, 7.6, 0.5).slab(-1.9, -0.15, 0, 1.9, 0.12, 0.55);
       for (let i = 0; i < 5; i++) m.at(0.95 + 0.14 * chance(i, 8)).slab(-1.75 + i * 0.7 + 0.02, 0.1, 0, -1.05 + i * 0.7 - 0.02, 7, 0.17);
       for (const y of [1.3, 5.6]) m.at(0.38).plate([[-1.7, y - 0.13], [0.9, y - 0.07], [1.2, y - 0.2], [1.5, y], [1.2, y + 0.2], [0.9, y + 0.07], [-1.7, y + 0.13]], 0.17, 0.23);
       m.at(0.35).slab(1.15, 3.3, 0.17, 1.45, 3.9, 0.22).beam([1.3, 3.55, 0.22], [1.3, 3.2, 0.4], 0.07).at(0.5).slab(-1.75, 3.35, 0.17, 1, 3.65, 0.24);
     },
-    plain: (m) => m.at(0.62).slab(-2.35, 0, 0, 2.35, 7.6, 0.12).at(0.96).quad([-1.75, 0.1, 0.17], [1.75, 0.1, 0.17], [1.75, 7, 0.17], [-1.75, 7, 0.17]),
+    plain: (m) => m.at(0.62).box(-2.35, 0, 0, 2.35, 7.6, 0.12).at(0.96).quad([-1.75, 0.1, 0.17], [1.75, 0.1, 0.17], [1.75, 7, 0.17], [-1.75, 7, 0.17]),
   },
   /** Double doors high enough for a cart, each with a cross of braces. */
   'barn-door': {
@@ -146,9 +150,9 @@ export const parts: Forms = {
       m.at(0.62).slab(-5, 0, 0, -4.5, 9.2, 0.45).slab(4.5, 0, 0, 5, 9.2, 0.45).slab(-5.3, 9, 0, 5.3, 9.6, 0.55);
       for (let i = 0; i < 10; i++) m.at(0.92 + 0.16 * chance(i, 14)).slab(-4.5 + i * 0.9 + 0.02, 0.15, 0, -3.6 + i * 0.9 - 0.02, 9, 0.16);
       for (const s of [-1, 1]) { const a = s < 0 ? -4.4 : 0.1, b = a + 4.3; for (const y of [0.4, 4.4, 8.3]) m.at(0.72).slab(a, y, 0.16, b, y + 0.5, 0.3); m.at(0.78).beam([a + 0.1, 0.9, 0.22], [b - 0.1, 4.4, 0.22], 0.42, 0.14, false).beam([b - 0.1, 4.9, 0.22], [a + 0.1, 8.3, 0.22], 0.42, 0.14, false); }
-      m.at(0.35).slab(-0.9, 4.45, 0.3, 0.9, 4.75, 0.42);
+      m.at(0.35).slab(-0.9, 4.45, 0.3, 0.9, 4.75, 0.42).at(0.7).quad([5, 0, 0], [-5, 0, 0], [-5, 9.6, 0], [5, 9.6, 0]);
     },
-    plain: (m) => m.at(0.62).slab(-5.1, 0, 0, 5.1, 9.6, 0.12).at(0.9).quad([-4.5, 0.15, 0.18], [4.5, 0.15, 0.18], [4.5, 9, 0.18], [-4.5, 9, 0.18]),
+    plain: (m) => m.at(0.62).box(-5.1, 0, 0, 5.1, 9.6, 0.12).at(0.9).quad([-4.5, 0.15, 0.18], [4.5, 0.15, 0.18], [4.5, 9, 0.18], [-4.5, 9, 0.18]),
   },
   /** A sash window in a wooden frame, its shutters open against the wall. y = 0 is the underside of the sill. */
   window: {

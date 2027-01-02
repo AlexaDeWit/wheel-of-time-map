@@ -177,13 +177,13 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
 
 ## Streets
-`src/kits/streets/` paves and furnishes a street for any people. So far it shows only in the gallery.
+`src/kits/streets/` paves and furnishes a street for any people. On the map, `src/layers/settlements/paved.ts` says which streets of which town have stones (`TOLD`: what the books say of a single town), and `laying.ts` lays them on `Town.streets` and puts things along them. A planned street can say `way`, `quarter` and `open` (a strip for trees) itself. At a crossing the widest street runs through, and the others stop at its edge. A district gets its stones only within about a thousand feet, and they come up out of the ground, so the land's own road has to have their colour.
 
 - `street(b, { people, quarter, line, width, life })` does all of it: `people.ts` says what each people lays for each quarter and what stands there, with its sources. `pave()` and `field()` in `lay.ts` lay only the stones, along a line or over a square. Both give back the corners of every piece, which the tests use.
 - There is no slab. Each stone stands half a foot deep in the land's own dirt road, which shows in the joints. Nothing may lie in the plane of the ground, or it flickers. Stones keep 1.5 ft inside the road's edge with a kerb and 3 ft without, since that edge wanders.
 - Any bed fits beside any other of its kind, and after half a turn: courses stick out at the sides by turns, by the same amount in every bed. In a bend each lane has its own number of single courses. `fan` runs in waves and needs a straight street: in a bend `sett` takes its place.
 - Stones go long before they are too small to see, and then the land's own road has to carry their colour.
-- On a slope, `apart` gives each thing along the street its own ground. Paving has none yet: whoever lays it on the map seats every piece on `terrain.elevFt` and tilts it as the towns tilt their lanes.
+- On a slope, `apart` gives each thing along the street its own ground. Each piece of paving is a part that `rises` (`Part` in `settlements/plan.ts`): it is seated by itself and leans as the ground does.
 - A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
 
 ## Banners
@@ -226,10 +226,10 @@ Ruins and wonders that belong to no one people's towns stand in `src/kits/old-st
 | What | At most |
 |---|---|
 | Triangles in a part: fine | 2,600 |
-| plain | 90, or an eighth of the fine form if that is more |
+| plain | 120, or a seventh of the fine form if that is more |
 | Parts in an ordinary house | 110 |
 | Parts in a named building | 600, or 160 for each acre of its ground if that is more |
-| Triangles in it, if all of it were drawn fine at once | 160,000, or 60,000 for each acre |
+| Triangles in it, if all of it were drawn fine at once | 162,000, or 61,000 for each acre |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
 Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one.
@@ -242,6 +242,16 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 ```
 
 `look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
+
+### No holes
+
+Only the front of a face is drawn, so a wall without an end, or a roof without an underside, is a hole that one looks straight through. `hollow.test.ts` walks round every building, near and from afar, and round what ruin and fire leave of it, and names the part that shows its inside. Most of what it finds is one of these:
+
+- A wall or a beam needs both its ends and its top, unless another part always covers them. A wall that stands free needs a back.
+- A cloth, a shell or a flat leaf has two sides: wrap its drawing in `lined()`, or give `plate()` a back.
+- A pitched roof over a room or a shed that one can look into needs `inside()`, and a broad eave `shutEaves()`.
+- A back that is a copy of its front must split each `quad` along the same diagonal, or the two cross: turn `quad(a, b, c, d)` into `quad(c, b, a, d)`.
+- A part that leans on a wall may have no back. `backs.ts` gives it one when a ruin or a fire takes the wall away, if its name says what it is: `footing`, `window`, `door`, `arch`, `flight` and so on.
 
 ## On the map
 

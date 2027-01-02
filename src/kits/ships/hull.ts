@@ -39,7 +39,7 @@ const skin = (h: Hull, t: number, y: number, s: number): V => {
 const keelAt = (h: Hull, t: number) => -h.draft * (1 - (t > 0 || !h.stern ? 0.75 : 0.45) * Math.max(0, (Math.abs(t) - 0.6) / 0.4) ** 2);
 /** Where a rope may be made fast: on the rail, t along. */
 export const railPoint = (h: Hull, t: number, s: number): V => skin(h, t, railAt(h, t) + lift(h, t), s);
-const facing = (m: Model, s: number, a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
+const facing = (m: Model, s: number, a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d));
 /** Cuts along the hull: closer at the ends, and one on each side of a step in the deck. */
 const cuts = (h: Hull, n: number) => [...new Set([...Array.from({ length: n + 1 }, (_, i) => -Math.cos((i / n) * Math.PI) * 0.35 + 0.65 * (-1 + (2 * i) / n)), ...(h.decks ?? []).flatMap(([a, b]) => [a, b])].map((t) => Math.round(t * 1e4) / 1e4))].sort((a, b) => a - b).filter((t, i, l) => i === 0 || i === l.length - 1 || t - l[i - 1] > 0.004);
 
@@ -60,23 +60,27 @@ const gear = (m: Model, h: Hull, rich: boolean) => {
 
 /** The whole hull, with its decks and rails. */
 export const hull = (h: Hull, n = 22) => (m: Model, rich: boolean) => {
-  const open = h.long < 60, at = cuts(h, rich ? n : open ? 3 : 5), rows = rich ? [-1, -0.4, 0.06, 0.36, 0.62, 0.84, 1] : open ? [-1, 1] : [-1, 0, 1], tones = h.strakes ?? [0.92, 1.04, 0.9, 1.1];
+  const open = h.long < 60, thin = rich || !open ? 0.95 : 1,  at = cuts(h, rich ? n : open ? 3 : 5), rows = rich ? [-1, -0.4, 0.06, 0.36, 0.62, 0.84, 1] : open ? [-1, 1] : [-1, 0, 1], tones = h.strakes ?? [0.92, 1.04, 0.9, 1.1];
   for (let i = 1; i < at.length; i++) {
     const a = at[i - 1], b = at[i], up = lift(h, (a + b) / 2), was = i > 1 ? lift(h, (at[i - 2] + a) / 2) : up, rail = (t: number) => railAt(h, t) + up;
     // Rows below the water, then up to the rail of the main deck, then the side of a raised deck.
     const ys = (t: number) => [...rows.map((r) => (r < 0 ? -r * keelAt(h, t) : r * railAt(h, t))), ...(up ? (rich ? [0.12, 1] : [1]).map((k) => railAt(h, t) + k * up) : [])], A = ys(a), B = ys(b);
+    /** A point on the inside of the planks as they are drawn here, so high up. */
+    const within = (t: number, y: number, s: number): V => { const Y = t === a ? A : B, j = Math.max(1, Y.findIndex((v, i) => i > 0 && v >= y - 1e-6)), lo = skin(h, t, Y[j - 1], s), hi = skin(h, t, Y[j], s), f = (y - Y[j - 1]) / (Y[j] - Y[j - 1] || 1); return [lo[0] + (hi[0] - lo[0]) * f, y, (lo[2] + (hi[2] - lo[2]) * f) * thin]; };
     for (const s of [1, -1]) {
       for (let j = 1; j < A.length; j++) { const above = j - (rich ? 3 : open ? 1 : 2); m.at(above < 0 ? 0.7 : j >= rows.length ? (above % 2 ? 1.02 : 1.16) : rich ? tones[above % tones.length] + 0.05 * (chance(i * 0.5 | 0, j) - 0.5) : 0.99); facing(m, s, skin(h, a, A[j - 1], s), skin(h, b, B[j - 1], s), skin(h, b, B[j], s), skin(h, a, A[j], s)); }
-      const inner = (t: number, y: number): V => { const p = skin(h, t, y, s); return [p[0], y, p[2] * 0.95]; };
-      m.at(0.62); facing(m, s, inner(b, rail(b) - h.well), inner(a, rail(a) - h.well), inner(a, rail(a)), inner(b, rail(b)));
+      const inner = (t: number, y: number): V => within(t, y, s);
+      m.at(0.62);
+      if (rich) facing(m, s, inner(b, rail(b) - h.well), inner(a, rail(a) - h.well), inner(a, rail(a)), inner(b, rail(b)));
+      else for (let j = 1; j < A.length; j++) if (A[j] > rail(a) - h.well || B[j] > rail(b) - h.well) facing(m, -s, skin(h, a, A[j - 1], s), skin(h, b, B[j - 1], s), skin(h, b, B[j], s), skin(h, a, A[j], s)); // the outside turned round, as so few faces can't follow it any closer
       if (rich || !open) m.at(1.24), facing(m, s, skin(h, a, rail(a), s), skin(h, b, rail(b), s), inner(b, rail(b)), inner(a, rail(a)));
     }
-    const d = (t: number, s: number): V => { const y = rail(t) - h.well, p = skin(h, t, y, s); return [p[0], y, p[2] * 0.95]; };
+    const d = (t: number, s: number): V => { return within(t, rail(t) - h.well, s); };
     m.at(1.1 + (rich ? 0.06 * (i % 2) : 0)).quad(d(a, 1), d(b, 1), d(b, -1), d(a, -1));
     if (up !== was) { // the wall at a step, with its door
-      const x = skin(h, a, railAt(h, a), 1)[0], lo = railAt(h, a) + Math.min(up, was) - h.well, hi = railAt(h, a) + Math.max(up, was), w = skin(h, a, railAt(h, a), 1)[2], s = up > was ? -1 : 1, X = x + s * 0.02; // it faces the lower side
-      m.at(0.95); facing(m, s, [X, lo, w], [X, lo, -w], [X, hi, -w], [X, hi, w]);
-      if (rich) for (const z of w > 7 ? [-w * 0.45, w * 0.45] : [0]) { m.at(0.25); facing(m, s, [X + s * 0.08, lo, z + 1.4], [X + s * 0.08, lo, z - 1.4], [X + s * 0.08, lo + 5.6, z - 1.4], [X + s * 0.08, lo + 5.6, z + 1.4]); }
+      const x = skin(h, a, railAt(h, a), 1)[0], on = (y: number, side: number): V => { const p = skin(h, a, y, 1); return [p[0] + s * 0.02, y, side * p[2]]; }, lo = railAt(h, a) + Math.min(up, was) - h.well, hi = railAt(h, a) + Math.max(up, was), w = skin(h, a, railAt(h, a), 1)[2], s = up > was ? -1 : 1; // it faces the lower side
+      m.at(0.95); facing(m, s, on(lo, 1), on(lo, -1), on(hi, -1), on(hi, 1)); facing(m, -s, on(hi - h.well, 1), on(hi - h.well, -1), on(hi, -1), on(hi, 1)); // and the back of its rail
+      if (rich) for (const z of w > 7 ? [-w * 0.45, w * 0.45] : [0]) { const X = Math.max(s * x, s * on(lo + 5.6, 1)[0]) * s; m.at(0.25); facing(m, s, [X + s * 0.08, lo, z + 1.4], [X + s * 0.08, lo, z - 1.4], [X + s * 0.08, lo + 5.6, z - 1.4], [X + s * 0.08, lo + 5.6, z + 1.4]); }
       if (rich && hi - lo > 5) for (let k = 0; k < 7; k++) m.at(1.05).box(x + s * (4.2 - k * 0.6) - 0.4, lo, -1.6, x + s * (4.2 - k * 0.6) + 0.4, lo + ((hi - lo - h.well * 0.6) * (k + 1)) / 7, 1.6, 'b');
     }
   }
@@ -84,6 +88,7 @@ export const hull = (h: Hull, n = 22) => (m: Model, rich: boolean) => {
   if (h.stern) {
     const top = railAt(h, -1) + lift(h, -1), ys = [keelAt(h, -1), 0, railAt(h, -1), top].filter((y, i, l) => i === 0 || y > l[i - 1] + 0.01);
     for (let j = 1; j < ys.length; j++) m.at(0.92 + 0.07 * (j % 2)).quad(skin(h, -1, ys[j - 1], -1), skin(h, -1, ys[j - 1], 1), skin(h, -1, ys[j], 1), skin(h, -1, ys[j], -1));
+    const sill = skin(h, -1, top - h.well, 1), edge = skin(h, -1, top, 1); m.at(0.62).quad(sill, skin(h, -1, top - h.well, -1), skin(h, -1, top, -1), edge).at(1.2).box(edge[0] - 0.05, top - 0.3, -edge[2], edge[0] + 0.3, top, edge[2], 'b'); // seen from on board
     const spot = (y: number, z: number, out: number): V => { const p = skin(h, -1, y, 1); return [p[0] - out, y, z]; };
     const floors = h.windows ?? 0;
     for (let f = 0; f < floors; f++) {
@@ -91,7 +96,7 @@ export const hull = (h: Hull, n = 22) => (m: Model, rich: boolean) => {
       for (let k = 0; k < many; k++) { const z = -w + k * one + one * 0.16, e = z + one * (rich ? 0.68 : 0.8), y = y0 + 1.6, t = y0 + 6.2; if (rich) m.at(1.3).quad(spot(y - 0.5, z - 0.4, 0.1), spot(y - 0.5, e + 0.4, 0.1), spot(t + 0.5, e + 0.4, 0.1), spot(t + 0.5, z - 0.4, 0.1)); m.at(0.2).quad(spot(y, z, 0.2), spot(y, e, 0.2), spot(t, e, 0.2), spot(t, z, 0.2)); }
       if (f < (h.balconies ?? 0)) { const p = spot(y0, 0, 0)[0]; m.at(1).box(p - 5, y0 - 0.6, -w - 1, p + 1, y0, w + 1); if (rich) { for (let k = 0; k <= 12; k++) m.at(1.1).box(p - 5, y0, -w - 0.9 + (k * (2 * w + 1.5)) / 12, p - 4.7, y0 + 3, -w - 0.6 + (k * (2 * w + 1.5)) / 12, 'b'); } m.at(1.2).box(p - 5.1, y0 + 3, -w - 1, p - 4.6, y0 + 3.4, w + 1); }
     }
-    const foot = skin(h, -1, 0, 1)[0]; if (h.long > 40) m.at(0.8).box(foot - 0.06 * h.draft - 2, keelAt(h, -1), -0.35, foot + 0.5, h.deep * 0.75, 0.35, 't');
+    const foot = skin(h, -1, 0, 1)[0]; if (h.long > 40) m.at(0.8).box(foot - 0.06 * h.draft - 2, keelAt(h, -1), -0.35, foot + 0.5, h.deep * 0.75, 0.35);
   }
   if (rich) for (const s of [1, -1]) for (const [a, b, up] of (h.decks ?? []).filter((d) => d[2] >= 7)) { // small ports in the side of a raised deck
     const many = Math.floor(((b - a) * h.long) / 2 / 8); for (let k = 0; k < many; k++) { const t = a + ((b - a) * (k + 0.5)) / many, d = 2.4 / h.long, y = railAt(h, t) + up - 5.8, q = (u: number, v: number): V => { const p = skin(h, u, v, s); return [p[0], v, p[2] + s * 0.1]; }; if (Math.abs(t) > 0.94) continue; m.at(0.24); facing(m, s, q(t - d, y), q(t + d, y), q(t + d, y + 2.6), q(t - d, y + 2.6)); }
@@ -102,7 +107,7 @@ export const hull = (h: Hull, n = 22) => (m: Model, rich: boolean) => {
 /** Painted shutters, folded back beside the windows in the stern. */
 export const shuttersOf = (h: Hull) => (m: Model, rich: boolean) => { const top = railAt(h, -1) + lift(h, -1), y0 = top - 9.5, w = skin(h, -1, y0 + 3, 1)[2] - 1, many = Math.max(2, Math.round(w / 1.9)), one = (2 * w) / many; for (let k = 0; k < many; k++) for (const z of [-w + k * one - one * 0.02, -w + k * one + one * 0.84]) { const x = skin(h, -1, y0 + 4, 1)[0] - 0.9; m.at(1).box(x, y0 + 1.3, z, x + 0.9, y0 + 6.5, z + one * 0.17, 'r'); if (rich) for (let j = 0; j < 5; j++) m.at(0.7).box(x - 0.06, y0 + 1.8 + j, z, x, y0 + 2 + j, z + one * 0.17, 'r'); } };
 /** A painted strake, between two shares of the height from the water to the rail. */
-export const bandOf = (h: Hull, from: number, to: number) => (m: Model, rich: boolean) => { const n = rich ? 26 : 8; for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = a + 2 / n, q = (t: number, k: number): V => { const p = skin(h, t, k * railAt(h, t), s); return [p[0], p[1], p[2] + s * (0.1 + h.beam / 400)]; }; m.at(1); facing(m, s, q(a, from), q(b, from), q(b, to), q(a, to)); } };
+export const bandOf = (h: Hull, from: number, to: number) => (M: Model, rich: boolean) => M.lined((m) => { const n = rich ? 26 : 8; for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = a + 2 / n, q = (t: number, k: number): V => { const p = skin(h, t, k * railAt(h, t), s); return [p[0], p[1], p[2] + s * (0.1 + h.beam / 400)]; }; m.at(1); facing(m, s, q(a, from), q(b, from), q(b, to), q(a, to)); } });
 /** Long oars over both sides, `many` on a side, as they enter the water. */
 export const oarsOf = (h: Hull, many: number, [from, to]: readonly [number, number], long: number) => (m: Model, rich: boolean) => { for (const s of [1, -1]) for (let i = 0; i < many; i++) { const t = many > 1 ? from + ((to - from) * i) / (many - 1) : from, p = railPoint(h, t, s), out = long * 0.72, down = Math.min(0.9, (p[1] + 0.2) / out), a: V = [p[0] + 0.28 * long * 0.3, p[1] + 0.28 * long * down, p[2] - s * 0.28 * long * 0.9], b: V = [p[0] - out * 0.3, p[1] - out * down, p[2] + s * out * 0.9]; if (!rich) { const w: V = [b[0] + long / 20, b[1], b[2]]; m.at(1.04).tri(a, b, w).tri(w, b, a); continue; } m.at(1).beam(a, b, long / 90, long / 90, false); const c: V = [b[0] + (p[0] - b[0]) * 0.26, b[1] + (p[1] - b[1]) * 0.26, b[2] + (p[2] - b[2]) * 0.26]; m.at(1.15).beam(c, b, long / 22, long / 120); } };
 

@@ -11,17 +11,17 @@ const T = book('ToM', 'prologue');
 export const heeth: Building = {
   id: 'heeth-tower', name: 'Heeth Tower', place: 'heeth-tower', ground: [200, 196], sign: null,
   says: [
-    { what: 'A watchtower over the Blight with two hundred and fifty soldiers. The Blight has crept nearly to its foot.', basis: 'book', src: T },
+    { what: 'Two hundred and fifty soldiers watch over the Blight from this tower, and the Blight has crept nearly to its foot.', basis: 'book', src: T },
     { what: 'Its lowest forty feet are a trap. Whoever fights a way up three floors of soldiers’ quarters finds no stair to the fourth.', basis: 'book', src: T },
-    { what: 'The only way on is a narrow ramp outside, from the second level up to the fourth. It is made to be dropped, and archers look straight down on it.', basis: 'book', src: T },
+    { what: 'To get beyond the second level one has to go outside, by a narrow ramp that ends at the fourth. It is made to be dropped, and archers look straight down on it.', basis: 'book', src: T },
     { what: 'Upstairs, several doors in a passage look alike, and only one hides the stair. Slits open on the steps below, for bowmen.', basis: 'book', src: T },
     { what: 'It has seven levels.', basis: 'inferred', src: T, why: 'A boy comes to the top out of breath from a run up seven of them.' },
-    { what: 'On the roof stand great works of steel, mirrors and lamps. They flash messages east and west along the Blight, and south from tower to tower to the palace in Chachin.', basis: 'book', src: T },
+    { what: 'Great works of steel, mirrors and lamps on the roof flash messages east and west along the Blight, and south from tower to tower to the palace in Chachin.', basis: 'book', src: T },
     { what: 'In a siege wooden galleries go up round the top and the firepots are lit.', basis: 'book', src: T },
     { what: 'Here they stand only on the side towards the Blight.', basis: 'guess', why: 'So that both the galleries and the battlements can be seen.' },
     { what: 'Boys on fast horses carry the news when mirrors won’t do, and merchants come to trade with the commander.', basis: 'book', src: T },
     { what: 'It fell to the Trollocs as the Last Battle began, and smoke rose from it.', basis: 'book', src: book('ToM', 'epilogue') },
-    { what: 'Round, 102 feet to its roof, of gray stone.', basis: 'guess', why: 'Only the forty feet of the trap are told. Four more floors of a good height come to this.' },
+    { what: 'It is round, of gray stone, and 102 feet to its roof.', basis: 'guess', why: 'Only the forty feet of the trap are told. Four more floors of a good height come to this.' },
     { what: 'The walled yard, its stable and well, and the tiles on the stable’s roof.', basis: 'guess', why: 'The riders’ horses had to stand somewhere. Near the Blight that means behind a wall.' },
   ],
   build(b) {

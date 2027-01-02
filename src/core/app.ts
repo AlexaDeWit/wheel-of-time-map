@@ -125,7 +125,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   const ready = Promise.all(layers.map(start)).then(() => {});
 
   const slow = new SlowFrameWatch(), clock = new Clock();
-  let last = performance.now(), clear = Infinity; // miles above the ground, in the last frame
+  let last = performance.now(), built = last, clear = Infinity; // miles above the ground, in the last frame
   const time0 = last;
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, (now - last) / 1000);
@@ -154,7 +154,8 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     ctx.style.update?.(f);
     const building = performance.now();
     for (const l of [...running]) if (l !== flight) update(l, f);
-    took(performance.now() - building);
+    took(performance.now() - building, building - built);
+    built = building;
 
     skipUnseen(scene, camera);
 

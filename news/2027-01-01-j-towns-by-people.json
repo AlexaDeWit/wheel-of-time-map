@@ -1,1 +1,5 @@
-{ "note": "Most towns of the Westlands are built of their own people's houses now: Shienar's steep shingles, Kandor's bright tiles, Tanchico's white plaster, Cairhien's dark square fronts. The books tell how a people builds. Which house stands where is a guess.", "at": ["fal-dara", "chachin", "tanchico", "cairhien-city"] }
+{
+  "note": "You can tell where you are by the roofs. Shienar’s are steep and shingled, Kandor’s bright with tile, and Cairhien turns dark, square fronts to the street. The books say how each people builds, and which house goes where is our guess.",
+  "at": ["fal-dara", "chachin", "tanchico", "cairhien-city"],
+  "release": 25
+}

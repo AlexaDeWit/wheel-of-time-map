@@ -10,10 +10,10 @@ const MID = [52, -6] as const, RINGS = [14, 25, 36, 47, 58], TREE = [-74, -44] a
 export const columns: Building = {
   id: 'glass-columns', name: 'The glass columns of Rhuidean', place: 'rhuidean', ground: [300, 260], sign: null,
   says: [
-    { what: 'Rings within rings of clear glass columns, each perhaps a foot thick and nearly as tall as the tree beside them.', basis: 'book', src: [...src, { book: 'TSR', ch: 25 }] },
+    { what: 'Clear glass columns rise in rings within rings, each perhaps a foot thick and nearly as tall as the tree beside them.', basis: 'book', src: [...src, { book: 'TSR', ch: 25 }] },
     { what: 'They stand three paces or more apart, on smooth white stone.', basis: 'book', src: [{ book: 'TSR', ch: 25 }] },
     { what: 'Aielmen who would be chiefs, and women who would be Wise Ones, walk through them and live their people’s past.', basis: 'book', src: [{ book: 'TSR', ch: 25 }, { book: 'TSR', ch: 26 }, { book: 'ToM', ch: 48 }] },
-    { what: 'Avendesora, the Tree of Life, a good hundred feet tall, with leaves of three lobes.', basis: 'book', src },
+    { what: 'Avendesora, the Tree of Life, is a good hundred feet tall, and its leaves have three lobes.', basis: 'book', src },
     { what: 'Hundreds of things, perhaps thousands, lie about the plaza, and Rand takes them all for things of the Power: statues from a man’s size down to half that, a flat silver ring ten feet across, a crystal plinth, a black spike on its end, a twisted doorway of red stone.', basis: 'book', src: [...src, { book: 'TFoH', ch: 2 }] },
     { what: 'This is the plaza as Rand and Mat found it. Later the tree burned, though it was said to live, and much of the rest was thrown about.', basis: 'book', src: [{ book: 'TSR', ch: 58 }, { book: 'TFoH', ch: 2 }] },
     { what: 'Five rings, more than one each of the ring, the plinth and the spike, and what stands where.', basis: 'guess', why: 'The book doesn’t count the rings, and says every shape imaginable without naming many. The whole plaza is about a mile across, and this is only its middle.' },

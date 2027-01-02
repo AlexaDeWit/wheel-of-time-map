@@ -12,7 +12,7 @@ const LEAF = R, TOP = SPRING + RISE, curve = (x: number) => SPRING + RISE * Math
 function leaf(m: Model, n: number, rich: boolean) {
   const top = (k: number) => curve((k / n) * LEAF);
   for (const s of [1, -1]) {
-    const q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a)), z = s * 0.5;
+    const q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d)), z = s * 0.5;
     for (let i = 0; i < n; i++) { const a = -LEAF / 2 + (i * LEAF) / n, b = a + LEAF / n, e = rich ? 0.06 : 0; m.at(0.98 + 0.14 * (rich ? i % 2 : 0.5)); q([a + e, 0.4, z], [b - e, 0.4, z], [b - e, top(i + 1), z], [a + e, top(i), z]); }
     for (let j = 0; j < 5; j++) {
       const y = 1.8 + j * 3.9, x0 = y + 1 < SPRING ? -LEAF / 2 : LEAF / 2 - R * Math.sqrt(1 - ((y + 1 - SPRING) / RISE) ** 2), o = s * 0.75;

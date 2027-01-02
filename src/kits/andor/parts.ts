@@ -28,6 +28,8 @@ function arch(m: Model, cy: number, r: number, thick: number, z: number, n: numb
   }
 }
 /** What fills such an arch: a flat half round. */
+/** The outline of an arched door, for its back, where it stands open. */
+const behind: readonly (readonly [number, number])[] = [[-2.25, 0], [2.25, 0], ...[0, 1, 2, 3, 4, 5].map((k): [number, number] => [2.25 * Math.cos((k / 5) * Math.PI), 7.5 + 2.25 * Math.sin((k / 5) * Math.PI)])];
 const lunette = (m: Model, cy: number, r: number, z: number, n: number) => { const p = (k: number): V => [r * Math.cos((k / n) * Math.PI), cy + r * Math.sin((k / n) * Math.PI), z]; for (let i = 0; i < n; i++) m.tri([0, cy, z], p(i), p(i + 1)); };
 const pane = (m: Model, x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
 /** Glass in lead: a dark pane under a net of thin strips. */
@@ -89,7 +91,7 @@ export const parts: Forms = {
   /** A course of stone that runs round a building between its floors. */
   band: {
     size: [10, 0.9, 0.6], stretch: [1.5, 1.4, 1.4],
-    fine: (m) => m.at(0.8).slab(-5, 0, 0, 5, 0.3, 0.3).at(1.02).slab(-5, 0.3, 0, 5, 0.9, 0.5), plain: (m) => m.at(0.95).slab(-5, 0.1, 0, 5, 0.9, 0.45),
+    fine: (m) => m.at(0.8).slab(-5, 0, 0, 5, 0.3, 0.3).at(1.02).slab(-5, 0.3, 0, 5, 0.9, 0.5), plain: (m) => m.at(0.95).box(-5, 0.1, 0, 5, 0.9, 0.45), // it runs on past the corner of a wall
   },
   /** Under the eaves: a moulding on a row of blocks. */
   cornice: {
@@ -137,17 +139,17 @@ export const parts: Forms = {
   'door-arched': {
     size: [4.6, 9.8, 0.4], stretch: 1.3,
     fine: (m) => {
-      m.at(0.25); lunette(m, 7.5, 2.1, 0.06, 10); m.at(0.85); for (let i = 1; i < 6; i++) { const a = (i / 6) * Math.PI; m.beam([0.4 * Math.cos(a), 7.5 + 0.4 * Math.sin(a), 0.1], [2.1 * Math.cos(a), 7.5 + 2.1 * Math.sin(a), 0.1], 0.1, 0.1, false); }
+      m.at(0.7).plate(behind, 0, 0, true); m.at(0.25); lunette(m, 7.5, 2.1, 0.06, 10); m.at(0.85); for (let i = 1; i < 6; i++) { const a = (i / 6) * Math.PI; m.beam([0.4 * Math.cos(a), 7.5 + 0.4 * Math.sin(a), 0.1], [2.1 * Math.cos(a), 7.5 + 2.1 * Math.sin(a), 0.1], 0.1, 0.1, false); }
       arch(m, 7.5, 2.1, 0.2, 0.25, 11); m.at(0.7).slab(-2.3, 7.25, 0, 2.3, 7.6, 0.35);
       for (const s of [-1, 1]) { const a = s < 0 ? -2.2 : 0.04, b = a + 2.16; m.at(0.95).slab(a, 0, 0, b, 7.25, 0.14); for (const [y0, y1] of [[0.4, 2.2], [2.6, 4.6], [5, 6.9]]) { m.at(0.78).slab(a + 0.3, y0, 0.14, b - 0.3, y1, 0.17).at(1.1).slab(a + 0.5, y0 + 0.22, 0.17, b - 0.5, y1 - 0.22, 0.25); } m.at(0.35).lathe([[0, 3.5], [0.1, 3.6], [0.1, 3.75], [0, 3.85]], 6, undefined, s * 0.3, 0.26); }
     },
-    plain: (m) => { m.at(0.3); lunette(m, 7.5, 2.2, 0.08, 5); m.at(0.92).slab(-2.25, 0, 0, 2.25, 7.5, 0.16); m.at(0.5); pane(m, -0.05, 0, 0.05, 7.3, 0.18); },
+    plain: (m) => { m.at(0.7).plate(behind, 0, 0, true); m.at(0.3); lunette(m, 7.5, 2.2, 0.08, 5); m.at(0.92).slab(-2.25, 0, 0, 2.25, 7.5, 0.16); m.at(0.5); pane(m, -0.05, 0, 0.05, 7.3, 0.18); },
   },
   /** A window that stands up out of a roof. Its back goes into the slope, and `dormer-roof` covers it. */
   dormer: {
     size: [5, 6, 9], stretch: 1.35,
     fine: (m) => {
-      for (const s of [-1, 1]) for (let j = 0; j < 7; j++) { const y = j * 0.72 - 0.6, x = s * 2.3, o = s * 2.42; const q: V[] = [[o, y, -4.5], [o, y, 4.3], [x, y + 0.72, 4.3], [x, y + 0.72, -4.5]]; m.at(0.85 + 0.1 * chance(j, s + 1)); if (s < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+      for (const s of [-1, 1]) for (let j = 0; j < 7; j++) { const y = j * 0.72 - 0.6, x = s * 2.3, o = s * 2.42; const q: V[] = [[o, y, -4.5], [o, y, 4.3], [x, y + 0.72, 4.3], [x, y + 0.72, -4.5]]; m.at(0.85 + 0.1 * chance(j, s + 1)); if (s < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
       m.at(0.85).box(-2.4, -2, 3.9, 2.4, 4.4, 4.3, 'k').tri([-2.4, 4.4, 4.3], [2.4, 4.4, 4.3], [0, 6, 4.3]);
       const glass = (x0: number, x1: number) => { m.at(0.2); pane(m, x0, 0.9, x1, 4, 4.36); m.at(0.8); for (let j = 1; j < 4; j++) pane(m, x0, 0.9 + j * 0.775 - 0.03, x1, 0.9 + j * 0.775 + 0.03, 4.39); pane(m, (x0 + x1) / 2 - 0.03, 0.9, (x0 + x1) / 2 + 0.03, 4, 4.39); };
       glass(-1.5, -0.1); glass(0.1, 1.5);
@@ -157,7 +159,7 @@ export const parts: Forms = {
   },
   'dormer-roof': {
     size: [6, 2.4, 10], stretch: 1.35,
-    fine: (m) => { const n = 10; for (const s of [1, -1]) for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) { const z0 = -5 + i, z1 = z0 + 1, a = k / 3, b = (k + 1) / 3, x = (t: number) => s * t * 3, y = (t: number, l: number) => 2.2 * (1 - t) + l; m.at(0.95 + 0.1 * (chance(i, k + s) - 0.5)); const q: V[] = [[x(b), y(b, 0.2), z0], [x(b), y(b, 0.2), z1], [x(a), y(a, 0.06), z1], [x(a), y(a, 0.06), z0]], e: V[] = [[x(b), y(b, 0), z0], [x(b), y(b, 0), z1], [x(b), y(b, 0.2), z1], [x(b), y(b, 0.2), z0]]; if (s > 0) { m.quad(q[3], q[2], q[1], q[0]).at(0.5).quad(e[3], e[2], e[1], e[0]); } else { m.quad(q[0], q[1], q[2], q[3]).at(0.5).quad(e[0], e[1], e[2], e[3]); } } for (const s of [-1, 1]) m.at(0.6).beam([0, 2.15, 4.95], [s * 3, 0, 4.95], 0.5, 0.2); m.at(0.9).beam([0, 2.35, -5], [0, 2.35, 5], 0.35, 0.5); },
+    fine: (m) => { const n = 10; for (const s of [1, -1]) for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) { const z0 = -5 + i, z1 = z0 + 1, a = k / 3, b = (k + 1) / 3, x = (t: number) => s * t * 3, y = (t: number, l: number) => 2.2 * (1 - t) + l; m.at(0.95 + 0.1 * (chance(i, k + s) - 0.5)); const q: V[] = [[x(b), y(b, 0.2), z0], [x(b), y(b, 0.2), z1], [x(a), y(a, 0.06), z1], [x(a), y(a, 0.06), z0]], e: V[] = [[x(b), y(b, 0), z0], [x(b), y(b, 0), z1], [x(b), y(b, 0.2), z1], [x(b), y(b, 0.2), z0]]; if (s > 0) { m.quad(q[2], q[1], q[0], q[3]).at(0.5).quad(e[3], e[2], e[1], e[0]); } else { m.quad(q[0], q[1], q[2], q[3]).at(0.5).quad(e[0], e[1], e[2], e[3]); } } for (const s of [-1, 1]) m.at(0.6).beam([0, 2.15, 4.95], [s * 3, 0, 4.95], 0.5, 0.2); m.at(0.9).beam([0, 2.35, -5], [0, 2.35, 5], 0.35, 0.5).at(0.5).quad([0, 2.2, -5], [3, 0, -5], [3, 0, 5], [0, 2.2, 5]).quad([0, 2.2, 5], [-3, 0, 5], [-3, 0, -5], [0, 2.2, -5]); },
     plain: (m) => { m.at(0.93).quad([0, 2.35, 5], [3, 0.1, 5], [3, 0.1, -5], [0, 2.35, -5]).quad([-3, 0.1, 5], [0, 2.35, 5], [0, 2.35, -5], [-3, 0.1, -5]).at(0.6).tri([-3, 0.1, 5], [3, 0.1, 5], [0, 2.35, 5]); },
   },
   /** A room's window that hangs out over the street on brackets, with lights on three sides and a small roof. */
@@ -211,11 +213,11 @@ export const parts: Forms = {
     size: [12, 9.6, 5.4], stretch: [1.4, 1.2, 1.3],
     fine: (m) => {
       const n = 12, w = 12 / n, sag = (t: number) => 9.6 - 2.2 * t - 0.5 * Math.sin(t * Math.PI);
-      for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const x0 = -6 + i * w, x1 = x0 + w, a = k / 4, b = (k + 1) / 4, z = (t: number) => t * 5; m.at(i % 2 ? 0.78 : 1.06).quad([x0, sag(b), z(b)], [x1, sag(b), z(b)], [x1, sag(a), z(a)], [x0, sag(a), z(a)]).at(0.55).quad([x0, sag(a), z(a)], [x1, sag(a), z(a)], [x1, sag(b), z(b)], [x0, sag(b), z(b)]); }
+      for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const x0 = -6 + i * w, x1 = x0 + w, a = k / 4, b = (k + 1) / 4, z = (t: number) => t * 5; m.at(i % 2 ? 0.78 : 1.06).quad([x0, sag(b), z(b)], [x1, sag(b), z(b)], [x1, sag(a), z(a)], [x0, sag(a), z(a)]).at(0.55).quad([x1, sag(a), z(a)], [x1, sag(b), z(b)], [x0, sag(b), z(b)], [x0, sag(a), z(a)]); }
       for (let i = 0; i < n; i++) { const x0 = -6 + i * w, y = sag(1); m.at(i % 2 ? 0.74 : 1); m.quad([x0, y - 0.6, 5.05], [x0 + w, y - 0.6, 5.05], [x0 + w, y, 5], [x0, y, 5]).tri([x0, y - 0.6, 5.05], [x0 + w / 2, y - 0.95, 5.05], [x0 + w, y - 0.6, 5.05]); }
       for (const x of [-5.8, 5.8]) m.at(0.45).beam([x, 0, 4.95], [x, 7.35, 4.95], 0.2);
     },
-    plain: (m) => { m.at(0.92).quad([-6, 7.2, 5], [6, 7.2, 5], [6, 9.6, 0], [-6, 9.6, 0]).quad([-6, 6.6, 5.02], [6, 6.6, 5.02], [6, 7.4, 5.02], [-6, 7.4, 5.02]).at(0.55).quad([-6, 9.6, 0], [6, 9.6, 0], [6, 7.2, 5], [-6, 7.2, 5]); for (const x of [-5.8, 5.8]) m.at(0.45).beam([x, 0, 4.95], [x, 7.3, 4.95], 0.2, 0.2, false); },
+    plain: (m) => { m.at(0.92).quad([-6, 7.2, 5], [6, 7.2, 5], [6, 9.6, 0], [-6, 9.6, 0]).quad([-6, 6.6, 5.02], [6, 6.6, 5.02], [6, 7.4, 5.02], [-6, 7.4, 5.02]).at(0.55).quad([6, 9.6, 0], [6, 7.2, 5], [-6, 7.2, 5], [-6, 9.6, 0]); for (const x of [-5.8, 5.8]) m.at(0.45).beam([x, 0, 4.95], [x, 7.3, 4.95], 0.2, 0.2, false); },
   },
   /** A broad brick stack that gathers the flues of several hearths, with a pot for each. Its foot goes down inside the roof. */
   'chimney-stack': {
@@ -253,11 +255,12 @@ export const parts: Forms = {
     fine: (m) => {
       const n = 12, top = (x: number) => 8.05 + Math.sqrt(Math.max(0, 5.4 ** 2 - x * x));
       for (let i = 0; i < n; i++) { const a = -5.4 + i * 0.9, b = a + 0.9; m.at(0.92 + 0.14 * chance(i, 50)).quad([a + 0.03, 0.1, 0.15], [b - 0.03, 0.1, 0.15], [b - 0.03, top(b), 0.15], [a + 0.03, top(a), 0.15]).at(0.45).quad([b - 0.03, 0.1, 0.12], [b + 0.03, 0.1, 0.12], [b + 0.03, top(b), 0.12], [b - 0.03, top(b), 0.12]); }
+      for (let i = 0; i < 6; i++) { const a = -5.4 + i * 1.8, b = a + 1.8; m.at(0.8).quad([b, 0.1, 0.1], [a, 0.1, 0.1], [a, top(a), 0.1], [b, top(b), 0.1]); }
       for (const s of [-1, 1]) for (const y of [0.7, 4.6, 8.2]) m.at(0.78).slab(s < 0 ? -5.35 : 0.1, y, 0.15, s < 0 ? -0.1 : 5.35, y + 0.55, 0.32);
       m.at(0.55).slab(1.2, 0.2, 0.15, 1.38, 6.6, 0.4).slab(4.2, 0.2, 0.15, 4.38, 6.6, 0.4).slab(1.2, 6.5, 0.15, 4.38, 6.75, 0.4).at(0.35).slab(1.6, 3.2, 0.32, 1.9, 3.7, 0.45).slab(-0.07, 0.1, 0.15, 0.07, 13.4, 0.2);
       for (const s of [-1, 1]) for (const y of [0.97, 8.47]) for (let i = 0; i < 6; i++) m.at(0.4).slab(s * (0.8 + i * 0.85) - 0.09, y - 0.09, 0.32, s * (0.8 + i * 0.85) + 0.09, y + 0.09, 0.39);
     },
-    plain: (m) => { m.at(0.88); pane(m, -5.4, 0.1, 5.4, 8.05, 0.16); lunette(m, 8.05, 5.4, 0.16, 6); m.at(0.5); pane(m, -0.08, 0.1, 0.08, 13.2, 0.2); },
+    plain: (m) => { m.at(0.88).lined((m) => { pane(m, -5.4, 0.1, 5.4, 8.05, 0.16); lunette(m, 8.05, 5.4, 0.16, 6); }); m.at(0.5); pane(m, -0.08, 0.1, 0.08, 13.2, 0.2); },
   },
   /** High in a warehouse wall: a beam with a pulley over a pair of hatches. */
   hoist: {
@@ -265,21 +268,22 @@ export const parts: Forms = {
     fine: (m) => {
       m.at(0.6); frame(m, -2.6, 0, 2.6, 7.4, 0.4, 0.4); for (let i = 0; i < 6; i++) m.at(0.92 + 0.14 * chance(i, 77)).slab(-2.2 + i * 0.735 + 0.02, 0.4, 0, -1.465 + i * 0.735 - 0.02, 7, 0.16); for (const y of [1.2, 5.6]) m.at(0.72).slab(-2.2, y, 0.16, 2.2, y + 0.45, 0.28);
       m.at(0.75).beam([0, 9.6, -0.5], [0, 9.6, 4.8], 0.75, 0.6).beam([0, 7.6, 0.2], [0, 9.3, 2.4], 0.4).at(0.45).lathe([[0, 8.5], [0.4, 8.6], [0.4, 8.85], [0, 8.95]], 8, undefined, 0, 4.2).beam([0.25, 8.7, 4.2], [0.25, 3.4, 4.2], 0.1, 0.1, false).beam([0, 8.6, 4.2], [0, 9.3, 4.2], 0.14).lathe([[0, 2.9], [0.2, 3], [0.2, 3.3], [0, 3.5]], 6, undefined, 0.25, 4.2);
-      for (const s of [-1, 1]) { const q: V[] = [[s * 1.6, 9.7, 5], [s * 1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]]; m.at(0.85); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); m.at(0.5); if (s > 0) m.quad(q[3], q[2], q[1], q[0]); else m.quad(q[0], q[1], q[2], q[3]); }
+      for (const s of [-1, 1]) { const q: V[] = [[s * 1.6, 9.7, 5], [s * 1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]]; m.at(0.85); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); m.at(0.5); if (s > 0) m.quad(q[2], q[1], q[0], q[3]); else m.quad(q[0], q[1], q[2], q[3]); }
     },
-    plain: (m) => { m.at(0.84).slab(-2.5, 0, 0, 2.5, 7.3, 0.2).at(0.75).beam([0, 9.6, 0], [0, 9.6, 4.8], 0.75, 0.6).at(0.8).quad([1.6, 9.7, 5], [1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]).quad([0, 11, 5], [0, 11, 0], [-1.6, 9.7, 0], [-1.6, 9.7, 5]).at(0.45).beam([0.25, 8.9, 4.2], [0.25, 3, 4.2], 0.14, 0.14, false); },
+    plain: (m) => { m.at(0.84).box(-2.5, 0, 0, 2.5, 7.3, 0.2).at(0.75).beam([0, 9.6, 0], [0, 9.6, 4.8], 0.75, 0.6).at(0.8).quad([1.6, 9.7, 5], [1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]).quad([0, 11, 5], [0, 11, 0], [-1.6, 9.7, 0], [-1.6, 9.7, 5]).at(0.45).beam([0.25, 8.9, 4.2], [0.25, 3, 4.2], 0.14, 0.14, false); },
   },
   /** One bay of an open market hall: brick piers that carry an arch, the same from both sides. */
   'market-arch': {
     size: [13, 13, 2.2], stretch: [1.25, 1.25, 1.3],
     fine: (m) => {
+      m.at(0.9).box(-6.5, 6.8, -0.9, 6.5, 13, 0.9, 'fkb');
       const r = 5, cy = 6.8, n = 12, z = 0.9, p = (i: number, d: number): V => [r * Math.cos((i / n) * Math.PI), cy + r * Math.sin((i / n) * Math.PI), d];
-      for (const s of [-1, 1]) { const a = s < 0 ? -6.5 : 5; for (let k = 0; k < 17; k++) m.at(0.95 + 0.06 * Math.sin(k * 2.1)).box(a, -0.6 + k * 0.435, -z, a + 1.5, -0.24 + k * 0.435, z, s < 0 ? 'bl' : 'br').at(0.68).box(s < 0 ? a : a + 0.05, -0.24 + k * 0.435, -z + 0.05, s < 0 ? a + 1.45 : a + 1.5, -0.165 + k * 0.435, z - 0.05, 'tblr'); m.at(1.06).box(s < 0 ? a : a - 0.15, 6.4, -z - 0.15, s < 0 ? a + 1.65 : a + 1.5, 6.8, z + 0.15).box(s < 0 ? a : a - 0.15, -0.6, -z - 0.15, s < 0 ? a + 1.65 : a + 1.5, 1, z + 0.15, 'b'); }
+      for (const s of [-1, 1]) { const a = s < 0 ? -6.5 : 5; m.at(0.9); if (s < 0) m.quad([-6.5, -0.6, -z], [-6.5, -0.6, z], [-6.5, 6.8, z], [-6.5, 6.8, -z]); else m.quad([6.5, -0.6, z], [6.5, -0.6, -z], [6.5, 6.8, -z], [6.5, 6.8, z]); for (let k = 0; k < 17; k++) m.at(0.95 + 0.06 * Math.sin(k * 2.1)).box(a, -0.6 + k * 0.435, -z, a + 1.5, -0.24 + k * 0.435, z, s < 0 ? 'bl' : 'br').at(0.68).box(s < 0 ? a : a + 0.05, -0.24 + k * 0.435, -z + 0.05, s < 0 ? a + 1.45 : a + 1.5, -0.165 + k * 0.435, z - 0.05, 'tblr'); m.at(1.06).box(s < 0 ? a : a - 0.15, 6.4, -z - 0.15, s < 0 ? a + 1.65 : a + 1.5, 6.8, z + 0.15).box(s < 0 ? a : a - 0.15, -0.6, -z - 0.15, s < 0 ? a + 1.65 : a + 1.5, 1, z + 0.15, 'b'); }
       for (let i = 0; i < n; i++) { const a = p(i, z), b = p(i + 1, z), up = (q: V): V => [q[0], 13, q[2]]; m.at(0.96).quad(a, up(a), up(b), b).quad(p(i + 1, -z), up(p(i + 1, -z)), up(p(i, -z)), p(i, -z)).at(0.66).quad(a, b, p(i + 1, -z), p(i, -z)); }
       for (const s of [1, -1]) for (let i = 0; i < 22; i++) { const q = (k: number, R: number): V => [s * R * Math.cos((k / 22) * Math.PI), cy + R * Math.sin((k / 22) * Math.PI), s * (z + 0.1)]; m.at(i % 2 ? 1.1 : 0.9).quad(q(i + 0.06, r), q(i + 0.06, r + 0.9), q(i + 0.94, r + 0.9), q(i + 0.94, r)); }
       for (const s of [1, -1]) for (const e of [-1, 1]) { const x0 = e * s < 0 ? -6.5 : 5, c: V[] = [[x0, 6.8, 0.9], [x0 + 1.5, 6.8, 0.9], [x0 + 1.5, 13, 0.9], [x0, 13, 0.9]]; m.at(0.96).quad(...(c.map(([x, y, d]) => [s * (s > 0 ? x : x), y, s * d]) as unknown as [V, V, V, V])); }
     },
-    plain: (m) => { const z = 0.9, r = 5, n = 4, p = (i: number, d: number): V => [r * Math.cos((i / n) * Math.PI), 6.8 + r * Math.sin((i / n) * Math.PI), d]; for (const a of [-6.5, 5]) m.at(0.95).box(a, -0.6, -z, a + 1.5, 13, z, 'tb'); for (let i = 0; i < n; i++) { const a = p(i, z), b = p(i + 1, z), c = p(i + 1, -z), d = p(i, -z), up = (q: V): V => [q[0], 13, q[2]]; m.at(0.96).quad(a, up(a), up(b), b).quad(c, up(c), up(d), d).at(0.66).quad(a, b, c, d); } },
+    plain: (m) => { const z = 0.9, r = 5, n = 4, p = (i: number, d: number): V => [r * Math.cos((i / n) * Math.PI), 6.8 + r * Math.sin((i / n) * Math.PI), d]; m.at(1).quad([-6.5, 13, z], [6.5, 13, z], [6.5, 13, -z], [-6.5, 13, -z]); for (const a of [-6.5, 5]) m.at(0.95).box(a, -0.6, -z, a + 1.5, 13, z, 'tb'); for (let i = 0; i < n; i++) { const a = p(i, z), b = p(i + 1, z), c = p(i + 1, -z), d = p(i, -z), up = (q: V): V => [q[0], 13, q[2]]; m.at(0.96).quad(a, up(a), up(b), b).quad(c, up(c), up(d), d).at(0.66).quad(a, b, c, d); } },
   },
   /** A trestle heaped with goods, under two poles. `stall-cloth` goes over it. */
   stall: {
@@ -293,8 +297,8 @@ export const parts: Forms = {
   },
   'stall-cloth': {
     size: [10.4, 2.6, 6.4], stretch: 1.3,
-    fine: (m) => { const n = 10, w = 1.04; for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const x0 = -5.2 + i * w, x1 = x0 + w, z = (t: number) => -3.2 + 6.4 * t, y = (t: number) => 2.5 - 1.2 * t - 0.3 * Math.sin(t * Math.PI), a = k / 4, b = a + 0.25; m.at(i % 2 ? 0.76 : 1.06).quad([x0, y(b), z(b)], [x1, y(b), z(b)], [x1, y(a), z(a)], [x0, y(a), z(a)]).at(0.55).quad([x0, y(a), z(a)], [x1, y(a), z(a)], [x1, y(b), z(b)], [x0, y(b), z(b)]); if (k === 3) m.at(i % 2 ? 0.74 : 1).quad([x0, 0.75, 3.2], [x1, 0.75, 3.2], [x1, 1.3, 3.2], [x0, 1.3, 3.2]).tri([x0, 0.75, 3.2], [x0 + w / 2, 0.4, 3.2], [x1, 0.75, 3.2]); } },
-    plain: (m) => m.at(0.92).quad([-5.2, 1.3, 3.2], [5.2, 1.3, 3.2], [5.2, 2.5, -3.2], [-5.2, 2.5, -3.2]).quad([-5.2, 0.6, 3.2], [5.2, 0.6, 3.2], [5.2, 1.3, 3.2], [-5.2, 1.3, 3.2]).at(0.55).quad([-5.2, 2.5, -3.2], [5.2, 2.5, -3.2], [5.2, 1.3, 3.2], [-5.2, 1.3, 3.2]),
+    fine: (m) => { const n = 10, w = 1.04; for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const x0 = -5.2 + i * w, x1 = x0 + w, z = (t: number) => -3.2 + 6.4 * t, y = (t: number) => 2.5 - 1.2 * t - 0.3 * Math.sin(t * Math.PI), a = k / 4, b = a + 0.25; m.at(i % 2 ? 0.76 : 1.06).quad([x0, y(b), z(b)], [x1, y(b), z(b)], [x1, y(a), z(a)], [x0, y(a), z(a)]).at(0.55).quad([x1, y(a), z(a)], [x1, y(b), z(b)], [x0, y(b), z(b)], [x0, y(a), z(a)]); if (k === 3) m.at(i % 2 ? 0.74 : 1).quad([x0, 0.75, 3.2], [x1, 0.75, 3.2], [x1, 1.3, 3.2], [x0, 1.3, 3.2]).tri([x0, 0.75, 3.2], [x0 + w / 2, 0.4, 3.2], [x1, 0.75, 3.2]); } },
+    plain: (m) => m.at(0.92).quad([-5.2, 1.3, 3.2], [5.2, 1.3, 3.2], [5.2, 2.5, -3.2], [-5.2, 2.5, -3.2]).quad([-5.2, 0.6, 3.2], [5.2, 0.6, 3.2], [5.2, 1.3, 3.2], [-5.2, 1.3, 3.2]).at(0.55).quad([5.2, 2.5, -3.2], [5.2, 1.3, 3.2], [-5.2, 1.3, 3.2], [-5.2, 2.5, -3.2]),
   },
 
   /** A round stack of hay, cut into on one side for the winter's feed. */

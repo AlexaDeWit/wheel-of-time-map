@@ -1,6 +1,5 @@
 {
-  "note": "Emond's Field has Master Luhhan's forge, Master Thane's mill with a wheel in its race, and the Wagon Bridge and footbridges built plank by plank. The books tell where the mill and bridges stand. How most of it looks is our guess.",
-  "at": [
-    "emonds-field"
-  ]
+  "note": "Emond’s Field has Master Luhhan’s forge, and Master Thane’s mill with its wheel turning in the race. You can count the planks of the Wagon Bridge. Mill and bridges are where the books put them, but the carpentry is mostly ours.",
+  "at": ["emonds-field"],
+  "release": 25
 }

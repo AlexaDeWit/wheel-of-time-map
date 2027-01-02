@@ -13,9 +13,9 @@ const farm: Building = {
   says: [
     { what: 'Small farmhouses with red brick chimneys, ever closer together toward Caemlyn, until there is always the light of one in sight.', basis: 'book', src: book('EotW', 33, ['EotW', 34]) },
     { what: 'Trimmed hedges and rail fences line the road and the fields.', basis: 'book', src: book('EotW', 33, ['EotW', 34]) },
-    { what: 'Haystacks stand in the fields, some under a cloth against the rain, and smaller by the end of winter.', basis: 'book', src: book('EotW', 31, ['EotW', 34]) },
+    { what: 'Haystacks dot the fields, some under a cloth against the rain, and smaller by the end of winter.', basis: 'book', src: book('EotW', 31, ['EotW', 34]) },
     { what: 'A barn where travellers may sleep in return for chores, with a trough in front.', basis: 'book', src: book('EotW', 31) },
-    { what: 'Brick and thatch.', basis: 'inferred', src: book('EotW', 33), why: 'The villages along this stretch are.' },
+    { what: 'The farmhouse is brick under thatch.', basis: 'inferred', src: book('EotW', 33), why: 'The villages along this stretch are.' },
     { what: 'The yard between house, barn and shed, the orchard and the kitchen garden.', basis: 'guess', why: 'The story passes by these farms and seldom stops at one.' },
     SIZES,
   ],
@@ -41,7 +41,7 @@ const farm: Building = {
 const market: Building = {
   id: 'caemlyn-road-market', name: 'A market outside Caemlyn', place: 'caemlyn', ground: [260, 170], sign: null,
   says: [
-    { what: 'Long markets without walls stand on both sides of the road before the gate, under roofs of red and of purple tile.', basis: 'book', src: book('EotW', 35, ['LoC', 26]) },
+    { what: 'Before the gate, long markets without walls line both sides of the road, under roofs of red and of purple tile.', basis: 'book', src: book('EotW', 35, ['LoC', 26]) },
     { what: 'They are of brick.', basis: 'book', src: book('KoD', 32) },
     { what: 'Stalls and pens fill the ground between them, with calves, cattle, geese and chickens.', basis: 'book', src: book('EotW', 35) },
     { what: 'Arches on brick piers hold up the roofs.', basis: 'inferred', src: book('EotW', 35, ['KoD', 32]), why: 'A brick building that is open on all sides needs something like them.' },
