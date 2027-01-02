@@ -11,6 +11,7 @@
 import { Color, Frustum, Matrix4, Vector3, Vector4, type Material } from 'three/webgpu';
 import { Loop, attribute, cos, float, floor, fract, int, length, normalize, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type StylePack, type XY } from '../../contracts';
+import { deadline } from '../../core/motion';
 import { globe } from '../../core/globe';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -216,7 +217,7 @@ const blight: Layer = {
         if (s.stale) list.push(s);
       }
       list.sort((a, b) => a.away - b.away);
-      const until = performance.now() + (f.dt > 0.05 ? f.dt * 60 : SLICE_MS);
+      const until = f.dt > 0.05 ? performance.now() + f.dt * 60 : deadline(SLICE_MS);
       for (const s of list) { plant(s); if (performance.now() > until) break; }
     } else if (squares.size) { for (const s of squares.values()) if (s.slot >= 0) pool.give(s.slot); squares.clear(); }
     first = false;

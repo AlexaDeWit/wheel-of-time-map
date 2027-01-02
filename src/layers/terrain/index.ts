@@ -72,7 +72,7 @@ const service: Terrain = {
     const c = Math.round((tree.wrappedX - n.id.tx * size) / step) + 1, r = Math.round(((n.id.ty + 1) * size - p[1]) / step) + 1;
     const i = r * N + c;
     const wood = sample(d.trees, i), much = d.tilled ? sample(d.tilled, i) : 0, trees = wood / 255, tilled = isFarmed(wood, much) ? much / 255 : 0;
-    return { biome: sample(d.biome, i), trees: isWorked(tree.wrappedX, p[1], tilled) ? 0 : trees, tilled, shore: ((sample(d.shore, i) - 128) / 16) * step };
+    return { biome: sample(d.biome, i), trees: trees && isWorked(tree.wrappedX, p[1], tilled) ? 0 : trees, tilled, shore: ((sample(d.shore, i) - 128) / 16) * step };
   },
   onRefine(cb) { watchers.add(cb); return () => { watchers.delete(cb); }; },
 };

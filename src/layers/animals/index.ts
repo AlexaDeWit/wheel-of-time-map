@@ -2,6 +2,7 @@
 // mind.ts what they do next, and src/kits/beasts/living.ts how they move. A herd is there only while the camera is near it.
 import { Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
+import { deadline } from '../../core/motion';
 import { standingFt } from '../../core/ground';
 import { Crowd, clothOf, type Person } from '../../people/crowd';
 import type { Living } from '../../kits/beasts/living';
@@ -49,7 +50,7 @@ function settle({ home, pos, seed }: Lair): Group | null {
     let steps = making.get(key);
     if (worker) { if (!sent.has(key)) { sent.add(key); worker.postMessage({ key, beast: beast.id, gaits, bare }); } return null; }
     if (!steps) making.set(key, (steps = livingSteps(beast, gaits, bare)));
-    for (const until = performance.now() + SLICE_MS; performance.now() < until;) { const s = steps.next(); if (s.done) { lives.set(key, s.value); making.delete(key); break; } }
+    for (const until = deadline(SLICE_MS); performance.now() < until;) { const s = steps.next(); if (s.done) { lives.set(key, s.value); making.delete(key); break; } }
     return null;
   }
   if (!crowd) { crowds.set(key, (crowd = new Crowd(ctx, style, cloth!, life.bones))); const mine = crowd; void mine.model(life.model).then(() => { ready.add(mine); }); }

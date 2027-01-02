@@ -15,6 +15,8 @@ const POINTS = { low: 8_000, mid: 16_000, high: 24_000 };
 const THREAD = 1.7;
 /** Time to spend on new lines in a frame. */
 const SLICE_MS = 0.7;
+/** So many heights along from where the lines were picked, all are picked again within the frame. */
+const JUMP = 4;
 /** Length of a piece as a share of its distance. */
 export const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
 
@@ -137,7 +139,9 @@ export class Ribbons {
     let dx = eye.pos[0] - last.x;
     dx -= Math.round(dx / lap) * lap;
     const moved = Math.hypot(dx, eye.pos[1] - last.y, eye.height - last.height) / last.height;
-    if (!(moved < 0.6) || this.capacity !== POINTS[ctx.quality.tier]) { // after a jump there is nothing worth keeping on screen
+    // After a jump there is nothing worth keeping on screen. Low and fast flight is none: a few heights along, the old lines are still good.
+    const jumped = !(Math.hypot(dx, eye.pos[1] - last.y) < JUMP * last.height && Math.abs(eye.height - last.height) < 0.6 * last.height);
+    if (jumped || this.capacity !== POINTS[ctx.quality.tier]) {
       this.draft = this.rebuild(eye);
       while (!this.draft.next().done);
       this.draft = null;

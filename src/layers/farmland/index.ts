@@ -5,6 +5,7 @@
 import { Color, Frustum, Matrix4, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
 import { Loop, cos, float, int, length, min, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePack, type XY } from '../../contracts';
+import { deadline } from '../../core/motion';
 import { globe } from '../../core/globe';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -23,6 +24,8 @@ import { coverAt } from '../settlements/site';
 
 const FT = 1 / FEET_PER_MILE;
 const KINDS: readonly Kind[] = [...TREES, ...STOCK], TREE_SHAPES = 4, STOCK_SHAPES = 3;
+/** The kind that a shape of the pool belongs to. */
+const kindOf = (shape: number) => { const k = shape - TREES.length * TREE_SHAPES; return k < 0 ? Math.floor(shape / TREE_SHAPES) : TREES.length + Math.floor(k / STOCK_SHAPES); };
 /** A thing rises at so many times its own height, and is whole at WHOLE of that. */
 const REACH = { low: 210, mid: 280, high: 340 } as const, WHOLE = 0.66;
 /** Miles within which a field gets its low things, and its trees. */
@@ -33,7 +36,7 @@ const SLOTS = { low: 420, mid: 640, high: 1_000 } as const, SLICE_MS = { low: 1,
 const HELD = 64, FIELDS = 12;
 
 /** A field's low things, or its trees. */
-interface Patch { plot: Plot; i: number; j: number; tall: boolean; /** Its middle, and miles from there to its corners. */ x: number; y: number; r: number; elev: number; slots: number[]; stale: boolean; empty: boolean }
+interface Patch { plot: Plot; i: number; j: number; tall: boolean; key: string; /** Its middle, and miles from there to its corners. */ x: number; y: number; r: number; elev: number; slots: number[]; stale: boolean; /** Bit k for kind k. */ kinds: number }
 const uFar = uniform(1).setGroup(renderGroup), uReach = uniform(1).setGroup(renderGroup), uDetail = uniform(new Vector3()).setGroup(renderGroup);
 const sizes = KINDS.map((k) => [...((TREES as readonly string[]).includes(k) ? sizeOf(k as (typeof TREES)[number]) : sizeOfStock(k as (typeof STOCK)[number]))] as [number, number]);
 const uSizes = uniformArray(sizes.map((s) => new Vector2(...s).multiplyScalar(FT)), 'vec2');
@@ -59,7 +62,7 @@ const rooted = (pool: Picked): Placing => (p) => {
   return { fromEye: root.add(vec3(flat.x, flat.y.mul(stay).add(flat.x.mul(slope.x).add(flat.z.mul(slope.y)).mul(sceneUniforms.uExaggeration)), flat.z)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
 
-let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], fields: Fields, room: (p: XY, into: Room) => Room, some = false;
+let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], fields: Fields, room: (p: XY, into: Room) => Room;
 const patches = new Map<string, Patch>(), squares = new Map<string, Patch[]>(), near: Room = { road: 0, water: 0, middle: 0 }, out = new Float32Array(HELD * FIELDS);
 let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
 const view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
@@ -82,12 +85,11 @@ function fieldsIn(i: number, j: number): Patch[] {
     if (squares.size > 60) squares.clear();
     squares.set(key, (all = plotsOf(i, j).flatMap((plot) => {
       const [x, y] = unbend(i + plot.x0 + plot.w / 2, j + plot.y0 + plot.h / 2), r = Math.hypot(plot.w, plot.h) * 0.72;
-      return [false, true].map((tall): Patch => ({ plot, i, j, tall, x, y, r, elev: 0, slots: [], stale: true, empty: false }));
+      return [false, true].map((tall): Patch => ({ plot, i, j, tall, key: `${i}/${j}/${plot.node}/${+tall}`, x, y, r, elev: 0, slots: [], stale: true, kinds: 0 }));
     })));
   }
   return all;
 }
-const keyOf = (c: Patch) => `${c.i}/${c.j}/${c.plot.node}/${+c.tall}`;
 
 /** Sets up what stands in a field. */
 function grow(c: Patch) {
@@ -114,20 +116,21 @@ function grow(c: Patch) {
   c.elev = ctx.terrain.elevFt(mid);
   const found = standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => tilled(s) && free([s.x, s.y], 7)), isBeast = (s: { kind: string }) => (BEASTS as readonly string[]).includes(s.kind), beasts = found.filter(isBeast);
   const all = found.filter((s) => !isBeast(s)), need = Math.ceil(all.length / HELD);
-  if (beasts.length) herds.set(keyOf(c), beasts.map(({ kind, x, y, turn, size, seed }) => ({ kind: kind as Beast, x, y, ft: ctx.terrain.elevFt([x, y]), turn, size, seed }))); else herds.delete(keyOf(c));
+  if (beasts.length) herds.set(c.key, beasts.map(({ kind, x, y, turn, size, seed }) => ({ kind: kind as Beast, x, y, ft: ctx.terrain.elevFt([x, y]), turn, size, seed }))); else herds.delete(c.key);
   while (c.slots.length > need) pool.give(c.slots.pop()!);
   while (c.slots.length < need) { const slot = pool.take(); if (slot < 0) break; c.slots.push(slot); }
-  c.empty = !c.slots.length;
+  c.kinds = 0;
   c.slots.forEach((slot, n) => {
     out.fill(0);
     for (let k = 0; k < HELD && n * HELD + k < all.length; k++) {
       const s = all[n * HELD + k], kind = KINDS.indexOf(s.kind), d = 5 * FT, p: XY = [s.x, s.y], rise = (dx: number, dy: number) => { e[0] = s.x + dx * d; e[1] = s.y + dy * d; return ctx.terrain.elevFt(e); }, slope = (v: number) => (c.tall ? 0 : Math.min(1.2, Math.max(-1.2, v / 10)));
+      c.kinds |= 1 << kind;
       out.set([s.x - c.x, ctx.terrain.elevFt(p) * FT, c.y - s.y, s.size, -s.turn, kind, s.shade, s.seed, slope(rise(1, 0) - rise(-1, 0)), slope(rise(0, -1) - rise(0, 1)), 0, 0], k * FIELDS);
     }
     pool.send(slot, out);
   });
 }
-function drop(c: Patch) { for (const s of c.slots) pool.give(s); c.slots = []; c.stale = true; patches.delete(keyOf(c)); herds.delete(keyOf(c)); }
+function drop(c: Patch) { for (const s of c.slots) pool.give(s); c.slots = []; c.stale = true; patches.delete(c.key); herds.delete(c.key); }
 
 const over = () => Math.max(0, ctx.camera.position.y - ctx.terrain.elevFt(ctx.flight.pos) * FT * ctx.space.exaggeration);
 /** Lists the fields within reach of the eye, the nearest first, and lets go of those left behind. */
@@ -139,7 +142,7 @@ function look() {
   if (high > reachOf(true) * 1.15) return;
   for (const [i, j] of squaresNear(px, py, reachOf(true) * 1.15)) for (const c of fieldsIn(i, j)) {
     if (away(c) > 1.15) continue; // a little early, so that it is there before it shows
-    const key = keyOf(c), now = patches.get(key) ?? c;
+    const { key } = c, now = patches.get(key) ?? c;
     if (now === c) patches.set(key, c);
     if (now.stale) wanted.push(now);
   }
@@ -171,21 +174,21 @@ const farmland: Layer = {
     const { camera, quality, renderer, flight, space } = ctx, [px, py] = flight.pos;
     uFar.value = FAR[quality.tier]; uReach.value = REACH[quality.tier];
     uDetail.value.fromArray(DETAIL[quality.tier]);
-    const until = performance.now() + (f.dt > 0.05 ? f.dt * 40 : SLICE_MS[quality.tier]);
+    const until = f.dt > 0.05 ? performance.now() + f.dt * 40 : deadline(SLICE_MS[quality.tier]);
     if (Math.hypot(px - spot[0], py - spot[1], camera.position.y - height) > 0.02) look();
-    while (wanted.length) { const c = wanted.pop()!; if (c.stale && patches.get(keyOf(c)) === c) grow(c); if (performance.now() > until) break; }
+    while (wanted.length) { const c = wanted.pop()!; if (c.stale && patches.get(c.key) === c) grow(c); if (performance.now() > until) break; }
     const { rows } = pool, eye = camera.position.y;
     space.toScene([px, py], 0, at);
     const ex = at.x - camera.position.x - px, ez = at.z - camera.position.z + py;
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    some = false;
+    let kinds = 0;
     for (const c of patches.values()) for (const slot of c.slots) {
       const o = slot * 4, on = Math.abs(eye - c.elev * FT * space.exaggeration) < reachOf(c.tall) + 0.1;
       rows[o] = c.x + ex; rows[o + 1] = -eye; rows[o + 2] = ez - c.y; rows[o + 3] = +on;
-      some ||= on;
+      if (on) kinds |= c.kinds;
     }
     frustum.planes.forEach(({ normal: n, constant }, i) => sides[i].set(n.x, n.y, n.z, constant + n.dot(camera.position)));
-    if (some) pool.flush(renderer); else pool.rest();
+    if (kinds) { pool.flush(renderer); pool.only((k) => ((kinds >> kindOf(k)) & 1) > 0); } else pool.rest();
   },
   restyle: dress,
   dispose() {
@@ -194,7 +197,7 @@ const farmland: Layer = {
     pool.dispose(ctx.renderer);
     material?.dispose();
     for (const s of shapes) s.dispose();
-    material = undefined; shapes = []; wanted = []; patches.clear(); herds.clear(); squares.clear(); spot = [Infinity, 0]; some = false;
+    material = undefined; shapes = []; wanted = []; patches.clear(); herds.clear(); squares.clear(); spot = [Infinity, 0];
   },
 };
 export default farmland;
