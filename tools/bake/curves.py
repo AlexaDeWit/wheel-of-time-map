@@ -248,3 +248,43 @@ def in_ring(ring, x, y):
         mine = idx[order[cuts[k]:cuts[k + 1]]]
         out[mine] = np.searchsorted(cross, x[mine], side="right") % 2 == 1
     return out
+
+
+def segments(mask_or_field, x0, y0, cell):
+    """Closed rings round where the field is above 0, by marching squares. Land is kept in one piece across a saddle."""
+    f = np.pad(np.asarray(mask_or_field, float), 1, constant_values=-1.0)
+    f = np.where(np.abs(f) < 1e-6, -1e-6, f)
+    on = f > 0
+    a, b, c, d = on[:-1, :-1], on[:-1, 1:], on[1:, 1:], on[1:, :-1]
+    code = a * 1 + b * 2 + c * 4 + d * 8
+    # Edges of a square: 0 bottom, 1 right, 2 top, 3 left. Each step keeps land on its left.
+    table = {1: [(0, 3)], 2: [(1, 0)], 3: [(1, 3)], 4: [(2, 1)], 5: [(0, 1), (2, 3)], 6: [(2, 0)], 7: [(2, 3)],
+             8: [(3, 2)], 9: [(0, 2)], 10: [(1, 2), (3, 0)], 11: [(1, 2)], 12: [(3, 1)], 13: [(0, 1)], 14: [(3, 0)]}
+    cols = f.shape[1]
+
+    def edge(r, c, side):
+        """One number for each edge of the grid: even ones run across, odd ones up."""
+        return {0: 2 * (r * cols + c), 1: 2 * (r * cols + c + 1) + 1, 2: 2 * ((r + 1) * cols + c), 3: 2 * (r * cols + c) + 1}[side]
+
+    start, end = [], []
+    for k, steps in table.items():
+        r, c = np.nonzero(code == k)
+        for p, q in steps:
+            start.append(edge(r, c, p)); end.append(edge(r, c, q))
+    start, end = np.concatenate(start), np.concatenate(end)
+    follow = dict(zip(start.tolist(), end.tolist()))
+    flat = f.ravel()
+    rings = []
+    while follow:
+        first, at = follow.popitem()
+        ring = [first]
+        while at != first:
+            ring.append(at)
+            at = follow.pop(at)
+        e = np.array(ring)
+        i, up = e // 2, e % 2
+        j = np.where(up, i + cols, i + 1)
+        t = flat[i] / (flat[i] - flat[j])
+        r, c = i // cols + t * up, i % cols + t * (1 - up)
+        rings.append(np.column_stack([x0 + (c - 1) * cell, y0 + (r - 1) * cell]))
+    return rings
