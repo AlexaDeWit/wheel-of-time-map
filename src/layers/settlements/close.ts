@@ -89,7 +89,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         add(face, DARK, Use.Wall, fx, fz, h.turn, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 8, far: { h: h.h, up: 0, mat: DARK, shade: dark } });
         if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
       }
-      if (yard < YARD) continue;
+      if (yard < YARD || (h.was?.ash && !h.was.body.includes('stone'))) continue; // where a whole town burned, only what belongs to stone houses still stands
       // The plot behind, with a wall, a shed, sometimes a tree. The ground itself shows what grows there: see paint.ts.
       const mid = -h.d / 2 + yard / 2, dice = growsIn(h.yard, i);
       const [wx, wz] = at(u + plot / 2, mid), [bx, bz] = at(u, -h.d / 2);

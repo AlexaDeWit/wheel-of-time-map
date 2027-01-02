@@ -4,6 +4,7 @@ import { terracesOf } from '../../core/hills';
 import { terraceFt } from '../../core/terraces';
 import { at } from '../../story/when';
 import { Use } from './basics';
+import { closeUp, floorOf } from './close';
 import { planTown, type Setting, type Town } from './plan';
 
 const place = { id: 'cairhien-city', name: 'Cairhien', type: 'city', culture: 'cairhienin', importance: 5, status: 'inhabited', region: null, pos: [0, 0] } as unknown as Place;
@@ -54,6 +55,11 @@ describe('the Foregate', () => {
     expect(shelters(huts).filter((p) => !outside(p))).toEqual([]);
     expect(huts.homes.filter((h) => outside(h) && !h.was?.ash)).toEqual([]);
     expect(ash.streets.filter((s) => s.pts.some(([x, z]) => outside({ x, z })))).toEqual([]); // nobody sells anything there
+  });
+  it('loses its fences and sheds in the fire', () => {
+    const sheds = (t: Town) => { const some = t.homes.filter(outside).slice(0, 60), steps = closeUp(t, some, floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 }); for (;;) { const s = steps.next(); if (s.done) return s.value.filter((p) => p.shape === 'body' && p.mat === 'wood' && p.h === 8).length; } };
+    expect(sheds(whole)).toBeGreaterThan(5);
+    expect(sheds(ash)).toBe(0);
   });
   it('changes nothing within the walls', () => {
     const inside = (t: Town) => t.homes.filter((h) => !outside(h)).map((h) => [h.x, h.z, h.h, h.house]);
