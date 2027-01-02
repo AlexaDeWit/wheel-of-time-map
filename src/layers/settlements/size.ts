@@ -27,5 +27,5 @@ export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur
 export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
 export const radiusFt = (p: Place): number => isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
-const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon']);
+const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id);
