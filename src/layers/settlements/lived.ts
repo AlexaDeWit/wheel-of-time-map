@@ -38,6 +38,9 @@ const HOME: Record<string, number> = { nation: 1.7, 'seanchan-north': 2, 'seanch
 /** How far a town's own farms reach, in miles, and how settled the land is beside it. */
 const DRAW: Record<string, [miles: number, level: number]> = { city: [30, 4], town: [11, 3.1], village: [7, 2.7], fortress: [5, 1.8], inn: [3, 1.5] };
 
+/** Miles round a wild island that belong to it, so that a square of country whose middle is at sea counts too. */
+const SHORE = 3;
+
 export interface Lived {
   /** 0 where nobody lives, up to 4 where farm touches farm. */
   level(p: XY): number;
@@ -53,6 +56,12 @@ export function livedIn({ places, lines, regions }: Pick<World, 'places' | 'line
   const within = (r: Region | undefined) => { const rings = r ? boxed(r) : []; return ([x, y]: XY) => rings.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && inRing(b.ring, x, y)); };
   const empty = regions.filter((r) => EMPTY.has(r.id) || EMPTY.has(r.type)).map(within);
   const capped = regions.filter((r) => r.type in MOST).map((r) => ({ most: MOST[r.type], is: within(r) })), homes = regions.filter((r) => r.id in HOME || r.type in HOME).map((r) => ({ level: HOME[r.id] ?? HOME[r.type], is: within(r) }));
+  // The small islands of the open sea have outlines and nothing else: nobody ever lived there.
+  const wild = lines.filter((l) => l.type === 'coast' && l.id.startsWith('coast-wild-')).map((l) => {
+    const ring = l.points.map((p): XY => [p[0], p[1]]), xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
+    return { ring, x0: Math.min(...xs) - SHORE, x1: Math.max(...xs) + SHORE, y0: Math.min(...ys) - SHORE, y1: Math.max(...ys) + SHORE };
+  });
+  const nobody = ([x, y]: XY) => wild.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
   const live = places.filter((p) => p.status === 'inhabited' && p.type in DRAW).map((p) => {
     const [miles, level] = DRAW[p.type], people = (cities as Record<string, { people: number }>)[p.id]?.people;
     return { p, miles: people ? miles * Math.sqrt(people / 150_000) : miles, level };
@@ -67,7 +76,7 @@ export function livedIn({ places, lines, regions }: Pick<World, 'places' | 'line
   return {
     level(at) {
       const [x, y] = at;
-      if (empty.some((is) => is(at))) return 0;
+      if (nobody(at) || empty.some((is) => is(at))) return 0;
       const told = zones.find((z) => z.is(at));
       if (told) return Math.min(4, told.level * (0.8 + 0.4 * drift(x, y)));
       let level = homes.reduce((n, h) => (h.level > n && h.is(at) ? h.level : n), 0.35);
@@ -80,7 +89,7 @@ export function livedIn({ places, lines, regions }: Pick<World, 'places' | 'line
       for (const l of roads) for (let i = 1; i < l.points.length; i++) { const a = l.points[i - 1], b = l.points[i]; if (Math.min(a[0], b[0]) < x + 4 && Math.max(a[0], b[0]) > x - 4 && Math.min(a[1], b[1]) < y + 4 && Math.max(a[1], b[1]) > y - 4) road = Math.min(road, toLine(x, y, a, b)); }
       return Math.min(4, level + (1 - ease(road / 4)) * (nation ? 0.9 : 0.35));
     },
-    once: (at) => !empty.some((is) => is(at)) || region.has('malkier') && within(region.get('malkier'))(at),
+    once: (at) => !nobody(at) && !empty.some((is) => is(at)) || region.has('malkier') && within(region.get('malkier'))(at),
     kin(at) {
       let best: Place | undefined, least = Infinity;
       for (const { p } of live) { const far = Math.hypot(p.pos[0] - at[0], p.pos[1] - at[1]); if (far < least) { least = far; best = p; } }

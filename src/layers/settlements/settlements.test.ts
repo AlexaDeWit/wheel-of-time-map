@@ -102,9 +102,10 @@ describe('recorded city plans', () => {
     const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
     for (const a of roads) {
       const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
-      expect(parts.filter((p) => p.shape === 'curtain' && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
+      expect(parts.filter((p) => (p.shape === 'curtain' || p.shape === 'rampart') && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
       expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
     }
+    expect(parts.some((p) => p.shape === 'rampart')).toBe(true);
   });
   it('leave the wall open to the harbour', () => {
     const walls = city('tanchico', 'taraboner').filter((p) => p.shape === 'curtain');
@@ -202,13 +203,11 @@ describe('streets', () => {
       for (const p of parts) if (p.use === Use.Ground && p.on && p.far!.mat === p.on.mat) expect([p.seed, p.far!.shade]).toEqual([seedAt(p.on), p.on.shade]);
     }
   });
-  it('have open places to stand, clear of every wall', () => {
-    for (const [id, culture, type] of [['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']]) {
-      const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
-      expect(spot).not.toBeNull();
-      expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
-      for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
-    }
+  it.each([['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']])('have open places to stand, clear of every wall, in %s', (id, culture, type) => {
+    const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
+    expect(spot).not.toBeNull();
+    expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
+    for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
   });
   it("lead to the Green at Emond's Field", () => {
     const s = new Walkable(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open)).spot(500, 500)!;

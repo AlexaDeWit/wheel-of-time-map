@@ -9,6 +9,8 @@ const NEEDLES: ReadonlySet<Species> = new Set<Species>(['pine', 'fir']), WET: Re
 const weights = ({ trees }: Mix) => SPECIES.map((s) => trees[s] ?? 0), DEFAULT = weights(woods.default);
 const only = (s: Species) => SPECIES.map((o) => +(o === s));
 const SCRUB = only('scrub'), BLIGHTED = SPECIES.indexOf('blighted'), CLAWING = SPECIES.indexOf('clawing'), JUNGLE = SPECIES.map((s) => ({ jungle: 5, ash: 0.5, cypress: 0.5 } as Partial<Record<Species, number>>)[s] ?? 0), SWAMP = SPECIES.map((s) => ({ cypress: 3, willow: 1.5 } as Partial<Record<Species, number>>)[s] ?? 0);
+/** `equatorY` of world/skeleton/meta.json, and the miles on either side of it where jungle grows down to the beach. The shores of Tear and Illian lie outside. */
+const EQUATOR = -3040, WARM = 1020;
 /** Miles across a cell for which the region is looked up once. */
 const CELL = 0.5;
 
@@ -59,7 +61,7 @@ export function woodsOf(regions: readonly Wood[] = []): Woods {
   return ([x, y], biome, elevFt, r) => {
     if (biome === Biome.Blight || biome === Biome.BlastedLands) return r < gone(x, y) ? CLAWING : BLIGHTED;
     if (biome === Biome.Desert || biome === Biome.Steppe) return SCRUB.indexOf(1);
-    const mix = biome === Biome.Jungle ? JUNGLE : mixAt(x, y), soaked = biome === Biome.Swamp;
+    const own = mixAt(x, y), mix = biome === Biome.Jungle || biome === Biome.Beach && own === DEFAULT && Math.abs(y - EQUATOR) < WARM ? JUNGLE : own, soaked = biome === Biome.Swamp;
     // Needles take over up high and towards the Borderlands.
     const cold = biome === Biome.Conifer ? 1 : Math.min(1, Math.max(0, (elevFt - 2500) / 4500) + Math.max(0, (y - 250) / 1400));
     let sum = 0;
