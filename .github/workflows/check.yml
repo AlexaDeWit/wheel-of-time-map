@@ -1,6 +1,6 @@
 # Two sets of checks. What can't be undone once it is public, private details and book passages, is searched for in both.
 #
-# A pull request gets one machine for 10 minutes at most: the quick tests, and whether the built page opens and draws,
+# A pull request gets one machine, for about 10 minutes: the quick tests, and whether the built page opens and draws,
 # all on GitHub's merge of its branch and the newest main. It never bakes the world. It opens the one that main baked,
 # or, if it changes the land, the small test world.
 #
@@ -35,7 +35,7 @@ jobs:
       group: pull-${{ endsWith(github.event.pull_request.number, '1') && '1' || endsWith(github.event.pull_request.number, '2') && '2' || endsWith(github.event.pull_request.number, '3') && '3' || endsWith(github.event.pull_request.number, '4') && '4' || endsWith(github.event.pull_request.number, '5') && '5' || endsWith(github.event.pull_request.number, '6') && '6' || endsWith(github.event.pull_request.number, '7') && '7' || endsWith(github.event.pull_request.number, '8') && '8' || endsWith(github.event.pull_request.number, '9') && '9' || '0' }}
       queue: max
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60 # only for a job that hangs: working the mountains out anew on a slow machine must still fit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 2, persist-credentials: false }
@@ -55,6 +55,7 @@ jobs:
       - run: npx vitest run --exclude 'src/layers/settlements/layer*.test.ts'
       - run: npx vitest run src/layers/settlements/layer ${{ !steps.plan.outputs.world && '--changed HEAD^1 --passWithNoTests' || '' }} # minutes long, so only when something in the towns or the world changed
       - if: steps.plan.outputs.shapes
+        id: shapes
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: out/ranges
@@ -62,6 +63,10 @@ jobs:
           restore-keys: shapes-${{ hashFiles('tools/bake/*.py', '!tools/bake/test_*.py', 'tools/requirements.txt') }}-
       - if: steps.plan.outputs.python
         run: ${{ steps.plan.outputs.python }}
+      # When main has none for this way of making them, this pull request's next push finds its own. GitHub shows them to no other branch.
+      - if: steps.plan.outputs.shapes && !steps.shapes.outputs.cache-matched-key
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with: { path: out/ranges, key: '${{ steps.shapes.outputs.cache-primary-key }}' }
       - if: steps.plan.outputs.site
         run: node tools/flight/run.mjs --dir out/release/site --published
       - if: failure()

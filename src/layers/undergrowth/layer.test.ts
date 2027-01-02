@@ -6,13 +6,13 @@ import { Picked } from '../../core/picked';
 import neutral from '../../styles/neutral';
 import undergrowth from './index';
 
-function start(biome: Biome, trees = 0) {
+function start(biome: Biome, trees = 0, tilled = 0) {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.0001, 5000), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const space = { exaggeration: 1, toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, ft / FEET_PER_MILE, -y) };
   let refine = (_x0: number, _y0: number, _x1: number, _y1: number) => {}, ft = 100;
   undergrowth.init({
-    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async () => {}, compute: () => {} }, style: { material: () => new MeshBasicMaterial(), trees: neutral.trees, herbs: neutral.herbs },
-    terrain: { elevFt: () => ft, cover: () => ({ biome, trees, shore: 5 }), onRefine: (f: typeof refine) => { refine = f; return () => {}; } },
+    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async () => {}, compute: () => {} }, style: { material: () => new MeshBasicMaterial(), trees: neutral.trees, herbs: neutral.herbs, stock: neutral.stock },
+    terrain: { elevFt: () => ft, cover: () => ({ biome, trees, shore: 5, tilled }), onRefine: (f: typeof refine) => { refine = f; return () => {}; } },
     world: { places: [], regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 }, lines: [{ id: 'r', type: 'road', points: [[-1, 0, 0, 0.004], [1, 0, 0, 0.004]] }] },
   } as unknown as Ctx);
   const look = (pos: XY, heading = 0, feet = 5.5) => {
@@ -57,11 +57,18 @@ describe('the undergrowth', () => {
     b.look([0.2, 0.3]);
     expect(b.plants().size).toBe(0);
   });
+  it('grows crops in a field that is worked', () => {
+    const a = start(Biome.Farmland, 0, 1);
+    a.look([0.2, 0.3]);
+    expect(a.plants().size).toBeGreaterThan(100);
+  });
   it('rests when nobody is near the ground, and follows the ground when that changes', () => {
     const a = start(Biome.Forest, 0.8);
     a.look([0.2, 0.3], 0, 9000);
     expect(a.plants().size).toBe(0);
-    a.look([0.2, 0.3]); a.lift(160); a.look([0.2, 0.3]);
+    a.look([0.2, 0.3]); // straight down
+    expect(a.plants().size).toBeGreaterThan(100);
+    a.lift(160); a.look([0.2, 0.3]);
     expect([...new Set([...a.plants().values()].map((v) => Math.round(v[9])))]).toEqual([160]);
   });
 });

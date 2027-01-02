@@ -1,0 +1,43 @@
+// The whole layer over flat ground, with no screen.
+import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three/webgpu';
+import { afterEach, expect, it, vi } from 'vitest';
+import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
+import { Crowd, type Person } from '../../people/crowd';
+import animals from './index';
+
+const FARM: XY = [100, 50];
+function start() {
+  const scene = new Scene(), camera = new PerspectiveCamera(55, 1, 0.0001, 5000), flight = { altitudeMiles: 0, pos: [0, 0] as XY }, there = new Set<Person>(), { add, remove, dispose } = Crowd.prototype;
+  vi.spyOn(Crowd.prototype, 'add').mockImplementation(function (this: Crowd, p) { const m = add.call(this, p); there.add(m); return m; });
+  vi.spyOn(Crowd.prototype, 'remove').mockImplementation(function (this: Crowd, p) { remove.call(this, p); there.delete(p); });
+  vi.spyOn(Crowd.prototype, 'dispose').mockImplementation(function (this: Crowd) { dispose.call(this); there.clear(); });
+  const style = { id: 'woven', uniforms: {}, material: () => new MeshBasicMaterial() } as unknown as StylePack;
+  animals.init({
+    scene, camera, flight, style, quality: { tier: 'mid' }, renderer: { compileAsync: async () => {}, domElement: { height: 800 } }, terrain: { elevFt: () => 300 },
+    space: { toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, ft / FEET_PER_MILE, -y) }, world: { places: [{ id: 'al-thor-farm', pos: FARM }], meta: { xMin: -11000, xMax: 11000 } },
+  } as unknown as Ctx);
+  const look = async (pos: XY, feet: number) => {
+    flight.pos = pos; flight.altitudeMiles = (300 + feet) / FEET_PER_MILE;
+    camera.position.set(pos[0], flight.altitudeMiles, -pos[1]); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    for (let i = 0; i < 250; i++) { animals.update({ dt: 0.05, time: i, altitudeMiles: flight.altitudeMiles }); if (i < 3) { await new Promise((r) => setTimeout(r, 30)); await vi.dynamicImportSettled(); } }
+  };
+  return { look, there, style };
+}
+afterEach(() => { animals.dispose(); vi.restoreAllMocks(); });
+
+it('has the herds of a place only while the camera is near, on the ground, wherever the camera is', async () => {
+  const a = start();
+  await a.look([90, 50], 60);
+  expect(a.there.size).toBe(0);
+  await a.look([100.05, 50], 60);
+  expect(a.there.size).toBe(24); // sheep, hens, a rooster and Bela
+  for (const p of a.there) { expect(p.y).toBe(300); expect(Math.hypot(p.x + 300, p.z)).toBeLessThan(100); } // the farm is 300 ft west of the camera
+  await a.look([100.05, 50], 9000);
+  expect(a.there.size).toBe(0);
+  await a.look([100, 50], 20);
+  expect(a.there.size).toBe(24);
+  animals.restyle(a.style);
+  expect(a.there.size).toBe(0);
+  await a.look([100, 50], 20);
+  expect(a.there.size).toBe(24);
+});

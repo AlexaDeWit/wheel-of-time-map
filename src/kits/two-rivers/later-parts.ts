@@ -1,4 +1,5 @@
 // Parts for the other inns of the Two Rivers, for a house that is not finished yet, and for one that nobody has kept.
+import { still } from '../beasts/still';
 import type { Form, Forms } from '../format';
 import { chance, Model, type V } from '../model';
 import { PANTILE, pitched } from '../roofs';
@@ -53,14 +54,6 @@ function letters(m: Model, text: string, wide: number, high: number) {
   [...text].forEach((c, i) => { for (const [x0, y0, x1, y1] of STROKES[c] ?? []) { const ox = -wide / 2 + i * step + (step - w) / 2; m.at(1).beam([ox + x0 * w, y0 * k + 0.12, 0.1], [ox + x1 * w, y1 * k + 0.12, 0.1], 0.26, 0.2); } });
 }
 /** Both faces of a flat shape, in x and y, `z` out. */
-const goose = (m: Model, rich: boolean) => {
-  const n = rich ? 9 : 5;
-  m.at(1).lathe([[0, 0.55], [0.55, 0.75], [0.72, 1.1], [0.5, 1.5], [0, 1.62]], n, [0.75, 0.95, 1.05, 1.1]);
-  if (rich) for (const s of [-1, 1]) m.at(0.55).beam([s * 0.22, 0, 0.1], [s * 0.22, 0.7, 0], 0.13, 0.13, false);
-  if (!rich) m.at(0.55).beam([0, 0, 0.1], [0, 0.7, 0], 0.13, 0.5, false);
-  const neck: V[] = [[0, 1.3, 0.45], [0, 1.9, 0.78], [0, 2.5, 0.72], [0, 2.75, 0.95]]; for (let i = 1; i < 4; i++) m.at(1.02).beam(neck[i - 1], neck[i], i > 2 ? 0.34 : 0.28, 0.27, rich);
-  m.at(0.6).beam([0, 2.7, 1.05], [0, 2.62, 1.4], 0.16, 0.18).at(0.95).beam([0, 1.25, -0.4], [0, 1.5, -1.15], 0.28, 0.6);
-};
 
 const POND = 23;
 /** The wall round a spring, low and old, with worn cuts where the water spills over. */
@@ -126,7 +119,7 @@ export const laterParts: Forms = {
   /** A rail between two posts of a porch, with balusters. */
   'porch-rail': { size: [8, 3.3, 0.4], stretch: [1.5, 1.2, 1.3], fine: (m) => { m.at(1.05).box(-4, 2.95, -0.2, 4, 3.3, 0.2).at(0.9).box(-4, 0.4, -0.13, 4, 0.65, 0.13); for (let i = 0; i < 11; i++) m.at(0.92 + 0.12 * chance(i, 2)).box(-3.72 + i * 0.744 - 0.1, 0.65, -0.1, -3.72 + i * 0.744 + 0.1, 2.95, 0.1, 'tb'); }, plain: (m) => { m.at(1.05).box(-4, 2.95, -0.2, 4, 3.3, 0.2).at(0.9).box(-4, 0.4, -0.13, 4, 0.65, 0.13); for (let i = 0; i < 4; i++) m.at(0.92).box(-3.4 + i * 2.27 - 0.17, 0.65, -0.1, -3.4 + i * 2.27 + 0.17, 2.95, 0.1, 'tblr'); } },
   'pond-wall': { size: [46.6, 2.8, 46.6], stretch: [3, 1.3, 3], fine: (m) => ring(m, true), plain: (m) => ring(m, false) },
-  'beast-goose': { size: [1.4, 2.95, 2.7], stretch: 1.3, fine: (m) => goose(m, true), plain: (m) => goose(m, false) },
+  'beast-goose': still('goose', [1.4, 2.95, 2.7], { along: 'z' }),
 
   /** The name of the new inn, in large letters. */
   'archers-name': { size: [22, 2.6, 0.24], stretch: 1.3, keep: 0.6, fine: (m) => letters(m, 'THE ARCHERS', 21.6, 2.3), plain: (m) => { for (let i = 0; i < 11; i++) if (i !== 3) m.at(1).quad([-10.6 + i * 1.964, 0.1, 0.12], [-9.3 + i * 1.964, 0.1, 0.12], [-9.3 + i * 1.964, 2.5, 0.12], [-10.6 + i * 1.964, 2.5, 0.12]); } },

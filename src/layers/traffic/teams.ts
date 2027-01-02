@@ -2,7 +2,7 @@
 // y = 0, in feet. The books tell of tall wagons under canvas behind six or eight horses, of high-wheeled ox-carts with the
 // driver walking beside them, and of mounted guards. The driver is one of src/people: see afoot.ts. The rest is ours. Plain numbers only, for a worker.
 import { Biome } from '../../contracts';
-import { beasts } from '../../kits/travelers/beasts';
+import { manyHorses } from '../../kits/travelers/beasts';
 import { ball, limb, skin } from '../../kits/travelers/shapes';
 import { Model, type V } from '../../kits/model';
 import { facing, type Cut } from './cut';
@@ -41,7 +41,7 @@ const HIP = 4.3;
 /** Legs across from each other move together, as in a walk made simple. */
 const legs = ([x, y, z]: V): Move => (y < HIP - 0.4 && Math.abs(z) > 0.05 && x > -2.5 && x < 2.4 ? [1, HIP, x * z > 0 ? 1 : -1] : STILL);
 const COATS = [Biome.City, Biome.Hills, Biome.BlastedLands, Biome.Steppe, Biome.City, Biome.Rock];
-const horse = (p: Put, at: V, n: number) => p.add(COATS[n % COATS.length], (m) => (p.rich ? beasts['beast-horse'].fine(m) : (beasts['beast-horse'].plain as (m: Model) => void)(m)), at, legs, 0.95 + 0.1 * ((n * 0.37) % 1));
+const horse = (p: Put, at: V, n: number) => p.add(COATS[n % COATS.length], (m) => (p.rich ? manyHorses['beast-horse'].fine(m) : (manyHorses['beast-horse'].plain as (m: Model) => void)(m)), at, legs, 0.95 + 0.1 * ((n * 0.37) % 1));
 
 /** Broad and low, with its head down and horns to the sides. */
 function ox(p: Put, at: V, dye: Biome) {
