@@ -1,3 +1,4 @@
+import * as rooms from './core/rooms';
 import './page.css';
 import { FEET_PER_MILE } from './contracts';
 import { NoWebGPU, startApp, type MapHandle } from './core/app';
@@ -6,7 +7,7 @@ import { story, type StoryDate } from './story/date';
 
 declare global {
   /** For the scripted flight and the browser console. */
-  interface Window { __map?: MapHandle & { story: StoryDate } }
+  interface Window { __map?: MapHandle & { story: StoryDate; rooms: typeof rooms } }
 }
 
 const root = document.getElementById('app')!;
@@ -70,7 +71,7 @@ recorder?.install();
 
 startApp(root, startOver, { times: recorder !== null }).then(
   (map) => {
-    window.__map = { ...map, story };
+    window.__map = { ...map, story, rooms };
     if (recorder) { void recorder.start(map, asked === 'short'); return; }
     if (left?.spot && Date.now() - left.when < 3_600_000) map.flight.place(...left.spot);
   },

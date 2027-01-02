@@ -11,13 +11,15 @@ import { crowdsOf } from './crowds';
 import { countrySteps, type Spot } from './country';
 import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
-import { districtFt, planSteps, Use, type Home, type Part, type Town } from './plan';
+import { districtFt, planSteps, Use, type Home, type Inside, type Part, type Town } from './plan';
 import { portPlan } from './port';
 import { posted } from './falme';
 import { settingOf, type Site } from './site';
 import { Walkable, walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
 import { formOf, shaped, type Shaped } from '../../kits/shapes';
+import { allKits } from '../../kits/found';
+import { drawRooms, insideOf, type RoomsDrawn } from '../../kits/rooms-drawn';
 import { isBrought } from './brought';
 import type { When } from '../../story/when';
 
@@ -48,6 +50,8 @@ export interface TownNumbers extends Named {
   /** Feet to the last part, and to the last that is no field; and miles to the last part by direction. */
   reach: number; built: number; toward: number[];
   walk: Walk;
+  /** Its buildings that one can walk into, in feet from its middle. */
+  insides?: Inside[];
   /** For open country: the ground that people keep clear. */
   spots?: Spot[];
 }
@@ -81,6 +85,12 @@ export class Draughtsman {
     return { keys: [...this.keys.list], mats: [...this.mats.list], shapes };
   }
 
+  *rooms(id: string): Generator<void, RoomsDrawn> {
+    const it = insideOf(id, allKits);
+    if (!it) throw new Error(`${id} has no inside`);
+    return yield* drawRooms(it.kit, it.building);
+  }
+
   has(key: number) { return this.kept.has(key); }
   drop(key: number) { this.kept.delete(key); }
 
@@ -107,7 +117,7 @@ export class Draughtsman {
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = plan.details.length = 0; // its districts hold what is still needed
     this.kept.set(key, kept);
-    return { ...(yield* this.named(districts.map((d) => d.far))), urban: plan.urban, districts, paint, reach, built, toward, walk, spots: country?.spots ?? plan.clear };
+    return { ...(yield* this.named(districts.map((d) => d.far))), urban: plan.urban, districts, paint, reach, built, toward, walk, insides: plan.insides, spots: country?.spots ?? plan.clear };
   }
 
   /** Sorts a plan's parts into districts. Fields go into larger ones. */

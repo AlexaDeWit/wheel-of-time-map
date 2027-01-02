@@ -56,7 +56,7 @@ export const ADDRESS: Record<string, Address> = {
   'mayene-palace': { by: 'water', instead: 'palace' }, 'mayene-oil-works': { by: 'water' },
   'malden-fortress': { at: [0, -0.6], instead: 'keep' }, 'so-habor-warehouse': { by: 'water' }, 'damane-house-falme': { at: [0.3, 0.1] }, 'turaks-house': { at: [0.35, 0] }, 'three-plum-blossoms': { by: 'water' }, 'falme-merchants-inn': { at: [0.75, 0] }, 'parley-pavilion-falme': { at: [1.15, 0.1], seat: true },
   'mardecin-cutler': { by: 'macuras-shop' }, 'tipsy-gelding': { at: [-0.6, -0.45] }, 'stag-and-lion': { at: [0.1, -0.3], seat: false }, 'dancing-cartman': { at: [0.85, 0] }, 'taren-ferry-inn': { by: 'water' }, 'waylands-forge': { by: 'water' },
-  'bryne-manor': { at: [1.15, 0.5] }, 'vandene-adeleas-cottage': { at: [1.15, 0.2], seat: true }, 'goose-and-pipe': { at: [0, -0.3], seat: false }, 'white-boar': { at: [0, -0.2] }, 'golden-stag': { at: [-0.5, 0] }, 'river-gate': { at: [0.5, 0] },
+  'bryne-manor': { at: [1.15, 0.5] }, 'vandene-adeleas-cottage': { at: [1.15, 0.2], seat: true }, 'golden-stag': { at: [-0.5, 0] }, 'river-gate': { at: [0.5, 0] },
 };
 
 /** Buildings that no town shows yet, and why. */
@@ -66,8 +66,10 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'illian-fishing-boats', 'illian-bumboats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands in a world that might have been': ['portal-stone-hollow'],
+  'is laid out by hand with its village or farm': ['goose-and-pipe', 'white-boar', 'aybara-farm', 'aybara-graves', 'al-seen-farm', 'whitecloak-camp-watch-hill'],
   'is laid out by hand with the White Tower, its grounds, the Grove and the squares': ['white-tower', 'white-tower-holed', 'tower-library', 'tower-north-gate', 'tower-practice-yard', 'tower-palace-works', 'tower-water-garden', 'tower-spring-garden', 'tower-west-stable', 'tower-barracks', 'grove-waygate', 'tar-valon-squares', 'tar-valon-snail-house', 'tar-valon-scallop-hall', 'tar-valon-wind-cliff', 'tar-valon-breakers'],
   'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'mol-hara', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp'],
+  'is drawn by the garden itself': ['green-mans-garden', 'green-mans-oak'],
   'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian', 'turaks-rooms'],
   'shows another time': ['seven-towers', 'abila-burnt-house', 'abila-pulled-down', 'bowl-of-the-winds-after'],
 };

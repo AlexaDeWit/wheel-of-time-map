@@ -48,6 +48,8 @@ MOVE = {
     "maredo-stone-face": ([-417, -1813], "In the hills past the marsh, some hours' ride by night from Illian.", 20),
     "shadar-logoth-waygate": ([-1047.8, -444.4], "On one of the great squares of Shadar Logoth."),
     "al-thor-farm": ([-1228.3, -602], "The farm lies in the Westwood, a cart ride west of Emond's Field, among woods not far off the Quarry Road. Perrin, riding north, crosses the road before he reaches it, so it should stand on the north side. No distance from the village is told. About six miles fits Rand dragging his father to the village within one night.", 5),
+    "aybara-farm": ([-1212.6, -604.3], "East of Emond's Field and almost at the Waterwood, more than half a day from the village on foot. Nearly ten miles of farm tracks is our reading of that. Whether it lies north or south of due east isn't told.", 6),
+    "al-seen-farm": ([-1225.3, -591.9], "Riders who leave the Westwood four or five miles north of Emond's Field in the early morning, and keep clear of the North Road, are here about midday. They reach Watch Hill before dark.", 4),
     "maerone": ([29.3, -743], "On the Cairhienin bank, facing Aringill, at the mouth of the Alguenya."),
     "aringill": ([25, -742], "On the Andoran bank of the Erinin, facing Maerone."),
     # Bridge towns, where the bridges of the Tar Valon model end.
@@ -703,6 +705,14 @@ FILLS = {
     "al-thor-farm": [
         ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
          "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),
+    ],
+    "aybara-farm": [
+        ("How many buildings there are, where they stand, and how far the hill with the apple trees is from the house.",
+         "The books call the farm sprawling, say who lives on it, and give the hill and its trees. Nothing else about it is described.", None),
+    ],
+    "al-seen-farm": [
+        ("Where each barn and shed stands, which way the house faces, and the shape of the pond and the yards.",
+         "The books count the barns and the curing sheds and name every kind of animal, but give no plan and no measures.", None),
     ],
     "tear-city": [
         ("The city stands on the east bank of the Erinin.",

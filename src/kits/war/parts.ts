@@ -8,6 +8,7 @@ import { Model, chance, type V } from '../model';
 import { parts as murandian } from '../murandian/parts';
 import { beasts } from '../travelers/beasts';
 import { camp } from '../travelers/camp';
+import { tents } from '../travelers/tents';
 import { TAU, ball, cloth, limb, skin } from '../travelers/shapes';
 import type { Paint } from '../travelers/stuffs';
 import { wrecked } from '../travelers/wagon';
@@ -103,7 +104,7 @@ const sapling = (m: Model, rich: boolean) => { const at = (t: number) => [0.35 *
 
 const pick = (from: Forms, test: (name: string) => boolean): Forms => Object.fromEntries(Object.entries(from).filter(([n]) => test(n)));
 export const parts: Forms = {
-  ...pick(murandian, (n) => n === 'wagon'), ...wrecked, ...pick(beasts, (n) => n === 'beast-horse'), ...partsOf(beastOf('raven')), ...partsOf(beastOf('vulture')), ...pick(camp, (n) => ['fire-ring', 'fire-ring-broken', 'faggots', 'embers', 'tripod', 'log-seat', 'horse-line'].includes(n)),
+  ...pick(murandian, (n) => n === 'wagon'), ...wrecked, ...pick(beasts, (n) => n === 'beast-horse'), ...partsOf(beastOf('raven')), ...partsOf(beastOf('vulture')), ...pick(camp, (n) => ['fire-ring', 'fire-ring-broken', 'faggots', 'embers', 'tripod', 'log-seat', 'horse-line'].includes(n)), ...pick(tents, (n) => n === 'tent-small' || n === 'tent-walled'), ...pick(beasts, (n) => n === 'beast-horse-grazing'),
   'wagon-hoops': both([LONG, HIGH, 2 * HALF], hoops, { keep: 0.3 }), 'wagon-tilt': both([LONG + 0.9, HIGH, 2 * HALF], tilt), 'wagon-rags': both([LONG, HIGH, 2 * HALF], rags),
   flames: both([12, 8, 4.6], flames, { stretch: 2 }),
   'earth-bank': both([24, 3.2, 9], bank, { stretch: [1.6, 2.6, 1.5] }), 'earth-clods': { ...both([18, 1, 18], clods, { stretch: 2.2 }), plain: 'bare' },

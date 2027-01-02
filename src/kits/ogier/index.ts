@@ -3,9 +3,10 @@
 import type { CultureKit } from '../format';
 import { greatStump, greatTreeAlone, guestHouse, ogierHouse, portalStone, stumpHall, waygate } from './alone';
 import { giantStatue } from './left';
+import { range } from './own/places';
 import { parts } from './parts';
 import { STONE } from './stuffs';
 import { tsofu } from './tsofu';
 
-const kit: CultureKit = { id: 'ogier', name: 'The Ogier', people: 'ogier', lasts: [STONE, 'stone'], parts, houses: [], buildings: [tsofu, ogierHouse, guestHouse, stumpHall, greatStump, greatTreeAlone, waygate, portalStone, giantStatue] };
+const kit: CultureKit = { id: 'ogier', name: 'The Ogier', people: 'ogier', lasts: [STONE, 'stone'], parts, houses: [], buildings: [tsofu, ogierHouse, guestHouse, stumpHall, greatStump, greatTreeAlone, waygate, portalStone, giantStatue, ...range] };
 export default kit;

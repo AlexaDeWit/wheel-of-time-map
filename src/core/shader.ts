@@ -124,10 +124,13 @@ export interface Solid {
   local: V3; face: V3;
   normal: V3;
   seed: F; tint: V3;
+  /** In a room: see Placing. */
+  indoors?: V2;
 }
 /** In view space, worked out in double precision so that near things don't shake. */
 const onModel = (p: V3): V3 => (highpModelViewMatrix as any).mul(vec4(p, 1)).xyz;
-const still: Placing = (position) => {
+/** Where a mesh that holds still puts its points. */
+export const still: Placing = (position) => {
   const fromEye = unview(onModel(position)), m = mat3(modelWorldMatrix) as any;
   return { fromEye, axes: [m.element(0), m.element(1), m.element(2)], seed: zero() };
 };
@@ -139,10 +142,10 @@ const FIRST = 4e-6;
 const firstOf = (lengths: [F, F, F], seed: F): F => clamp(log2(max(lengths[0].mul(lengths[1]).mul(lengths[2]), 1e-24)).div(-3).add(1), 0, 27).add(fract(seed.mul(7.31))) as unknown as F;
 /** For style packs: a material for solid things, from a function that gives the linear colour. */
 export function solidMaterial(shade: (p: Solid) => V3, { place, doubleSided }: { place?: Placing; doubleSided?: boolean } = {}): NodeMaterial {
-  const { fromEye: flat, axes, size: own, seed, tint, local, first } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
+  const { fromEye: flat, axes, size: own, seed, tint, local, first, indoors } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
   const size = own ?? (place ? vec3(...lengths) : vec3(1)), n = normalGeometry;
   const normal = axes[0].mul(n.x.div(dot(axes[0], axes[0]))).add(axes[1].mul(n.y.div(dot(axes[1], axes[1])))).add(axes[2].mul(n.z.div(dot(axes[2], axes[2]))));
-  const p = { eye: varying(fromEye), local: varying((local ?? positionGeometry).mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
+  const p = { eye: varying(fromEye), local: varying((local ?? positionGeometry).mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)), ...(indoors && { indoors: varying(indoors) }) };
   const at = cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(fromEye), 1)), clip = place ? vec4(at.xy, at.z.mul((first as F | undefined ?? firstOf(lengths, seed)).mul(FIRST).add(1) as F), at.w) : at;
   return styledMaterial({
     clip, doubleSided,

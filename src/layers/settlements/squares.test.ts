@@ -65,10 +65,13 @@ it.each([['ebou-dar', 'altaran'], ['tanchico', 'taraboner']])('gives %s its mark
   for (const st of t.streets) if (st.canal) for (const [x, z] of st.pts) for (const m of sold) expect(inRing(m.ring, x, z)).toBe(false);
 });
 
-it('gives Tar Valon markets between its lanes, far apart, with no house on them', () => {
+it('lays out Tar Valon by its own ground plan, with markets far apart and no house on them', () => {
+  // On the map its island counts as blocked. All the side streets were missing there once, and only there.
+  const set = { roads: [], blocked: () => true };
   const t = planTown({ id: 'tar-valon', name: 'Tar Valon', type: 'city', culture: 'tar-valon', region: null, importance: 1, status: 'inhabited', pos: [0, 0] } as unknown as Place, set), sold = t.markets!;
   expect(sold.length).toBeGreaterThan(7);
-  expect(new Set(sold.map((m) => m.sells))).toEqual(new Set(['fish', 'hay', 'horses', 'cloth', 'greens', undefined]));
+  expect(t.homes.length).toBeGreaterThan(20_000);
+  expect(new Set(sold.map((m) => m.sells))).toEqual(new Set(['hay', 'horses', 'cloth', 'greens', undefined]));
   for (const a of sold) for (const b of sold) if (a !== b) expect(Math.hypot(a.ring[0][0] - b.ring[0][0], a.ring[0][1] - b.ring[0][1])).toBeGreaterThan(2500);
   for (const { ring } of sold) {
     for (const h of t.homes) if (!h.hall && Math.hypot(h.x - ring[0][0], h.z - ring[0][1]) < 900) { const c = Math.cos(h.turn), s = Math.sin(h.turn); for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) expect(inRing(ring, h.x + u * h.w * c - v * h.d * s, h.z + u * h.w * s + v * h.d * c)).toBe(false); }

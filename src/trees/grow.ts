@@ -1,6 +1,6 @@
 // Trees on the graphics card: their shapes, their colours, and how the detail of one level eases out of the one before.
 import { BufferAttribute, BufferGeometry, Color, Vector3, Vector4 } from 'three/webgpu';
-import { attribute, clamp, cos, float, floor, fract, mix, mod, select, sin, smoothstep, uniform, uniformArray, vec3, vertexIndex, int } from 'three/tsl';
+import { attribute, clamp, cos, dot, float, floor, fract, length, mix, mod, select, sin, smoothstep, uniform, uniformArray, vec3, vertexIndex, int } from 'three/tsl';
 import type { StylePack } from '../contracts';
 import { uHere, uHereToo } from '../core/season';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
@@ -63,7 +63,9 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F): { at: 
   const wears = (uDyes.element(int(which)) as unknown as V4).w.toVar() as F, leafy = bark.lessThan(0.5);
   // Trees go by how bare the woods are, crops by the fields, and the rest by the grass. Each has its own day. Here and there a tuft stays fresh (EotW 1).
   const due = select(wears.greaterThan(1.5), uHere.z, select(wears.greaterThan(0.5), uHere.y, uHere.x));
-  const late = fract(seed.mul(7.31)).toVar(), cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), due).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
+  // The great old oaks hold half their leaves when the woods round them are bare (EotW 53), and hardly turn.
+  const old = which.equal(SPECIES.indexOf('ancient-oak') * 3).toVar();
+  const late = select(old, 1.07, fract(seed.mul(7.31))).toVar() as F, cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), due).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
   const grown = mix(from.xyz, p, much).toVar() as V3;
   // A bare tree has the same triangles. Of each, one corner stays where the leaves were and two draw back to the trunk, lower
   // down, so that it is a branch. From afar they draw back less, or thin branches would be lost between two pixels. Under
@@ -76,7 +78,7 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F): { at: 
   const at = select(wears.greaterThan(1.5), grown.mul(float(1).sub(cold)), select(wears.greaterThan(0.5).and(leafy), bare, grown)).toVar() as V3;
   const colour = (k: F | number) => { const i = int(which.add(k)).toVar(); return mix((uDyes.element(i) as unknown as V4).xyz, (uDyes.element(i.add(ALL)) as unknown as V4).xyz, cold) as unknown as V3; };
   const drops = wears.greaterThan(0.5).and(wears.lessThan(1.5)), herb = which.greaterThan(SPECIES.length * 3 - 0.5), plain = select(leafy.not(), colour(2), select(seed.greaterThan(0.62), colour(1), colour(0)));
-  const turned = uHereToo.y.mul(uWorn).mul(smoothstep(0.1, 0.5, fract(seed.mul(3.7)))).mul(float(1).sub(cold));
+  const turned = uHereToo.y.mul(uWorn).mul(select(old, 0.15, 1)).mul(smoothstep(0.1, 0.5, fract(seed.mul(3.7)))).mul(float(1).sub(cold));
   const leaved = mix(plain, mix(uGold, uRust, fract(seed.mul(13.1))), select(drops.and(leafy), turned.mul(0.85), 0));
   const dried = mix(leaved, uSere, select(leafy, uHereToo.x.mul(uWorn).mul(late.mul(0.4).add(select(drops, 0.45, 0.25))), 0));
   // Snow lies on boughs and hides most of the grass. On a bare tree it is a trace.
@@ -96,8 +98,10 @@ export const writhe = (at: V3, seed: F, much: F): V3 => {
   const swing = smoothstep(0, 0.25, part).mul(float(1).sub(smoothstep(0.62, 1, part))).toVar(), lash = swing.mul(sin(part.mul(TAU * 2.5)).mul(0.14).add(smoothstep(0.35, 0.6, part).mul(0.3))), way = seed.mul(TAU * 7);
   return vec3(cos(way).mul(lash).add(sin(shake.add(at.z.mul(20))).mul(0.0035)), swing.mul(smoothstep(0.35, 0.6, part)).mul(-0.16), sin(way).mul(lash).add(cos(shake.mul(0.83).add(at.x.mul(20))).mul(0.0035))).mul(high).mul(much) as V3;
 };
-/** A breath of wind, as a share of the tree's height. Tops move, feet don't, and nothing far off does. */
-export const wind = (at: V3, seed: F, near: F): V3 => {
-  const t = sceneUniforms.uTime.add(seed.mul(60)), up = clamp(at.y, 0, 1);
-  return vec3(sin(t.mul(0.9).add(at.x.mul(3))).mul(0.006), sin(t.mul(1.7).add(at.x.mul(9)).add(at.z.mul(7))).mul(0.0022), cos(t.mul(0.7).add(at.z.mul(3))).mul(0.005)).mul(up.mul(up)).mul(near) as V3;
+/** A breath of wind, as a share of the tree's height. Tops move, feet don't, and nothing far off does. A gale off the southern sea shakes them
+ *  harder and bends them all inland, whichever way each was turned: `axes` are the plant's own, and `flutter` is how much more than a tree it stirs. */
+export const wind = (at: V3, seed: F, near: F, [ax, ay, az]: readonly [V3, V3, V3], flutter = vec3(1)): V3 => {
+  const t = sceneUniforms.uTime.add(seed.mul(60)), up = clamp(at.y, 0, 1), gale = uHereToo.z, inland = vec3(-0.012, 0, -0.032), tall = length(ay).mul(gale);
+  const lean = vec3(dot(ax, inland).mul(tall).div(dot(ax, ax)), 0, dot(az, inland).mul(tall).div(dot(az, az)));
+  return vec3(sin(t.mul(0.9).add(at.x.mul(3))).mul(0.006), sin(t.mul(1.7).add(at.x.mul(9)).add(at.z.mul(7))).mul(0.0022), cos(t.mul(0.7).add(at.z.mul(3))).mul(0.005)).mul(gale.mul(2.6).add(1)).mul(flutter).add(lean).mul(up.mul(up)).mul(near) as V3;
 };

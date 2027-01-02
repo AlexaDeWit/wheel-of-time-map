@@ -65,6 +65,8 @@ export const noonSky = ['#f4dfae', '#e3bd86', '#b9ab95', '#7596a0', '#477590', '
 export const nightSky = ['#6a5a8c', '#54487c', '#40366a', '#302756', '#231c47', '#1a1538'] as const;
 /** What the hour does to every dye: multipliers, not colours to see. */
 export const hours = { night: '#8a93c8', low: '#ffb78c' } as const;
+/** In a room: what comes in by the windows, and the light of fires and lamps. */
+export const rooms = { day: '#fff6ea', lamp: '#ffc684' } as const;
 /** The moon: the white Flame and the black Fang. */
 export const moon = { flame: '#f6ecd6', fang: '#120d1f', rim: '#a79bb8' } as const;
 /** Banks of fog. Rhuidean's has gray billows outside, and a pale, sharp blue within that is the only light there. `white` is for Falme's. `light` is what it does to every dye. */
