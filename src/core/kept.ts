@@ -11,7 +11,7 @@ interface Files { first: Record<string, number>; later: Record<string, number>; 
 const files = (): Files | null => { const list = document.getElementById('files'); return list && JSON.parse(list.textContent!) as Files; };
 
 /** Bytes to fetch on one visit without being asked. The ground of a place whose card is opened comes on top. GitHub Pages asks a site to stay under some 100 GB a month, so this can't be the whole world. */
-const AHEAD = 16e6;
+const AHEAD = 8e6;
 
 /** Called once the map has opened. Nothing here may hold anything up, and where the browser refuses, all goes on as before. */
 export async function keepFiles({ world, asset, bus, quality }: Ctx): Promise<void> {
