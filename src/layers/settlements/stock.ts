@@ -11,11 +11,15 @@ const FT = 1 / 6000;
 export const RISES = 8;
 
 /** Numbers in a part, of which some are named here. In groups of four, as the card reads them:
- *  its axis along its width, and its height; its axis along its depth, and how high it stands;
- *  x and z from the town's centre in miles, its kind, its order; the ground under it, that under what it takes the place of, how far it comes first where two share a plane, and what its x and z lack (see lost);
- *  its colour, and its colour from afar packed into one; then the size it is seen at (below 0 for panes), height
- *  from afar over its own, base from afar in miles, and use and seed packed into one. */
-export const PART = 24, AT = { wide: 0, tall: 3, deep: 4, up: 7, x: 8, z: 9, kind: 10, order: 11, ground: 12, first: 14, lost: 15, tint: 16, far: 19, seen: 20, use: 23 } as const;
+ *  its axis along its width, and its height; its depth over its width, how far that side leans, its kind, use and seed in one, and how high it stands;
+ *  x and z from the town's centre in miles, its colour packed into one, its order; the ground under it, that under what it takes the place of, how far it comes first where two share a plane, and what its x and z lack (see lost);
+ *  its colour from afar packed into one, the size it is seen at (below 0 for panes), then height from afar over its own, and base from afar in miles. */
+export const PART = 20, AT = { wide: 0, tall: 3, deep: 4, what: 6, up: 7, x: 8, z: 9, tint: 10, order: 11, ground: 12, first: 14, lost: 15, far: 16, seen: 17 } as const;
+/** Uses there can be, with RISES, and the steps of a seed. Kind, use and seed are one number, which keeps them whole up to 1,800 kinds. */
+export const WHATS = RISES + 1, SEEDS = 1024;
+export const whatOf = (kind: number, use: number, seed: number) => kind * WHATS + use + Math.min(SEEDS - 2, Math.max(2, Math.round(seed * SEEDS))) / SEEDS;
+export const kindIn = (what: number) => Math.floor(what / WHATS);
+export const useIn = (what: number) => Math.floor(what) % WHATS;
 /** Numbers in a block's row: the town's centre from the camera (x, z), how far its largest blocks stand however near they are, 1 if it shows; how
  *  much nearer it is drawn, one that is free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
 export const ROW = 12;
@@ -80,13 +84,14 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<
     const w = p.w * FT, d = p.d * FT, seed = seedAt(p);
     data[o + AT.first] = firstOf(p, seed); data[o + AT.lost] = lost(p.x * FT, p.z * FT);
     data[o] = c * w; data[o + 2] = s * w; data[o + AT.tall] = p.h * FT;
-    data[o + AT.deep] = -s * d; data[o + AT.deep + 2] = c * d; data[o + AT.up] = p.up * FT;
-    data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.kind] = keys.of(keyOf(p)); data[o + AT.order] = p.order;
+    data[o + AT.deep] = w ? d / w : 0; data[o + AT.up] = p.up * FT;
+    data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.order] = p.order;
     data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
     data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
-    data[o + AT.use] = (p.rises ? RISES : p.use) + Math.min(0.998, Math.max(0.002, seed));
+    const kind = keys.of(keyOf(p));
+    data[o + AT.what] = whatOf(kind, p.rises ? RISES : p.use, seed);
     for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
-    uses.add(data[o + AT.kind]);
+    uses.add(kind);
     root[i * 2] = rootOf(p.root); root[i * 2 + 1] = p.from ? rootOf(p.from) : root[i * 2];
     leans[i] = +(LEANS.has(p.shape) || !!p.rises);
     const far = p.far ?? p;
