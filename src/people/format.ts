@@ -36,5 +36,5 @@ export interface Folk {
 export const book = (what: string, ...src: string[]): Say => ({ what, basis: 'book', src: cite(src) });
 export const inferred = (what: string, why: string, ...src: string[]): Say => ({ what, basis: 'inferred', src: cite(src), why });
 export const guess = (what: string, why: string): Say => ({ what, basis: 'guess', why });
-/** "TDR 48" or "LoC pro" to a source. */
-const cite = (list: readonly string[]) => list.map((s) => { const [b, c] = s.split(' '); return { book: b, ...(c && { ch: c === 'pro' ? 'prologue' : Number(c) }) }; }) as NonNullable<Say['src']>;
+/** "TDR 48", "LoC pro" or "KoD epi" to a source. */
+const cite = (list: readonly string[]) => list.map((s) => { const [b, c] = s.split(' '); return { book: b, ...(c && { ch: c === 'pro' ? 'prologue' : c === 'epi' ? 'epilogue' : Number(c) }) }; }) as NonNullable<Say['src']>;

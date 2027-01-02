@@ -409,6 +409,15 @@ export class Tailor {
     return this;
   }
 
+  /** What the men of the Black Tower wear on a high collar: a sword in silver on one side of the throat, and on the other a dragon in gold and red. */
+  pins(...which: readonly ('sword' | 'dragon')[]): this {
+    if (!this.near) return this;
+    const { b } = this, weigh = b.trunkHold, at = (k: number, u: number, v: number): V => b.trunk(0.846 + 0.012 * v, k * (32 + 13 * u) * RAD, 0.075);
+    if (which.includes('sword')) this.s.net([[-1, 0.05], [0.25, 0.16], [0.3, 0.5], [0.42, 0.5], [0.48, 0.1], [1, 0.1]].map(([v, w]) => [-w, w].map((u) => at(1, u, v))), { weigh, paint: 'steel' });
+    if (which.includes('dragon')) this.s.net([-1, -0.6, -0.2, 0.2, 0.6, 1].map((u) => [-0.35, 0, 0.35].map((v) => at(-1, u, v + 0.5 * Math.sin(u * 4.4)))), { weigh, paint: (_, v) => (v < 0.5 ? 'gold' : 'crimson') });
+    return this;
+  }
+
   // ---------- The head ----------
   /** Hair close to the head, from a line round it. */
   hair(kind: 'short' | 'cropped' | 'full' | 'bowl' | 'shavedbowl' | 'back' | 'crest' | 'halfshaved' | 'frontshaved' | 'topknot' | 'thin' = 'short', ink: Ink = 'hair'): this {
@@ -686,6 +695,8 @@ export class Tailor {
     return this;
   }
   hoe(): this { const { at, weigh } = this.tool(-3.1); this.shaft(4.9, 3.1).s.box([-0.22, at[1] - 0.02, -0.02], [0.22, at[1] + 0.02, 0.3], weigh, 'darksteel'); return this; }
+  /** A practice sword of bundled laths, held in both hands: see `drill`. */
+  laths(): this { const weigh = this.b.only(B.tool); this.s.tube([[0, -0.5, 0], [0, 0.18, 0]], () => 0.045, this.n(6, 4, 3), { weigh, paint: 'leather' }).tube([[0, 0.18, 0], [0, 2.9, 0]], () => [0.06, 0.05], this.n(6, 4, 3), { weigh, paint: 'straw' }); return this; }
   broom(): this { const { at, weigh } = this.tool(-3); this.shaft(4.7, 2.9).s.turned(at, [[0.22, -0.55], [0.15, -0.15], [0.05, 0.12]], this.n(10, 5, 3), { weigh, squash: [1, 0.5], paint: 'straw' }); return this; }
   hammer(): this { const { at, weigh } = this.tool(0.85); this.shaft(1.2, 0.3, { thick: 0.04 }).s.box([-0.09, at[1] - 0.09, -0.2], [0.09, at[1] + 0.09, 0.2], weigh, 'darksteel'); return this; }
   /** A load between both hands. */

@@ -1,18 +1,24 @@
 // The village of the Asha'man: barracks, Logain's house, the inn, and a hut.
+import { gatheringRooms, logainsRooms } from './village-rooms';
 import { signs, type Building, type Raise, type Say } from '../format';
 import type { Mat } from '../../layers/settlements/kits';
 import { BLEACHED, book, BRICK, CANVAS, DARK, DEAL, DULL, EARTH, GRASS, GRAY, GROUND, LANE, MUD, OAK, PAINT, RED, THATCH, WORN } from './stuffs';
 
-const ALL = ['front', 'back', 'left', 'right'] as const;
-interface Hall { w: number; d: number; h: number; rise: number; mat: Mat; face: string; shade?: number; roof?: 'thatch' | 'shingles' | 'none'; tone?: number }
+export const ALL = ['front', 'back', 'left', 'right'] as const;
+interface Hall { w: number; d: number; h: number; rise: number; mat: Mat; face: string; shade?: number; roof?: 'thatch' | 'shingles' | 'none'; tone?: number; /** So much of the front's middle is left without boards, for a door that leads to rooms. */ open?: number }
 /** A plain building on a stone footing, faced all round, under a peaked roof. */
-export function hall(b: Raise, { w, d, h, rise, mat, face, shade = 1, roof = 'thatch', tone = 1 }: Hall) {
+export function hall(b: Raise, { w, d, h, rise, mat, face, shade = 1, roof = 'thatch', tone = 1, open = 0 }: Hall) {
   const walls = b.walls(w, d); b.put('block', mat, 0, 0, 0, { size: [w, h, d], seen: 0, shade });
-  for (const k of ALL) { const wide = k === 'front' || k === 'back' ? w : d, rows = Math.max(1, Math.round((h - 1.5) / 9.5)); for (let i = 0; i < rows; i++) walls[k].bays(face, mat, wide, 1.5 + (i * (h - 1.5)) / rows, { size: [undefined, (h - 1.5) / rows], seen: 0, shade }); walls[k].bays('footing', 'stone', wide, 0, { size: [undefined, 1.7], shade: 0.8 }); }
+  for (const k of ALL) { const wide = k === 'front' || k === 'back' ? w : d, rows = Math.max(1, Math.round((h - 1.5) / 9.5)); const gap = k === 'front' ? open : 0; for (const s of gap ? [-1, 1] : [0]) { const on = s ? walls[k].from((s * (wide + gap)) / 4, 0, 0) : walls[k], long = s ? (wide - gap) / 2 : wide; for (let i = 0; i < rows; i++) on.bays(face, mat, long, 1.5 + (i * (h - 1.5)) / rows, { size: [undefined, (h - 1.5) / rows], seen: 0, shade }); on.bays('footing', 'stone', long, 0, { size: [undefined, 1.7], shade: 0.8 }); } }
   if (roof !== 'none') b.roof(roof === 'thatch' ? 'thatch' : 'tiles', roof === 'thatch' ? THATCH : OAK, { w, deep: d, rise, up: h, shade: tone }).gables(mat, { w, deep: d, rise, up: h, shade });
   return walls;
 }
-const SIZES: Say = { what: 'Its exact size, and where its doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' };
+/** A door that leads to rooms, in the gap that `open: 8` leaves: boards fill what is left of it, and only the leaf is in the way. */
+export function wayIn(front: Raise, door: Mat, boards: Mat, top: number, shade: number, tone = 1) {
+  for (const x of [-3.35, 3.35]) front.put('box', boards, x, 1.5, 0.1, { size: [1.3, top - 1.5, 0.2], seen: 0, shade: shade * 0.95 });
+  front.put('box', boards, 0, 9.1, 0.1, { size: [5.4, top - 9.1, 0.2], seen: 0, shade }).put('door-to-rooms', door, 0, 1, 0.3, { size: [5.2, 7.6, undefined], shade: tone }).put('steps', 'stone', 0, 0, 0.3, { size: [undefined, 1, undefined] });
+}
+export const SIZES: Say = { what: 'Its exact size, and where its doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' };
 const WINTER = book('WH', 'prologue');
 
 /** Where a hundred Soldiers sleep. */
@@ -48,7 +54,7 @@ export const barracks: Building = {
 };
 
 export const logains: Building = {
-  id: 'logains-house', name: 'Logain’s house', place: 'black-tower', ground: [90, 110], sign: null,
+  id: 'logains-house', name: 'Logain’s house', place: 'black-tower', ground: [90, 110], sign: null, inside: logainsRooms,
   says: [
     { what: 'This wooden house of two storeys is an ordinary one, on one of the narrower side streets.', basis: 'book', src: WINTER },
     { what: 'The door, the shutters and the window frames are red. Plain curtains hang behind panes of poor glass.', basis: 'book', src: WINTER },
@@ -58,8 +64,8 @@ export const logains: Building = {
     SIZES,
   ],
   build(b) {
-    const w = 38, d = 26, at = b.from(0, 0, 10), s = hall(at, { w, d, h: 19, rise: 20, mat: DEAL, face: 'boards', shade: 0.95 });
-    for (const k of ['front', 'back'] as const) for (const x of [-13, 0, 13]) { if (!x) s[k].put('door', PAINT, x, 0.9, 0.3, { shade: 1.35 }).put('steps', 'stone', x, -0.2, 0.4); else s[k].put('window', PAINT, x, 2.9, 0.3, { shade: 1.35 }); s[k].put('window', PAINT, x, 11.8, 0.3, { shade: 1.35 }); }
+    const w = 38, d = 26, at = b.from(0, 0, 10), s = hall(at, { w, d, h: 19, rise: 20, mat: DEAL, face: 'boards', shade: 0.95, open: 8 }); wayIn(s.front, PAINT, DEAL, 19, 0.95, 1.35);
+    for (const k of ['front', 'back'] as const) for (const x of [-13, 0, 13]) { if (!x) { if (k === 'back') s[k].put('door', PAINT, x, 0.9, 0.3, { shade: 1.35 }).put('steps', 'stone', x, -0.2, 0.4); } else s[k].put('window', PAINT, x, 2.9, 0.3, { shade: 1.35 }); s[k].put('window', PAINT, x, 11.8, 0.3, { shade: 1.35 }); }
     for (const k of ['left', 'right'] as const) for (const y of [2.9, 11.8]) s[k].put('window', PAINT, 0, y, 0.3, { shade: 1.35 }); at.put('chimney', BRICK, 11, 32, 0, { size: [undefined, 13, undefined] });
     s.front.put('bench', 'wood', 8, 0, 1.6); s.right.put('firewood', 'wood', 7, 0, 0.5);
     b.put('strip', LANE, 0, 0, 40, { size: [88, 0.16, 26], seen: 0 }); b.put('yard', GROUND, 0, 0, -22, { size: [60, 0.1, 42], seen: 0 }).put('well', 'stone', 22, 0, -28); for (let i = 0; i < 8; i++) b.put('fence', 'wood', -36 + 4.5 + i * 9, 0, -50); for (const x of [-36, 36]) for (let i = 0; i < 5; i++) b.put('fence', 'wood', x, 0, -45.5 + i * 9, { turn: Math.PI / 2 }); b.put('weeds', GRASS, -28, 0, -40).put('weeds', WORN, 28, 0, -8);
@@ -67,19 +73,19 @@ export const logains: Building = {
 };
 
 export const gathering: Building = {
-  id: 'great-gathering', name: 'The Great Gathering', place: 'black-tower', ground: [140, 130],
+  id: 'great-gathering', name: 'The Great Gathering', place: 'black-tower', ground: [140, 130], inside: gatheringRooms,
   sign: { what: 'People hold hands in a ring.', basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' },
   says: [
     { what: 'An inn in what had been a warehouse, with two storeys. Rooms for guests and private dining are planned upstairs, and aren’t ready.', basis: 'book', src: book('AMoL', 3) },
     { what: 'Lind Taglien keeps it.', basis: 'book', src: book('AMoL', 3) },
     { what: 'It has a porch on an unpaved street that rain turns to mud.', basis: 'book', src: book('AMoL', 2, ['AMoL', 3]) },
     { what: 'The roof is solid wood, and the chimney brick.', basis: 'inferred', src: book('AMoL', 14), why: 'The book gives these to a large, inn-like building of two storeys, and doesn’t name it.' },
-    { what: 'Boarded walls, wide doors where goods went in, and few windows upstairs.', basis: 'guess', why: 'This is how a warehouse would look. The book tells more of the inside.' },
+    { what: 'Boarded walls, a wide door at the back where goods went in, and few windows upstairs.', basis: 'guess', why: 'This is how a warehouse would look. The book tells more of the inside.' },
     SIZES,
   ],
   build(b) {
-    const w = 84, d = 44, at = b.from(0, 0, -14), s = hall(at, { w, d, h: 23, rise: 20, mat: 'wood', face: 'boards', roof: 'shingles', shade: 0.95, tone: 0.95 });
-    s.front.put('barn-door', OAK, 0, 0.9, 0.3, { size: [9.5, 9, undefined], shade: 1.1 }); for (const x of [-32, -20, 20, 32]) s.front.put('window', OAK, x, 3.6, 0.3); for (const x of [-30, 0, 30]) s.front.put('window-small', OAK, x, 15.5, 0.3, { size: [3, 3, undefined] });
+    const w = 84, d = 44, at = b.from(0, 0, -14), s = hall(at, { w, d, h: 23, rise: 20, mat: 'wood', face: 'boards', roof: 'shingles', shade: 0.95, tone: 0.95, open: 8 }); wayIn(s.front, OAK, 'wood', 23, 0.95, 1.1);
+    for (const x of [-32, -20, 20, 32]) s.front.put('window', OAK, x, 3.6, 0.3); for (const x of [-30, 0, 30]) s.front.put('window-small', OAK, x, 15.5, 0.3, { size: [3, 3, undefined] });
     s.back.put('barn-door', OAK, -22, 0, 0.3).put('door', OAK, 20, 0.9, 0.3); for (const x of [-2, 33]) s.back.put('window', OAK, x, 3.4, 0.3); for (const k of ['left', 'right'] as const) { for (const x of [-12, 12]) s[k].put('window', OAK, x, 3.4, 0.3); s[k].put('barn-door', OAK, 0, 13.4, 0.2, { size: [7.8, 7.8, undefined], shade: 0.9 }); }
     at.put('chimney', BRICK, -27, 32, -9, { size: [4.4, 15, undefined], seen: 0 });
     // The porch.

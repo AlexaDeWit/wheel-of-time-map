@@ -17,7 +17,7 @@ import { story } from '../../story/date';
 import type { When } from '../../story/when';
 import { gatheringsAt } from './gatherings';
 import { acting, atDoor, atStall, dancing, guest, held, isGuest, lookingOn, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
-import { CAMPED, CROWD, SHOWS, THRONG, folkOf, fullness, heldAt, MAIN, meets, outAt, sizeOf, type Held, type Size } from './who';
+import { CAMPED, CROWD, SHOWS, THRONG, folkOf, fullness, heldAt, MAIN, meets, mixAt, outAt, sizeOf, type Held, type Mix, type Size } from './who';
 import { ACTS, Guard } from '../settlements/acts';
 
 /** Of all in view at once. Over it, people show only from nearer by. */
@@ -116,7 +116,7 @@ function* planOf(t: Town): Generator<void, Plan> {
       case 2: { const [x, z, turn, up, deep] = stalls!.subarray(i, i + 5); return make(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
       case 3: { const [x, z, turn, up] = benches!.subarray(i, i + 4); return make(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }
       case 5: { const [kind, x, z, yaw] = posts!.subarray(i, i + 4), act = ACTS[kind - Guard.Act]; if (isGuest(kind)) { const { walker, up } = guest(kind, x, z, yaw, (seed + i * 4801) % 1e6, t.dress); return make(x, z, () => [walker], up); } if (act) return make(x, z, () => [acting(x, z, yaw, (seed + i * 4801) % 1e6, act)], act.up); return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, kind === Guard.Suldam ? 'suldam' : 'soldier'])]); }
-      case 6: { const g = met[i]; return make(g.x, g.z, () => g.make(solid, seed + i * 3313)); }
+      case 6: { const g = met[i]; return make(g.x, g.z, () => g.make(solid, seed + i * 3313), g.up); }
       case 7: { const [x, z, turn, up, long] = crowds!.subarray(i, i + 5); return make(x, z, () => lookingOn(x, z, turn, long, (seed + i * 3571) >>> 0), up); }
       case 8: { const [x, z] = dances!.subarray(i, i + 2); return make(x, z, () => dancing(x, z, (seed + i * 2957) >>> 0, solid), STONES); }
       default: { const [x, z] = fires[i].fire; return make(x, z, () => dancing(x, z, seed + i, solid)); }
@@ -124,7 +124,7 @@ function* planOf(t: Town): Generator<void, Plan> {
   } };
 }
 const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
-const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'], juggle: ['juggle'], balance: ['balance'], prop: ['prop'], teeter: ['teeter'], draw: ['draw'], squat: ['squat'] };
+const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'], juggle: ['juggle'], balance: ['balance'], prop: ['prop'], teeter: ['teeter'], draw: ['draw'], squat: ['squat'], drill: ['drill'], hold: ['hold'], hammer: ['hammer'] };
 /** Of what weight a look is at least, for somebody to sell things in it: lords and officers are rarer. And the feet from the ground to a bench. */
 const PLAIN = 1, BENCH = 1.6;
 /** Somebody of another people, in a look of theirs. A soldier walks with the spear in hand. */
@@ -134,15 +134,15 @@ function stranger([id, name]: NonNullable<Walker['as']>, does: Does, seed: numbe
   return p;
 }
 /** Somebody of this people who does this, by how common their look is. */
-function person(folk: Folk, size: Size, { does, seed, go, as }: Walker): Person {
+function person(folk: Folk, size: Size, { does, seed, go, as }: Walker, mix?: Mix): Person {
   if (as) return stranger(as, does, seed, go);
-  const amble = does !== 'walk' || go < 2.6, key = `${folk.id}/${size}/${does}/${amble}`;
+  const amble = does !== 'walk' || go < 2.6, key = `${folk.id}/${size}/${does}/${amble}/${mix ? Object.entries(mix).join() : ''}`, much = (look: Look) => (mix ? mix[look.id] ?? 0 : look.weight ?? 1);
   let list = closets.get(key);
   if (!list) {
     let to = 0;
     list = [];
     // Those with no such habit stand there instead.
-    for (const suits of [SUITS[does], SUITS.stand]) { for (const look of folk.looks) { const moves = look.moves.filter((m) => suits.includes(m)); if (moves.length && meets(look, size) && (amble && does !== 'sell' || look.build.frame !== 'child') && (does !== 'sell' || (look.weight ?? 1) >= PLAIN)) list.push({ look, moves, to: (to += look.weight ?? 1) }); } if (list.length) break; }
+    for (const suits of [SUITS[does], SUITS.stand]) { for (const look of folk.looks) { const moves = look.moves.filter((m) => suits.includes(m)); if (moves.length && (mix ? much(look) > 0 : meets(look, size)) && (amble && does !== 'sell' || look.build.frame !== 'child') && (does !== 'sell' || much(look) >= PLAIN)) list.push({ look, moves, to: (to += much(look)) }); } if (list.length) break; }
     closets.set(key, list);
   }
   const draw = ((seed * 0.618034) % 1) * list.at(-1)!.to, { look, moves } = list.find((l) => l.to > draw) ?? list[0];
@@ -155,7 +155,8 @@ function leave(g: Group) { for (const p of g.people) if (p) crowd?.remove(p); g.
 function come(g: Group) {
   const { town } = g, folk = kit!.allFolk.find((f) => f.id === town.dress)!;
   g.out = outNow(); g.folk = g.make().filter((w) => w.order < g.out); g.live = true; live.add(g);
-  g.people = g.folk.map((w) => { const p = person(folk, town.size, w); return crowd!.add({ ...p, here: 0, y: p.y }); });
+  const mix = mixAt(town.on.place.id, town.now, g.x, g.z);
+  g.people = g.folk.map((w) => { const p = person(folk, town.size, w, mix); return crowd!.add({ ...p, here: 0, y: p.y }); });
   g.folk.forEach((w, i) => { lifts.set(w, g.people[i]!.y + g.up); });
 }
 /** Feet that they stand above the ground, on clogs. */

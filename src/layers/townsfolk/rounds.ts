@@ -50,7 +50,7 @@ export class Loop {
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
 export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number; /** Somebody who isn't of the town: their people and look. */ as?: readonly [folk: string, look: string] }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'juggle' | 'balance' | 'prop' | 'teeter' | 'draw' | 'squat';
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'juggle' | 'balance' | 'prop' | 'teeter' | 'draw' | 'squat' | 'drill' | 'hold' | 'hammer';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;

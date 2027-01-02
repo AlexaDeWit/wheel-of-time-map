@@ -3,11 +3,13 @@
 import { at, type When } from '../../story/when';
 import { SPRING_POLE, WAGON } from '../settlements/bel-tine';
 import { seeded } from '../settlements/random';
+import { blackTower } from './black-tower';
 import { spot, type Does, type Walker } from './rounds';
 
-type Solid = (x: number, z: number, room: number) => boolean;
+export type Solid = (x: number, z: number, room: number) => boolean;
 export interface Gathering {
   x: number; z: number; from: When; until: When;
+  /** Feet above the ground. */ up?: number;
   make(solid: Solid, seed: number): Walker[];
 }
 /** People round a middle, and all look at it. `as` gives each a look by turns, or nobody says and the town decides. */
@@ -25,6 +27,7 @@ function round(x: number, z: number, many: number, [near, far]: readonly [number
 }
 const [px, pz] = SPRING_POLE, [wx, wz] = WAGON;
 const GATHERINGS: Record<string, readonly Gathering[]> = {
+  'black-tower': blackTower,
   'emonds-field': [
     // A score of older women set up the Spring Pole, and a knot of girls looks on (EotW 1). It is alone by EotW 2.
     { x: px, z: pz, from: at('EotW', 0), until: at('EotW', 2), make: round(px, pz, 20, [5, 11], { as: ['goodmother', 'goodmother', 'goodwife'] }) },
