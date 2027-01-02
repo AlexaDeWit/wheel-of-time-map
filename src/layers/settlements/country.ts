@@ -10,7 +10,7 @@ import { CROPS, cultureOf, GRASS, kits, MOSSY, type Kit, type Mat } from './kits
 import { Builder, house, planSteps, Use, walk, type Part, type Root, type Setting, type Street, type Town } from './plan';
 import { COUNTRY } from './basics';
 export { COUNTRY };
-import { dressOf } from './dress';
+import { dressOf, lookOf } from './dress';
 import { hashText, seeded } from './random';
 import { armsOf, distance, type Stretch } from './site';
 import type { Stead } from '../../farmland/tilth';
@@ -38,7 +38,7 @@ const PER: Record<'manor' | 'inn' | 'mill' | 'left' | 'stones', readonly number[
 const WILD = new Set<number>([Biome.Forest, Biome.Conifer, Biome.Jungle, Biome.Swamp]), BARREN = new Set<number>([Biome.Desert, Biome.Snow, Biome.Ice, Biome.Rock, Biome.Blight, Biome.BlastedLands, Biome.Drowned, Biome.City]);
 
 export function* countrySteps(place: Place, set: Setting & { biome(x: number, z: number): number }, { level, once, lines, near, steads, fields = [] }: Country): Generator<void, Town & { spots: Spot[] }> {
-  const kit: Kit = { ...kits[cultureOf(place)], dress: dressOf(place) }, rng = seeded(hashText(place.id)), half = COUNTRY / 2;
+  const dress = dressOf(place), kit: Kit = { ...kits[cultureOf(place)], ...lookOf(dress), dress }, rng = seeded(hashText(place.id)), half = COUNTRY / 2;
   const parts: Part[] = [], homes: Town['homes'] = [], streets: Street[] = [], lanes: Town['lanes'] = [], spots: Spot[] = [], taken: (Spot & { free: Town['free'] })[] = [];
   const roads = lines.filter((l) => l.type === 'road'), rivers = lines.filter((l) => l.type === 'river');
   const count = (what: keyof typeof PER) => { const list = PER[what], i = Math.min(list.length - 2, Math.floor(level)), n = list[i] + (list[i + 1] - list[i]) * (level - i); return Math.floor(n + rng()); };
