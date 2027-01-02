@@ -98,15 +98,14 @@ describe('recorded city plans', () => {
     for (const [x, z] of c.outline) expect(edge(Math.atan2(z, x))).toBeCloseTo(Math.hypot(x, z), 2);
     for (const { pts } of c.avenues) for (const [x, z] of pts) expect(Math.hypot(x, z)).toBeLessThan(edge(Math.atan2(z, x)) * 1.04);
   });
-  it('bring the roads of the map to open gates along streets clear of houses', () => {
-    for (const [id, culture] of [['caemlyn', 'andoran'], ['ebou-dar', 'altaran']]) {
-      const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
-      for (const a of roads) {
-        const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
-        expect(parts.filter((p) => p.shape === 'curtain' && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
-        expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
-      }
+  it.each([['caemlyn', 'andoran'], ['ebou-dar', 'altaran']])('bring the roads of the map to open gates along streets clear of houses in %s', (id, culture) => {
+    const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
+    for (const a of roads) {
+      const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
+      expect(parts.filter((p) => (p.shape === 'curtain' || p.shape === 'rampart') && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
+      expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
     }
+    expect(parts.some((p) => p.shape === 'rampart')).toBe(true);
   });
   it('leave the wall open to the harbour', () => {
     const walls = city('tanchico', 'taraboner').filter((p) => p.shape === 'curtain');
