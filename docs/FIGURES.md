@@ -13,7 +13,7 @@ Write `src/people/folk/<id>.ts`, one file for each people. It is found by itself
 - `people` is the id of its record in `research/peoples/`.
 - `skin` and `hair` list dyes. One that is named twice is twice as common.
 - Each look has a `build`, a height, the `moves` that suit it (the first is its pose for pictures), dyes for its slots `a` to `f`, and `wear`, which dresses it from the skin out.
-- A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street, and `where` keeps it to towns or to cities. Somebody must walk and somebody stand in a village too. Then name the people in `DRESS` in `src/layers/townsfolk/who.ts`, or its streets stay empty. A city that dresses unlike its land, as Ebou Dar does, goes in `OWN` there.
+- A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street, 0 keeps it out of them for somebody who is only found indoors, and `where` keeps it to towns or to cities. Somebody must walk and somebody stand in a village too. Then name the people in `DRESS` in `src/layers/townsfolk/who.ts`, or its streets stay empty. A city that dresses unlike its land, as Ebou Dar does, goes in `OWN` there.
 - `says` tells readers where each detail comes from: `book('…', 'TDR 48')`, `inferred('…', 'why', 'TDR 48')` or `guess('…', 'why')`, in your own words. Say what one person wears as one person's, not as the whole people's. Have somebody who didn't write it check every line against the novels. The first ten peoples had 38 lines or garments wrong or too strong.
 
 The garments are the methods of `Tailor` in `tailor.ts`. Four things to know:
@@ -25,7 +25,7 @@ The garments are the methods of `Tailor` in `tailor.ts`. Four things to know:
 
 ## Movements
 
-`moves.ts` has twenty. Fifteen are for everybody: stand, talk, listen, walk, dance, pipe, carry, shoulder, staff, guard, sit, squat, hoe, hammer, ride. The other five, juggle, balance, prop, teeter and draw, are what showfolk do. Only men and women have them, because every row of the table costs memory wherever there are people. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat.
+`moves.ts` has twenty-four. Nineteen are for everybody: stand, talk, listen, walk, dance, pipe, carry, hold, shoulder, staff, guard, sit, lean, squat, hoe, hammer, knead, proud, ride. In `hold` somebody stands still with what they `carry`, `lean` sits with the arms on a table, and `proud` stands with the chin up and a hand at the sword. The other five, juggle, balance, prop, teeter and draw, are what showfolk do. Only men and women have them, because every row of the table costs memory wherever there are people. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat and `LAP` how far the seat's middle is behind the feet.
 
 ## On the map
 
@@ -51,7 +51,9 @@ crowd.update(camera, dt);                    // each frame
 
 On the live map, `dressed(folk)` in `src/people/dresser.ts` has the shapes and the bones sewn away from the page, once for all layers that ask. A layer makes a `Crowd` of its own, with its own limit. See `src/layers/townsfolk/index.ts`.
 
-`Crowd` knows nothing of human bones. It takes any table that `bake` in `rig.ts` makes, so animals can use it. Don't export anything named `then` from a module: it can't be imported lazily then.
+`Crowd` knows nothing of human bones. It takes any table that `bake` in `rig.ts` makes, so animals can use it. `shift(who, move, pace)` in `crowd.ts` takes somebody from one movement to another in a third of a second. Indoors, pass `true` as its last option: each person then carries the light of their spot in `lit`. In a building you need none of this, as `r.who()` and `r.goes()` do it all: see [ROOMS.md](ROOMS.md).
+
+Don't export anything named `then` from a module: it can't be imported lazily then.
 
 ## What they cost
 
