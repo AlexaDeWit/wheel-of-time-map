@@ -31,9 +31,12 @@ function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: nu
   return [out, from];
 }
 
+/** What a city does in its own way: how a quarter is turned, how far apart its streets lie, how much of each is garden, and where a market may go. Its
+ *  `within` also says where the land is, because the ground of such a city is its own. */
+export interface Cloth { turn(at: P2, random: number): number; space: number; bare: number; market(ring: readonly P2[]): boolean }
 export interface Quilted { streets: Street[]; parks: Park[]; markets: Market[] }
 /** Streets for all the ground that `within` allows, out to `reach`. `loose` is 0 where the city is most crowded and 1 where it is least. */
-export function* quilt(b: Builder, reach: number, within: (x: number, z: number) => boolean, loose: (x: number, z: number) => number): Generator<void, Quilted> {
+export function* quilt(b: Builder, reach: number, within: (x: number, z: number) => boolean, loose: (x: number, z: number) => number, own?: Cloth): Generator<void, Quilted> {
   const { rng } = b, n = Math.ceil(reach / QUARTER) + 1, seeds = new Map<string, P2>(), streets: Street[] = [], parks: Park[] = [], markets: Market[] = [], p = Array.from({ length: 4 }, () => rng() * TAU);
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) seeds.set(`${i}/${j}`, [(i + 0.5 * (j & 1) + b.between(-0.36, 0.36)) * QUARTER, (j + b.between(-0.36, 0.36)) * QUARTER]);
   /** Nothing runs quite straight, and neighbours bend alike. */
@@ -42,16 +45,25 @@ export function* quilt(b: Builder, reach: number, within: (x: number, z: number)
     const steps = Math.max(2, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 110));
     let run: P2[] = [];
     const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, bare }); run = []; };
-    for (let i = 0; i <= steps; i++) { const q = bent([a[0] + ((c[0] - a[0]) * i) / steps, a[1] + ((c[1] - a[1]) * i) / steps]); if (within(...q) && !b.set.blocked(...q)) run.push(q); else end(); }
+    const on = (t: number) => bent([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]);
+    /** The last point of a street, between a step that is inside and the next, which isn't. */
+    const edge = (inside: number, out: number): P2 => { for (let k = 0; k < 6; k++) { const t = (inside + out) / 2; if (within(...on(t))) inside = t; else out = t; } return on(inside); };
+    for (let i = 0, was = false; i <= steps; i++) {
+      const q = on(i / steps), is = within(...q) && (!!own || !b.set.blocked(...q));
+      // A street that only came near an avenue would end behind the houses there.
+      if (own && i && is !== was) run.push(is ? edge(i / steps, (i - 1) / steps) : edge((i - 1) / steps, i / steps));
+      if (is) run.push(q); else end();
+      was = is;
+    }
     end();
   };
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
-    const seed = seeds.get(`${i}/${j}`)!, turn = rng() * Math.PI, dice = rng(), far = b.between(0.25, 0.75);
+    const seed = seeds.get(`${i}/${j}`)!, turn = own ? own.turn(bent(seed), rng()) : rng() * Math.PI, dice = rng(), far = b.between(0.25, 0.75);
     if (!within(...bent(seed)) && ![0, 1, 2, 3, 4, 5].some((k) => within(...bent([seed[0] + 1100 * Math.cos(k), seed[1] + 1100 * Math.sin(k)])))) continue;
     yield;
     let shape: P2[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): P2 => [seed[0] + u * 2 * QUARTER, seed[1] + v * 2 * QUARTER]), sides = [-1, -1, -1, -1];
     for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) { const other = (u || v) && seeds.get(`${i + u}/${j + v}`); if (other) [shape, sides] = nearer(shape, seed, other, (i + u + n) * 1000 + j + v + n, sides); }
-    const roomy = Math.min(1, Math.max(0, loose(...bent(seed)))), space = 280 + 420 * roomy, deep = Math.min(190, (space - 20) / 2 - 8), bare = 0.14 + 0.66 * roomy;
+    const roomy = Math.min(1, Math.max(0, loose(...bent(seed)))), space = own?.space ?? 280 + 420 * roomy, deep = Math.min(190, (space - 20) / 2 - 8), bare = own?.bare ?? 0.14 + 0.66 * roomy;
     shape.forEach((a, k) => { if (sides[k] > (i + n) * 1000 + j + n || sides[k] < 0) lay(a, shape[(k + 1) % shape.length], 34, deep, bare * 0.7); });
     const mid = bent(seed);
     if (dice < 0.07 && roomy > 0.25 && within(...mid)) { // a park takes the heart of some quarters
@@ -59,9 +71,11 @@ export function* quilt(b: Builder, reach: number, within: (x: number, z: number)
       const wide = b.between(300, 430), along: P2 = [long * Math.cos(turn), long * Math.sin(turn)];
       if (b.ground.free(...mid, 2 * (long + wide), 2 * wide, turn)) parks.push({ a: [mid[0] - along[0], mid[1] - along[1]], b: [mid[0] + along[0], mid[1] + along[1]], r: wide });
     } else if (dice < 0.22 && within(...mid) && b.ground.free(...mid, 380, 280, turn)) { // and a market others
-      const own = seeded((i + n) * 1009 + j + n), ring = groundFor(own, mid, turn, 260 + 140 * own(), 170 + 100 * own());
-      markets.push({ ring, turn: boxOf(ring).turn, chief: false });
-      for (const [x, z] of over(ring, 14)) b.ground.take(x, z, 20, 20, 0);
+      const dice = seeded((i + n) * 1009 + j + n), ring = groundFor(dice, mid, turn, 260 + 140 * dice(), 170 + 100 * dice());
+      if (!own || own.market(ring)) {
+        markets.push({ ring, turn: boxOf(ring).turn, chief: false });
+        for (const [x, z] of over(ring, 14)) b.ground.take(x, z, 20, 20, 0);
+      }
     }
     const c = Math.cos(turn), s = Math.sin(turn), along = shape.map(([x, z]) => x * c + z * s), across = shape.map(([x, z]) => z * c - x * s), lo = Math.min(...across), hi = Math.max(...across);
     let last: [from: number, to: number, at: number] | undefined;
