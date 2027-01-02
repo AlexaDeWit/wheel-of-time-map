@@ -207,7 +207,7 @@
        {"id": "emonds-field-road-block", "value": 2, "unique": 0},
        {"id": "emonds-field-stakes", "value": 4, "unique": 1},
        {"id": "emonds-field-new-house", "value": 2, "unique": 1}]},
-    {"people": "domani", "value": 88,
+    {"people": "domani", "value": 94,
      "new_parts": ["ridge-band", "walk-boards"],
      "have": ["plank", "timber", "flat-roof", "door", "window", "balcony", "banner", "steps"],
      "buildings": [
@@ -215,6 +215,7 @@
        {"id": "chadmar-mansion", "value": 16, "unique": 0},
        {"id": "bandar-eban-house", "value": 10, "unique": 0},
        {"id": "winds-favor", "value": 10, "unique": 0},
+       {"id": "natrins-barrow-palace", "value": 6, "unique": 1},
        {"id": "gulls-feast", "value": 4, "unique": 1},
        {"id": "osanas-lodge", "value": 6, "unique": 2}]},
     {"people": "illianer", "value": 82,
