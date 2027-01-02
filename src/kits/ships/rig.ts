@@ -20,7 +20,7 @@ export const spar = (m: Model, a: V, b: V, r0: number, r1: number, n: number) =>
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, e = d.map((v) => v / l), f = Math.abs(e[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
   const u = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], k = Math.hypot(...u), U = u.map((v) => v / k), W = [e[1] * U[2] - e[2] * U[1], e[2] * U[0] - e[0] * U[2], e[0] * U[1] - e[1] * U[0]];
   const p = (c: V, r: number, i: number): V => { const q = (i / n) * TAU, x = Math.cos(q) * r, y = Math.sin(q) * r; return [c[0] + U[0] * x + W[0] * y, c[1] + U[1] * x + W[1] * y, c[2] + U[2] * x + W[2] * y]; };
-  for (let i = 0; i < n; i++) m.quad(p(a, r0, i), p(a, r0, i + 1), p(b, r1, i + 1), p(b, r1, i));
+  for (let i = 0; i < n; i++) { m.quad(p(a, r0, i), p(a, r0, i + 1), p(b, r1, i + 1), p(b, r1, i)); if (n > 3) m.tri(a, p(a, r0, i + 1), p(a, r0, i)).tri(b, p(b, r1, i), p(b, r1, i + 1)); }
 };
 const line = (m: Model, a: V, b: V, r = 0.14) => spar(m, a, b, r, r, 3);
 const on = (k: Mast, y: number): V => [k.x - (k.lean * y) / k.h, y, 0];

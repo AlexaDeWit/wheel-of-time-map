@@ -4,7 +4,7 @@
 // a given mile follows from the clock at once, however many there are. Pure.
 import { FEET_PER_MILE } from '../../contracts';
 import type { Course } from '../water/course';
-import { chance, ease, type Stand } from './rounds';
+import { APART, berth, chance, ease, lane as laneOf, SWING, type Skirt, type Stand } from './rounds';
 
 const FT = 1 / FEET_PER_MILE;
 /** How those of one sort go. Feet and seconds. Lanes are feet to the left of the middle of the road, seen from its start. */
@@ -12,25 +12,26 @@ export interface Pace {
   mph: number;
   /** Feet of road that a slot gives each party. */ gap: number;
   /** Seconds of the shortest turn: there and back. Others take twice, four times as long, and so on. */ turn: number;
-  /** Lanes out and back, and where they rest before they go home. */
+  /** Lanes out and back once they have given way, and where they rest before they go home. On an empty road they keep nearer the middle. */
   out: number; back: number; rest: number;
+  /** Feet that they take up on the outside of their lane, out and back. */ half: readonly [number, number];
   /** Radius of the circle on which something long turns. Those on foot just turn. */ bend: number;
 }
 export const PACES = {
   /** To market and home, or out to the fields. */
-  near: { mph: 2.8, gap: 42, turn: 1560, out: 19.2, back: 23.2, rest: 27.5, bend: 0 },
+  near: { mph: 2.8, gap: 42, turn: 1560, out: 25.6, back: 29, rest: 33.2, half: [5.1, 1.7], bend: 0 },
   /** From one town to the next. */
-  far: { mph: 3, gap: 48, turn: 0, out: 31.5, back: 35.5, rest: 35.5, bend: 0 },
-  carts: { mph: 2, gap: 130, turn: 4320, out: -25, back: -33.4, rest: -39.5, bend: 7.25 },
+  far: { mph: 3, gap: 48, turn: 0, out: 18.8, back: 22.2, rest: 33.2, half: [5.1, 1.7], bend: 0 },
+  carts: { mph: 2, gap: 130, turn: 4320, out: -22.3, back: -30.3, rest: -39.5, half: [4, 5.4], bend: 11 },
 } as const satisfies Record<string, Pace>;
-/** How far lanes swing out round a field where wagons or riders turn, and the miles over which. */
-export const SWING = { ft: 52, flat: 0.03, ease: 0.07 };
 /** A party at a moment. Written over at each call. */
 export interface Trip {
   /** Slot and turn: the same for the same party for ever. */ slot: number; turn: number;
   /** Seconds since it set out. */ age: number;
 }
-export interface Spot extends Stand { /** East and north, one long, the way they face. */ dx: number; dy: number; /** Feet walked since they set out. */ walked: number; resting: boolean }
+/** Which way they are going, or whether they rest. */
+export type Leg = 'out' | 'back' | 'rest';
+export interface Spot extends Stand { /** East and north, one long, the way they face. */ dx: number; dy: number; /** Feet walked since they set out. */ walked: number; resting: boolean; leg: Leg; /** How much others mind them, 0 to 1: it grows as they set out and fades as they leave the road. */ there: number; /** And how much they give way themselves: not where they turn at the gate. */ gives: number }
 
 export interface Office {
   road: Course; pace: Pace;
@@ -40,8 +41,8 @@ export interface Office {
   room: number;
   /** Parties that set out in a day of twelve hours, by how far they go: the first for the shortest turn. */
   daily: readonly number[];
-  /** Places along the road where wagons or riders turn. */
-  skirts: readonly number[]; seed: number;
+  /** Places along the road where trains turn. */
+  skirts: readonly Skirt[]; seed: number;
 }
 export class Timetable {
   /** Seconds to a slot, and how many slots to the shortest turn. */
@@ -89,7 +90,7 @@ export class Timetable {
   private out(slot: number, turn: number, j: number): number {
     const { pace: { out, back, bend, turn: short }, room } = this.office, { tick, speed, places } = this, most = Math.min(this.most(j), room) / (speed * FT);
     if (!short) return most;
-    const over = (bend ? bend * 1.6 : Math.abs(back - out)) / speed + this.gateway, place = ((slot + turn * this.slots) * 37) % places;
+    const over = (bend ? bend * 1.38 : Math.abs(back - out)) / speed + this.gateway, place = ((slot + turn * this.slots) * 37) % places;
     return ((Math.floor((2 * most + over) / tick - 0.5) - place + 0.5) * tick - over) / 2;
   }
   /** Calls `each` for every party that has somebody between two places, in miles along the road, or within `slack` feet behind. */
@@ -111,14 +112,15 @@ export class Timetable {
     for (let k = Math.ceil((time + Math.max(0, near - slack) / speed) / tick), last = Math.floor((time + far / speed) / tick); k <= last; k++) look(k, true);
   }
   private readonly trip: Trip = { slot: 0, turn: 0, age: 0 };
-  /** Lanes swing out where others turn. */
-  private swing(s: number): number { let n = 0; for (const v of this.office.skirts) n = Math.max(n, 1 - ease((Math.abs(s - v) - SWING.flat) / SWING.ease)); return n * SWING.ft; }
   /** Where somebody is who walks `behind` feet after the first of a party and `aside` feet to the left of the others. */
-  at({ slot, turn, age }: Trip, behind: number, aside: number, out: Spot): Spot {
-    const { office: { pace, gate, way, road }, speed: v, gateway } = this, j = this.who[slot] - 1, whole = this.turn * 2 ** j, t = ((age - behind / v) % whole + whole) % whole, far = this.out(slot, turn, j);
-    const homeward = whole - far, { bend } = pace, side = Math.sign(pace.out);
+  at({ slot, turn, age }: Trip, behind: number, aside: number, out: Spot, how = APART): Spot {
+    const { office: { pace: fixed, gate, way, road, skirts, room }, speed: v, gateway } = this, j = this.who[slot] - 1, whole = this.turn * 2 ** j, t = ((age - behind / v) % whole + whole) % whole, far = this.out(slot, turn, j);
+    const homeward = whole - far, { bend } = fixed, side = Math.sign(fixed.out);
+    // Their lanes here, which are on the road where it has room. Whoever walks rests beside it, nearer on a narrow one.
+    const wide = road.place(Math.min(road.length, Math.max(0, gate + way * Math.min(room, Math.max(0, (t < homeward ? Math.min(t, far) : whole - t) * v * FT))))).halfWidth * FEET_PER_MILE;
+    const back = laneOf(fixed.back, fixed.half[1], wide, how.by), pace = { out: laneOf(fixed.out, fixed.half[0], wide, how.by), back, rest: bend ? fixed.rest : Math.min(fixed.rest, Math.max(18.8, 18.8 + (wide - 15) * 2.4)) };
     // Feet out from the gate, feet left of the road's middle, and the way they face: along the road outwards, and to its left.
-    let x: number, left: number, fx: number, fl = 0, walked = t * v, resting = false;
+    let x: number, left: number, fx: number, fl = 0, walked = t * v, resting = false, leg: Leg = t < homeward ? 'out' : 'back', there = 1;
     if (t < gateway) { // round at the gate
       const r = Math.abs(pace.out - pace.back) / 2, a = (t / gateway) * Math.PI, mid = (pace.out + pace.back) / 2, on = Math.sign(pace.out - pace.back);
       x = -Math.sin(a) * r; left = mid - on * Math.cos(a) * r; fx = -Math.cos(a); fl = on * Math.sin(a);
@@ -133,17 +135,19 @@ export class Timetable {
       x = far * v; const u = (t - far - gateway) * v;
       if (bend) {
         const a = Math.min(Math.PI, u / bend), on = Math.sign(pace.rest - pace.out);
-        x += Math.sin(a) * bend; left = pace.out + on * (1 - Math.cos(a)) * bend; fx = Math.cos(a); fl = on * Math.sin(a);
+        const r = Math.abs(pace.rest - pace.out) / 2;
+        there = 1 - ease(a / Math.PI);
+        x += Math.sin(a) * r; left = pace.out + on * (1 - Math.cos(a)) * r; fx = Math.cos(a); fl = on * Math.sin(a);
         resting = a >= Math.PI; if (resting) walked = (far + gateway) * v + Math.PI * bend;
       } else {
-        const over = Math.abs(pace.rest - pace.out), home = Math.abs(pace.rest - pace.back), on = Math.sign(pace.rest - pace.out), still = (homeward - t) * v;
-        if (u < over) { left = pace.out + on * u; fx = 0; fl = on; }
-        else if (still < home) { left = pace.back + on * still; fx = 0; fl = -on; }
+        const over = Math.abs(fixed.rest - fixed.out), home = Math.abs(fixed.rest - fixed.back), on = Math.sign(pace.rest - pace.out), still = (homeward - t) * v;
+        if (u < over) { there = 1 - ease(u / over); left = pace.out + ((pace.rest - pace.out) * u) / over; fx = 0; fl = on; }
+        else if (still < home) { leg = 'back'; there = 1 - ease(still / home); left = pace.back + ((pace.rest - pace.back) * still) / home; fx = 0; fl = -on; }
         else { left = pace.rest; fx = 0; fl = -on; resting = true; walked = (far + gateway) * v + over; }
       }
     }
-    const s = gate + way * x * FT, lane = left + aside * (fx || 1) * way + side * this.swing(s), p = road.place(Math.min(road.length, Math.max(0, s)));
-    out.x = p.x + p.nx * lane * FT; out.y = p.y + p.ny * lane * FT; out.s = s; out.walked = walked; out.resting = resting;
+    const s = gate + way * x * FT, lane = left + aside * (fx || 1) * way + side * SWING.ft * berth(skirts, s, how.time), p = road.place(Math.min(road.length, Math.max(0, s)));
+    out.x = p.x + p.nx * lane * FT; out.y = p.y + p.ny * lane * FT; out.s = s; out.walked = walked; out.resting = resting; out.leg = resting ? 'rest' : leg; out.gives = ease(x / 40); out.there = there * ease(x / 34);
     // nx, ny points left of the road; the road itself runs along (ny, -nx).
     out.dx = p.ny * fx * way + p.nx * fl; out.dy = -p.nx * fx * way + p.ny * fl;
     return out;

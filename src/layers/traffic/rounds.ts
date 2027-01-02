@@ -7,19 +7,31 @@ import { HOMES, type Team } from './rigs';
 
 const FT = 1 / FEET_PER_MILE;
 /** A sort of traffic: how fast, and how many feet left of the middle it goes, out and back: on the road, and where it turns round. */
-export interface Sort { mph: number; on: readonly [number, number]; end: readonly [number, number] }
+export interface Sort { mph: number; on: readonly [number, number]; end: readonly [number, number]; /** Feet that the outermost of them takes up beyond that. They keep on the road when nobody needs the room. */ half?: number }
 /** Trains keep next to the middle and riders go outside them. A bridge is 34 ft wide, and both fit. Ox-carts, the slowest, stay
- *  on the verge on one side both ways, so that they never have to cross in front of a train. */
+ *  on one side both ways, so that they never have to cross in front of a train. Where a road is too narrow for all, these are the
+ *  places to which the outer ones give way: see giveway.ts. */
 export const SORTS = {
   trains: { mph: 2.5, on: [-6.4, 6.4], end: [-46, 46] },
-  riders: { mph: 4.5, on: [-13.7, 13.7], end: [-64, 64] },
-  carts: { mph: 2, on: [-33.4, -25], end: [-84, -26] },
+  riders: { mph: 4.5, on: [-13.7, 13.7], end: [-13.7, 13.7], half: 3.6 },
+  carts: { mph: 2, on: [-30.3, -22.3], end: [-84, -26] },
 } as const satisfies Record<string, Sort>;
 export type SortName = keyof typeof SORTS;
-/** Feet from the middle of a road that stay free of houses and trees: the outermost cart. Its driver stands a little beyond, so trees keep farther off. */
+/** Feet from the middle of a road that stay free of houses and trees: a cart that rests. Its driver stands a little beyond, so trees keep farther off. */
 export const VERGE = 40;
 /** Miles over which the two sides part before they turn. */
 const PART = 0.07;
+/** Where trains turn round, riders and those on foot swing out over the field for as long as one is at it: riders to so many feet
+ *  from the middle, everybody else by `ft`, and over which miles of road. */
+export const SWING = { ft: 52, rider: 64, flat: 0.03, ease: 0.07 };
+/** How much they swing out at a place on the road, 0 to 1, for one who turns at `v`. */
+export const swung = (s: number, v: number) => 1 - ease((Math.abs(s - v) - SWING.flat) / SWING.ease);
+/** The moment, in seconds, and how far somebody has given way: 0 on the road, 1 as far as it takes to let all others by. `rate` is how much more of it there is in a second. */
+export interface How { time: number; by: number; rate: number }
+/** Everybody at their outermost, and no train about. */
+export const APART: How = { time: NaN, by: 1, rate: 0 };
+/** Feet from the middle, for one whose place is `out` feet off it when given way, on a road `half` feet to its edge, and who needs `need` feet beyond. */
+export const lane = (out: number, need: number, half: number, by: number) => { const far = Math.abs(out), home = Math.max(0, Math.min(far, half - need)); return Math.sign(out) * (home + (far - home) * by); };
 
 /** One of a party: how many feet behind the first, and to the left of the others. */
 export interface Member { team: Team; behind: number; aside: number; seed: number }
@@ -31,14 +43,16 @@ export interface Stand { x: number; y: number; /** Miles along the road. */ s: n
 
 export const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
 
-/** Miles of the half circle on which riders turn. */
-export const BULB = Math.PI * SORTS.riders.end[1] * FT;
+/** Miles of the half circle on which riders turn, and how far beyond the field of the trains they do. */
+export const BULB = Math.PI * SORTS.riders.end[1] * FT, BEYOND = SWING.flat + SWING.ease + 0.01;
 /** A way that goes on for ever. All but `road`, `from` and `to` go by miles of it. */
 export interface Way {
   readonly road: Course; readonly from: number; readonly to: number; readonly length: number;
   along(d: number): number;
   middle(d: number, out: Stand): Stand;
-  at(d: number, aside: number, out: Stand): Stand;
+  at(d: number, aside: number, out: Stand, how?: How): Stand;
+  /** Left of the road, as it runs, or right. */
+  side(d: number): 1 | -1;
   /** Where part of the way is made by boat: the miles behind the middle of a party, those on foot, and the boards under one. */
   gone?(phase: number, time: number): number;
   walked?(d: number): number;
@@ -48,7 +62,8 @@ export interface Way {
 export class Round implements Way {
   readonly length: number;
   private readonly turn: number; private readonly way: number;
-  constructor(readonly road: Course, readonly from: number, readonly to: number, readonly sort: Sort) {
+  /** `skirts` are the places where trains turn. */
+  constructor(readonly road: Course, readonly from: number, readonly to: number, readonly sort: Sort, private readonly skirts: readonly Skirt[] = []) {
     this.way = to - from;
     this.turn = (Math.PI * Math.abs(sort.end[1] - sort.end[0]) * FT) / 2;
     this.length = 2 * (this.way + this.turn);
@@ -65,8 +80,15 @@ export class Round implements Way {
     out.x = p.x; out.y = p.y; out.s = s;
     return out;
   }
-  at(d: number, aside: number, out: Stand): Stand {
-    const t = this.wrap(d), { way, turn, from, to, sort: { on, end } } = this, r = Math.abs(end[1] - end[0]) / 2, mid = (end[0] + end[1]) / 2;
+  side(d: number): 1 | -1 { const t = this.wrap(d); return t < this.way + this.turn / 2 || t > this.length - this.turn / 2 ? -1 : 1; }
+  at(d: number, aside: number, out: Stand, how = APART): Stand {
+    const t = this.wrap(d), { way, turn, from, to, sort, road } = this, half = sort.half;
+    let { on, end } = sort;
+    if (half) { // those who go outside the trains
+      const s = this.along(t), wide = road.place(s).halfWidth * FEET_PER_MILE, by = [0, 1].map((k) => { const v = lane(on[k], half, wide, how.by); return v + Math.sign(v) * berth(this.skirts, s, how.time) * (SWING.rider - Math.abs(v)); }) as [number, number];
+      on = end = by;
+    }
+    const r = Math.abs(end[1] - end[0]) / 2, mid = (end[0] + end[1]) / 2;
     let s: number, left: number;
     const side = (k: 0 | 1, v: number) => end[k] + (on[k] - end[k]) * ease(Math.min(v - from, to - v) / PART);
     if (t < way) { s = from + t; left = side(0, s) + aside; }
@@ -78,6 +100,28 @@ export class Round implements Way {
     return out;
   }
 }
+/** A place where trains turn round, and when one is at it. */
+export class Skirt {
+  private last = NaN; private much = 0;
+  /** At miles `s` along the road: the end of a round if `far`, or its start. */
+  constructor(readonly s: number, private readonly round: Round, private readonly far: boolean, private readonly trains: readonly Party[]) {}
+  /** 0 to 1. Everybody has a minute to make room. */
+  busy(time: number): number {
+    if (Number.isNaN(time)) return 0;
+    if (time === this.last) return this.much;
+    this.last = time; this.much = 0;
+    const { length } = this.round, way = this.round.to - this.round.from, turn = length / 2 - way, start = (this.far ? way : 2 * way + turn) - PART;
+    for (const p of this.trains) {
+      const stays = turn + 2 * PART + p.long * FT, past = (((gone(p, time) - start) % length) + length) % length, off = Math.max(0, Math.min(past - stays, length - past));
+      this.much = Math.max(this.much, 1 - ease(off / LEAD));
+    }
+    return this.much;
+  }
+}
+/** Miles that a train is off when they begin to make room for it. */
+const LEAD = 260 * FT;
+/** How much they swing out at a place, 0 to 1. */
+export function berth(skirts: readonly Skirt[], s: number, time: number): number { let n = 0; for (const o of skirts) if (Math.abs(s - o.s) < SWING.flat + SWING.ease) n = Math.max(n, swung(s, o.s) * o.busy(time)); return n; }
 /** The fields at both ends of a way, with room beside the outermost horse, as circles. */
 export function fields({ road, from, to }: Way, { end }: Sort): [x: number, y: number, radius: number][] {
   const r = Math.abs(end[1] - end[0]) / 2, mid = (end[0] + end[1]) / 2;

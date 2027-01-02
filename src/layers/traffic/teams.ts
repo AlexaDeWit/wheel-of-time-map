@@ -40,16 +40,22 @@ const legs = ([x, y, z]: V): Move => (y < HIP - 0.4 && Math.abs(z) > 0.05 && x >
 const COATS = [Biome.City, Biome.Hills, Biome.BlastedLands, Biome.Steppe, Biome.City, Biome.Rock];
 const horse = (p: Put, at: V, n: number) => p.add(COATS[n % COATS.length], (m) => (p.rich ? manyHorses['beast-horse'].fine(m) : (manyHorses['beast-horse'].plain as (m: Model) => void)(m)), at, legs, 0.95 + 0.1 * ((n * 0.37) % 1));
 
-/** Broad and low, with its head down and horns to the sides. */
+const draught = still('ox', [6.9, 4.7, 3.8], { k: 0.9 });
+/** One of a yoke, out of the kit of beasts: horns to the sides, a heavy neck with its skin hanging, and cloven hooves. */
 function ox(p: Put, at: V, dye: Biome) {
-  const r = p.rich, n = r ? 9 : 4;
-  p.add(dye, (m) => {
-    limb(m, [[-3, 4, 0, 0.5, 0.7], [-2.3, 4.1, 0, 1.05, 1.15], [0, 3.95, 0, 1.2, 1.3], [1.7, 4.3, 0, 0.95, 1.2], [2.5, 4.3, 0, 0.55, 0.75]], n, 1);
-    limb(m, [[2.3, 4.3, 0, 0.5, 0.65], [3.3, 4.2, 0, 0.42, 0.5], [4.5, 3.3, 0, 0.28, 0.34]], r ? 7 : 4, 0.95);
-    for (const x of [-2.1, 1.7]) for (const s of [-0.62, 0.62]) { if (r) limb(m, [[x, 3.6, s, 0.4, 0.45], [x - 0.1, 1.8, s, 0.24, 0.24], [x, 0, s, 0.26, 0.26]], 5, 0.9); else m.at(0.85).beam([x, 3.6, s], [x, 0, s], 0.45, 0.45, false); }
-    m.at(0.7).beam([-3.1, 4.3, 0], [-3.3, 1.8, 0], 0.18);
-  }, at, ([x, y, z]) => (y < 3.3 && Math.abs(z) > 0.3 && x < 2.2 ? [1, 3.6, x * z > 0 ? 1 : -1] : STILL));
-  p.add(Biome.Beach, (m) => { for (const s of [-1, 1]) m.at(1.1).beam([3.4, 4.6, s * 0.3], [3.5, 4.9, s * 1.25], 0.2).beam([3.5, 4.9, s * 1.25], [3.8, 5.5, s * 1.4], 0.13); }, at);
+  const whole = new Model();
+  if (p.rich) draught.fine(whole); else (draught.plain as (m: Model) => void)(whole);
+  // The kit dyes a beast in one colour. Here the horns are of horn, and the hooves, the muzzle and the tuft of the tail dark.
+  const of = ([x, y, z]: V): Biome => (x > 2.1 && y > 4.05 && Math.abs(z) > 0.3 ? Biome.Beach : y < 0.3 || (x > 3.35 && y < 3.35) || (x < -2.4 && y < 2.1 && Math.abs(z) < 0.15) ? Biome.City : dye);
+  const some = (one: Biome, tone: number) => p.add(one, (m) => {
+    for (let i = 0; i < whole.pos.length; i += 9) {
+      const mid = [0, 1, 2].map((k) => (whole.pos[i + k] + whole.pos[i + 3 + k] + whole.pos[i + 6 + k]) / 3) as unknown as V;
+      if (of(mid) === one) { m.pos.push(...whole.pos.slice(i, i + 9)); m.shade.push(...whole.shade.slice(i / 3, i / 3 + 3)); }
+    }
+  }, at, ([x, y, z]) => (y < 2.9 && Math.abs(z) > 0.16 && x < 2.2 ? [1, 3.1, x * z > 0 ? 1 : -1] : STILL), tone);
+  some(dye, 1); some(Biome.Beach, 0.8); some(Biome.City, 0.75);
+  // The fold of skin from the throat to between the legs.
+  p.add(dye, (m) => limb(m, [[2.55, 3.05, 0, 0.1, 0.25], [2, 2.5, 0, 0.12, 0.42], [1.35, 2.1, 0, 0.1, 0.34]], p.rich ? 6 : 3, 0.88), at);
 }
 /** Somebody in a cloak with the hood up. `sits` has the legs to the front, or else they are astride. */
 function person(p: Put, at: V, dye: Biome | Ink, how: 'sits' | 'rides') {
@@ -110,10 +116,11 @@ function cart(p: Put) {
     m.at(0.9).box(X - 4.2, CART, -2.3, X + 4, CART + 0.3, 2.3).at(0.6).beam([X, CART, -2.9], [X, CART, 2.9], 0.35);
     for (const s of [-1, 1]) { m.at(0.9).beam([X - 4.2, CART + 2.4, s * 2.5], [X + 4, CART + 2.4, s * 2.5], 0.22); for (let i = 0; i < (r ? 7 : 2); i++) { const x = X - 4 + (i * 7.8) / (r ? 6 : 1); m.at(0.85).beam([x, CART, s * 2.2], [x, CART + 2.4, s * 2.5], 0.2); } }
     m.at(0.7).beam([X + 3.9, CART, 0], [LAMP.cart[0], 8.7, 0], 0.16);
-    m.at(0.8).beam([X + 3.8, CART, 0], [9.4, 4.9, 0], 0.32).beam([8.4, 5, -2.6], [8.4, 5, 2.6], 0.42); // the pole and the yoke
+    m.at(0.8).beam([X + 3.8, CART, 0], [8.5, 4.62, 0], 0.32).beam([7.75, 4.8, -2.75], [7.75, 4.8, 2.75], 0.34, 0.42); // the pole, and the yoke across both necks
+    if (r) for (const s of [-1.95, 1.95]) { for (const o of [-0.62, 0.62]) m.at(0.7).beam([7.75, 4.9, s + o], [7.75, 3, s + o * 0.75], 0.14); m.at(0.7).beam([7.75, 3, s - 0.5], [7.75, 3, s + 0.5], 0.14); } // and a bow round each
   });
   p.add(Biome.Farmland, (m) => skin(m, r ? 10 : 5, r ? 6 : 3, (u, v) => { const a = u * 2 * Math.PI, b = v * Math.PI * 0.5; return [X + 3.9 * Math.cos(a) * Math.cos(b) ** 0.6, CART + 0.3 + 3.4 * Math.sin(b), 2.2 * Math.sin(a) * Math.cos(b) ** 0.6]; }, (u, v) => 0.85 + 0.2 * v + 0.08 * Math.sin(u * 40)));
-  ox(p, [6, 0, -1.5], Biome.Hills); ox(p, [6, 0, 1.5], Biome.Steppe);
+  ox(p, [6, 0, -1.95], Biome.Hills); ox(p, [6, 0, 1.95], Biome.Steppe);
 }
 function rider(p: Put) {
   horse(p, [0, 0, 0], 1);

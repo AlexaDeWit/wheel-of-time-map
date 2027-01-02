@@ -1,45 +1,97 @@
-// Fishing boats at work: each keeps to its own bit of water near a bank, drifts a little to and fro over it and swings
-// slowly. Like the vessels in trips.ts, where one is follows from the clock alone. Pure.
+// Fishing boats at work. Fish keep to some waters and not to others: the deep outside of a bend, the slack where a stream comes
+// in, the pools by a landing. So the boats lie there in twos and threes with long empty reaches between, drift a little
+// together, and go out at dawn and dusk. The rest of the day, and for most of a hard winter, many lie pulled in at the bank.
+// Like the vessels in trips.ts, where one is follows from the clock and the sky alone. Pure.
 import { FEET_PER_MILE } from '../../contracts';
+import type { Course } from '../water/course';
 import type { Fleet, Mover, Pose } from './trips';
 
-/** Share of the way from the middle of a river to its bank: outside every lane and berth. */
-const SHARE = { from: 0.87, to: 0.93 };
-/** Feet it drifts from its place, along the river, and the seconds for one way there and back. */
-const DRIFT = 150, ROUND = 2400;
-/** Miles from one boat to the next: more than both of them drift and are long. */
-const APART = (2 * DRIFT + 50) / FEET_PER_MILE;
+/** Share of the way from the middle of a river to its bank. Ships have all that is nearer the middle. */
+const SHARE = { from: 0.81, to: 0.93 }, QUIET = 0.5;
+/** Feet from the bank to the middle of a boat that is pulled in with its bow to the land. */
+const ASHORE = 9;
+/** Feet that a group drifts from its place, along the river, and the seconds for one way there and back. */
+const DRIFT = 45, ROUND = 1500;
+/** Feet along the river from one boat of a group to the next, at the least: more than they drift apart and are long. */
+const APART = 74;
+/** Miles of water that a group wants for itself, and by a good landing. */
+const EMPTY = 0.4, LANDING = 0.14;
 const chance = (i: number, seed: number) => { const v = Math.sin(i * 91.7 + seed * 211.3 + 3.1) * 43758.5453; return v - Math.floor(v); };
+const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
 
-/** Places for boats along a river, in miles, in order: `many` of them from `low` to `high`, thickest round `s`. None is near another. */
-export function* berths(spots: readonly { s: number; low: number; high: number; many: number }[], clear: (s: number) => boolean, seed: number): Generator<void, number[]> {
-  const out: number[] = [];
-  let k = 0;
-  for (const { s, low, high, many } of spots) {
-    yield;
-    for (let i = 0; i < many; i++) { const u = 2 * chance(k++, seed) - 1, at = s + Math.abs(u) ** 1.5 * (u < 0 ? low - s : high - s); if (clear(at)) out.push(at); }
-  }
-  out.sort((a, b) => a - b);
-  return out.filter((s, i) => i === 0 || s - out[i - 1] > APART);
+/** Miles along a track, the share of the way from its middle to the left bank, or less than 0 to the right, and the group it is one of. */
+export interface Boat { s: number; off: number; group: number }
+/** How good a stretch is for fish, from 0, and on which side: 1 the left, -1 the right, 0 for both alike. */
+export interface Ground { worth: number; side: number }
+interface Moor { s: number; low: number; high: number; many: number }
+
+/** What a river offers at a place. `mouths` are miles along it where others run in, and the side they come from. */
+export function groundAt(c: Course, s: number, mouths: readonly { s: number; side: number }[]): Ground {
+  const clamp = (v: number) => Math.min(c.length, Math.max(0, v)), { halfWidth } = c.place(s), look = Math.max(0.15, 3 * halfWidth), { nx: ax, ny: ay } = c.place(clamp(s - look)), { nx: bx, ny: by } = c.place(clamp(s + look));
+  // The water is deep on the outside of a bend: on the right where the river turns left.
+  const turn = Math.atan2(ax * by - ay * bx, ax * bx + ay * by), mouth = mouths.find((m) => Math.abs(m.s - s) < 0.25);
+  if (mouth) return { worth: 1.3, side: mouth.side };
+  return { worth: 0.12 + Math.min(1, Math.abs(turn) / 0.7), side: Math.abs(turn) > 0.12 ? -Math.sign(turn) : 0 };
 }
 
+/** Boats for a river, in order: for each landing so many between `low` and `high`, in groups on the best of the grounds near it. `quiet` is a river without ships. */
+export function* berths(moors: readonly Moor[], clear: (s: number) => boolean, ground: (s: number) => Ground, quiet: boolean, seed: number): Generator<void, Boat[]> {
+  const out: Boat[] = [], groups: number[] = [];
+  let k = 0, group = 0;
+  for (const { s, low, high, many } of moors) {
+    for (let left = many; left > 0; group++) {
+      yield;
+      const dice = chance(k++, seed), want = Math.min(left, dice < 0.3 ? 1 : dice < 0.6 ? 2 : dice < 0.85 ? 3 : dice < 0.95 ? 4 : 6);
+      left -= want;
+      let best = -1, at = 0, side = 0;
+      for (let j = 0; j < 7; j++) {
+        const u = 2 * chance(k++, seed) - 1, v = s + Math.abs(u) ** 1.7 * (u < 0 ? low - s : high - s), g = ground(v), home = Math.abs(v - s) < 0.5, worth = (g.worth + (home ? 0.8 : 0)) * (0.35 + chance(k++, seed));
+        if (worth <= best || !clear(v) || groups.some((o) => Math.abs(o - v) < (home ? LANDING : EMPTY))) continue;
+        best = worth; at = v; side = g.side;
+      }
+      if (best < 0) continue;
+      groups.push(at);
+      const hand = side || (chance(k++, seed) < 0.5 ? 1 : -1), deep = chance(k++, seed);
+      let along = 0;
+      for (let i = 0; i < want; i++) {
+        const from = quiet ? QUIET : SHARE.from, share = from + (SHARE.to - from) * Math.min(1, Math.max(0, deep + 0.8 * (chance(k++, seed) - 0.5))), v = at + along / FEET_PER_MILE;
+        if (clear(v)) out.push({ s: v, off: hand * share, group });
+        along += APART + 95 * chance(k++, seed) ** 2;
+      }
+    }
+  }
+  out.sort((a, b) => a.s - b.s);
+  return out.filter((b, i) => !out.slice(Math.max(0, i - 8), i).some((a) => a.group !== b.group && Math.abs(a.s - b.s) * FEET_PER_MILE < 2 * DRIFT + APART && a.off * b.off > 0));
+}
+
+/** Share of the boats that are out, by how high the sun's wheel stands, as its height over the land from -1 to 1. Most go at first
+ *  and last light. By night only those fish who do it by lantern. `winter` and `gale` go from 0 to 1. */
+export function outNow(high: number, lantern: boolean, winter: number, gale = 0): number {
+  const night = 1 - ease((high + 0.2) / 0.2), noon = ease((high - 0.2) / 0.4), day = 0.92 - 0.5 * noon, dark = lantern ? 0.9 : 0.04;
+  return (day + (dark - day) * night) * (1 - 0.6 * winter) * (1 - 0.9 * gale);
+}
+/** Whether a boat is out while such a share of them are: 0 at the bank, 1 at its nets, and between on its way. */
+const working = (i: number, seed: number, share: number) => ease((share - chance(i, seed + 0.71)) / 0.2 + 0.5);
+
 export class Fishing implements Mover {
-  /** `places` are miles along the track. */
-  constructor(readonly fleet: Fleet, private readonly places: readonly number[], readonly round?: Mover['round']) {}
-  private phase(i: number) { return chance(i, this.fleet.seed + 0.3) * 2 * Math.PI; }
-  roughly(i: number): number { return this.places[i]; }
+  readonly work = { share: 1 };
+  constructor(readonly fleet: Fleet, readonly boats: readonly Boat[], readonly round?: Mover['round'], readonly lantern = false) {}
+  roughly(i: number): number { return this.boats[i].s; }
   pose(i: number, time: number, out: Pose): Pose {
-    const { seed, track } = this.fleet, turn = ((time / ROUND) % 1) * 2 * Math.PI + this.phase(i), p = track.at(Math.min(track.length, Math.max(0, this.roughly(i) + (Math.sin(turn) * DRIFT) / FEET_PER_MILE)));
-    const side = i % 2 ? 1 : -1, off = side * p.half * (SHARE.from + (SHARE.to - SHARE.from) * chance(i, seed + 0.6));
-    out.x = p.x + p.nx * off; out.y = p.y + p.ny * off; out.course = p.course; out.s = p.s;
-    out.heading = Math.atan2(-p.nx, p.ny) + 0.35 * Math.sin(turn * 2 + 1) + (chance(i, seed + 0.9) > 0.5 ? Math.PI : 0);
-    out.way = 0;
+    const { seed, track } = this.fleet, { s, off, group } = this.boats[i], turn = (time / ROUND + chance(group, 0.3)) * 2 * Math.PI, work = working(i, seed, this.work.share);
+    const p = track.at(Math.min(track.length, Math.max(0, s + (Math.sin(turn) * DRIFT) / FEET_PER_MILE))), side = Math.sign(off), far = side * (p.half * Math.abs(off) * work + (p.half - ASHORE / FEET_PER_MILE) * (1 - work));
+    out.x = p.x + p.nx * far; out.y = p.y + p.ny * far; out.course = p.course; out.s = p.s;
+    // Along the stream at the nets, more or less, and bow to the land at the bank.
+    const on = chance(i, seed + 0.9) > 0.3 ? 1 : -1, along = Math.atan2(-p.nx * on, p.ny * on) + 0.9 * (chance(i, seed + 0.5) - 0.5) + 0.2 * Math.sin(turn * 2 + i), in_ = Math.atan2(p.ny * side, p.nx * side) + 0.5 * (chance(i, seed + 0.2) - 0.5), by = in_ - along;
+    out.heading = along + (by - Math.round(by / (2 * Math.PI)) * 2 * Math.PI) * (1 - work);
+    out.way = 0; out.work = work;
     return out;
   }
 }
 
 /** Boats off a shore of the sea. The bake has found water for them: World.shoals. */
 export class Shoal implements Mover {
+  readonly work = { share: 1 };
   readonly fleet: Mover['fleet'];
   /** Everybody is within so many miles of there. */
   readonly round: { x: number; y: number; r: number };
@@ -52,7 +104,7 @@ export class Shoal implements Mover {
   roughly(i: number): number { return i; }
   pose(i: number, time: number, out: Pose): Pose {
     const { at, fleet: { seed } } = this, turn = ((time / ROUND + chance(i, seed)) % 1) * 2 * Math.PI, way = chance(i, seed + 0.4) * 2 * Math.PI, off = (Math.sin(turn) * DRIFT) / FEET_PER_MILE;
-    out.x = at[i * 2] + Math.cos(way) * off; out.y = at[i * 2 + 1] + Math.sin(way) * off; out.s = 0; out.way = 0;
+    out.x = at[i * 2] + Math.cos(way) * off; out.y = at[i * 2 + 1] + Math.sin(way) * off; out.s = 0; out.way = 0; out.work = working(i, seed, this.work.share);
     out.heading = way + 0.35 * Math.sin(turn * 2 + 1);
     return out;
   }
