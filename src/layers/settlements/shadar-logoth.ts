@@ -68,7 +68,15 @@ export function* shadarLogoth(b: Builder): Generator<void, { streets: Street[]; 
   }
 
   // The ground, and the streets between the blocks.
-  yield* floor(b, R, edge, 0.955, GROUND);
+  const tile = districtFt(R) / 2, N = Math.ceil((R * 1.15) / tile), far = (x: number, z: number, size: number) => [-1, 1].flatMap((c) => [-1, 1].map((d) => rel(x + (c * size) / 2, z + (d * size) / 2)));
+  /** Cut smaller and smaller along the wall, so that it ends there. */
+  const laid = (x: number, z: number, size: number): void => {
+    const r = far(x, z, size), q = size / 4;
+    if (Math.min(...r) > 0.99) return;
+    if (Math.max(...r) < 0.99 && dry(x, z)) b.add('floor', GROUND, Use.Ground, x, z, 0, size * 1.02, THICK, size * 1.02, 0, Math.sin(x / 700 + 2) * Math.cos(z / 610) > 0 ? 0.9 : 1.04);
+    else if (size > 50) for (const c of [-q, q]) for (const d of [-q, q]) laid(x + c, z + d, size / 2);
+  };
+  for (let i = -N; i <= N; i++) { yield; for (let j = -N; j <= N; j++) laid((i + 0.5) * tile, (j + 0.5) * tile, tile); }
   const streets: Street[] = [], U = Math.ceil(R / WIDE) + 1, V = Math.ceil(R / DEEP) + 1;
   const open = (p: P2) => rel(...p) < 0.965 && !inside(...p) && dry(...p);
   const trace = (at: (t: number) => P2, from: number, to: number, width: number) => {

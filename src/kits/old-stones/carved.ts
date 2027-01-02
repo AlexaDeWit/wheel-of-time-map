@@ -90,7 +90,7 @@ const robe = (seed: number, worn: number) => (m: Model, rich: boolean) => {
 const slope = (m: Model, rich: boolean) => {
   const rows = rich ? 10 : 4, cols = rich ? 4 : 1, h = (k: number): [number, number] => { const t = k / rows; return [120 * (1 - t) ** 1.25 * (1 + 0.45 * t), 130 - 260 * t]; };
   const bump = (i: number, k: number) => (rich && k && k < rows && i && i < cols ? 5 * chance(i, k + 40) - 2 : 0);
-  for (let k = 0; k < rows; k++) for (let i = 0; i < cols; i++) { const [y0, z0] = h(k), [y1, z1] = h(k + 1), l = (i / cols - 0.5) * 80, r = ((i + 1) / cols - 0.5) * 80; m.at(rich ? 0.92 + 0.14 * chance(i, k) : 0.98).quad([r, y0 + bump(i + 1, k), z0], [l, y0 + bump(i, k), z0], [l, y1 + bump(i, k + 1), z1], [r, y1 + bump(i + 1, k + 1), z1]); }
+  for (let k = 0; k < rows; k++) for (let i = 0; i < cols; i++) { const [y0, z0] = h(k), [y1, z1] = h(k + 1), l = (i / cols - 0.5) * 80, r = ((i + 1) / cols - 0.5) * 80; m.at(rich ? 0.92 + 0.14 * chance(i, k) : 0.98).quad([l, y0 + bump(i, k), z0], [r, y0 + bump(i + 1, k), z0], [r, y1 + bump(i + 1, k + 1), z1], [l, y1 + bump(i, k + 1), z1]); }
   for (const u of [-40, 40]) for (let k = 0; k < rows; k++) { const [y0, z0] = h(k), [y1, z1] = h(k + 1); m.at(0.9); if (u < 0) m.quad([u, 0, z1], [u, 0, z0], [u, y0, z0], [u, y1, z1]); else m.quad([u, 0, z0], [u, 0, z1], [u, y1, z1], [u, y0, z0]); }
 };
 /** The face of a river cliff, in layers, 80 ft of it. Bays meet. */

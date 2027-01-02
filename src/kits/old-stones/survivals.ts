@@ -47,7 +47,7 @@ export const end: Building = {
     { what: 'How much of the stone shows, and where each bush stands.', basis: 'guess', why: 'It is called half buried. Scrub oak and leatherleaf grow in the hollow.' },
   ],
   build(b) {
-    for (let i = 0; i < 11; i++) { const a = 2.1 + i * 0.5, r = 92; hill(b.from(r * Math.cos(a), 0, r * Math.sin(a)), b.between(104, 122), b.between(15, 21), b.between(104, 122), TURF, 1.35); } b.put('wild-portal-lying', STONE, 0, -0.5, 0, { turn: 0.3, seen: 0, shade: LIGHT }); for (const [x, z] of [[-22, -8], [20, 14], [-26, 30], [14, -26]] as const) b.tree(x, z, 13, { kind: 'oak' }); grass(b, 150, 150, 46, (x, z) => Math.hypot(x, z) > 6 && Math.abs(x) < 24 && z > -30); for (const [x, z] of [[-17, 12], [16, -18], [22, 30]] as const) bramble(b, x, z); blocks(b, 60, 60, 7, { big: 2.4, free: (x, z) => Math.hypot(x, z) > 9 });
+    b.put('wild-rim', TURF, 0, 0, 0, { size: [290, 24, 270], seen: 0, shade: 1.3 }); b.put('wild-portal-lying', STONE, 0, -0.5, 0, { turn: 0.3, seen: 0, shade: LIGHT }); for (const [x, z] of [[-22, -8], [20, 14], [-26, 30], [14, -26]] as const) b.tree(x, z, 13, { kind: 'oak' }); grass(b, 150, 150, 46, (x, z) => Math.hypot(x, z) > 6 && Math.abs(x) < 24 && z > -30); for (const [x, z] of [[-17, 12], [16, -18], [22, 30]] as const) bramble(b, x, z); blocks(b, 60, 60, 7, { big: 2.4, free: (x, z) => Math.hypot(x, z) > 9 });
   },
 };
 export const grassland: Building = {

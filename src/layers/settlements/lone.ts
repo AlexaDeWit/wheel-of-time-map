@@ -10,7 +10,7 @@ import { LONE } from './lone-places';
 import type { Builder, P2 } from './plan';
 import { hashText } from './random';
 
-const HILL = /:(wild-hill|wild-slope|wild-cliff|terrace-)/;
+const HILL = /:(wild-hill|wild-rim|wild-slope|wild-cliff|terrace-)/;
 /** What lies loose follows the ground where it lies. Walls, and all that stands on a hill of their own, keep one foot. */
 export function settled(parts: readonly Placed[]): Placed[] {
   const hills = parts.filter((p) => HILL.test(p.shape) && p.w > 40);
