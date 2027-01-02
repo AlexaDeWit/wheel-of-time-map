@@ -137,6 +137,14 @@ export const added = ({ kit }: Dress, parts: readonly Placed[], plot: Plot, yard
 
 /** Parts that only raise the ground in the gallery. */
 const MADE = /:(yard|terrace|terrace-glacis)$/;
+/** The yards, lanes and ditches that a building of the kits has on the ground in the gallery. */
+export function floorsOf(id: string): Placed[] {
+  const kit = allKits.find((k) => k.buildings.some((b) => b.id === id))!;
+  return raiseBuilding(kit, kit.buildings.find((b) => b.id === id)!).filter(onFloor);
+}
+/** Flat, broad and on the ground. */
+export const onFloor = (p: Placed): boolean => p.up < 0.9 && (p.shape.endsWith('yard') || p.shape === 'strip' || p.shape.endsWith(':box') && p.h < 1.2 && p.w * p.d > 330 && /^(road|leaf|metal)/.test(p.mat));
+
 /** A named building as it stands at a date, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
 export function standing(id: string, now?: When): Placed[] {
   const is = stateOf(id, now);
