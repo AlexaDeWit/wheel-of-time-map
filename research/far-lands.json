@@ -2653,7 +2653,7 @@
       }
      ]
     },
-    "use": "about 7,450 book miles north to south; see conflicts"
+    "use": "about 7,850 book miles north to south; see conflicts"
    },
    "parts": [
     "seanchan-north",
@@ -2887,76 +2887,60 @@
      -4450
     ],
     [
-     -11300,
-     -5200
+     -11350,
+     -4950
     ],
     [
-     -11100,
-     -5450
+     -11700,
+     -5350
     ],
     [
-     -11600,
-     -5900
-    ],
-    [
-     -12450,
-     -6250
+     -12500,
+     -5780
     ],
     [
      -12800,
-     -5750
+     -5550
+    ],
+    [
+     -13400,
+     -5200
     ],
     [
      -13300,
-     -5300
+     -5900
     ],
     [
-     -13200,
-     -5850
+     -13030,
+     -6660
     ],
     [
-     -12600,
-     -6450
-    ],
-    [
-     -12850,
-     -6700
-    ],
-    [
-     -14050,
+     -13750,
      -6100
     ],
     [
      -14350,
-     -5550
+     -5600
     ],
     [
-     -14600,
-     -5550
+     -14550,
+     -5950
     ],
     [
-     -14500,
-     -6100
+     -14330,
+     -6560
     ],
     [
-     -14100,
-     -6700
+     -15050,
+     -5900
     ],
     [
-     -15550,
-     -6250
+     -15900,
+     -5330
     ],
     [
-     -16450,
-     -6250
-    ],
-    [
-     -16350,
-     -5550
-    ],
-    [
-     -16700,
-     -5350
+     -16650,
+     -4850
     ],
     [
      -16900,
@@ -3016,7 +3000,8 @@
     ]
    ],
    "terrain": "A long northeastern arm carrying Seandar, widening south of the equator to the full 1,500 leagues. Deep gulfs on the west, northeast and south coasts, large inland lakes, and one great range running the whole length southwest from Seandar.",
-   "look": "Everything here is big. The range in the middle is by itself far longer than the Spine of the World."
+   "look": "Everything here is big. The range in the middle is by itself far longer than the Spine of the World.",
+   "note": "How the southern end narrows is ours."
   },
   {
    "id": "seanchan-dividing-channel",
@@ -3267,16 +3252,16 @@
      -4350
     ],
     [
-     -16350,
-     -5150
+     -16300,
+     -4900
     ],
     [
-     -15900,
-     -5750
+     -15850,
+     -5250
     ],
     [
      -15150,
-     -6250
+     -5600
     ]
    ],
    "pos_err": 500,
@@ -3308,8 +3293,8 @@
      -4950
     ],
     [
-     -12200,
-     -5850
+     -12300,
+     -5550
     ]
    ],
    "pos_err": 500,
@@ -3334,15 +3319,15 @@
    "path": [
     [
      -14250,
-     -5550
+     -5450
     ],
     [
-     -13750,
-     -5950
+     -13700,
+     -5750
     ],
     [
-     -13050,
-     -6450
+     -13150,
+     -6200
     ]
    ],
    "pos_err": 500,
@@ -3607,8 +3592,8 @@
    "importance": 4,
    "region": "seanchan-south",
    "pos": [
-    -15950,
-    -5100
+    -15780,
+    -4880
    ],
    "pos_err": 500,
    "terrain": "The lake is long and narrow, and lies below the great range.",
@@ -3663,8 +3648,8 @@
    "importance": 4,
    "region": "seanchan",
    "pos": [
-    -15900,
-    -6450
+    -15600,
+    -5900
    ],
    "pos_err": 500,
    "terrain": "It lies off the southwest coast.",
@@ -5151,7 +5136,7 @@
    "status": "inhabited",
    "pos": [
     -12050,
-    -6500
+    -6050
    ],
    "pos_err": 600,
    "position": "inferred",
@@ -6026,7 +6011,7 @@
    "confidence": "high",
    "stated": true,
    "importance": 2,
-   "edge_y": -6890,
+   "edge_y": -7100,
    "pos_err": 400,
    "look": "The ice is massive. There may be a fourth continent under it.",
    "rel": [
@@ -6047,7 +6032,9 @@
       500
      ]
     }
-   ]
+   ],
+   "edge_is": "guess",
+   "note": "The stated 500 miles hold only south of the Land of the Madmen (about y -6920). Elsewhere the Guide's world map shows wider sea, widest south of Seanchan."
   },
   {
    "id": "northern-ice-cap",
@@ -6371,7 +6358,7 @@
      "note": "1997 Guide world map; coarse reading, rounded"
     }
    ],
-   "suggest": "Use about 7,450 book miles, Mountains of Dhoom to 60S. The printed figure cannot fit."
+   "suggest": "Use about 7,850 book miles on the flat map (about 7,950 on the globe), from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S."
   },
   {
    "about": "seanchan-south",
