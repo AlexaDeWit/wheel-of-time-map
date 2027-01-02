@@ -80,6 +80,8 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'show-maderin': { radius: 1600, open: 560, stands: [], visit: 'Stand before the banner' },
   // The clearing in the Green Man's garden, with a hill north of it that ends in a cliff. All of it is in green-mans-garden.ts.
   'eye-of-the-world': { radius: 950, stands: [], visit: 'Stand before the arch' },
+  // The bowl where the clans meet, and the hollow south of it where the fair is held. All of it is in alcair-dal.ts.
+  'alcair-dal': { radius: 6900, stands: [], visit: 'Stand in the bowl' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
   'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
   'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },

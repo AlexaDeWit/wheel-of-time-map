@@ -229,8 +229,17 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('LoC', 0), is: 'scarred', basis: 'inferred', why: 'The fires are long out by then.', src: book('TFoH', 48) },
   ] },
   salidar: { place: 'salidar', turns: [
-    { from: at('TFoH', 27), is: 'lived', what: 'Salidar stood empty for years. Now Aes Sedai who have fled the Tower are mending its houses and cleaning out its wells.', basis: 'book', src: book('TFoH', 27, 49) },
-    { from: at('LoC', 52), is: 'as-drawn', what: 'The Aes Sedai and their army have marched away from Salidar.', basis: 'book', why: 'That nobody stayed behind is a guess.', src: book('LoC', 52) },
+    { from: at('TFoH', 27), is: 'mending', what: 'Salidar stood empty for years, and the forest had grown through it. Now Aes Sedai who have fled the Tower are clearing it, laying new thatch and cleaning out its wells.', basis: 'book', src: book('TFoH', 26, 27, 49) },
+    { from: at('LoC', 0), is: 'lived', what: 'Fresh thatch covers all of Salidar, and its dirt streets are full from morning to night.', basis: 'book', src: book('LoC', 'prologue', 8) },
+    { from: at('LoC', 52), is: 'emptied', what: 'The Aes Sedai and their army have marched away from Salidar.', basis: 'book', why: 'That nobody stayed behind is a guess.', src: book('LoC', 52) },
+  ] },
+  'salidar-mending': { place: 'salidar', first: 'gone', turns: [
+    { from: at('TFoH', 27), is: 'as-drawn', basis: 'book', src: book('TFoH', 26) },
+    { from: at('LoC', 0), is: 'gone', basis: 'book', src: book('LoC', 'prologue') },
+  ] },
+  'salidar-folk': { place: 'salidar', first: 'gone', turns: [
+    { from: at('TFoH', 27), is: 'as-drawn', basis: 'book', src: book('TFoH', 26) },
+    { from: at('LoC', 52), is: 'gone', basis: 'book', src: book('LoC', 52) },
   ] },
   'kins-farm': { place: 'kins-farm', turns: [
     { from: at('TPoD', 6), is: 'burnt', what: 'The Kin got away in time. Where their farm stood there is burning rubble, and bare foundations.', basis: 'book', src: book('TPoD', 6) },
@@ -350,6 +359,12 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   'rhuidean-fountains': { place: 'rhuidean', first: 'dry', turns: [
     { from: at('TFoH', 7), is: 'as-drawn', what: 'Water leaps in the fountains of Rhuidean, in the middle of the Waste.', basis: 'book', src: book('TFoH', 7) },
+  ] },
+  'alcair-dal-fair': { place: 'alcair-dal', first: 'gone', turns: [
+    { from: at('TSR', 49), is: 'gathering', what: 'The Goshien and the Shaarad have come to Alcair Dal before all the others. They have a blood feud, and only the peace that every clan owes this place stands between them.', basis: 'book', src: book('TSR', 49) },
+    { from: at('TSR', 57), is: 'as-drawn', what: 'Five camps look down on the fair in the hollow, yet hardly anybody is trading. Most of those who came are in the bowl, thousands of them, sitting on its slopes to hear the chiefs. Outside the gap the Taardad stand singing on both sides of the Shaido.', basis: 'book', src: book('TSR', 57) },
+    { from: at('TSR', 58), is: 'broken', what: 'Rain has fallen on Alcair Dal and turned its floor to mud. The Shaido are gone, and so are many from the other clans. Some of those threw down their spears and ran.', basis: 'book', src: book('TSR', 57, 58) },
+    { from: at('TFoH', 2), is: 'gone', basis: 'inferred', why: 'By then the clans are camped round Rhuidean.', src: book('TFoH', 2) },
   ] },
   avendesora: { place: 'rhuidean', turns: [
     { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: book('TSR', 58) },
@@ -572,6 +587,11 @@ for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECT
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
 // The Stone of Tear: where the crystal sword is, and what else changes in its rooms. One thing each, as a room shows what is there at a date.
+SUBJECTS['stone-held-by-aiel'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TDR', 56), is: 'as-drawn', basis: 'book', src: book('TDR', 56) }, { from: at('TSR', 21), is: 'gone', basis: 'inferred', why: 'They go with Rand.', src: book('TSR', 21) }] };
+SUBJECTS['stone-card-game'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 2), is: 'as-drawn', what: 'A hundred feet below Rand’s rooms in the Stone, young lords of Tear play cards with Mat, night after night. Most of their silver ends up with him.', basis: 'book', src: book('TSR', 2) }, { from: at('TSR', 21), is: 'gone', basis: 'inferred', why: 'Mat leaves the Stone with Rand.', src: book('TSR', 21) }] };
+SUBJECTS['stone-ring-of-defenders'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 3), is: 'as-drawn', what: 'Fifty Defenders stand in a ring before Rand’s rooms in the Stone and look very fierce. The six Maidens of the Spear who sit behind the columns are the ones to worry about.', basis: 'book', src: book('TSR', 3) }, { from: at('TSR', 21), is: 'gone', basis: 'inferred', why: 'Rand has left the Stone, and nobody lives in those rooms.', src: book('TSR', 21) }] };
+SUBJECTS['stone-heart-guarded'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 21), is: 'as-drawn', basis: 'inferred', why: 'Rand leaves his sword there, and a sword like that is guarded.', src: book('TSR', 21) }, { from: at('TGS', 48), is: 'gone', basis: 'book', src: book('TGS', 47) }] };
+SUBJECTS['stone-defenders-in-the-heart'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TGS', 47), is: 'as-drawn', basis: 'book', src: book('TGS', 47) }, { from: at('TGS', 48), is: 'gone', basis: 'book', src: book('TGS', 47) }] };
 SUBJECTS['callandor-in-the-air'] = { place: 'stone-of-tear', turns: [{ from: at('TDR', 55), is: 'gone', what: 'Nothing hangs in the air under the dome of the Stone of Tear any more. Rand has taken Callandor.', basis: 'book', src: book('TDR', 55) }] };
 SUBJECTS['callandor-on-its-stand'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 2), is: 'as-drawn', what: 'In the king’s old rooms in the Stone, Callandor lies on a gilded stand. It was a gift to Rand from the High Lords, and he thinks it ugly.', basis: 'book', src: book('TSR', 2, 7) }, { from: at('TSR', 21), is: 'gone', basis: 'book', src: book('TSR', 21) }] };
 SUBJECTS['callandor-in-the-floor'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 21), is: 'as-drawn', what: 'Callandor stands in the floor of the Heart of the Stone, where Rand drove it in before he left. Half the blade is under the stones.', basis: 'book', src: book('TSR', 21) }, { from: at('TPoD', 27), is: 'gone', what: 'Callandor isn’t in the Stone of Tear any longer. Rand has had it fetched, and only a narrow hole is left in the floor.', basis: 'book', why: 'It was fetched a little earlier, and the map tells of it when the story does.', src: book('TPoD', 27) }] };

@@ -54,6 +54,9 @@ export class Desk {
     if (step.done) { this.unpack(step.value as Partial<Named>); mine.done = step.value; mine.steps = null; this.open.delete(mine.n); }
     return false;
   }
+  /** Has this town drawn up before the others, also before one that is half done. */
+  first({ n }: Job<unknown>) { if (n !== this.lead && this.open.has(n)) this.worker?.postMessage({ first: (this.lead = n) } satisfies ToWorker); }
+  private lead = -1;
   cancel({ n }: Job<unknown>) { if (this.open.delete(n)) this.worker?.postMessage({ cancel: n } satisfies ToWorker); }
   /** Forgets a town. */
   drop(key: number) { this.towns.delete(key); this.self?.drop(key); this.worker?.postMessage({ drop: key } satisfies ToWorker); }

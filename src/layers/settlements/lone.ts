@@ -8,6 +8,7 @@ import { ruin, type Decay } from '../../kits/ruin';
 import { BARE, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
+import { alcairDal } from './alcair-dal';
 import { digPit } from './dig';
 import { floorsOf, onFloor, standing } from './dress';
 import { bloodSprings, fordOfKandor, gapBattles } from './battlegrounds';
@@ -66,6 +67,7 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   const { stands, radius, open, road, left, dig } = LONE[place], clear: Found['clear'] = [], dug = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
+  if (place === 'alcair-dal') return yield* alcairDal(b);
   if (place.startsWith('rebel-') || place === 'salidar-camp') return yield* sistersCamp(b, place);
   if (place === 'field-of-merrilor') return yield* merrilor(b);
   if (place === 'tarwins-gap') return yield* gapBattles(b);

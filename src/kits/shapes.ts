@@ -49,39 +49,65 @@ export function formOf(name: string): Form {
   return form;
 }
 
-/** The furthest that any corner of `from` lies from the surface `to`, as [x, y, z] in feet. */
-function furthest(from: readonly number[], to: readonly number[]): [number, number, number] {
-  let worst = 0, out: [number, number, number] = [0, 0, 0];
+/** The furthest that any corner of `from` lies from the surface `to`, as [x, y, z] in feet. A palace has tens of thousands of
+ *  corners and as many triangles, and a city waits for this, so most pairs of them are never looked at: a triangle whose box is
+ *  further off than another triangle can't be the nearest, and a corner nearer than the worst one so far can't be the worst. */
+export function furthest(from: readonly number[], to: readonly number[]): [number, number, number] {
+  const n = Math.floor(to.length / 9), v = Float64Array.from(to), box = new Float64Array(n * 6), out: [number, number, number] = [0, 0, 0], seen = new Set<string>();
+  for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) {
+    const a = v[t * 9 + k], b = v[t * 9 + k + 3], c = v[t * 9 + k + 6];
+    box[t * 6 + k] = Math.min(a, b, c); box[t * 6 + k + 3] = Math.max(a, b, c);
+  }
+  /** Square of the distance from a point to the box of a triangle: never more than to the triangle itself. */
+  const boxed = (x: number, y: number, z: number, o: number) => {
+    const dx = Math.max(box[o] - x, 0, x - box[o + 3]), dy = Math.max(box[o + 1] - y, 0, y - box[o + 4]), dz = Math.max(box[o + 2] - z, 0, z - box[o + 5]);
+    return dx * dx + dy * dy + dz * dz;
+  };
+  let worst = 0, last = 0;
   for (let i = 0; i < from.length; i += 3) {
-    let least = Infinity, best: [number, number, number] = [0, 0, 0];
-    const p = [from[i], from[i + 1], from[i + 2]];
-    for (let t = 0; t < to.length; t += 9) {
-      const q = nearest(p, to, t), d: [number, number, number] = [Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2])], far = Math.hypot(...d);
-      if (far < least) { least = far; best = d; }
+    const x = from[i], y = from[i + 1], z = from[i + 2], key = `${x} ${y} ${z}`;
+    if (seen.has(key)) continue; // triangles share their corners
+    seen.add(key);
+    if (!n) return [0, 0, 0];
+    nearest(x, y, z, v, last * 9);
+    const near = Math.hypot(x - q[0], y - q[1], z - q[2]); // the last one's nearest is often this one's too
+    if (near <= worst) continue;
+    const most = near >= 0 ? near * near * (1 + 1e-9) : Infinity; // a triangle without a surface has no answer
+    let least = Infinity, dx = 0, dy = 0, dz = 0, far2 = most;
+    for (let t = 0; t < n; t++) {
+      if (boxed(x, y, z, t * 6) > far2) continue;
+      nearest(x, y, z, v, t * 9);
+      const ex = Math.abs(x - q[0]), ey = Math.abs(y - q[1]), ez = Math.abs(z - q[2]), far = Math.hypot(ex, ey, ez);
+      if (!(far < least)) continue;
+      least = far; dx = ex; dy = ey; dz = ez; last = t;
+      if (least <= worst) break;
+      far2 = Math.min(most, far * far * (1 + 1e-9));
     }
-    if (least > worst) { worst = least; out = best; }
+    if (least > worst) { worst = least; out[0] = dx; out[1] = dy; out[2] = dz; }
   }
   return out;
 }
-/** The point of a triangle nearest to p (Ericson, Real-Time Collision Detection, 5.1.5). */
-function nearest(p: number[], v: readonly number[], t: number): number[] {
-  const a = [v[t], v[t + 1], v[t + 2]], b = [v[t + 3], v[t + 4], v[t + 5]], c = [v[t + 6], v[t + 7], v[t + 8]];
-  const sub = (m: number[], n: number[]) => [m[0] - n[0], m[1] - n[1], m[2] - n[2]], dot = (m: number[], n: number[]) => m[0] * n[0] + m[1] * n[1] + m[2] * n[2];
-  const on = (o: number[], d: number[], s: number) => [o[0] + d[0] * s, o[1] + d[1] * s, o[2] + d[2] * s];
-  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a), d1 = dot(ab, ap), d2 = dot(ac, ap);
-  if (d1 <= 0 && d2 <= 0) return a;
-  const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp);
-  if (d3 >= 0 && d4 <= d3) return b;
+/** The point that nearest() found. */
+const q = new Float64Array(3);
+/** Finds the point of a triangle nearest to p (Ericson, Real-Time Collision Detection, 5.1.5). */
+function nearest(px: number, py: number, pz: number, v: Float64Array, t: number): void {
+  const ax = v[t], ay = v[t + 1], az = v[t + 2], bx = v[t + 3], by = v[t + 4], bz = v[t + 5], cx = v[t + 6], cy = v[t + 7], cz = v[t + 8];
+  const ux = bx - ax, uy = by - ay, uz = bz - az, wx = cx - ax, wy = cy - ay, wz = cz - az;
+  const at = (x: number, y: number, z: number, dx: number, dy: number, dz: number, s: number) => { q[0] = x + dx * s; q[1] = y + dy * s; q[2] = z + dz * s; };
+  const d1 = ux * (px - ax) + uy * (py - ay) + uz * (pz - az), d2 = wx * (px - ax) + wy * (py - ay) + wz * (pz - az);
+  if (d1 <= 0 && d2 <= 0) { at(ax, ay, az, 0, 0, 0, 0); return; }
+  const d3 = ux * (px - bx) + uy * (py - by) + uz * (pz - bz), d4 = wx * (px - bx) + wy * (py - by) + wz * (pz - bz);
+  if (d3 >= 0 && d4 <= d3) { at(bx, by, bz, 0, 0, 0, 0); return; }
   const vc = d1 * d4 - d3 * d2;
-  if (vc <= 0 && d1 >= 0 && d3 <= 0) return on(a, ab, d1 / (d1 - d3));
-  const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp);
-  if (d6 >= 0 && d5 <= d6) return c;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) { at(ax, ay, az, ux, uy, uz, d1 / (d1 - d3)); return; }
+  const d5 = ux * (px - cx) + uy * (py - cy) + uz * (pz - cz), d6 = wx * (px - cx) + wy * (py - cy) + wz * (pz - cz);
+  if (d6 >= 0 && d5 <= d6) { at(cx, cy, cz, 0, 0, 0, 0); return; }
   const vb = d5 * d2 - d1 * d6;
-  if (vb <= 0 && d2 >= 0 && d6 <= 0) return on(a, ac, d2 / (d2 - d6));
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) { at(ax, ay, az, wx, wy, wz, d2 / (d2 - d6)); return; }
   const va = d3 * d6 - d5 * d4;
-  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return on(b, sub(c, b), (d4 - d3) / (d4 - d3 + (d5 - d6)));
-  const n = 1 / (va + vb + vc);
-  return on(on(a, ab, vb * n), ac, vc * n);
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { at(bx, by, bz, cx - bx, cy - by, cz - bz, (d4 - d3) / (d4 - d3 + (d5 - d6))); return; }
+  const k = 1 / (va + vb + vc), s = vb * k, r = vc * k;
+  q[0] = ax + ux * s + wx * r; q[1] = ay + uy * s + wy * r; q[2] = az + uz * s + wz * r;
 }
 /** How far apart the two forms are, each way, as a share of the part's size. */
 export function apart(form: Form): [number, number, number] {

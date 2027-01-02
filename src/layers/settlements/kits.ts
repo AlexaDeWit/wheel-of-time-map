@@ -146,6 +146,8 @@ export interface Own {
   walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
   /** The middle of town: an open square or green, in feet. */
   heart?: number;
+  /** Where its roads meet and its chief market lies, if that isn't in the very middle: feet east and south of it. */
+  market?: readonly [number, number];
   /** A finer quarter inside: its share of the radius and what it is built of. */
   inner?: { radius: number; body: Mix<Mat>; roof: Mix<Mat>; wall?: Mat; /** Feet of its wall. */ high?: number };
   /** Docks along the water. */
@@ -176,12 +178,12 @@ export const own: Record<string, Own> = {
   // The wall goes all round the island, and is as high as its gates.
   'far-madding': { outline: wallOf('far-madding')!.outline, ways: wallOf('far-madding')!.gates, wall: { height: 46, thick: 16, tower: 'tower', every: 420, mat: dyed('stone', Biome.Ice), shade: 0.6 } },
   'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
-  'fal-dara': { wall: { height: 50, thick: 18 } }, samara: { wall: { height: 30, thick: 12 } },
+  'fal-dara': { wall: { height: 50, thick: 18 } }, 'fal-moran': { wall: { height: 56, thick: 20, every: 300 }, inner: { radius: 0.2, high: 46, body: ['stone'], roof: [SLATE, 'wood'], wall: 'stone' } }, samara: { wall: { height: 30, thick: 12 } },
   godan: { kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
   baerlon: { wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
-  // Tall brick and stone houses round a paved square at the bridge foot.
-  whitebridge: { heart: 260, kit: { body: [BRICK, 'stone'], storeys: [3, 4] } },
+  // Tall brick and stone houses round a big paved square where the bridge comes down (EotW 26).
+  whitebridge: { heart: 260, market: [320, -60], kit: { body: [BRICK, 'stone'], storeys: [3, 4] } },
   'four-kings': { kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
   // Close-set houses on tall redstone footings, above the floods.
   'taren-ferry': { kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },

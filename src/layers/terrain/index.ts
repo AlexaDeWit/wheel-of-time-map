@@ -12,9 +12,10 @@ import { late } from '../../core/motion';
 import { SHALLOW } from '../../core/caves';
 import { dryRadius, floorFt, hollowsNear, knowHollows, type Hollow } from '../../core/hollows';
 import { laidOver, type Pad } from '../../core/pad';
+import { bound } from '../../core/bound';
 import { hillsIn, hillsNear, type Raised } from '../../core/hills';
 import { padsOf } from '../../core/pads';
-import { lookOfShaped, shapedNear, type Shaped } from '../../core/reshape';
+import { finerNear, lookOfShaped, shapedNear, type Shaped } from '../../core/reshape';
 import { shapedIn } from '../../core/reshape/dated';
 import { updateWays } from '../../core/waypaint';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
@@ -326,6 +327,7 @@ function stream(time: number, dt: number) {
 /** Starts over with nothing loaded: at the start, and after a phone has taken the GPU's memory back. */
 function empty() {
   tree = new TileTree(ctx!.world.meta, tier.growTo);
+  tree.finer = (id) => finerNear(shaped, id);
   finished.length = free.length = remade.length = turning.length = 0;
   for (let i = uniforms.ground.image.depth - 1; i >= 0; i--) free.push(i);
 }
@@ -370,6 +372,10 @@ function look(dt: number) {
   Object.assign(pace, { x: to(pace.x, dx), z: to(pace.z, last.y - y), up: to(pace.up, view.eyeUp - last.up) });
   const k = Math.min(AHEAD, (4 * view.eyeUp) / (Math.hypot(pace.x, pace.z) || 1));
   Object.assign(view.soon, { x: eye.x + pace.x * k, z: eye.z + pace.z * k, up: Math.max(view.eyeUp * 0.4, Math.min(view.eyeUp, view.eyeUp + pace.up * k)) });
+  if (bound.to) { // somebody on a trip will be at its end
+    const { pos, up } = bound.to, at = space.toScene(pos);
+    Object.assign(view.soon, { x: at.x, z: at.z, up: Math.max(0.02, up * space.exaggeration - (service.elevFt(pos) / FEET_PER_MILE) * space.exaggeration) });
+  }
   last = { x, y, up: view.eyeUp };
   tree.select(view);
 }
