@@ -62,9 +62,9 @@ Without WebGPU the page shows `public/still.jpg`, a view from orbit drawn by the
 
 ## What is kept between runs
 
-GitHub's cache holds the baked world, under a hash of everything it is made from. It also holds the worked-out mountains and lowlands, so that a changed world works out only the ones that changed.
+GitHub's cache holds the baked world, under a hash of everything it is made from. It also holds the pieces that the last world was put together from, in `out/kept`: tiles, mountains, roads and harbours. When the world changes, `main` makes only the pieces that come out differently. How it can tell is in `WORLD.md`, "What one bake leaves for the next".
 
-Pull requests read what `main` saved, so one that doesn't change the land never bakes it. One that changes how mountains are made saves its own for its next push, and GitHub never lets `main` or another branch read those. `publish` takes no site except from a run started by a push to `main`.
+Pull requests read what `main` saved, so one that doesn't change the land never bakes it. One that changes the code in `tools/bake` saves its own pieces for its next push, and GitHub never lets `main` or another branch read those. `publish` takes no site except from a run started by a push to `main`.
 
 If the bake starts to use a new file, add it to the key in `check.yml`. A test notices code that is missing there, but not data.
 

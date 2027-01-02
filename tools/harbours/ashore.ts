@@ -1,10 +1,10 @@
 // Ports that the plan puts a little way from their water move to it. The plan is only good to some miles, and the bake
 // draws a river's bends and a coast's coves by itself, so no place can know beforehand where its bank will be.
 // Comes before the roads, which then run to where the town stands. See docs/WORLD.md, "Harbours".
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { Biome, FEET_PER_MILE, type Place, type World, type XY } from '../../src/contracts';
 import { radiusFt } from '../../src/layers/settlements/size';
-import { Ground } from '../roads/roads';
+import { Ground } from '../roads/ground';
 import { coursesOf, type Port, type Ports } from './harbours';
 
 /** Miles a town may move: to a river, where the plan already knows the bank, and to the sea. */
@@ -51,16 +51,6 @@ export function toShore(ground: Pick<Ground, 'ft' | 'biome'>, { pos }: Place, R:
     return best;
   }
   return null;
-}
-
-/** How far each place of a baked world stands from where world/ has it. */
-export function movedFrom(from: string, world: World): { was: XY; now: XY }[] {
-  const read = (path: string): Place[] => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : []), areas = existsSync(`${from}/areas`) ? readdirSync(`${from}/areas`) : [];
-  const at = new Map(world.places.map((p) => [p.id, p.pos]));
-  return [`${from}/skeleton/places.json`, ...areas.map((a) => `${from}/areas/${a}/places.json`)].flatMap(read).flatMap(({ id, pos }) => {
-    const now = at.get(id);
-    return now && Math.hypot(now[0] - pos[0], now[1] - pos[1]) > 0.02 ? [{ was: pos, now }] : [];
-  });
 }
 
 export function run(from: string, root: string) {
