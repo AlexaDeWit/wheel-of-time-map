@@ -28,12 +28,12 @@ import { charts } from './charts';
 import { LONE } from './lone-places';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
-import { lookOf } from '../../story/changes';
+import { lookAt } from '../../story/towns';
 import { story } from '../../story/date';
 import { isDrawn, isTown, portFt, radiusFt } from './size';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
-import { AT, BLOCK, PART, RISES, ROW } from './stock';
+import { AT, BLOCK, PART, RISES, ROW, useIn } from './stock';
 import { isWet, readLines, shoresMoved, shoresOf, survey, surveyCountry, surveyPort, wetNow, type Shores, type Clear } from './site';
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
@@ -89,14 +89,14 @@ const at = new Vector3(), frustum = new Frustum(), ball = new Sphere();
 
 const models = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
 /** The ground each landmark's model keeps to itself. `whole`: it may be all there is of its place. */
-async function clearCircles({ places, lines, meta }: World): Promise<Map<string, { sizeFt: number; whole: boolean; circles: { pos: XY; r: number }[] }>> {
+async function clearCircles({ places, lines, meta }: World): Promise<Map<string, { sizeFt: number; whole: boolean; /** A mountain, and no building. */ land?: boolean; circles: { pos: XY; r: number }[] }>> {
   const out: Awaited<ReturnType<typeof clearCircles>> = new Map(), rivers = lines.filter((l) => l.type === 'river');
   await Promise.all(places.map(async (p) => {
     const load = p.landmark && models[`../../landmarks/${p.landmark}/index.ts`];
     if (!load) return;
     try {
       const model = (await load()).default as PlacedLandmark, { sizeFt } = model;
-      if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
+      if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, land: model.isGround, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
       // A bridge: a line across the river, with room for a square at either end.
       const { pos, turn, grow } = standAt(model, p.pos, rivers, meta.xMax - meta.xMin), half = (sizeFt / 2) * grow, n = Math.ceil(half / 250);
       out.set(p.id, { sizeFt, whole: false, circles: Array.from({ length: 2 * n + 1 }, (_, k) => {
@@ -158,7 +158,7 @@ function abandon(t: TownState) {
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
   const { now } = story;
-  t.look = lookOf(t.place.id, now);
+  t.look = lookAt(t.place, now);
   const key = ++keys, looking = t.port ? surveyPort(t.port) : t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across || !!terracesOf(t.place.id), terracedAt(ctx.world, t.place));
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
@@ -203,7 +203,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
   const lifts = paint.length ? [laying(t, paint)] : [], { pos } = t;
-  for (const { id, x, z, turn, up } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, elevFt: () => ctx.terrain.elevFt(at) + up })); }
+  for (const { id, x, z, turn, up, ground } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, ground, elevFt: () => ctx.terrain.elevFt(at) + up })); }
   t.laid = { key, distant: far, urban, drowned: site.drowned, lift: () => { for (const lift of lifts) lift(); } };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);
   t.districts = list;
@@ -241,7 +241,7 @@ function rootOf(t: TownState, { roots, rootFt, read }: Stock, k: number): number
 }
 /** Stores the ground under one part. With a box, only if it stands in there. */
 function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) {
-  const own = b.data, r = i * PART, dx = own[r + AT.x], dy = -own[r + AT.z], e = r + AT.ground, lean = r + AT.deep + 1, use = Math.floor(own[r + AT.use]), house = use === Use.House || use === Use.Quarter || use === Use.Ward;
+  const own = b.data, r = i * PART, dx = own[r + AT.x], dy = -own[r + AT.z], e = r + AT.ground, lean = r + AT.deep + 1, use = useIn(own[r + AT.what]), house = use === Use.House || use === Use.Quarter || use === Use.Ward;
   if (box) {
     const x = t.pos[0] - t.place.pos[0] + dx, y = t.pos[1] - t.place.pos[1] + dy;
     if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) return;
@@ -260,10 +260,10 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
     return ((a - ground()) / len) * n;
   };
   own[r + 1] = slope(own[r], own[r + 2]);
-  own[lean] = slope(own[lean - 1], own[lean + 1]);
+  own[lean] = slope(-own[r + 2] * own[r + AT.deep], own[r] * own[r + AT.deep]);
 }
 
-/** Blocks sent ahead in a frame, of 3 KB each. */
+/** Blocks sent ahead in a frame, of 2.5 KB each. */
 const SENT = 150;
 function seat(t: TownState, until: number): boolean {
   const drowned = !!t.level || isWet(ctx.terrain, t.pos);
@@ -480,7 +480,7 @@ const boxOf = ([x, y]: XY): [number, number, number, number] => { const half = C
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
   place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [], look: lookOf(place.id, story.now),
+  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [], look: lookAt(place, story.now),
 });
 /** Lets go of a town's plan and all that came of it. */
 function forget(t: TownState) {
@@ -551,6 +551,7 @@ const settlements: Layer = {
       for (const o of places) {
         // A landmark with a pad fills only what its ring holds, which is water and wall to a village beside it.
         if (!mine && o.id !== place.id && laid.has(o.landmark!) && place.type === 'village') continue;
+        if (place.id in LONE && sizes.get(o.id)?.land) continue; // a camp at the foot of Dragonmount has its paths all the same
         for (const { pos, r } of sizes.get(o.id)?.circles ?? []) {
           const dx = pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - pos[1]) * FEET_PER_MILE;
           if (Math.hypot(x, z) < R * 2 + r * 2) clear.push({ x, z, r });
@@ -566,7 +567,7 @@ const settlements: Layer = {
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
     desk = new Desk();
-    drawer.of = (id) => { const by = desk, job = by.rooms(id); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
+    drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
     for (const key of USUAL) pool.kind(key);
@@ -574,7 +575,7 @@ const settlements: Layer = {
     const offDate = story.on((now, settled) => {
       if (!settled) return; // time may run past a hundred chapters to get there
       for (const t of towns) {
-        const look = lookOf(t.place.id, now);
+        const look = lookAt(t.place, now);
         if (look === t.look) continue;
         t.look = look;
         if (t.draft) abandon(t);

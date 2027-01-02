@@ -55,19 +55,55 @@ const door = (half: number, high: number, two = false): Form => ({
 const TWIG = [[-0.1, 0, 0.05, 0.5, 0.2], [0.05, 0.5, -0.1, 1, 0.17], [0.02, 0.4, 0.62, 0.95, 0.13], [-0.02, 0.5, -0.66, 0.86, 0.13], [0.3, 0.64, 0.98, 0.55, 0.1], [-0.3, 0.66, -1, 0.44, 0.1], [-0.05, 0.25, -0.72, 0.1, 0.1], [0, 0.2, 0.74, 0.14, 0.1]] as const;
 /** Leaves of four kinds and one of Avendesora, over stems that wind up a slab. */
 const GATE = { w: 11, h: 12, d: 2.2 };
-function greenery(m: Model) {
+/** What Moiraine burned out of one with the Power (EotW 45): room for a rider, if an Ogier lies flat on his horse. */
+const CUT = { half: 3.7, high: 9.4 };
+const cutAt = (x: number, y: number, room = 0) => { const leg = CUT.high - CUT.half; return y < leg ? Math.abs(x) < CUT.half + room : Math.hypot(x, y - leg) < CUT.half + room; };
+const cutEdge = (n: number): [number, number][] => [[CUT.half, -1], ...Array.from({ length: n + 1 }, (_, i): [number, number] => { const a = (i / n) * Math.PI; return [CUT.half * Math.cos(a), CUT.high - CUT.half + CUT.half * Math.sin(a)]; }), [-CUT.half, -1]];
+/** Where its leaves of Avendesora are. With none it can't be opened any more. */
+const KEY: readonly [number, number] = [1.5, 5.4], SECOND: readonly [number, number] = [-1.9, 5.1];
+/** `there` leaves out some of it, and `as` lays it somewhere else, as on a piece that has fallen. */
+function greenery(given: Model, keys: readonly (readonly [number, number])[] = [KEY], there: (x: number, y: number) => boolean = () => true, as: (p: V) => V = (p) => p) {
+  const m = { at(t: number) { given.at(t); return m; }, tri(a: V, b: V, c: V) { given.tri(as(a), as(b), as(c)); return m; }, quad(a: V, b: V, c: V, e: V) { given.quad(as(a), as(b), as(c), as(e)); return m; } };
   const { w, h, d } = GATE, f = d / 2, stem = (k: number, t: number): [number, number] => [(-0.5 + (k + 0.5) / 9) * w * 0.94 + 0.72 * Math.sin(t * 9 + k * 2.2), 0.2 + t * (h - 0.5)];
   for (let k = 0; k < 9; k++) for (let i = 0; i < 16; i++) {
     const [ax, ay] = stem(k, i / 16), [bx, by] = stem(k, (i + 1) / 16), o = 0.11, z = f + 0.2 + 0.1 * Math.sin(i * 1.3 + k);
+    if (!there(ax, ay) || !there(bx, by)) continue;
     m.at(0.78).quad([ax - o, ay, f], [ax, ay, z], [bx, by, z], [bx - o, by, f]).at(1).quad([ax, ay, z], [ax + o, ay, f], [bx + o, by, f], [bx, by, z]);
   }
   const leaf = (x: number, y: number, a: number, l: number, e: number, z: number) => { const q = (u: number, v: number, o: number): V => [x + l * u * Math.cos(a) - e * v * Math.sin(a), y + l * u * Math.sin(a) + e * v * Math.cos(a), f + o]; m.at(1.14).tri(q(0, 0, z * 0.6), q(0.45, -1, 0.12), q(0.5, 0, z)).tri(q(0.45, -1, 0.12), q(1, 0, z * 0.4), q(0.5, 0, z)).at(0.84).tri(q(1, 0, z * 0.4), q(0.45, 1, 0.12), q(0.5, 0, z)).tri(q(0.45, 1, 0.12), q(0, 0, z * 0.6), q(0.5, 0, z)); };
   for (let k = 0; k < 9; k++) for (let i = 0; i < 22; i++) {
     const [x, y] = stem(k, (i + 0.5) / 22), s = i % 2 ? 1 : -1, kind = Math.floor(chance(k * 31 + i, 5) * 4), a = (s > 0 ? 0.5 : 2.64) + 0.9 * (chance(i, k) - 0.5), l = [1.3, 0.95, 1.5, 1][kind], e = [0.42, 0.5, 0.27, 0.36][kind], z = 0.26 + 0.2 * chance(k, i + 3);
-    if (Math.abs(x + l * Math.cos(a)) > w / 2 - 0.15 || y + 1 > h || (Math.abs(x - 1.5) < 0.9 && Math.abs(y - 5.4) < 0.9)) continue;
+    if (Math.abs(x + l * Math.cos(a)) > w / 2 - 0.15 || y + 1 > h || (Math.abs(x - 1.5) < 0.9 && Math.abs(y - 5.4) < 0.9) || keys.some(([u, v]) => Math.abs(x - u) < 0.9 && Math.abs(y - v) < 0.9) || !there(x, y) || !there(x + l * Math.cos(a), y + l * Math.sin(a))) continue;
     leaf(x, y, a, l, e, z); if (kind === 3 && i % 2) { leaf(x, y, a + 0.75, l * 0.75, e, z); } // in pairs
   }
-  for (const a of [Math.PI / 2, Math.PI / 2 + 2.1, Math.PI / 2 - 2.1]) leaf(1.5, 5.4, a, 0.75, 0.36, 0.52);
+  for (const [x, y] of keys) for (const a of [Math.PI / 2, Math.PI / 2 + 2.1, Math.PI / 2 - 2.1]) if (there(x, y)) leaf(x, y, a, 0.75, 0.36, 0.52);
+}
+const slab = (keys?: readonly (readonly [number, number])[]): Form => ({ size: [GATE.w, GATE.h, GATE.d], stretch: 1.4, fine: (m) => { const { w, h, d } = GATE; m.at(0.66).box(-w / 2, -1, -d / 2, w / 2, h, d / 2, 'b'); greenery(m, keys); }, plain: (m) => m.at(0.76).box(-GATE.w / 2, -1, -GATE.d / 2, GATE.w / 2, GATE.h, GATE.d / 2 + 0.15, 'b') });
+/** What is left round the hole: an arch of carved stone, with edges that the fire left smooth. */
+function cutSlab(m: Model, rich: boolean) {
+  const { w, h, d } = GATE, f = d / 2 + (rich ? 0 : 0.15), b = -d / 2, edge = cutEdge(rich ? 16 : 6);
+  /** From a point on the edge straight out to the slab's own. */
+  const out = ([x, y]: readonly [number, number]): [number, number] => { const v = y - (CUT.high - CUT.half); if (v <= 0) return [(Math.sign(x) * w) / 2, y]; const k = Math.min(w / 2 / (Math.abs(x) || 1e-6), (h - y + v) / v); return [x * k, CUT.high - CUT.half + v * k]; };
+  const corner = (a: readonly [number, number], c: readonly [number, number]): [number, number] | null => (Math.abs(Math.abs(a[0]) - w / 2) < 1e-6 !== Math.abs(Math.abs(c[0]) - w / 2) < 1e-6 ? [(Math.sign(a[0] + c[0]) * w) / 2, h] : null);
+  for (let i = 1; i < edge.length; i++) {
+    const p = edge[i - 1], q = edge[i], P = out(p), Q = out(q), k = corner(P, Q);
+    m.at(rich ? 0.66 : 0.76).quad([p[0], p[1], f], [P[0], P[1], f], [Q[0], Q[1], f], [q[0], q[1], f]).at(0.7).quad([q[0], q[1], b], [Q[0], Q[1], b], [P[0], P[1], b], [p[0], p[1], b]);
+    if (k) m.at(rich ? 0.66 : 0.76).tri([P[0], P[1], f], [k[0], k[1], f], [Q[0], Q[1], f]).at(0.7).tri([Q[0], Q[1], b], [k[0], k[1], b], [P[0], P[1], b]);
+    m.at(0.42).quad([p[0], p[1], b], [p[0], p[1], f], [q[0], q[1], f], [q[0], q[1], b]);
+  }
+  m.at(0.66).box(-w / 2, -1, b, w / 2, h, f, 'bfk');
+  if (rich) greenery(m, [KEY], (x, y) => !cutAt(x, y, 0.25));
+}
+/** Half of what was cut out, on its back among the brush, with its leaves to the sky. Its foot is at +z. */
+function fallenHalf(m: Model, rich: boolean) {
+  const { d } = GATE, mid = CUT.high / 2, edge = cutEdge(rich ? 16 : 6).filter(([x]) => x >= -1e-6), pts: [number, number][] = [[0, -0.4], ...edge.map(([x, y]): [number, number] => [x, Math.max(y, -0.4)])];
+  const lay = ([x, y, z]: V): V => [x - CUT.half / 2, z + d / 2 - 0.35, mid - y];
+  const flat = (x: number, y: number, z: number) => lay([x, y, z]), c: readonly [number, number] = [CUT.half * 0.45, mid];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    m.at(0.7).tri(flat(c[0], c[1], d / 2), flat(p[0], p[1], d / 2), flat(q[0], q[1], d / 2)).at(0.46).quad(flat(p[0], p[1], -d / 2), flat(q[0], q[1], -d / 2), flat(q[0], q[1], d / 2), flat(p[0], p[1], d / 2));
+  }
+  if (rich) greenery(m, [], (x, y) => x > 0.15 && cutAt(x, y, -0.25), lay);
 }
 /** One bay of the low coping round a Waygate: stone that twists like the roots of briar and bramble. */
 function briar(m: Model, rich: boolean) {
@@ -79,13 +115,14 @@ function briar(m: Model, rich: boolean) {
   }
 }
 /** A round branch through points, `r` thick at each. */
-export function tube(m: Model, pts: readonly V[], r: (t: number, a: number) => number, sides: number, tone = 1) {
+export function tube(m: Model, pts: readonly V[], r: (t: number, a: number) => number, sides: number, tone = 1, ends = false) {
   const n = pts.length - 1, rings = pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], d = [0, 1, 2].map((k) => b[k] - a[k]), l = Math.hypot(d[0], d[1], d[2]) || 1, flat = Math.hypot(d[0], d[2]);
     const s = flat < 1e-3 ? [1, 0, 0] : [-d[2] / flat, 0, d[0] / flat], u = [s[1] * d[2] - s[2] * d[1], s[2] * d[0] - s[0] * d[2], s[0] * d[1] - s[1] * d[0]].map((v) => v / l);
     return Array.from({ length: sides }, (_, j): V => { const t = (j / sides) * 2 * Math.PI, c = Math.cos(t) * r(i / n, t), e = Math.sin(t) * r(i / n, t); return [p[0] + s[0] * c + u[0] * e, p[1] + s[1] * c + u[1] * e, p[2] + s[2] * c + u[2] * e]; });
   });
   for (let i = 0; i < n; i++) for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; m.at(tone * (sides > 4 ? 0.94 + 0.12 * ((j + i) % 2) : 1)).quad(rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]); }
+  if (ends) for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; m.at(tone).tri(pts[0], rings[0][j], rings[0][k]).tri(pts[n], rings[n][k], rings[n][j]); }
 }
 
 export const stone: Forms = {
@@ -99,11 +136,15 @@ export const stone: Forms = {
   twig: { size: [6.2, 5.4, 0.35], stretch: 1.7, plain: 'bare', fine: (m) => { for (const [a, b, c, d, r] of TWIG) m.at(1.1).beam([a * 2.9, b * 5.1 + 0.1, 0.18], [c * 2.9, d * 5.1 + 0.1, 0.18], r * 1.5, 0.3, false); } },
   'chimney-grown': {
     size: [6, 10, 6], stretch: 2,
-    fine: (m) => { const n = 18, rows = 15, p = (i: number, j: number): V => { const a = ((i % n) / n) * 6.2832, y = -3 + (13 * Math.min(j, rows)) / rows, r = j > rows ? 1 : 1.75 + 1.2 * Math.max(0, 1 - (y + 3) / 7) ** 1.5 + 0.26 * water(i * 0.7 + (i % n === 0 ? 0 : 0), y * 1.1) * (i % n ? 1 : 1) + (j === rows ? 0.25 : 0); return [r * Math.cos(a), y + (j === rows ? 0.3 * Math.sin(a * 2) : 0) - (j > rows ? 1.4 : 0), r * Math.sin(a)]; }; for (let j = 0; j <= rows; j++) for (let i = 0; i < n; i++) m.at(j === rows ? 0.4 : [0.86, 1.05, 1.1, 0.95][j % 4]).quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1)); },
+    fine: (m) => { const n = 18, rows = 15, p = (i: number, j: number): V => { const a = ((i % n) / n) * 6.2832, y = -3 + (13 * Math.min(j, rows)) / rows, r = j > rows ? 1 : 1.75 + 1.2 * Math.max(0, 1 - (y + 3) / 7) ** 1.5 + 0.26 * water(i * 0.7 + (i % n === 0 ? 0 : 0), y * 1.1) * (i % n ? 1 : 1) + (j === rows ? 0.25 : 0); return [r * Math.cos(a), y + (j === rows ? 0.3 * Math.sin(a * 2) : 0) - (j > rows ? 1.4 : 0), r * Math.sin(a)]; }; for (let j = 0; j <= rows; j++) for (let i = 0; i < n; i++) m.at(j === rows ? 0.4 : [0.86, 1.05, 1.1, 0.95][j % 4]).quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1)); for (let i = 0; i < n; i++) m.at(0.3).tri([0, 8.3, 0], p(i + 1, rows + 1), p(i, rows + 1)); }, // soot down the flue, or one looks through it from above
     plain: (m) => m.lathe([[2.9, -3], [1.9, 2.5], [1.8, 10], [1, 10], [0, 8.6]], 8, [0.96, 1, 0.9, 0.4]),
   },
   /** One slab, all over leaves and vines in front and smooth behind. */
-  waygate: { size: [GATE.w, GATE.h, GATE.d], stretch: 1.4, fine: (m) => { const { w, h, d } = GATE; m.at(0.66).box(-w / 2, -1, -d / 2, w / 2, h, d / 2, 'b'); greenery(m); }, plain: (m) => m.at(0.76).box(-GATE.w / 2, -1, -GATE.d / 2, GATE.w / 2, GATE.h, GATE.d / 2 + 0.15, 'b') },
+  waygate: slab(), 'waygate-locked': slab([KEY, SECOND]), 'waygate-dead': slab([]),
+  'waygate-cut': { size: [GATE.w, GATE.h, GATE.d], stretch: 1.4, fine: (m) => cutSlab(m, true), plain: (m) => cutSlab(m, false) },
+  /** What shows in the hole: a dull shimmer that faintly gives back whatever stands before it. */
+  'waygate-shimmer': { size: [CUT.half * 2, CUT.high, 0.2], stretch: 1.4, fine: (m) => m.lined((l) => l.plate(cutEdge(16), 0, 0), 1), plain: (m) => m.lined((l) => l.plate(cutEdge(6), 0, 0), 1) },
+  'waygate-half': { size: [CUT.half, GATE.d, CUT.high + 0.4], stretch: 1.4, fine: (m) => fallenHalf(m, true), plain: (m) => fallenHalf(m, false) },
   'briar-wall': { size: [8, 1.7, 1.8], stretch: 1.35, fine: (m) => briar(m, true), plain: (m) => briar(m, false) },
   /** A Portal Stone: a weathered column covered with small cut signs. */
   'wild-portal-stone': {

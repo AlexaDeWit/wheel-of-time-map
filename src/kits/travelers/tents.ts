@@ -1,7 +1,7 @@
 // Canvas: tents from a soldier's to a general's, and the cloth wall round a showground. A tent's ridge runs along z and
 // its door looks along +z. The ropes belong to the cloth, which is why it reaches beyond its size.
 import type { Form, Forms } from '../format';
-import { Model, type V } from '../model';
+import { Model, chance, type V } from '../model';
 import { cloth, type P } from './shapes';
 
 export interface Cut {
@@ -27,7 +27,7 @@ const side = (c: Cut, s: number, off = 0) => (u: number, v: number): V => {
 };
 /** Panels differ a little, and each has a seam. */
 const panelTone = (c: Cut) => (u: number, v: number) => { const i = Math.floor(u * c.panels); return (v > 0.7 ? 0.9 : 1) + 0.05 * Math.sin(i * 2.4) - (Math.abs(u * c.panels - i - 0.5) > 0.36 ? 0.05 : 0); };
-function tent(m: Model, c: Cut, rich: boolean) {
+export function tent(m: Model, c: Cut, rich: boolean) {
   const nu = rich ? c.panels * 3 : c.bays * 2, rows = rich ? 5 : 2, grid = (v: number) => (rich ? v * (v > 0.99 ? 1 : 0.875) : v < 0.9 ? v * 1.4 : 1);
   for (const s of [1, -1]) { const at = side(c, s); cloth(m, nu, rows, (u, v) => at(s > 0 ? u : 1 - u, grid(v)), (u, v) => (rich ? panelTone(c)(u, grid(v)) : v > 0.6 ? 0.9 : 1), false); }
   for (const s of [1, -1]) { // its ends
@@ -58,13 +58,21 @@ function stripes(m: Model, c: Cut, rich: boolean) {
   for (const s of [1, -1]) { const at = side(c, s, 0.1); for (let i = 1; i < c.panels; i += 2) cloth(m, rich ? 3 : 1, rich ? 4 : 2, (u, v) => { const k = (i + (s > 0 ? u : 1 - u)) / c.panels, w = rich ? (v > 0.74 ? 1 : v * 0.9333) : v > 0.6 ? 1 : v * 1.4; return at(k, w); }, (_, v) => (v > 0.7 ? 0.92 : 1), false); }
   if (c.edge && rich) hem(m, c, rich, (i) => i % 2 === 1, 0.24);
 }
+/** Patches of another canvas, for a tent that has seen many years. They lie over its slopes and its side walls. */
+export const mended = (c: Cut, many: number): Form => {
+  const draw = (m: Model, rich: boolean) => { for (const s of [1, -1]) { const at = side(c, s, 0.12); for (let i = 0; i < many; i++) {
+    const w = 0.07 + 0.09 * chance(i, 21 + s), low = i % 4 === 3, h = low ? 0.14 : 0.1 + 0.16 * chance(i, 25 + s), u0 = Math.min(0.98 - w, 0.02 + (i + 0.7 * chance(i, 23 + s)) / many), v0 = low ? 0.76 : 0.06 + (0.56 - h) * chance(i, 27 + s);
+    cloth(m, rich ? 2 : 1, rich ? 3 : 1, (u, v) => at(u0 + w * (s > 0 ? u : 1 - u), v0 + h * v), () => (low ? 0.9 : 1) * (0.88 + 0.24 * chance(i, 29 + s)), false);
+  } } };
+  return { size: [c.w, c.h, c.d], stretch: 1.5, keep: 0.8, fine: (m) => draw(m, true), plain: (m) => draw(m, false) };
+};
 const pitch = (c: Cut, stretch: Form['stretch'] = 1.3): Form => ({ size: [c.w, c.h, c.d], stretch, fine: (m) => tent(m, c, true), plain: (m) => tent(m, c, false) });
 const striped = (c: Cut): Form => ({ size: [c.w, c.h, c.d], stretch: 1.3, keep: 1, fine: (m) => stripes(m, c, true), plain: (m) => stripes(m, c, false) });
 
-const SMALL: Cut = { w: 8, h: 6.8, d: 11, wall: 0.9, flare: 0.1, bays: 1, sag: 0.35, panels: 4, door: [1.5, 5.4], ropes: 3 };
-const WALLED: Cut = { w: 15, h: 12, d: 19, wall: 6.2, flare: 0.3, bays: 1, sag: 0.5, panels: 8, edge: 0.7, door: [2.2, 8.4], ropes: 5 };
-const STORE: Cut = { w: 32, h: 21, d: 60, wall: 9, flare: 0.6, bays: 3, sag: 1.9, panels: 15, door: [5, 13], ropes: 9 };
-const COMMAND: Cut = { w: 42, h: 27, d: 62, wall: 11, flare: 0.5, bays: 3, sag: 1.5, panels: 15, edge: 1.3, vents: true, door: [4, 13], ropes: 9 };
+export const SMALL: Cut = { w: 8, h: 6.8, d: 11, wall: 0.9, flare: 0.1, bays: 1, sag: 0.35, panels: 4, door: [1.5, 5.4], ropes: 3 };
+export const WALLED: Cut = { w: 15, h: 12, d: 19, wall: 6.2, flare: 0.3, bays: 1, sag: 0.5, panels: 8, edge: 0.7, door: [2.2, 8.4], ropes: 5 };
+export const STORE: Cut = { w: 32, h: 21, d: 60, wall: 9, flare: 0.6, bays: 3, sag: 1.9, panels: 15, door: [5, 13], ropes: 9 };
+export const COMMAND: Cut = { w: 42, h: 27, d: 62, wall: 11, flare: 0.5, bays: 3, sag: 1.5, panels: 15, edge: 1.3, vents: true, door: [4, 13], ropes: 9 };
 
 // ---------- Open at the sides ----------
 const PAV = { w: 40, h: 19, d: 30, eave: 10, panels: 20 };

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { choose, footReach, rankOf, reachMiles, readable, spotsAlong } from './choose';
 import { readFileSync } from 'node:fs';
-import { CLOSE } from './close';
+import { at, START } from '../../story/when';
+import { CLOSE, isHere } from './close';
 
 const c = (item: string, x: number, y: number, rank: number, group?: string) => ({ item, x, y, w: 80, h: 16, rank, group });
 const picked = (...a: Parameters<typeof choose<string>>) => choose(...a).map((k) => k.item);
@@ -18,6 +19,11 @@ describe('names on the map', () => {
   it('names things only within places that exist, and only from near by', () => {
     const ids = new Set(JSON.parse(readFileSync('world/skeleton/places.json', 'utf8')).map((p: { id: string }) => p.id));
     for (const [id, all] of Object.entries(CLOSE)) { expect(ids).toContain(id); for (const c of all) expect(c.reach, c.name).toBeLessThan(0.5 * 6000); }
+  });
+  it('names a thing only while it is there', () => {
+    const at2 = (now: number) => CLOSE['emonds-field'].filter((c) => isHere(c, now)).map((c) => c.name);
+    expect(at2(START)).toContain('The Spring Pole'); expect(at2(START)).not.toContain('The Archers');
+    expect(at2(at('WH', 26))).toContain('The Archers'); expect(at2(at('WH', 26))).not.toContain('The Spring Pole');
   });
   it('lets a village underneath beat a distant town', () => expect(rankOf(4, 3, 2)).toBeLessThan(rankOf(3, 100, 2)));
   it('never turns text upside down', () => expect([readable(170), readable(-100), readable(45), readable(270)]).toEqual([-10, 80, 45, 90]));

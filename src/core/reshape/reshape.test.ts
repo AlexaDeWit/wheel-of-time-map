@@ -4,7 +4,9 @@ import { pack, unpack, work } from '../../layers/terrain/keep';
 import { at, START } from '../../story/when';
 import { TILE_STRIDE, tileSize } from '../tiles';
 import { datedLakes, shapedIn } from './dated';
-import { lookOfShaped, reshape, shapedNear, type Ground } from '.';
+import { bareIn, lookOfShaped, reshape, shapedNear, type Ground } from '.';
+import { emondsField } from './emonds-field';
+import { natrinsBarrow } from './natrins-barrow';
 import { EDGE, eyeOfTheWorld, gardenFt, KEPT, overrun } from './eye-of-the-world';
 import { floorFt, LAKE_FT, rhuidean } from './rhuidean';
 
@@ -58,6 +60,31 @@ it('makes the same land on both sides of a tile’s edge, and keeps what finer t
   expect(Math.max(...a.rawFt!.map((v) => Math.abs(v - 900)))).toBeLessThan(200);
 });
 
+describe('the land round Emond’s Field', () => {
+  const home = { places: [{ id: 'emonds-field', pos: [0, 0], elevFt: 400 }], meta: { xMin: -16950, xMax: 4950 } } as unknown as World;
+  it('loses the nearest of the Westwood once the village gets ready to fight, and never changes its height', () => {
+    const then = (x: number, state: string) => { const out = { ft: 400, biome: Biome.Forest as number }; emondsField.shape(x, 0, state, 400, out); return out; };
+    expect([then(-2000, 'as-drawn').biome, then(-2000, 'staked').biome, then(-3050, 'staked').biome]).toEqual([Biome.Forest, Biome.Grassland, Biome.Forest]);
+    expect(then(-2000, 'walled').ft).toBe(400);
+  });
+  it('has no fields or hedges close by from then on', () => {
+    expect(bareIn(shapedIn(home, START))).toEqual([]);
+    const [round] = bareIn(shapedIn(home, at('TSR', 42)));
+    expect(round.r * FEET_PER_MILE).toBeCloseTo(2450);
+  });
+});
+
+describe('the ridge of Natrin’s Barrow', () => {
+  const land = (x: number, z: number) => { const out = { ft: 3000, biome: -1 }; natrinsBarrow.shape(x, z, 'as-drawn', 5000, out); return out; };
+  it('has level ground for the palace, high over a lake that the land shuts in', () => {
+    for (let x = -180; x <= 180; x += 30) for (let z = -100; z <= 150; z += 25) expect(land(x, z).ft, `${x} ${z}`).toBe(5000);
+    const { ring, levelFt } = natrinsBarrow.lake!, shore = ring();
+    expect(levelFt).toBeLessThan(-400);
+    for (const [x, z] of shore) { expect(land(x, z).ft - 5000).toBeGreaterThanOrEqual(levelFt - 8); expect(land(x * 1.0 + (x + 150) * 0.15, z + (z - 3150) * 0.15).ft - 5000).toBeGreaterThan(levelFt); }
+    expect(land(-150, 3150).biome).toBe(Biome.Lake);
+  });
+  it('gives way to the land of the bake', () => expect(land(0, 12_000)).toEqual({ ft: 3000, biome: -1 }));
+});
 describe('the Green Man’s garden', () => {
   const ask = (x: number, z: number, state: string) => { const out: Ground = { ft: 900, biome: -1 }; eyeOfTheWorld.shape(x, z, state, 1000, out); return out; };
   it('has a level clearing with a hill behind it, and a sheer drop of a hundred feet behind that', () => {

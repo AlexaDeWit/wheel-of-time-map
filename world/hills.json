@@ -13,6 +13,21 @@
       {"at": [-9500, 14500], "rise": [[400, 55], [3300, 0]]}
     ]
   },
+  "rebel-siege-camp": {
+    "why": "A broad pasture (CoT 17), where an army can pitch its tents in straight lines (TGS 24).",
+    "level": [2900, 5600],
+    "hills": []
+  },
+  "rebel-snow-camp": {
+    "why": "Nothing is said of slopes in the camp (TPoD 15 to 19). Level enough for tents is ours.",
+    "level": [1000, 3600],
+    "hills": []
+  },
+  "salidar-camp": {
+    "why": "The camps are in the woods near the village (LoC 8). That they are in clearings is inferred, and that the ground is level enough to sleep on is ours.",
+    "level": [1300, 3000],
+    "hills": []
+  },
   "cairhien-city": {
     "why": "The city stands on hills by the river, and every hill was terraced and faced with stone until it fitted the plan. The Sun Palace has the highest, in the exact middle, and each of the Topless Towers has one of its own. The streets cut straight through (TGH 25, TFoH 46, LoC 18, ACoS 4). The Illuminators’ house stands on a larger hill than the rest, a mile or so to the east (TGH 27). How high each hill is, where the lesser ones lie, and that there are sixteen towers, is ours.",
     "level": [15500, 24000],
@@ -160,5 +175,36 @@
     {"at": [2000, -5760], "rise": [[260, 55], [1800, 0]]},
     {"at": [6300, 940], "rise": [[200, 40], [1500, 0]]}
    ]
+  },
+  "watch-hill": {
+   "why": "Watch Hill is a round hill like a dome, and its houses go from the bottom to the top (EotW 11, TSR 31 and 53). Riders on the North Road can stop below it, so the road passes at its foot. How high it is, and that it lies west of the road, are ours.",
+   "level": [1500, 3600],
+   "hills": [{"at": [-680, 0], "rise": [[115, 112], [640, 0]]}]
+  },
+  "aybara-farm": {
+   "why": "The family's apple trees and graves are on a low hill (TSR 29 and 40). How low, and on which side of the house, are ours.",
+   "level": [330, 1100],
+   "hills": [{"at": [60, 430], "rise": [[75, 20], [290, 0]]}]
+  },
+  "tear-waygate": {
+   "why": "The Waygate has its back to a hillside, on a pasture of low round hills (TSR 18 and 21). How high they are is ours.",
+   "level": [260, 1300],
+   "hills": [
+    {"at": [315, -306], "rise": [[70, 58], [400, 0]]},
+    {"at": [-820, -420], "rise": [[90, 40], [480, 0]]},
+    {"at": [520, 640], "rise": [[80, 34], [420, 0]]}
+   ]
+  },
+  "fal-dara-waygate": {
+   "why": "The Waygate is at the foot of a hill covered in brush (EotW 45). How high and how wide it is, is ours.",
+   "level": [220, 1100],
+   "hills": [
+    {"at": [-248, -364], "rise": [[70, 72], [410, 0]]}
+   ]
+  },
+  "cairhien-waygate": {
+   "why": "Nobody builds a house this large on a slope. That the ground was made level for it is inferred.",
+   "level": [560, 1500],
+   "hills": []
   }
 }
