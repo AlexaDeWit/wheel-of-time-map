@@ -4,6 +4,7 @@
 // Large ones take their ground before the streets are laid (plots.ts), the others a plot with its front on a street.
 import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
+import type { Building } from '../../kits/format';
 import type { P2 } from './basics';
 import type { Mark } from './kits';
 import { hashText, seeded } from './random';
@@ -50,8 +51,7 @@ export const ADDRESS: Record<string, Address> = {
 
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
-  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'chachin-ringwalls', 'tanchico-ring-fort', 'tar-valon-gate'],
-  'needs a moat, which its town has not': ['canluum-gate', 'maradon-wall'],
+  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'tanchico-ring-fort', 'tar-valon-gate'],
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats', 'tar-valon-bridge', 'northharbor', 'southharbor'],
   'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
@@ -64,8 +64,8 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
 /** A gate from the kits that stands in its town's own wall. */
 interface Gate {
   id: string;
-  /** Half the length of the wall it brings, in feet from its middle, and how far the middle of that wall lies before its own. */
-  half: number; line: number;
+  /** Half the length of the wall it brings, in feet from its middle, and how far the middle of that wall lies before its own. A gate with a moat tells that itself. */
+  half: number; line?: number;
   /** The way out it is for, in radians clockwise from east: the gate that lies nearest takes it. Without, it stands at every gate that is left. */
   faces?: number;
 }
@@ -77,9 +77,13 @@ export const GATES: Record<string, { outer?: readonly Gate[]; inner?: readonly G
   lugard: { outer: [{ id: 'shilene-gate', half: 198, line: 0, faces: S }] }, // a guess: Shilen lies south
   baerlon: { outer: [{ id: 'baerlon-caemlyn-gate', half: 74, line: 14, faces: E }, { id: 'baerlon-gate', half: 74, line: 44, faces: N }] }, // the road to Caemlyn runs east, and Taren Ferry lies the other way
   'fal-dara': { outer: [{ id: 'fal-dara-gate', half: 172, line: 11 }] }, samara: { outer: [{ id: 'samara-gate', half: 144, line: 1 }] },
+  chachin: { outer: [{ id: 'chachin-ringwalls', half: 232 }] }, // two dozen bridges (NS 22)
+  canluum: { outer: [{ id: 'canluum-gate', half: 205 }] }, maradon: { outer: [{ id: 'maradon-wall', half: 215 }] }, // five bridges (NS 15), two gates, in the north and the south (Companion)
 };
-export interface InWall extends Gate { w: number; d: number }
-const sized = (list: readonly Gate[] = []) => list.map((g): InWall => { const [w, d] = allKits.flatMap((k) => k.buildings).find((b) => b.id === g.id)!.ground; return { ...g, w, d }; });
+export interface InWall extends Gate { line: number; w: number; d: number; moat?: Building['moat'] }
+const sized = (list: readonly Gate[] = []) => list.map((g): InWall => { const { ground: [w, d], moat } = allKits.flatMap((k) => k.buildings).find((b) => b.id === g.id)!; 
+  // Of a gate with a moat, the town may show only the front: see `standing` in dress.ts.
+  const back = moat?.back, deep = back === undefined ? d : d / 2 - back; return { ...g, w, d: deep, moat, line: moat ? moat.wall - (d - deep) / 2 : g.line ?? 0 }; });
 /** The gates for a town's outer wall, and for the wall of its inner city. */
 export const gatesOf = (place: string) => ({ outer: sized(GATES[place]?.outer), inner: sized(GATES[place]?.inner) });
 const inWalls = new Set(Object.values(GATES).flatMap((t) => [...t.outer ?? [], ...t.inner ?? []]).map((g) => g.id));

@@ -133,6 +133,10 @@ export function cultureOf(p: { culture: string; region: string | null; type: str
  *
  *  Radii are in feet and at real size. Those of the great cities are in world/cities.json, with what each rests on. */
 export interface Own {
+  /** How many gates it has at least, or which ways they look, in radians clockwise from east. */
+  ways?: number | readonly number[];
+  /** Its walls stand in a rectangle: half its breadth and half its length from north to south, in shares of the radius. */
+  box?: readonly [number, number];
   radius?: number; walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
   /** The middle of town: an open square or green, in feet. */
   heart?: number;
@@ -145,6 +149,7 @@ export interface Own {
   /** A crowded quarter outside the wall, and what it is built of. */
   outside?: Look;
 }
+const KANDOR_STONE = { mat: dyed('stone', Biome.Ice), shade: 0.62 };
 export const own: Record<string, Own> = {
   // Streets in tar-valon.ts. The landmark model brings everything else.
   'tar-valon': { radius: 26_000 },
@@ -163,7 +168,10 @@ export const own: Record<string, Own> = {
   // Tiled in blue, red, purple and green; gray walls crumbling, the inner ones worse.
   lugard: { walls: [1, 0.5], wall: { mat: dyed('stone', Biome.Ice), shade: 0.58, height: 42 } },
   // Three tall ringwalls.
-  chachin: { walls: [1, 0.68, 0.38] },
+  // More than a hundred paces lie between its walls, and the city proper is all inside the third (NS 22).
+  chachin: { ways: 24, walls: [1, 0.93, 0.86], wall: { height: 48, thick: 20, tower: 'tower', cap: GREEN, ...KANDOR_STONE } },
+  // As high as their gates in src/kits.
+  canluum: { ways: 5, wall: { height: 52, thick: 20, tower: 'tower', cap: GREEN, ...KANDOR_STONE } }, maradon: { box: [0.76, 1.04], ways: [-Math.PI / 2, Math.PI / 2], wall: { height: 62, thick: 24, tower: 'tower', cap: DARK, mat: dyed('stone', Biome.Ice), shade: 0.54 } },
   'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
   'fal-dara': { radius: 1900, wall: { height: 50, thick: 18 } }, samara: { wall: { height: 30, thick: 12 } },
   mayene: { docks: true }, godan: { docks: true, kit: { walled: ['town'] } },

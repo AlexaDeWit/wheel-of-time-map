@@ -100,8 +100,17 @@ export function raised({ kit, scrawled = 0 }: Dress, house: House, plot: Plot, s
   return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts) : parts;
 }
 
+/** Parts that only raise the ground in the gallery. */
+const MADE = /:(yard|terrace|terrace-glacis)$/;
 /** A named building, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
 export function standing(id: string): Placed[] {
-  for (const kit of allKits) { const it = kit.buildings.find((k) => k.id === id); if (it) return raiseBuilding(kit, it).filter((p) => p.shape !== 'common:yard' && !p.shape.endsWith(':yard')); }
+  for (const kit of allKits) {
+    const it = kit.buildings.find((k) => k.id === id), moat = it?.moat;
+    if (!it) continue;
+    const parts = raiseBuilding(kit, it).filter((p) => !p.shape.endsWith(':yard'));
+    if (!moat) return parts;
+    const middle = moat.back === undefined ? 0 : (it.ground[1] / 2 + moat.back) / 2;
+    return parts.filter((p) => p.z > (moat.back ?? -Infinity) && !MADE.test(p.shape) && !(p.shape.endsWith('strip') && p.z + p.d / 2 > moat.far + 1) && !(p.shape.endsWith('strip') && p.z - p.d / 2 < moat.near - 1)).map((p) => ({ ...p, z: p.z - middle, up: p.up - moat.deep }));
+  }
   throw new Error(`No kit has ${id}`);
 }
