@@ -57,8 +57,10 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands among fields across the river, where its town has none': ['tar-valon-farm'],
-  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm'],
-  'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
+  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm', 'bowl-of-the-winds'],
+  'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian'],
+  'is a find in the plaza of Rhuidean, which is laid out by hand': ['redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys'],
+  'shows another time': ['abila-burnt-house', 'abila-pulled-down', 'bowl-of-the-winds-after'],
 };
 /** A gate from the kits that stands in its town's own wall. */
 interface Gate {

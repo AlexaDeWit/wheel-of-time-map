@@ -10,9 +10,10 @@ import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
-import { standingFt } from '../../core/ground';
+import { digGround, standingFt } from '../../core/ground';
+import { dugAt } from './dig';
 import { padsOf } from '../../core/pads';
-import { layWays, SHAPE } from '../../core/ways';
+import { layWays, PIT, SHAPE } from '../../core/ways';
 import type { PlacedLandmark } from '../../landmarks/kit';
 import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, STONES_SEEN, Use } from './basics';
@@ -195,7 +196,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   yield false;
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
-  t.laid = { key, distant: far, urban, drowned: site.drowned, lift: paint.length ? layWays({ pos: t.pos, reach: farthest(paint) / FEET_PER_MILE, shapes: paint }) : () => {} };
+  t.laid = { key, distant: far, urban, drowned: site.drowned, lift: paint.length ? laying(t, paint) : () => {} };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
@@ -207,6 +208,13 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.ready = false;
 }
 
+/** Puts a town's ways on the land, and its great pit in it. Gives back what takes both away. */
+function laying(t: TownState, paint: Float32Array): () => void {
+  const lift = layWays({ pos: t.pos, reach: farthest(paint) / FEET_PER_MILE, shapes: paint }), { dig } = LONE[t.place.id] ?? {};
+  if (!dig || !paint.some((v, i) => i % SHAPE === 5 && v >= PIT)) return lift;
+  const fill = digGround(dugAt(dig, t.pos, ctx.world.meta.xMax - ctx.world.meta.xMin));
+  return () => { lift(); fill(); };
+}
 /** Feet to the end of the farthest way. */
 const farthest = (paint: Float32Array) => { let n = 0; for (let i = 0; i < paint.length; i += SHAPE) n = Math.max(n, Math.hypot(paint[i], paint[i + 1]) + paint[i + 4] * 1.5, Math.hypot(paint[i + 2], paint[i + 3]) + paint[i + 4] * 1.5); return n; };
 
@@ -332,8 +340,9 @@ function look(d: District, ahead = false): Show | null {
   ball.center.set(at.x + d.x * k, (d.elevFt / FEET_PER_MILE) * space.exaggeration, at.z + d.z * k);
   bent(ball.center);
   const away = camera.position.distanceTo(ball.center);
-  d.feet = Math.max(1, away / k - d.half * 1.45); // from its nearest corner
-  ball.radius = (d.half * 1.45 + 60) * k + away * 0.05;
+  const deep = LONE[t.place.id]?.dig?.deep ?? 0; // what stands in a pit is as far under the ground as this
+  d.feet = Math.max(1, away / k - d.half * 1.45 - deep); // from its nearest corner
+  ball.radius = (d.half * 1.45 + 60 + deep) * k + away * 0.05;
   const front = frustum.intersectsSphere(ball);
   ball.radius += away * 0.45; // room for a turn of the head before the next look
   d.inView = front || frustum.intersectsSphere(ball);
