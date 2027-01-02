@@ -73,6 +73,8 @@ const portal = ogier['wild-portal-stone'], wall = (name: string): Form => ({ ...
 export const parts: Forms = {
   ...carved, waygate: ogier.waygate, 'wild-bramble': ogier['wild-bramble'], ...Object.fromEntries(['a', 'b', 'c'].map((k) => [`wild-giant-${k}`, { ...ogier[`wild-giant-${k}`], stretch: 2.5 }])), 'wild-portal-stone': portal,
   'wild-steel-tower': both([40, 200, 40], steel, { stretch: 1.2 }), 'wild-door-dark': both([7, 8.2, 0.6], (m) => door(m, false)), 'wild-door-lines': both([9.4, 8.2, 1.2], (m) => door(m, true), { plain: 'bare', keep: 1 }),
+  /** Ground that rises all round a hollow. */
+  'wild-rim': { size: [160, 15, 160], stretch: 3, fine: (m) => m.at(0.98).lathe([[80, -0.3], [72, 2.5], [60, 9], [50, 14], [43, 15], [36, 12.5], [27, 5], [19, 0.3]], 40), plain: (m) => m.at(0.98).lathe([[80, -0.3], [50, 14.5], [36, 12.5], [19, 0.3]], 15) },
   'wild-hill': { size: [100, 20, 100], stretch: 14, fine: hill(48, 12), plain: hill(12, 4) },
   /** Lying, half in the ground. */
   'wild-portal-lying': tipped(portal, [18, 2, 3], lift(0, -9, 0), roll(Math.PI / 2 + 0.05), lift(0, 0.45, 0)),

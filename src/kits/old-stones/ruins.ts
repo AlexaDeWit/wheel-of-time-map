@@ -6,11 +6,11 @@ import { BRICK, BRUSH, EARTH, GRAY, LIGHT, MOSS, PLASTER, SNOW, STONE, TILE, TUR
 const E23 = src(['EotW', 23]);
 const ROUND = 6.28319;
 export const hillFort: Building = {
-  id: 'caemlyn-road-hill-fort', name: 'The hill fort in the forest', place: 'caemlyn-road', ground: [360, 320], sign: null,
+  id: 'caemlyn-road-hill-fort', name: 'The hill fort in the forest', place: 'caemlyn-road-hill-fort', ground: [360, 320], sign: null,
   says: [
     { what: 'Tall ramparts of stone round the top of a hill, and roofless stone houses inside.', basis: 'book', src: E23 },
     { what: 'The forest has all of it. Trees grow in the houses and on the walls, and webs of old creeper hold the blocks together.', basis: 'book', src: E23 },
-    { what: 'Perrin, Egwene and Elyas pass it on their way with the wolves. Nobody says who built it.', basis: 'book', src: E23 },
+    { what: 'Perrin and Egwene pass it on foot, some days before they meet Elyas. Nobody says who built it.', basis: 'book', src: E23 },
     { what: 'The ring with one gate, and the number of houses.', basis: 'history', why: 'Hill forts follow the edge of their hill, with huts close under the wall.', read: [{ work: 'Iron Age Communities in Britain', author: 'Barry Cunliffe', note: 'Ramparts along the contour, one or two gates, and round or square huts inside.' }] },
     { what: 'How the trees hold the walls.', basis: 'history', why: 'Strangler roots both break and hold old stone.', read: [{ work: 'Angkor and the Khmer Civilization', author: 'Michael D. Coe', note: 'At Ta Prohm the trees were left standing on the walls.' }] },
   ],
@@ -22,7 +22,7 @@ export const hillFort: Building = {
   },
 };
 export const leaning: Building = {
-  id: 'leaning-tower-oak', name: 'The tower that leans on an oak', place: 'caemlyn-road', ground: [170, 160], sign: null,
+  id: 'leaning-tower-oak', name: 'The tower that leans on an oak', place: 'leaning-tower-oak', ground: [170, 160], sign: null,
   says: [
     { what: 'A lone stone tower with a broken top, brown with old moss, leans on a huge oak.', basis: 'book', src: E23 },
     { what: 'The roots of the tree are slowly pushing it over.', basis: 'book', src: E23 },
@@ -38,7 +38,7 @@ function manorWall(b: Raise, n: number, left: number, door = -1) {
   const B = 16, Y = 11.5; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * B, v = left + 0.5 * Math.sin(i * 1.3 + b.rng() * 2), mat = b.rng() < 0.38 ? BRICK : PLASTER, shade = mat === BRICK ? 0.72 : 0.84, size = [B, Y, 1.9] as const, name = i === door ? 'manor-door' : v < 0.3 ? 'manor-stub' : 'manor-wall'; b.put(name, mat, x, 0, 0, { size: name === 'manor-stub' ? [B, 4.2, 1.9] : size, seen: 0, shade }); if (name === 'manor-stub') { b.put('spill-brick', BRICK, x, 0, 1, { size: [20, 4.6, 12], seen: 0, shade: 0.66 }); continue; } if (v > 0.55) b.put(v > 0.95 ? 'manor-wall' : v > 0.75 ? 'manor-torn' : i % 2 ? 'manor-falls' : 'manor-rises', b.rng() < 0.4 ? BRICK : mat, x, Y, 0, { size, seen: 0, shade }); if (v > 0.95) for (let k = 0; k < 4; k++) { const u = x - 6 + k * 4; b.from(u, 2 * Y, -1, 0).put('rafter', WOOD, 0, 0, 0, { seen: 2, shade: 0.7 }); if (b.rng() < 0.55) b.put('tile-rag', TILE, u + 2, 2 * Y + 0.5, -1, { seen: 0, shade: 1 }); } }
 }
 export const manor: Building = {
-  id: 'hardan-manor', name: 'A dead manor house in Hardan', place: 'hardan', ground: [300, 260], sign: null,
+  id: 'hardan-manor', name: 'A dead manor house in Hardan', place: 'hardan-manor', ground: [300, 260], sign: null,
   says: [
     { what: 'A square of plastered brick round courtyards, two storeys at the most but spread wide. Most of the white plaster has gone.', basis: 'book', src: src(['TGH', 10]) },
     { what: 'A few rags of dark tile still cling to the rafters. Brush grows in the courtyards, and some walls have fallen open.', basis: 'book', src: src(['TGH', 10]) },
@@ -65,7 +65,7 @@ export const merrilor: Building = {
   },
 };
 export const arch: Building = {
-  id: 'coremanda-arch', name: 'The arch of Coremanda', place: 'caemlyn', ground: [170, 150], sign: null,
+  id: 'coremanda-arch', name: 'The arch of Coremanda', place: 'coremanda-arch', ground: [170, 150], sign: null,
   says: [
     { what: 'An arch of huge, finely cut stones beside the road north of Caemlyn. Its carving has worn until nobody can read it.', basis: 'book', src: src(['ACoS', 1]) },
     { what: 'Coremanda built it, one of the Ten Nations. Some say that it was the gate of a city, others that it stands for a battle.', basis: 'book', src: src(['ACoS', 1]) },
@@ -87,7 +87,7 @@ export const londaren: Building = {
   },
 };
 export const mist: Building = {
-  id: 'mountains-of-mist-remains', name: 'Half-buried halls in the Mountains of Mist', place: 'mountains-of-mist', ground: [280, 240], sign: null,
+  id: 'mountains-of-mist-remains', name: 'Half-buried halls in the Mountains of Mist', place: 'mountains-of-mist-ruins', ground: [280, 240], sign: null,
   says: [
     { what: 'In the high valleys above Perrin’s camp lie half-buried buildings and broken monuments. Whoever raised them is forgotten.', basis: 'book', src: src(['TDR', 1]) },
     { what: 'Snow, pine, leatherleaf and mountain holly.', basis: 'book', src: src(['TDR', 1]) },
