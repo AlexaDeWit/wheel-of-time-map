@@ -2,6 +2,7 @@
 // making them takes long enough for the page to stop for a moment. Only the vessels are imported, not every kit.
 import { Biome } from '../../contracts';
 import { Raise, type Forms } from '../../kits/format';
+import { alike, setApart } from '../../kits/flicker';
 import { Model } from '../../kits/model';
 import { BROWN, CANVAS, GRAY, OAK, PAINT, PINE, TARRED, SEA, afloat, type Look } from '../../kits/ships/afloat';
 import { gear } from '../../kits/ships/parts';
@@ -76,6 +77,7 @@ export function cutsOf(kind: Kind): Cuts {
         sweep.push(p.shape.endsWith('-oars') ? Math.abs(m.pos[i + 2]) - rail : 0);
       }
     }
+    setApart(at, alike(shade, dye));
     return { at: new Float32Array(at), normal: facing(at), shade: new Float32Array(shade), dye: new Uint8Array(dye), sweep: new Float32Array(sweep), ...(cloth && { yard: yardsOf(at) }) };
   };
   return { kind, hull: [cut(false, true), cut(false, false)], sails: LOOKS[kind].sails ? [cut(true, true), cut(true, false)] : null };

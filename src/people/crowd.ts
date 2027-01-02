@@ -1,7 +1,8 @@
 // Draws a crowd. Each look is one shape in three degrees of detail, and each of those is one draw call for everybody who
 // wears it. The card bends the shape: it reads the bones' table (rig.ts) at each person's own moment of a movement, so
 // a walking crowd costs the page a few numbers for each person in view.
-import { Color, Frustum, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, BufferAttribute, Matrix4, Mesh, StorageBufferAttribute, Vector3, type Material, type Camera } from 'three/webgpu';
+import { Color, Frustum, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, BufferAttribute, Mesh, StorageBufferAttribute, Vector3, type Material, type Camera } from 'three/webgpu';
+import { sightOf } from '../core/view';
 import { attribute, cos, dot, float, floor, fract, int, mix, mod, renderGroup, select, sin, storage, uniform, uniformArray, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Placing, StylePack } from '../contracts';
 import { warm, type F, type V3, type V4 } from '../core/shader';
@@ -48,7 +49,7 @@ export class Crowd {
   private readonly material: Material;
   private readonly eye = uniform(new Vector3()).setGroup(renderGroup);
   private readonly dyes: ReturnType<typeof uniformArray>;
-  private readonly frustum = new Frustum(); private readonly m = new Matrix4(); private readonly v = new Vector3();
+  private readonly frustum = new Frustum(); private readonly v = new Vector3();
 
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'scene' | 'camera' | 'quality'>, style: StylePack, cloth: Cloth, private readonly bones: Bones) {
     this.dyes = uniformArray(DYES.map((d) => { const c = new Color(cloth[d]); return new Vector3(c.r, c.g, c.b); }), 'vec3').setGroup(renderGroup) as any;
@@ -116,7 +117,7 @@ export class Crowd {
   clear() { for (const k of this.kinds.values()) k.people.length = 0; }
   /** Every frame, after the camera has moved: `dt` in seconds. */
   update(camera: Camera, dt: number) {
-    const steps = PIXELS[this.ctx.quality.tier], least = steps[2] * this.sparse, { planes } = this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+    const steps = PIXELS[this.ctx.quality.tier], least = steps[2] * this.sparse, { planes } = sightOf(camera, this.frustum);
     const eye = this.eye.value.copy(this.at).sub(camera.position), pixels = this.pixels(), off = planes.map((p) => p.constant + p.normal.dot(camera.position)), { v, stats } = this;
     stats.people = stats.triangles = stats.calls = 0;
     for (const kind of this.kinds.values()) {

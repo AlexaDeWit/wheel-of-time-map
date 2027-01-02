@@ -12,7 +12,7 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import { stateOf } from '../../story/changes';
-import { at, cone, groundData, Kit, noise, patch, riding, smooth, type Ground, type Part, type PlacedLandmark } from '../kit';
+import { at, cone, groundData, Kit, noise, patch, riding, smooth, type Part, type PlacedLandmark } from '../kit';
 import { grounds, pathShapes } from './ground';
 import { hollowAt } from './hollow';
 import { insides, mouthShape } from './pit';
@@ -73,7 +73,6 @@ const shayolGhul: PlacedLandmark = {
     const [rings, segments] = ([rich ? [170, 240] : [60, 110], [44, 90], [18, 48]] as const)[level], fog = [28, 14, 8][level];
     const sky = stateOf('shayol-sky', now), war = stateOf('thakandar-war', now), worked = stateOf('thakandar-forge', now) !== 'fallen', thin = war !== 'as-drawn', misty = !thin || war === 'held' || war === 'pressed';
     const tip = sky === 'beam' || sky === 'clear' ? TIP : Infinity, ft = (x: number, z: number) => Math.min(wholeFt(x / MILE, z / MILE), tip + 160 * noise(x / 400, z / 400));
-    const onSlope = (x: number, z: number) => (g: Ground) => Math.max(FOOT + ft(x, z), g.at(x, z));
     const out = new Group().add(
       yield* patch(style, {
         rings, segments,

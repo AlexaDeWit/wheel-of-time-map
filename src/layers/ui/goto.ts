@@ -16,7 +16,7 @@ function go(ctx: Ctx, pos: XY, height: number) {
 
 /** Places with streets, or at least lanes, to stand in. */
 const STREETS = new Set(['city', 'town', 'village', 'farm', 'fortress', 'stedding']);
-export const hasStreets = (f: Feature) => f.kind === 'place' && (STREETS.has(f.data.type) || f.data.id in CAMPS);
+export const hasStreets = (f: Feature) => f.kind === 'place' && (STREETS.has(f.data.type) || f.data.id in CAMPS || f.data.id === 'shayol-ghul');
 
 export function goTo(ctx: Ctx, f: Feature) {
   const { meta } = ctx.world, lap = meta.xMax - meta.xMin;

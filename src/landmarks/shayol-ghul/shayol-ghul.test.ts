@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { FEET_PER_MILE as MILE } from '../../contracts';
 import { Instances } from '../../core/shader';
 import { Footing } from '../../layers/landmarks/place';
+import { STAND_BACK } from '../../flight/landing';
 import { Rig } from '../../flight/rig';
 import { SUBJECTS } from '../../story/changes';
-import { START } from '../../story/when';
+import { at, START } from '../../story/when';
 import neutral from '../../styles/neutral';
 import { buildNow, finish, groundData, seatNow, type Ground } from '../kit';
 import { passSheet, slopeSheet } from './ground';
@@ -87,14 +88,14 @@ describe('the way into the Pit of Doom', () => {
     expect(out / all).toBeLessThan(0.03);
   });
   it('lets one walk from the path down to the ledge, and no further', () => {
-    const sheet = finish(slopeSheet(true)), k = 1 / MILE, at = (x: number, y: number) => [(x - m.x) * MILE, (-y - m.z) * MILE] as const; // the world's y is north
+    const sheet = finish(slopeSheet(true)), k = 1 / MILE, spotOf = (x: number, y: number) => [(x - m.x) * MILE, (-y - m.z) * MILE] as const; // the world's y is north
     const meta = { xMin: -50, xMax: 50, yMin: -50, yMax: 50, start: { pos: [0, 0], altitudeMiles: 1, headingDeg: 0, pitchDeg: 0 } } as any;
     const globe = { move: ([x, y]: number[], e: number, n: number) => ({ p: [x + e, y + n], turn: 0 }), radius: 1e9 } as any;
-    const rig = new Rig(meta, globe, ([x, y]) => sheet.at(x * MILE, -y * MILE), undefined, ([x, y], ft) => { const [e, n] = at(x, y), c = hollowAt(-e, n, ft - m.ft); return c && { ...c, floorFt: c.floorFt + m.ft, roofFt: c.roofFt + m.ft }; });
+    const rig = new Rig(meta, globe, ([x, y]) => sheet.at(x * MILE, -y * MILE), undefined, ([x, y], ft) => { const [e, n] = spotOf(x, y), c = hollowAt(-e, n, ft - m.ft); return c && { ...c, floorFt: c.floorFt + m.ft, roofFt: c.roofFt + m.ft }; });
     const walk = (seconds: number, want: () => number) => { for (let t = 0; t < seconds; t += 1 / 30) { rig.heading = want(); rig.step(1 / 30, { ahead: 1, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 }); } };
     rig.place([m.x + 70 * k, -m.z], 5.5 * k, 270, 0);
-    walk(130, () => { const [e] = at(...(rig.pos as [number, number])), d = Math.max(0, -e) + 14, aim = [m.x - d * k, -(m.z + middle(d) * k)]; return (Math.atan2(aim[0] - rig.pos[0], aim[1] - rig.pos[1]) * 180) / Math.PI; });
-    const [e, n] = at(...(rig.pos as [number, number]));
+    walk(130, () => { const [e] = spotOf(...(rig.pos as [number, number])), d = Math.max(0, -e) + 14, aim = [m.x - d * k, -(m.z + middle(d) * k)]; return (Math.atan2(aim[0] - rig.pos[0], aim[1] - rig.pos[1]) * 180) / Math.PI; });
+    const [e, n] = spotOf(...(rig.pos as [number, number]));
     expect(-e).toBeGreaterThan(DEEP + 30);
     expect(-e).toBeLessThan(edgeAt(n) + 1);
     expect(rig.y * MILE - m.ft - LEDGE_Y).toBeLessThan(9);
@@ -102,5 +103,16 @@ describe('the way into the Pit of Doom', () => {
   it('opens the cave to the camera once it stands', () => {
     const part = landmark.parts!.find((p) => p.id === 'pit-of-doom')!, made = seated(buildNow(part, 0, neutral, true)), { cave } = groundData(made.children[0]);
     expect(cave!(-100, middle(100), FOOT + m.ft + floorOf(100) + 8)!.floorFt).toBeCloseTo(FOOT + m.ft + 5 + floorOf(100));
+  });
+  it('sets a visitor down on the flat place before it', () => {
+    const [x, y] = STAND_BACK['shayol-ghul'].at!, out = (x - m.x) * MILE;
+    expect(out).toBeGreaterThan(20);
+    expect(out).toBeLessThan(90);
+    expect(Math.abs(y + m.z) * MILE).toBeLessThan(10);
+  });
+  it('has closed by the end', () => {
+    const part = landmark.parts!.find((p) => p.id === 'pit-of-doom')!, made = seated(buildNow(part, 0, neutral, true, at('AMoL', 'epilogue')));
+    expect(made.children.some((c) => groundData(c).cave)).toBe(false);
+    expect(count(made).triangles).toBeGreaterThan(50);
   });
 });

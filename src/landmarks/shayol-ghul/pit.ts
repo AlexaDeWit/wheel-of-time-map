@@ -47,14 +47,20 @@ const turnOver = (rows: V[][]) => rows.map((r) => [...r].reverse());
 /** The rock before the opening, which the daylight falls on, and the cone that a tooth is made of. */
 export function mouthShape(shut: boolean): BufferGeometry[] {
   const ring = ringAt(0), on = (n: number, y: number, out: number): V => [out - Math.max(0, y) * FACE.lean, y, n], parts = [netOf(turnOver(collar(ring, 6.5, on)))];
-  for (let i = 0; i < (shut ? 15 : 9); i++) { // teeth along the lip. Shut, they stand close and meet others from below
-    const u = (i + 0.5) / (shut ? 15 : 9) * 2 - 1, n = u * 7, up = 12.5 * (1 - u * u) ** 0.4, long = shut ? up * 0.72 : 1.6 + 2.6 * wild(i, 3) * (1 - Math.abs(u) * 0.5), r = shut ? 1 : 0.5;
-    parts.push(cone(r, long, 5).rotateX(Math.PI).translate(0.4 - up * FACE.lean, up + 0.9, n));
-    if (shut) parts.push(cone(1, Math.max(3, up * 0.66), 5).translate(-0.5, -0.4, n + 0.48));
+  const many = shut ? 8 : 9;
+  for (let i = 0; i < many; i++) { // teeth along the lip. Shut, each bites down between two that come up
+    const u = (i + 0.5) / many * 2 - 1, n = u * 7, up = 12.5 * (1 - u * u) ** 0.4, long = shut ? up * (0.68 + 0.16 * wild(i, 3)) : 1.6 + 2.6 * wild(i, 3) * (1 - Math.abs(u) * 0.5);
+    parts.push(cone(shut ? 0.98 : 0.5, long, 5).rotateX(Math.PI).translate((shut ? 0.9 : 0.4) - up * FACE.lean, up + 0.9, n));
+    if (shut && i) parts.push(cone(1.02, 7.4 + 2.6 * wild(i, 5) - 2.5 * (i / many * 2 - 1) ** 2, 5).translate(-0.2, -0.5, n - 14 / many / 2));
+  }
+  if (shut) { // and the rock that has closed behind them
+    const wall = ring.map(([n, y]): V => on(n, y, -1.6)), mid = on(0, 6, -1.2), pos = wall.flatMap((p, i) => [...mid, ...wall[(i + 1) % wall.length], ...p]);
+    const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    g.computeVertexNormals();
+    parts.push(g);
   }
   return parts;
 }
-export const mouthOutline = () => ringAt(0);
 
 const teeth: BufferGeometry[] = [];
 /** A tooth that hangs from the roof, or stands on the floor: a cone with a bend, in flat faces. */

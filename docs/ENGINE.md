@@ -166,13 +166,25 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 - `worldAt()` is for patterns only: it runs on across the seam, so it isn't a position.
 - Materials write screen colours themselves, which saves a full-screen pass. To restyle, make a new material and dispose the old one.
 
+## Depth
+
+Two surfaces in one plane flicker: the graphics card can't tell which is in front, and bits of both show. Four rules keep that from happening. Only the first asks something of a builder.
+
+1. **What lies on the land is part of the land.** Roads, squares, yards, beds and lawns are painted by the ground's own shader (see below). Never lay a flat part on the ground.
+2. **Depth runs backwards**, from 1 near the eye to 0 far off, in 32-bit floats (`reversedDepthBuffer`). It then tells about a ten-millionth of the distance apart, near and far alike: a hundredth of an inch at a mile. The usual way round, seen from the street, it was a quarter of an inch at 1,000 ft and two feet at 2 miles. So a gap of a quarter of an inch holds as far as one can see it.
+3. **Where two things share a plane, the smaller one shows.** `solidMaterial()` brings each thing nearer by four millionths of its distance for every time its size halves. That is far less than a pixel, and comes out the same in every frame. Of two parts of a building that are within a halving of each other, the kind that the recipe put there later shows (`late` of a part, from `src/kits/late.ts`; about six kinds of one size are told apart, then it begins again). For an eye a few feet away that only works because a part keeps its place to a few millionths of a foot (`lost()` in `settlements/stock.ts`). Anything without a `place`, such as a landmark's own walls, lies behind, and two of those must be kept apart by hand.
+4. **Within one part of a kit, what was modelled later lies in front.** `setApart()` in `src/kits/flicker.ts` moves it out by a quarter of an inch when the shape is made. Ships and wagons are put through it too. Another sort of shape that is built from a `Model` needs the same call.
+
+- A sheet over the whole screen that stands behind everything takes `farthest()` for its `clip`. What the camera sees comes from `sightOf()` in `core/view.ts`: three.js's own sides of the view take depth the other way round.
+- `pull()` still brings water and lamplight nearer by a share of their distance, as they lie over ground that is drawn coarser far off.
+
 ## Water and roads in a style
 
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
 - In the mouth of a river, the sea's own surface lies under it: `channels.ts` digs the bed deeper from 3 ft above the sea down. Where the line lies at height 0, the river fades out over it from the banks inwards (`left` in `ribbons.ts`), so no style has to draw the change from one water to the other.
 - Lines only a few threads apart clash with the screen's own rows where water is seen edge-on, and show as great wavy bands. Woven draws a river's lines only where `seen()` from its `weave()` says threads are wide enough on screen, and broad sheets elsewhere.
-- **Roads are part of the land.** Within about 2 miles of the ground there is no road surface at all: the ground's own shader draws it, so it can't float, flicker or tear. `core/ways.ts` keeps plain shapes (a stretch, half its width and a kind: grass, trodden, water, dirt or paved). A layer hands them in with `layWays()`, which gives back what takes them off again. `core/waypaint.ts` sorts them into cells round the camera, and `s.ways(offset, rough)` gives a style the weight of each kind. Never lay a flat part over a road or street. Raised stones over the dirt are fine.
+- **Roads are part of the land.** Within about 2 miles of the ground there is no road surface at all: the ground's own shader draws it, so it can't float, flicker or tear. `core/ways.ts` keeps plain shapes (a stretch, half its width and a kind: grass, trodden, water, dirt or paved). A layer hands them in with `layWays()`, which gives back what takes them off again. `core/waypaint.ts` sorts them into cells round the camera, and `s.ways(offset, rough)` gives a style the weight of each kind. Yards, garden beds and lawns are ways too: `plotsOf()` is a whole row of yards in one shape, each with something of its own growing in it, and trodden ground marked `BEDDED` has beds wherever nothing else lies. Past 2 miles, `greenOf()` carries how green each piece of town is. Never lay a flat part over a road, a street or a yard. Raised stones over the dirt are fine.
 - **A hole in the land** is a shape of the kind `PIT` in the same sheets: the ground's shader draws nothing inside it. Whoever digs one builds its bed and sides, with a kerb or a wall over the edge. `settlements/moat.ts` does it for moats. From about 16 miles off the hole is closed, and by then it must be too narrow to see. `elevFt()` knows nothing of it, so nobody can go down into a moat. A pit wide enough to fly into tells the camera of itself with `digGround()` in `core/ground.ts`. `settlements/dig.ts` makes those, such as the giant’s at Tremonsien: give a lone place a `dig` in `lone-places.ts`, with the subject of `story/changes.ts` after which it opens if it isn’t always there.
 - From 1.3 to 1.8 miles up the lines of `water/ribbons.ts` fade in over country roads, as threads for the far view. They call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
 - Rivers and roads keep their true width on the ground. Once that is under 1.7 CSS pixels they become a thread that wide, and grow fainter instead of wider. They keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
@@ -213,6 +225,13 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 A folder in `src/landmarks`, with the same name as `landmark` on its place. A place may name one that isn't modelled yet.
 
 Write `build` as a generator (`*build`) and `yield` in its loops, every half millisecond or so, with `yield* kit.build(style)` and `yield* patch(...)`. The layer builds it between frames, and the next finer model before the camera gets there. Tests use `buildNow()` and `seatNow()`.
+
+A landmark can have more, all of it in `PlacedLandmark` in `kit.ts`. Shayol Ghul uses every one.
+
+- **`dated`** names the subjects in `src/story/changes.ts` that it goes by. `build` gets the date as `now`, and the model is built again when one of them turns. The old one stands until the new one is ready.
+- **`parts`** are pieces with a middle and a size of their own, so that a cave or a camp is only there from close by. They are built, seated and dated like a whole landmark. If a part lays finer ground over the coarse ground of the whole, sink the coarse ground a little under it, and give both the same fixed height to stand on: two that each look for the ground beneath them part ways when the terrain sharpens.
+- **`ways`** are paths for the ground to paint, in the shapes of `src/core/ways.ts`. They go on the terrain and on every `patch()` but fog.
+- **A cave** is an opening in the ground (`hole` of a patch, and a `Way.Pit` shape for what lies beneath it) with a room behind. Ground that should close over the room again has `roofs: true`. `groundData(room).cave` says where its floor, roof and walls are, and the camera then walks in, keeps under the roof and stops at the rock (`src/core/caves.ts`). What daylight never reaches takes `Shade.pit`, which has a light of its own. A style without it gets plain stone and glow.
 
 ## Towns and trees
 
@@ -315,9 +334,9 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 - The style draws the sick ground: in Woven `fester()` in `shade.ts`. It gives the air its reek by `uFoul`, a style uniform that the layer sets to how much of the country round the camera is Blight. A style without that uniform has clear air.
 - `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That they lean towards the viewer, throb and creep is ours, and so is the pulsing glow of the ground's veins.
 - `src/trees/` and the vegetation layer have its two kinds of tree.
-- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. How far the gloom reaches is ours.
+- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. The storm ends with the light of AMoL 48. How far the gloom reaches is ours.
 - `lurker.ts` there is what rolls over in the Thousand Lakes after dusk (EotW 48). It picks a spot near the viewer only while it is under water, so it always rises and sinks. Its size and how often it shows itself are ours.
-- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. Every height and width is ours.
+- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. `shape.ts` and `hollow.ts` have the sums for the slope, the path, the pass and the cave, and the other files build from them. The books tell of each thing there and give few measures: every height, length and width is ours unless a comment names a chapter. The violet barrier before the cave stands only in the wolf dream (AMoL 49), so the map has none.
 
 ## Kits of building parts
 

@@ -1,8 +1,9 @@
 // What both galleries share: a meadow under the style's own sky, and a camera that goes round what stands on it.
-import { ColorManagement, Color, Frustum, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
+import { ColorManagement, Color, Frustum, Mesh, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
+import { sightOf } from '../core/view';
 import { cameraProjectionMatrix, int, normalize, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, type Quality, type StylePack } from '../contracts';
-import { columnOf, countRight, modelAt, sceneUniforms, sight, styledMaterial, surface, toClip, unview } from '../core/shader';
+import { columnOf, countRight, farthest, modelAt, sceneUniforms, sight, styledMaterial, surface, toClip, unview } from '../core/shader';
 
 export const FT = 1 / 6000;
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', into?: HTMLElement): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); e.textContent = text; into?.append(e); return e; };
@@ -11,7 +12,7 @@ export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', int
 export async function openStage(root: HTMLElement, style: StylePack, quality: Quality, closest = 4) {
   const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
   if (!card) { const p = el('p', 'This browser can’t draw the gallery. It needs WebGPU, as in a recent Chrome, Edge or Safari.', root); p.className = 'fatal'; return null; }
-  const renderer = new WebGPURenderer({ antialias: card.info?.architecture !== 'swiftshader', powerPreference: 'high-performance' });
+  const renderer = new WebGPURenderer({ antialias: card.info?.architecture !== 'swiftshader', reversedDepthBuffer: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = ColorManagement.workingColorSpace;
   await renderer.init();
   countRight(renderer);
@@ -25,7 +26,7 @@ export async function openStage(root: HTMLElement, style: StylePack, quality: Qu
   meadow.frustumCulled = false;
   const sky = new Mesh(new PlaneGeometry(2, 2)), p = positionGeometry.xy;
   const dir = varying(unview(vec3(p.x.div(columnOf(cameraProjectionMatrix, 0).x), p.y.div(columnOf(cameraProjectionMatrix, 1).y), -1)));
-  sky.material = styledMaterial({ depthWrite: false, clip: vec4(p, 1, 1), color: () => vec4(style.shade.sky(normalize(dir)), 1) });
+  sky.material = styledMaterial({ depthWrite: false, clip: farthest(p), color: () => vec4(style.shade.sky(normalize(dir)), 1) });
   sky.frustumCulled = false; sky.renderOrder = 1000;
   scene.add(meadow, sky);
 
@@ -58,7 +59,7 @@ export async function openStage(root: HTMLElement, style: StylePack, quality: Qu
   addEventListener('resize', resize);
   resize();
 
-  const frustum = new Frustum(), m = new Matrix4(), v = new Vector3(), begun = performance.now();
+  const frustum = new Frustum(), v = new Vector3(), begun = performance.now();
   /** Before each frame: puts the camera where `view` says. */
   const look = (t: number, lowest = 1.5): Frustum => {
     const flat = Math.cos(view.pitch) * view.back, side = root.clientWidth > 640 ? 0.16 : 0;
@@ -69,9 +70,9 @@ export async function openStage(root: HTMLElement, style: StylePack, quality: Qu
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     sceneUniforms.uTime.value = (t - begun) / 1000;
     style.update?.({ dt: 0.016, time: (t - begun) / 1000, altitudeMiles: camera.position.y });
-    return frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+    return sightOf(camera, frustum);
   };
   /** Names on the ground, which `tags` holds as elements in the same order. */
-  const label = (list: readonly { x: number; z: number }[], tags: HTMLElement) => list.forEach((tag, i) => { const e = tags.children[i] as HTMLElement; v.set(tag.x, 0, tag.z).multiplyScalar(FT).project(camera); e.style.left = `${(v.x + 1) * 50}%`; e.style.top = `${(1 - v.y) * 50}%`; e.hidden = v.z > 1; });
+  const label = (list: readonly { x: number; z: number }[], tags: HTMLElement) => list.forEach((tag, i) => { const e = tags.children[i] as HTMLElement; v.set(tag.x, 0, tag.z).multiplyScalar(FT).project(camera); e.style.left = `${(v.x + 1) * 50}%`; e.style.top = `${(1 - v.y) * 50}%`; e.hidden = v.z > 1 || v.z < 0; });
   return { renderer, scene, camera, view, middle, zoom, look, label };
 }

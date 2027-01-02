@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 349 to make, 35 that stand only in the gallery, and 44 that stand on the map, 35 of them with a next step written down. Of 398 finished models, 330 are on the map.
+80 jobs hold 428 things: 344 to make, 32 that stand only in the gallery, and 52 that stand on the map, 42 of them with a next step written down. Of 398 finished models, 333 are on the map.
 
 ## Levels
 
@@ -39,7 +39,7 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 | 17 | **Furnish Caemlyn’s palace and its inns** `caemlyn-rooms` | 6 | large | 253 | `open-doors` |
 | 18 | **Finish Cairhien: terraces, towers and Foregate** `cairhien-city` | 7 | large | 168 |  |
 | 19 | **Pitch the rebel sisters’ camps** `camps-of-sisters` | 3 | middling | 83 |  |
-| 20 | **Lead a path into the Pit of Doom** `shayol-ghul` | 6 | large | 215 |  |
+| 20 | **Lead a path into the Pit of Doom** `shayol-ghul` | 5 | large | 188 |  |
 | 21 | **Stand every Waygate in its place** `waygates` | 4 | middling | 10 |  |
 | 22 | **Let Emond’s Field grow into a town** `emonds-field-grows` | 6 | middling | 103 |  |
 | 23 | **Lay out Ebou Dar like the books** `ebou-dar` | 7 | large | 141 |  |
@@ -123,11 +123,13 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Ash, chimneys and tents where the Foregate stood, and the camps round the city (level 1). Its houses burn on the map. Add the ash, the chimneys, the tents and the camps.
 - The Library, like a wave frozen at its peak in blue-streaked pale stone (level 1). Give it its own shape.
 - Trees that clutch and move on the way there (level 1). The Blight has clawing trees. Make them move.
-- The gray-roofed forge by the black stream (level 1). Model it closely: cramped windows, racks of blades, the stream beside it.
 - The White Tower up close: ramps, balconies, the great doors and steps, the flat roof (level 2). Give the lowest floors detail that holds from the square.
 - The Stone’s outside: battlements, its own docks, the wall it leans on, the arrowslit blown open (level 2). Look at it from the river and from the roofs beside it, and mend what reads as plain.
 - The slope of Merrilor turned to clear crystal (level 2). Break the ground round it as the battle left it.
+- Barricades of thornbush and logs in the pass, tents, wrecked steam wagons (level 2). Put people in the camp and at the walls of thorn, in the dress of the Aiel, Tear and Arad Doman.
 - Fal Dara’s keep (level 2). Add the paved courts with smithies, the archery yard and the private gardens.
+- The valley in flower when it is over, and the cave sealed (level 2). Plant trees and bushes along the stream, and more kinds of flower.
+- Clouds that hide the peak, smoke that climbs straight, steam from more gashes and cold in the air (level 2). Let frost lie on the black rock, and let the clouds round the peak turn.
 - The Grand Hall with the Lion Throne on its dais (level 2). Lay the great windows, the lions and the red carpet so that it holds from inside; add the Dragon Throne for its months.
 - Salidar’s street, its three old inns, the thatch being mended (level 2). Show its three states: overgrown, full, left.
 - The vine-hidden fort (level 2). Add the palisade and catwalks of the last battle.
@@ -146,15 +148,20 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - The striped pavilion on a dais, for its one day (level 2). It stands at every date now. Date it.
 - Four Kings in the rain (level 2). Lay out its wide wagon yards.
 - The Ogier Grove: Great Trees inside a ring of white arches, with a fenced Waygate (level 2). Add the arches, the iron fence and the Waygate, and use the stedding’s Great Trees.
+- Seven jagged stumps like hills, in a city of drowned gardens and lakes (level 2). What the houses and gardens left behind: cellars, wells, garden walls under water
 - Fal Dara’s Waygate (level 2). Break it open in EotW 45 and wall it up after.
 - The Silver Circuit, and the other race courses outside the wall (level 2). Add the crowd, the horses and the courses beside it.
 - The Maule: muddy lanes of warehouses, taverns and clogs (level 2). Lay it out by hand with its inns, the knocking shop signs and the docks beyond.
 - The Crystal Throne of Seandar, which overawes whoever comes near (level 2). Let visitors into the hall where it stands.
+- Empty borderforts with the Blight grown into them (level 2). Plants of the Blight grown through the gates and up the towers of each fort
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
+- The tunnel with stone teeth, the ledge over the molten lake, and the striped alien sky (level 3). Let the dark crust on the lake crack and drift, and the air over it tremble.
 - Broad empty avenues between unfinished palaces and towers, with no small house anywhere (level 3). Open a palace or two, so that one can look down on the plaza from Rand’s high room.
 - The two twisted redstone doorframes, one in the Stone’s Great Holding and one in Rhuidean’s plaza (level 3). Stand one in the Great Holding once visitors can go in, and let the other melt on Cairhien’s docks (TFoH 53).
+- The gray-roofed forge by the black stream (level 3). Lay rows of moulds and half-made blades inside, and let a visitor walk in.
+- The Crowning Stone (level 3). The Stone itself, closer, with what the years have done to it
 
 ## House shapes per people
 

@@ -3,7 +3,8 @@
 // show for some fifty feet, the few of the next for twice as far, and so on, so that the ground looks equally thick from
 // near to far. Each tuft rises out of the ground by its own distance from the eye, and keeps its true size once it stands.
 // Nothing is swapped for anything else, so squares of one rank never wait for those of another.
-import { Frustum, Matrix4, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
+import { Frustum, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
+import { sightOf } from '../../core/view';
 import { Loop, cos, float, int, length, mix, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Color } from 'three/webgpu';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePack, type XY } from '../../contracts';
@@ -71,7 +72,7 @@ const rooted = (pool: Picked): Placing => (p) => {
 let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], meadow: Meadow, fields: Fields, room: (p: XY, into: Room) => Room;
 const patches = new Map<number, Patch>(), near: Room = { road: 0, water: 0, middle: 0 };
 let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
-const out = new Float32Array(CELLS * CELLS * FIELDS), view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
+const out = new Float32Array(CELLS * CELLS * FIELDS), frustum = new Frustum(), at = new Vector3();
 
 function dress(style: StylePack) {
   material?.dispose();
@@ -173,7 +174,7 @@ const undergrowth: Layer = {
     const { rows } = pool, over = camera.position.y;
     space.toScene([px, py], 0, at);
     const ex = at.x - camera.position.x - px, ez = at.z - camera.position.z + py;
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    sightOf(camera, frustum);
     let kinds = 0;
     for (const c of patches.values()) {
       if (c.slot < 0) continue;
