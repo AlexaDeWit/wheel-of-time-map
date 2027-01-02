@@ -28,7 +28,7 @@ const folk: Folk = {
       says: [book('Some embroider bright blossoms round the neck of a dress.', 'EotW 51'), guess('The same stitching at the hem and the cuffs.', 'To carry the neck\'s pattern through.')],
     },
     {
-      id: 'goodmother', name: 'An older woman of the village', build: { frame: 'woman', girth: 1.14 }, tall: [4.9, 5.35], weight: 1, moves: ['stand', 'talk'],
+      id: 'goodmother', name: 'An older woman of the village', build: { frame: 'elder', woman: true, girth: 1.14 }, tall: [4.9, 5.35], weight: 1, moves: ['stand', 'talk', 'sit'],
       dyes: { a: ['graybrown', 'brown', 'darkgreen', 'blue'], b: ['cream', 'undyed'], d: ['russet', 'graybrown', 'darkbrown'], hair: ['hairgray', 'hairgray', 'hairwhite', 'hairdark'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05 }).apron('b').hair('back').braid(),
       says: [book('Her hair is in a long braid, like every grown woman\'s here.', 'EotW 1'), guess('Gray in the braid, and a plain apron.', 'For her age, and the work she has come from.')],
@@ -46,19 +46,19 @@ const folk: Folk = {
       says: [book('A smith here wears a long leather apron and a leather vest.', 'EotW 2', 'TSR 45'), guess('The shirt and its short sleeves.', 'For the heat of the forge.')],
     },
     {
-      id: 'elder', name: 'An old man of the village', build: { frame: 'elder', girth: 1.1, belly: 0.5 }, tall: [5.2, 5.7], weight: 1, moves: ['staff'],
+      id: 'elder', name: 'An old man of the village', build: { frame: 'elder', girth: 1.1, belly: 0.5 }, tall: [5.2, 5.7], weight: 1, moves: ['staff', 'sit'],
       dyes: { a: ['charcoal', 'darkgreen', 'brown'], b: ['cream'], c: ['darkbrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('b').breeches('c').boots('leather').coat({ hem: 0.34, open: 10, buttons: 'wood' }).hair('thin').shaft(5),
       says: [book('Stout plain wool, as for everybody.', 'EotW 1', 'LoC pro'), guess('The stick and the long coat.', 'For his age.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.3, 4.5], weight: 1.5, moves: ['walk', 'stand'],
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.3, 4.5], weight: 1.2, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['russet', 'green', 'blue', 'brown'], c: ['darkbrown', 'graybrown'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.03 }).shoes('leather').shirt('a', { hem: 0.42, loose: 0.06 }).belt('leather').hair('full'),
       says: [guess('A loose wool shirt, belted, over breeches.', 'The books say little of what children wear here.')],
     },
     {
-      id: 'girl', name: 'A girl too young to braid her hair', build: { frame: 'child', woman: true }, tall: [3.4, 4.7], weight: 1.5, moves: ['stand', 'walk'],
+      id: 'girl', name: 'A girl too young to braid her hair', build: { frame: 'child', woman: true }, tall: [3.4, 4.7], weight: 1.2, moves: ['stand', 'walk', 'talk', 'listen'],
       dyes: { a: ['russet', 'green', 'blue', 'graybrown'], b: ['cream', 'undyed'] },
       wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.17, flare: 0.28 }).apron('b', { hem: 0.22, long: 0.17, flare: 0.28 }).hair('back').long(0.72),
       says: [inferred('Her hair hangs loose.', 'The braid is a right that the Women\'s Circle gives to grown girls.', 'EotW 2', 'TGH 3'), guess('The apron and the short hem.', 'For work and play in the mud.')],

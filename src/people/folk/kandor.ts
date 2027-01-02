@@ -36,16 +36,28 @@ const folk: Folk = {
       says: [book('At the Aesdaishar Palace they wear a green tabard with the Red Horse over a breastplate, a red helmet, red breeches and high green boots, and carry halberds with red and green streamers.', 'NS 22')],
     },
     {
-      id: 'elder', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.8, moves: ['sit', 'stand'],
+      id: 'elder', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['sit', 'stand'],
       dyes: { a: ['plum', 'navy', 'russet'], d: ['yellow', 'red', 'sky'], e: ['red', 'green', 'blue'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, stripes: [{ y: [0.1, 0.13], ink: 'd' }, { y: [0.17, 0.185], ink: 'e' }] }).furCollar('graybrown').hair('back').kerchief('e', { cover: true }),
       says: [inferred('Embroidered bands on her clothes.', 'Bright stitching is on country people\'s best.', 'NS 15', 'NS 20'), guess('The dress and the kerchief.', 'Most country women whom the books show wear wide trousers.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 1.5, moves: ['walk', 'stand'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.5, moves: ['staff', 'sit'],
+      dyes: { a: ['brown', 'navy', 'russet'], c: ['graybrown', 'darkbrown'], d: ['yellow', 'sky', 'red'] },
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.1, to: 0.63, stitch: 'd' }).boots('leather').coat({ hem: 0.38, edge: 'd' }).furCollar('graybrown').hair('thin').beard('forked').shaft(4.8),
+      says: [book('Many men of Kandor fork their beards.', 'LoC 5', 'LoC 10'), inferred('Stitched breeches and a collar of fur.', 'Farmers wear them to town.', 'NS 15', 'NS 20'), guess('The stick.', 'For his age.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['red', 'green', 'blue'], c: ['navy', 'graybrown', 'russet'], d: ['yellow', 'sky', 'white'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.09, to: 0.8, stitch: 'd' }).boots('leather', { to: 0.16 }).coat({ hem: 0.44, edge: 'd', sleeves: { cuff: 'd' } }).hair('full'),
-      says: [inferred('Baggy breeches and bright stitching, like their parents.', 'Country people dress so when they come to town.', 'NS 15', 'NS 20')],
+      says: [inferred('Baggy breeches and bright stitching, like his parents\'.', 'Country people dress so when they come to town.', 'NS 15', 'NS 20')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.3, 4.6], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['red', 'green', 'blue', 'mustard'], c: ['navy', 'plum', 'russet'], d: ['yellow', 'sky', 'white'] },
+      wear: (t) => t.flesh().breeches('undyed', { to: 0.99 }).boots('leather', { to: 0.14 }).skirt('c', { hem: 0.25, flare: 0.3 }).coat({ hem: 0.46, flare: 0.3, edge: 'd', belt: 'd', sleeves: { cuff: 'd' } }).hair('back').braids({ to: 0.74, ribbons: 'd' }),
+      says: [inferred('A skirt to the knee.', 'A sister from Kandor thinks of a young girl as somebody in such a skirt.', 'AMoL 37'), inferred('Ribbons and bright edges.', 'Country women wear both when they come to town.', 'NS 15', 'NS 20')],
     },
   ],
 };

@@ -40,6 +40,15 @@ for (const frame of FRAMES) {
   const wears = allFolk.flatMap((folk) => folk.looks.filter((l) => l.build.frame === frame).map((look) => ({ folk, look })))[0];
   if (wears) items.push({ id: `moves/${frame}`, name: { man: 'A man', woman: 'A woman', elder: 'Somebody old', child: 'A child' }[frame as Frame], group: 'What they do', says: [], tags: MOVES, who: () => MOVES.map((move, i) => ({ ...wears, move, seed: 4, x: -((i % 7) - 3) * 4.4, z: Math.floor(i / 7) * 9 })), back: 27, yaw: 0, pitch: 0.34 });
 }
+/** Two of every land, a boy and a girl or an old man and an old woman, in rows. The first of each pair carries the land's name. */
+const pairs = (frame: Frame): { names: string[]; who: Stood[] } => {
+  const twos = allFolk.map((folk) => { const all = folk.looks.filter((l) => l.build.frame === frame && l.weight !== 0); return { folk, two: [all.find((l) => !l.build.woman)!, all.find((l) => l.build.woman)!] }; });
+  return { names: twos.map(({ folk }) => folk.name), who: [0, 1].flatMap((n) => twos.map(({ folk, two }, i) => ({ folk, look: two[n], x: (3 - (i % 7)) * 7.4 + (n ? -1.3 : 1.3), z: Math.floor(i / 7) * 8 - 12, seed: i * 2 + n + 3, move: 'stand' }))) };
+};
+for (const [frame, name, about] of [['child', 'Children', 'A boy and a girl of every land.'], ['elder', 'Old people', 'An old man and an old woman of every land.']] as const) {
+  const { names, who } = pairs(frame);
+  items.push({ id: `every/${frame}`, name, group: 'From every land', about, says: [], tags: names, who: () => who, back: 44, yaw: 0, pitch: 0.36 });
+}
 for (const n of [500, 2000, 5000]) items.push({ id: `crowd/${n}`, name: `${n.toLocaleString('en')} people`, group: 'Crowds', about: 'From every land at once, to see what a crowd costs.', says: [], who: () => street(allFolk, n, 20 + n * 0.28, 60), back: 90, yaw: 0.1, pitch: 0.2 });
 
 /** What they sit on here: a stool, and a trestle where a horse will be. It stands still with the hips of whoever sits on it. */

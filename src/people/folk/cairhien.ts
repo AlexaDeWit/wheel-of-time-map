@@ -59,16 +59,40 @@ const folk: Folk = {
       says: [book('Many women wear embroidered dresses with a bright scarf or shawl.', 'TGH 25'), guess('The skirt of another color, and its bands.', 'As if let down and mended with other cloth.')],
     },
     {
-      id: 'child', name: 'A Foregate child', build: { frame: 'child' }, tall: [3, 4.2], weight: 1.5, where: 'city', moves: ['walk', 'squat'],
+      id: 'foregate-boy', name: 'A boy of the Foregate', build: { frame: 'child' }, tall: [3, 4.2], weight: 0.6, where: 'city', moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['red', 'yellow', 'teal', 'mustard'], c: ['green', 'plum', 'blue'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.05, to: 0.7 }).bareLegs(0.65).barefoot().shirt('a', { hem: 0.36, loose: 0.1 }).sash('c').hair('full'),
-      says: [inferred('A grown-up\'s bright castoffs, cut down.', 'Much of the Foregate dresses in such clothes.', 'TGH 25', 'LoC 18')],
+      says: [inferred('A grown-up\'s bright castoffs, cut down.', 'Much of the Foregate dresses in such clothes.', 'TGH 25', 'LoC 18'), book('One boy among the refugees at Maerone goes barefoot, and his coat and breeches are full of holes.', 'LoC 5')],
     },
     {
-      id: 'elder', name: 'An old townsman', build: { frame: 'elder' }, tall: [5, 5.4], weight: 1, moves: ['staff', 'stand'],
+      id: 'foregate-girl', name: 'A girl of the Foregate', build: { frame: 'child', woman: true }, tall: [3, 4.2], weight: 0.6, where: 'city', moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['red', 'yellow', 'teal', 'rose'], c: ['green', 'purple', 'blue'], d: ['gold', 'rust', 'sky'] },
+      wear: (t) => t.flesh().bareLegs().barefoot().dress({ hem: 0.18, flare: 0.3, skirt: 'c', neck: 'round', stripes: [{ y: [0.22, 0.27], ink: 'd' }] }).sash('d').hair('full').long(0.76),
+      says: [inferred('Two bright dresses made into one.', 'Secondhand finery is what many wear here.', 'TGH 25', 'LoC 18'), guess('The patched skirt and the bare feet.', 'For a girl whose family has little.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3, 4.2], weight: 0.6, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['charcoal', 'navy', 'darkbrown'], c: ['charcoal', 'graybrown'] },
+      wear: (t) => t.flesh().shirt('palegray').breeches('c', { baggy: 0.03 }).shoes('darkleather').coat({ hem: 0.42 }).hair('bowl'),
+      says: [inferred('As dark as his father\'s clothes.', 'The whole city dresses so, and nobody says that its children don\'t.', 'TGH 25')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3, 4.2], weight: 0.6, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['navy', 'charcoal', 'darkbrown'], b: ['palegray', 'cream'] },
+      wear: (t) => t.flesh().breeches('b', { to: 0.99 }).shoes('darkleather').dress({ hem: 0.19, flare: 0.28 }).hair('back').tail(0.74),
+      says: [inferred('The same dark wool.', 'It is what the grown women wear.', 'TGH 25', 'LoC 18'), guess('Pale stockings, and the hair tied back.', 'Pinning it up can wait.')],
+    },
+    {
+      id: 'elder', name: 'An old townsman', build: { frame: 'elder' }, tall: [5, 5.4], weight: 0.6, moves: ['staff', 'stand', 'sit'],
       dyes: { a: ['charcoal', 'black'], c: ['charcoal'] },
       wear: (t) => t.flesh().shirt('palegray').breeches('c').shoes('black').coat({ hem: 0.28 }).hair('thin').shaft(4.8, undefined, { ink: 'black' }),
       says: [book('The same dark clothes as the rest of the city.', 'TGH 25'), guess('The stick.', 'For his age.')],
+    },
+    {
+      id: 'old-woman', name: 'An old townswoman', build: { frame: 'elder', woman: true }, tall: [4.6, 5], weight: 0.6, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['black', 'charcoal', 'navy'] },
+      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.045, flare: 0.28 }).hair('back').bun('top'),
+      says: [book('Dark, like everybody else in the city.', 'TGH 25', 'LoC 18')],
     },
   ],
 };

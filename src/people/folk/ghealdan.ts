@@ -39,16 +39,28 @@ const folk: Folk = {
       says: [book('A green coat, a burnished breastplate, a conical green helmet, and a lance with a green streamer.', 'WH 2', 'CoT 25', 'CoT 27')],
     },
     {
-      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['staff'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.5, moves: ['staff', 'sit'],
       dyes: { a: ['gray', 'brown', 'olive'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('graybrown', { baggy: 0.05 }).shoes('leather').coat({ hem: 0.38 }).hair('thin').beard('full').shaft(4.6),
       says: [guess('All of it.', 'The books don\'t say.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.3, moves: ['walk', 'squat'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['gray', 'plum', 'brown'], d: ['mustard', 'russet', 'blue'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.34 }).apron('white', { flare: 0.34, long: 0.05 }).hair('back').kerchief('d', { cover: true }),
+      says: [guess('Gray wool, an apron and a scarf over her hair.', 'The books don\'t say.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['rust', 'blue', 'olive'], c: ['graybrown', 'gray'], d: ['red', 'blue', 'mustard'] },
       wear: (t) => t.flesh().shirt('a', { hem: 0.46 }).breeches('c', { baggy: 0.06 }).shoes('leather').hair('short').hat('cap', 'd'),
       says: [inferred('A knitted cap.', 'One lies lost on a village green.', 'TDR 8')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['blue', 'rust', 'gray', 'olive'], d: ['red', 'mustard', 'sky'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.19, flare: 0.32 }).apron('undyed', { hem: 0.24, flare: 0.32, long: 0.19 }).hair('back').braid({ over: false, tie: 'd' }),
+      says: [guess('Dress, apron and braid.', 'The novels leave the children of Ghealdan undescribed, so she has her mother\'s clothes in small.')],
     },
   ],
 };

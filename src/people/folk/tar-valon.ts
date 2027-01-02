@@ -16,7 +16,7 @@ const folk: Folk = {
       says: [inferred('A well-cut coat of good wool, without embroidery.', 'Guests at one inn, who look like ship\'s officers and small merchants, wear such coats.', 'TDR 31')],
     },
     {
-      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 3, moves: ['stand', 'walk', 'talk'],
+      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 3.5, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['blue', 'green', 'rust', 'plum', 'gray', 'rose'], d: ['cream', 'sky', 'mustard'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.4, trim: 'd' }).hair('back').bun(),
       says: [guess('All of it.', 'The books don\'t say.')],
@@ -71,16 +71,28 @@ const folk: Folk = {
       says: [inferred('A breastplate over whatever coat he came in.', 'In Salidar they are new recruits, armed from the army’s own forges. Before Tar Valon many have a uniform and others a yellow band on the arm, which this map leaves out.', 'LoC 8', 'TGS 24')],
     },
     {
-      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.7, moves: ['stand', 'sit'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit'],
       dyes: { a: ['gray', 'navy', 'russet'], d: ['cream', 'palegray', 'blue'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.34 }).hair('back').bun().shawl('d', { hem: 0.66 }),
       says: [guess('All of it.', 'The books don\'t say.')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.5], weight: 1.3, moves: ['walk', 'squat'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.8], weight: 0.5, moves: ['staff', 'sit'],
+      dyes: { a: ['gray', 'navy', 'brown'], c: ['charcoal', 'graybrown'] },
+      wear: (t) => t.flesh().shirt('cream').breeches('c').shoes('leather').coat({ hem: 0.34, open: 8, buttons: 'brass' }).hair('thin').beard('full').shaft(4.8),
+      says: [guess('A long coat and a stick.', 'The books don\'t say.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.5], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['rust', 'blue', 'green', 'mustard'], c: ['graybrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { baggy: 0.05 }).shoes('leather').vest('a', { hem: 0.5 }).hair('short'),
-      says: [guess('All of it.', 'The books don\'t say.')],
+      says: [guess('A vest over a shirt.', 'The city has plenty of children, and we never learn what they wear.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.5], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['blue', 'rust', 'green', 'rose'], d: ['cream', 'sky', 'mustard'], b: ['cream', 'undyed'] },
+      wear: (t) => t.flesh().breeches('b', { to: 0.99 }).shoes('leather').dress({ hem: 0.19, flare: 0.32, trim: 'd' }).hair('back').tail(0.74),
+      says: [guess('A good wool dress and stockings.', 'To match what this map gives her parents.')],
     },
   ],
 };

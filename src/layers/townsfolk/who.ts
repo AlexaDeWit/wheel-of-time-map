@@ -66,7 +66,7 @@ const CAMPERS: Record<string, Held> = {
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 /** Salidar while the sisters are there. Nobody else lives in it (TFoH 50, LoC prologue, 8). Most soldiers keep to their camps in the woods. */
 const SISTERS: Held = { folk: 'tar-valon', looks: { sister: 0.2, novice: 0.14, accepted: 0.06, warder: 0.14, soldier: 0.18, townswoman: 0.16, townsman: 0.12 }, share: 1, locals: 0 };
-const showing = (locals: number): Held => ({ folk: 'showfolk', looks: { handler: 0.4, tumbler: 0.08, ropewalker: 0.06, contortionist: 0.08, spangled: 0.22, child: 0.16 }, share: 0.3, locals });
+const showing = (locals: number): Held => ({ folk: 'showfolk', looks: { handler: 0.4, tumbler: 0.08, ropewalker: 0.06, contortionist: 0.08, spangled: 0.22, boy: 0.08, girl: 0.08 }, share: 0.3, locals });
 /** Valan Luca's show: who comes to see it, and how many do. By the road near Sienda nobody does, and the showfolk are alone (TFoH 17). Few come out of
  *  Ebou Dar in the winter (WH 15, CoT 2), and nearly everybody does in Samara and Jurador (TFoH 38, CoT 29). */
 export const SHOWS: Readonly<Record<string, { dress: string; held: Held }>> = {

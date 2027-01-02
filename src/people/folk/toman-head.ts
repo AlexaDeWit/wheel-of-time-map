@@ -39,16 +39,28 @@ const folk: Folk = {
       says: [book('The same sheepskin coat on a country woman.', 'TGH 42', 'TGH 43'), guess('The scarf.', 'The books don\'t say.')],
     },
     {
-      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['stand', 'sit'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.5, moves: ['stand', 'sit'],
       dyes: { a: ['brown', 'gray', 'navy'], d: ['yellow', 'sky'] },
       wear: (t) => t.flesh().shirt('undyed', { sleeves: { loose: 0.1 } }).breeches('graybrown', { baggy: 0.05 }).shoes('leather').vest('a', { hem: 0.29, open: 8 }).scrolls('d', { off: 0.1, n: 1, low: 0.72, high: 0.8 }).hair('thin').beard('full'),
       says: [inferred('A long vest with a little needlework.', 'As the dockmen wear.', 'TGH 29')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.3, moves: ['walk', 'stand'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['gray', 'russet', 'navy'], d: ['cream', 'yellow', 'sky'], e: ['brown', 'darkgreen', 'undyed'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.3 }).scrolls('d', { off: 0.05, n: 2, low: 0.68, high: 0.8 }).hair('back').kerchief('e', { cover: true }),
+      says: [book('A dress with needlework on the breast.', 'TGH 29'), guess('The scarf.', 'The books don\'t say.')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { c: ['graybrown', 'gray'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.05 }).shoes('leather').coat({ hem: 0.34, ink: 'tan', flare: 0.1, trim: 'cream', loose: 0.07 }).furCollar('cream').hair('bowl'),
       says: [inferred('A coat of fleece.', 'Whole farm families go in such coats.', 'TGH 43')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['blue', 'rust', 'gray', 'green'], d: ['red', 'yellow', 'cream'] },
+      wear: (t) => t.flesh().breeches('undyed', { to: 0.99 }).shoes('leather').dress({ hem: 0.17, flare: 0.28 }).scrolls('d', { off: 0.05, n: 1, low: 0.71, high: 0.79 }).hair('back').braids({ to: 0.74, ribbons: 'd' }),
+      says: [book('Hardly anybody here goes without embroidery, and the poor have a line or two.', 'TGH 29'), guess('The ribbons and stockings.', 'The books don\'t say.')],
     },
   ],
 };

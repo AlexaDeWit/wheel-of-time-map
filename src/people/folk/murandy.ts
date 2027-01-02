@@ -45,16 +45,28 @@ const folk: Folk = {
       says: [book('Two lords wear long coats in bright silk, curled mustaches, and swords with ornate hilts. Other dandies go in bright coats.', 'LoC 5', 'NS 4'), book('The tuft on the chin is that of two merchants.', 'LoC 52')],
     },
     {
-      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.7, moves: ['stand', 'sit'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.5, moves: ['stand', 'sit'],
       dyes: { a: ['gray', 'brown', 'plum'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('graybrown').shoes('leather').coat({ hem: 0.28, flare: 0.1 }).hair('thin').beard('curled'),
       says: [inferred('The long coat and the curled mustache.', 'As younger men wear them.', 'LoC 5')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.4, moves: ['walk', 'squat'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['gray', 'brown', 'darkgreen'], b: ['red', 'yellow', 'sky'], d: ['russet', 'purple', 'green'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.055, flare: 0.32 }).apron('b', { hem: 0.1, flare: 0.32, long: 0.055, wide: 16 }).hair('back').kerchief('d', { cover: true }),
+      says: [inferred('A long, narrow apron, and a scarf round her head.', 'Village women wear the one and women of Lugard the other.', 'ACoS 14', 'TFoH 11')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['yellow', 'rust', 'blue'], c: ['graybrown', 'gray'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('c', { baggy: 0.06, to: 0.85 }).barefoot().vest('a').hair('full'),
-      says: [book('Children play in the ruts that wagons leave in the streets of Lugard.', 'TFoH 11'), guess('Their clothes.', 'The books don\'t say.')],
+      says: [book('Children play in the ruts that wagons leave in the streets of Lugard.', 'TFoH 11'), guess('His clothes.', 'The books don\'t say.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['darkbrown', 'charcoal', 'gray', 'graybrown'], b: ['undyed', 'cream', 'palegray'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.17, flare: 0.3 }).hair('back').bonnet('b'),
+      says: [book('The small girls of one farm family wear deep bonnets and dark, rough wool.', 'ACoS 12'), guess('That girls in the towns do too.', 'The passage is about a farm.')],
     },
   ],
 };

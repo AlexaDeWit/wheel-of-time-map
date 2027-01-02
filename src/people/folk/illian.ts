@@ -15,7 +15,7 @@ const folk: Folk = {
       says: [book('A long coat with a raised collar, a beard and a bare upper lip. Several men are described so.', 'LoC 16', 'ACoS 15')],
     },
     {
-      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 3, moves: ['stand', 'walk', 'listen'],
+      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 4, moves: ['stand', 'walk', 'listen'],
       dyes: { a: ['green', 'blue', 'rust', 'plum', 'teal'], d: ['cream', 'yellow', 'sky', 'red'], e: ['straw', 'undyed'] },
       wear: (t) => t.flesh().breeches('a', { to: 0.99 }).shoes('a').dress({ hem: 0.11, flare: 0.36, neck: 'round' }).hair('back').bun().hat('brim', 'e', 'd').hatScarf('d'),
       says: [book('Women seem to favor hats with a wide brim and a scarf that winds round the neck.', 'TDR 42'), book('A hem high enough to show the slippers, on two women of Illian. One has stockings to match her dress.', 'TGH pro', 'ACoS 41')],
@@ -45,16 +45,28 @@ const folk: Folk = {
       says: [book('A green coat with yellow cuffs and a conical helmet with bars before the face.', 'TPoD 14'), guess('The gold disc on the breastplate, and the spear.', 'The glossary puts nine bees there, which are too small to draw. The spear suits a guard.')],
     },
     {
-      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['sit', 'stand'],
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.5, moves: ['sit', 'stand'],
       dyes: { a: ['gray', 'brown', 'navy'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('graybrown', { baggy: 0.05 }).shoes('leather').coat({ hem: 0.36, flare: 0.14 }).hair('thin').beard('shaven-lip'),
       says: [inferred('The same coat and beard.', 'As younger men wear them.', 'LoC 16')],
     },
     {
-      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.2, moves: ['walk', 'stand'],
+      id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.5, moves: ['stand', 'sit', 'talk'],
+      dyes: { a: ['gray', 'navy', 'plum'], d: ['cream', 'sky'], e: ['straw', 'undyed'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.07, flare: 0.32 }).hair('back').bun().hat('brim', 'e', 'd').hatScarf('d'),
+      says: [inferred('The hat, with its scarf round her neck.', 'Women of the city seem fond of both.', 'TDR 42')],
+    },
+    {
+      id: 'boy', name: 'A boy', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
       dyes: { a: ['rust', 'blue', 'mustard', 'green'], c: ['graybrown', 'undyed'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('c', { baggy: 0.06, to: 0.8 }).barefoot().vest('a').hair('short'),
-      says: [guess('A vest, short breeches and bare feet.', 'The books don\'t describe the children here. It is often hot.')],
+      says: [guess('A vest, short breeches and bare feet.', 'Nobody describes the children here. It is often hot.')],
+    },
+    {
+      id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.1, 4.4], weight: 0.9, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['green', 'blue', 'rust', 'teal'], d: ['cream', 'yellow', 'red'], e: ['straw', 'undyed'] },
+      wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.19, flare: 0.32, neck: 'round' }).hair('back').long(0.78).hat('brim', 'e', 'd'),
+      says: [inferred('A hat with a wide brim.', 'Women seem to favor them.', 'TDR 42'), guess('The dress, and no scarf.', 'It would only get lost.')],
     },
   ],
 };
