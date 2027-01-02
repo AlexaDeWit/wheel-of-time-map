@@ -2,12 +2,12 @@
 // page decides, a few times a second, how much of each district to show, and brings in the blocks that takes. The
 // card decides for each part, every frame: in view or not, and how far it has grown.
 import { Color, Vector2, Vector3, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
-import { Loop, abs, attribute, clamp, dot, float, floor, fract, int, length, mix, mod, renderGroup, select, smoothstep, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { Loop, abs, attribute, clamp, dot, float, floor, fract, int, length, mix, mod, renderGroup, select, smoothstep, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Ctx, type Dye, type Placing, type Role, type StylePack } from '../../contracts';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
-import { AT, BLOCK, DYED, LOST, PAINT, PART, RISES, ROW, STEPS, upTo, type Numbers } from './stock';
+import { AT, BLOCK, DYED, kindIn, LOST, PAINT, PART, RISES, ROW, STEPS, upTo, useIn, whatOf, WHATS, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
 import { uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
@@ -62,9 +62,9 @@ const risen = (feet: F, by: F, seed: F): F => ease(feet.div(by).sub(float(RISEN 
 const within = (order: F, share: F): F => select(share.greaterThan(0), ease(share.mul(1 + EASE).sub(order).div(share.mul(EASE))), 0);
 
 /** Where a part stands from the eye, and what distance has made of it. */
-function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }: Thing) {
-  const { uExaggeration } = sceneUniforms, at = vec3(place.x, az.w, place.y);
-  const use = floor(lod.w).toVar() as F, seed = fract(lod.w);
+function standing({ own: [ax, more, place, elev, far], slot: [t0, t1, t2] }: Thing) {
+  const { uExaggeration } = sceneUniforms, at = vec3(place.x, more.w, place.y), az = vec4(ax.z.mul(more.x).negate(), more.y, ax.x.mul(more.x), more.w).toVar(), lod = far.yzw;
+  const whole = int(more.z).toVar() as any, kind = whole.div(WHATS).toVar() as any, use = float(whole.sub(kind.mul(WHATS))).toVar() as F, seed = fract(more.z);
   const dry = elev.x.greaterThan(-5);
   const rest = vec2(floor(elev.w.div(STEPS)), mod(elev.w, STEPS)).div(STEPS).sub(0.5).mul(LOST).toVar(); // added last, as it would be lost in a large number
   const rootAt = (height: F) => vec3(t0.x.add(at.x).add(rest.x), height.mul(uExaggeration).sub(uEyeY), t0.y.add(at.z).add(rest.y));
@@ -77,23 +77,25 @@ function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }
   const size = come.mul(select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed).max(t0.z), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows))))))).toVar() as F;
   // Houses and blocks keep their width, and rise from the ground or sink into it. Grass is too thin for that.
   const stands = use.equal(Use.House).or(use.greaterThan(4.5).and(use.lessThan(6.5))).and(ax.w.greaterThan(4 * FT));
-  return { ax, az, first: elev.z, paint, lod, t1, use, seed, dry, own, root, size, come, stands };
+  return { ax, az, first: elev.z, kind, paint: place.z, paintFar: far.x, lod, t1, use, seed, dry, own, root, size, come, stands };
 }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
 function pick(t: Thing) {
-  const { ax, az, lod, root: flat, size, dry, seed } = standing(t), root = eyed(flat).toVar(), seen = size.greaterThan(0.004).and(dry).toVar() as any;
+  const { ax, az, kind, lod, root: flat, size, dry, seed } = standing(t), root = eyed(flat).toVar(), seen = size.greaterThan(0.004).and(dry).toVar() as any;
   const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(abs(az.w).max(lod.z)), reach = wide.add(high).toVar();
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(reach.negate()))); });
-  const kind = int(t.own[2].z).toVar() as any, form = (uForms.element(kind) as any).toVar(), apart = form.xyz.mul(vec3(length(ax.xyz), ax.w, length(az.xyz)));
+  const form = (uForms.element(kind) as any).toVar(), apart = form.xyz.mul(vec3(length(ax.xyz), ax.w, length(az.xyz)));
   const tree = form.w.greaterThan(2.5), far = length(flat).div(ax.w);
   const plain = form.w.greaterThan(0).and(length(apart).mul(uFine).mul(float(1).sub(seed.mul(0.2))).lessThan(length(flat)));
   return select(seen, select(tree, kind.add(shapeAt(far, uTrees, seed) as any), select(plain, select(form.w.greaterThan(1.5), int(-1), kind.add(1)), kind)), int(-1)) as any;
 }
+/** A colour out of the one number that colourSteps() packs it into. */
+const unpacked = (packs: F): V3 => { const root = vec3(mod(packs, 256), mod(floor(packs.div(256)), 256), floor(packs.div(65536))).div(127).toVar(); return root.mul(root) as unknown as V3; };
 /** Puts a part on the ground. A town covers the same ground from every height. Houses too
  *  small to tell apart give way to blocks in their place. */
 const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
-  const { ax, az, first, paint, lod, t1, use, seed, own, root, size, come, stands } = standing(pool.thing());
+  const { ax, az, first, paint, paintFar, lod, t1, use, seed, own, root, size, come, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
   const rises = use.equal(RISES); // from just under the ground
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
@@ -103,11 +105,10 @@ const placing = (pool: Picked): Placing => (p0) => {
   const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
   const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come))).sub(select(rises, ax.w.mul(1.05).mul(float(1).sub(size)), 0));
   const local = level.add(vec3(0, up, 0));
-  const packs = abs(paint.w).toVar(), unpack = vec3(mod(packs, 256), mod(floor(packs.div(256)), 256), floor(packs.div(65536))).div(127);
-  const dyed = mix(unpack.mul(unpack), paint.xyz, own).toVar(), wilted = select(paint.w.lessThan(0), uHere.x, 0);
+  const dyed = mix(unpacked(abs(paintFar)), unpacked(paint), own).toVar(), wilted = select(paintFar.lessThan(0), uHere.x, 0);
   return {
     fromEye: root.add(local).mul(float(1).sub(t1.x)), axes, seed, first,
-    tint: mix(mix(dyed, uTurf.mul(dot(dyed, GREY)), wilted), uSnow.xyz, select(paint.w.lessThan(0), smoothstep(0.14, 0.6, uHere.w).mul(uSnow.w), 0)).mul(select(pane, 1, band)),
+    tint: mix(mix(dyed, uTurf.mul(dot(dyed, GREY)), wilted), uSnow.xyz, select(paintFar.lessThan(0), smoothstep(0.14, 0.6, uHere.w).mul(uSnow.w), 0)).mul(select(pane, 1, band)),
   };
 };
 
@@ -115,7 +116,7 @@ const placing = (pool: Picked): Placing => (p0) => {
 const planting = (pool: Picked): Placing => (p0) => {
   const { ax, az, paint, root, size, seed } = standing(pool.thing()), axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
   const far = length(root).div(ax.w).toVar() as F, { at, tint } = grownTree(p0, far, uTrees.y, uTrees.x, seed), blown = wind(at, seed, float(1).sub(smoothstep(uTrees.x, uTrees.y, far)), axes);
-  return { fromEye: root.add(turned(axes, at.add(blown)).add(vec3(0, az.w, 0)).mul(size)), axes, seed, tint: tint.mul(paint.xyz), local: at };
+  return { fromEye: root.add(turned(axes, at.add(blown)).add(vec3(0, az.w, 0)).mul(size)), axes, seed, tint: tint.mul(unpacked(paint)), local: at };
 };
 
 /** Numbers of a town's parts, ready to send. */
@@ -161,12 +162,12 @@ export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: Styl
     const mat = Math.floor(paint[at] / 8), bar = mats[mat].indexOf('|');
     return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(tint(style, mats[mat].slice(bar + 1)))).multiplyScalar(paint[at] % 8);
   };
-  const root = (v: number) => Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127));
+  const root = (v: number) => Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127)), pack = ({ r, g, b }: Color) => (root(b) * 256 + root(g)) * 256 + root(r); // square roots, each in steps of 1/127
   for (let i = 0; i < n; i++) {
     if (i % 512 === 511) yield false;
-    const o = i * PART, far = of(i * PAINT + 1);
-    data[o + AT.far] = ((root(far.b) * 256 + root(far.g)) * 256 + root(far.r)) * (wilts.has(mats[Math.floor(paint[i * PAINT] / 8)]) ? -1 : 1); // square roots, each in steps of 1/127. Less than nothing: it wilts
-    of(i * PAINT).toArray(data, o + AT.tint);
+    const o = i * PART;
+    data[o + AT.far] = pack(of(i * PAINT + 1)) * (wilts.has(mats[Math.floor(paint[i * PAINT] / 8)]) ? -1 : 1); // less than nothing: it wilts
+    data[o + AT.tint] = pack(of(i * PAINT));
   }
   stale.fill(1);
 }
@@ -174,9 +175,10 @@ export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: Styl
 export function* stocked(numbers: Numbers, kinds: readonly number[], mats: readonly string[], style: StylePack): Generator<false, Stock> {
   const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
   const has: number[] = [], first = new Uint32Array(blocks + 1), seen = new Int32Array(KINDS).fill(-1);
-  for (let i = 0, o: number = AT.kind; i < n; i++, o += PART) {
-    const b = Math.floor(i / BLOCK), known = kinds[data[o]], k = (data[o] = Math.max(0, known));
-    if (known < 0) data.fill(0, o - AT.kind, o - AT.kind + AT.up); // there was no room for its shape: it has no size, so that no other shows in its place
+  for (let i = 0, o = 0; i < n; i++, o += PART) {
+    const b = Math.floor(i / BLOCK), what = data[o + AT.what], known = kinds[kindIn(what)], k = Math.max(0, known);
+    if (known < 0) data.fill(0, o, o + AT.up); // there was no room for its shape: it has no size, so that no other shows in its place
+    data[o + AT.what] = whatOf(k, useIn(what), what % 1);
     if (seen[k] !== b) { seen[k] = b; has.push(k); }
     first[b + 1] = has.length;
   }
@@ -191,7 +193,7 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
- *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each takes 3 KB. */
+ *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each takes 2.5 KB. */
 const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const;
 
 /** The blocks of a stock that it takes to show so much of it. */
@@ -340,7 +342,7 @@ export class Pool {
     s.stale[b] = 0;
     if (part.length < size) { // the rest are none
       blank.fill(0); blank.set(part);
-      for (let o = part.length; o < size; o += PART) { blank[o + AT.use] = Use.Field; blank[o + AT.order] = 9; }
+      for (let o = part.length; o < size; o += PART) { blank[o + AT.what] = whatOf(0, Use.Field, 0); blank[o + AT.order] = 9; }
     }
     this.picked.send(s.slots[b], part.length < size ? blank : part);
   }

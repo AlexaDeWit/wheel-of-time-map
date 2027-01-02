@@ -33,7 +33,7 @@ import { story } from '../../story/date';
 import { isDrawn, isTown, portFt, radiusFt } from './size';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
-import { AT, BLOCK, PART, RISES, ROW } from './stock';
+import { AT, BLOCK, PART, RISES, ROW, useIn } from './stock';
 import { isWet, readLines, shoresMoved, shoresOf, survey, surveyCountry, surveyPort, wetNow, type Shores, type Clear } from './site';
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
@@ -241,7 +241,7 @@ function rootOf(t: TownState, { roots, rootFt, read }: Stock, k: number): number
 }
 /** Stores the ground under one part. With a box, only if it stands in there. */
 function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) {
-  const own = b.data, r = i * PART, dx = own[r + AT.x], dy = -own[r + AT.z], e = r + AT.ground, lean = r + AT.deep + 1, use = Math.floor(own[r + AT.use]), house = use === Use.House || use === Use.Quarter || use === Use.Ward;
+  const own = b.data, r = i * PART, dx = own[r + AT.x], dy = -own[r + AT.z], e = r + AT.ground, lean = r + AT.deep + 1, use = useIn(own[r + AT.what]), house = use === Use.House || use === Use.Quarter || use === Use.Ward;
   if (box) {
     const x = t.pos[0] - t.place.pos[0] + dx, y = t.pos[1] - t.place.pos[1] + dy;
     if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) return;
@@ -260,10 +260,10 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
     return ((a - ground()) / len) * n;
   };
   own[r + 1] = slope(own[r], own[r + 2]);
-  own[lean] = slope(own[lean - 1], own[lean + 1]);
+  own[lean] = slope(-own[r + 2] * own[r + AT.deep], own[r] * own[r + AT.deep]);
 }
 
-/** Blocks sent ahead in a frame, of 3 KB each. */
+/** Blocks sent ahead in a frame, of 2.5 KB each. */
 const SENT = 150;
 function seat(t: TownState, until: number): boolean {
   const drowned = !!t.level || isWet(ctx.terrain, t.pos);
