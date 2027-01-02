@@ -13,7 +13,7 @@ const places = placesJson as unknown as Place[], open: Setting = { roads: [], bl
 const plan = (id: string, set = open) => planTown(places.find((p) => p.id === id)!, set);
 
 /** Camps that are not there yet when the story opens. */
-const CAMPED = { 'salidar-camp': at('LoC', 8), 'rebel-snow-camp': at('TPoD', 19), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TGS', 8), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('ToM', 2), 'malden-camp': at('CoT', 8) } as Record<string, number>, stood = (id: string) => plan(id, id in CAMPED ? { ...open, now: CAMPED[id] } : open);
+const CAMPED = { 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'salidar-camp': at('LoC', 8), 'rebel-snow-camp': at('TPoD', 19), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TGS', 8), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('ToM', 2), 'malden-camp': at('CoT', 8) } as Record<string, number>, stood = (id: string) => plan(id, id in CAMPED ? { ...open, now: CAMPED[id] } : open);
 it.each(Object.keys(LONE))('%s stands on the map, where its building says that it belongs', (id) => {
   const place = places.find((p) => p.id === id)!;
   expect(place).toBeDefined();

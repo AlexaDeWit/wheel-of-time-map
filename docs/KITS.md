@@ -292,6 +292,10 @@ The hollow in the Mountains of Mist is a form in `src/core/reshape`. `hollowFt` 
 
 It also has the aqueduct. `length()` lays 36 feet of it for any height you ask, from a roofed channel on the ground to arches of 150 feet, and `windmill()` sets a mill beside it. Hardan's mills in cloth and Jurador's salt pumps could use the same parts. `settlements/malden.ts` lays out both places.
 
+## Luca's show
+
+`src/kits/lucas-show` has the show at two ages: `early.ts` while it was one menagerie among others, and `show.ts` once it had grown to the size of a village. `settlements/show.ts` pitches it in six places, each for its own chapters, with its way in towards the road. A scene takes a `Cast`, where it writes down who belongs where: a beast, a performer, or somebody who came to watch. Those become a place's `posts`, and the layers of people and animals read them back through `settlements/acts.ts`. To give another place somebody with a fixed task, add an act there and a look in `src/people/folk/`.
+
 ## Limits the tests hold
 
 | What | At most |

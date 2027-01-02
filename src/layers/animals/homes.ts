@@ -55,4 +55,4 @@ export const homes: readonly Home[] = [
   { ...park, beast: 'stag', many: 3, gap: 30, patch: turned(meadow(MEADOWS.stags[0], MEADOWS.stags[1], MEADOWS.stags[2]), MEADOWS.turn), habits: WARY, night: WARY },
 ];
 /** A beast that keeps watch at one spot, and never leaves it. */
-export const onWatch = (beast: string, yaw: number): Kept => ({ beast, many: 1, gap: 1, yaw, patch: { spot: () => [0, 0], free: () => true }, habits: { stand: [1, 4, 9] }, night: { stand: [1, 4, 9] } });
+export const onWatch = (beast: string, yaw: number, habits: Kept['habits'] = { stand: [1, 4, 9] }): Kept => ({ beast, many: 1, gap: 1, yaw, patch: { spot: () => [0, 0], free: () => true }, habits, night: { stand: [1, 4, 9] } });

@@ -77,6 +77,14 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // malden.ts, and both measure from the middle of the town. `open` is small, as farms were there before the Shaido came.
   'malden-camp': { radius: 7800, from: [2340, -900], open: 300, stands: [], visit: 'Stand by the red tent' },
   'malden-windmills': { radius: 14_600, from: [-3220, 2720], open: 300, stands: [], visit: 'Stand by the windmills' },
+  // Valan Luca's show, wherever it is pitched: see show.ts. Those by a road look for it by the points that it is drawn with, which can lie
+  // most of a mile apart (armsOf in site.ts), and so their radius is wider than their canvas.
+  'show-sienda': { radius: 560, stands: [], visit: 'Stand among the wagons' },
+  'show-samara': { radius: 760, stands: [], visit: 'Stand under the sign' },
+  'show-ebou-dar': { radius: 3900, open: 560, stands: [], visit: 'Stand before the banner' },
+  'show-jurador': { radius: 1600, open: 560, stands: [], visit: 'Stand before the banner' },
+  'show-runnien-crossing': { radius: 1600, open: 560, stands: [], visit: 'Stand before the banner' },
+  'show-maderin': { radius: 1600, open: 560, stands: [], visit: 'Stand before the banner' },
   // The clearing in the Green Man's garden, with a hill north of it that ends in a cliff. All of it is in green-mans-garden.ts.
   'eye-of-the-world': { radius: 950, stands: [], visit: 'Stand before the arch' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.

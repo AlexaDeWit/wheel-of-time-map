@@ -17,7 +17,7 @@ import { homes, onWatch, type Kept } from './homes';
 import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { allStreets, type Streets } from '../settlements/footprint';
-import { Guard } from '../settlements/spot';
+import { BEASTS, Guard } from '../settlements/acts';
 import { gather, live, rowOf, type Herd } from './mind';
 import { CELL, dwellers } from './wild';
 
@@ -135,7 +135,7 @@ function follow() {
   const guarded = new Set<Streets>(), has = new Set(lairs.map((l) => l.town));
   for (const on of allStreets()) if (on.walkable.walk.posts) guarded.add(on);
   lairs = lairs.filter((l) => { if (!l.town || guarded.has(l.town)) return true; leave(l); return false; });
-  for (const on of guarded) if (!has.has(on)) { const { posts } = on.walkable.walk; for (let i = 0; i < posts!.length; i += 4) if (posts![i] === Guard.Grolm) lairs.push({ pos: [on.pos[0] + posts![i + 1] * FT, on.pos[1] - posts![i + 2] * FT], home: onWatch('grolm', posts![i + 3]), seed: 5 + i, group: null, town: on }); }
+  for (const on of guarded) if (!has.has(on)) { const { posts } = on.walkable.walk; for (let i = 0; i < posts!.length; i += 4) { const kind = BEASTS[posts![i] - Guard.Beast]; if (kind) lairs.push({ pos: [on.pos[0] + posts![i + 1] * FT, on.pos[1] - posts![i + 2] * FT], home: onWatch(kind.beast, posts![i + 3], kind.habits), seed: 5 + i, group: null, town: on }); } }
 }
 function clear() { for (const l of lairs) l.group = null; for (const c of crowds.values()) c.dispose(); crowds.clear(); idle.clear(); cloth = null; asked = false; }
 
