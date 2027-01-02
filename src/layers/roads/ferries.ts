@@ -7,7 +7,8 @@ import { padsOf } from '../../core/pads';
 import { isFilled } from '../../core/pad';
 import { Instances, seated } from '../../core/shader';
 import trade from '../../../world/trade.json';
-import { isKeptOpen, WIDEST } from './bridges';
+import { isKeptOpen } from './bridges';
+import { WIDEST } from './span';
 import type { Crossing } from './crossings';
 
 const FT = 1 / FEET_PER_MILE, NEAR = 5, PULL = 0.02;

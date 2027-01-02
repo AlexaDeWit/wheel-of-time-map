@@ -194,6 +194,10 @@ Dressed stone and plaster leave pieces that people know. Give a kit a second for
 
 Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
 
+Shadar Logoth (`src/kits/aridhol`) is built broken, without `ruin()`, because the story depends on what still stands where. Each recipe has a `Fate`: how high the walls stand at any point. Bays, floors, posts and domes all ask it, so a breach runs on round a corner and a floor hangs only from a wall that is there. With `WHOLE` in its place the same plan gives the palace as it was. Its great domes come whole, `-hacked`, `-half` and `-shard`. A street by night is a building of its own.
+
+Ruins and wonders that belong to no one people's towns stand in `src/kits/old-stones`: the Tower of Ghenjei, Portal Stones, Manetheren, the kings of the Arinelle and other statues. Add the next one there. `carved.ts` makes heads from one set of features (`hair`, `beard`, `grim`, `crown`, `worn`). Its `weather()` darkens what faces down, because a face on its shaded side would otherwise vanish in the weave. Landed in the gallery only: these scenes bring their own hills, and the map should use its own ground instead. Still to build: the snowline remains above the Jangai Pass, of which nothing is told but that they are large.
+
 ## Limits the tests hold
 
 | What | At most |
@@ -223,6 +227,8 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 **A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
 
 In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What no town can show yet, such as gates and docks, is in `LEFT_OUT` there with the reason. The Black Tower is drawn by hand in `black-tower.ts`.
+
+**The Dragon's Fang.** `scrawl(parts)` in `src/kits/scrawl.ts` marks the front door of a building. In towns where the books speak of marked doors, `scrawled` in `PLACE` gives the share of houses that have one. Min foresees an inn in the Two Rivers with the mark inlaid on its door as a sign of hope (ToM 25): that waits for a map that can show other times.
 
 **The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
 

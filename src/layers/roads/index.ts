@@ -9,9 +9,10 @@ import { sceneUniforms, surface } from '../../core/shader';
 import { layWays } from '../../core/ways';
 import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
-import { Bridges, WIDEST } from './bridges';
+import { Bridges } from './bridges';
 import { banksOf, Ferries } from './ferries';
 import { crossings } from './crossings';
+import { WIDEST } from './span';
 import { inside, planned, sheetsOf } from './sheets';
 
 const look = (style: StylePack): RibbonLook => {

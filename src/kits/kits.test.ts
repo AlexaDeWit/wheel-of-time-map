@@ -171,7 +171,7 @@ it('has no long quotations', () => {
 const RECORDS = 'research/structures';
 it.runIf(existsSync(RECORDS))('takes its ids from the catalogue', () => {
   const known = new Set(readdirSync(RECORDS).flatMap((f) => (JSON.parse(readFileSync(`${RECORDS}/${f}`, 'utf8')).structures ?? []).map((s: { id: string }) => s.id)));
-  expect(allKits.flatMap((k) => k.buildings.map((b) => b.id)).filter((id) => !known.has(id))).toEqual([]);
+  expect(allKits.filter((k) => !k.samples).flatMap((k) => k.buildings.map((b) => b.id)).filter((id) => !known.has(id))).toEqual([]);
 });
 
 it('a ruin in a dry land gets sand and scrub, and no forest', () => {

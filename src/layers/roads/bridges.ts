@@ -5,9 +5,8 @@ import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contract
 import { Anchors } from '../../core/anchors';
 import { Instances, seated } from '../../core/shader';
 import type { Crossing } from './crossings';
+import { WIDEST } from './span';
 
-/** Widest water a plain bridge spans, in miles: about 900 ft. */
-export const WIDEST = 0.15;
 const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14;
 /** Arches at each end that slope down to the bank and sink into it. */
 const RAMP = 2;
