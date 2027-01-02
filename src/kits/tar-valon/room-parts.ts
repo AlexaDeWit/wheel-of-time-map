@@ -72,11 +72,11 @@ function tube(m: Model, line: readonly V[], r: number, sides: number, closed = f
 }
 /** The oval ring, a third of it, so that each third can have its colour. */
 const oval = (part: number) => (m: Model) => { const n = 12, at = (i: number): V => { const a = ((part * n + i) / (3 * n)) * TAU + Math.PI / 2; return [1.5 * Math.cos(a) * (0.9 + 0.1 * Math.abs(Math.cos(a))), 3.7 + 3.45 * Math.sin(a), 0]; }; m.at(1); tube(m, Array.from({ length: n + 1 }, (_, i) => at(i)), 0.17, 10); };
-const roses = (m: Model) => { for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.18 * Math.sqrt(i), y = 1.15 - r * 0.7 + 0.1 * chance(i); for (const [q, t] of [[0.15, 0.8], [0.1, 1.1]]) m.at(t).lathe([[0.02, y - 0.09], [q, y], [q * 0.5, y + 0.1], [0, y + 0.06]], 7, undefined, r * 1.6 * Math.cos(a), r * 1.6 * Math.sin(a)); } };
+const roses = (m: Model) => { for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 0.115 * Math.sqrt(i), y = 1.1 - r * 1.25 + 0.06 * chance(i); for (const [q, t] of [[0.15, 0.8], [0.1, 1.1]]) m.at(t).lathe([[0.02, y - 0.09], [q, y], [q * 0.5, y + 0.1], [0, y + 0.06]], 7, undefined, r * 1.15 * Math.cos(a), r * 1.15 * Math.sin(a)); } };
 /** A woman of bronze with both hands raised, who bears a flame between them. */
 const bearer = (m: Model) => { m.at(0.9).lathe([[0.34, 0], [0.36, 0.1], [0.2, 0.16]], 10).lathe([[0.26, 0.16], [0.2, 0.5], [0.11, 0.86], [0.15, 1.06], [0.06, 1.2], [0.09, 1.3], [0.08, 1.42], [0, 1.47]], 10, [0.95, 1, 1.05, 1, 1.05, 1, 0.9]); for (const s of [-1, 1]) m.at(1.05).beam([s * 0.13, 1.06, 0], [s * 0.3, 1.34, 0.03], 0.07).beam([s * 0.3, 1.34, 0.03], [s * 0.14, 1.72, 0.03], 0.06); };
 
-export const roomParts: Forms = {
+const forms: Forms = {
   // ---------- The halls ----------
   /** A tall lamp on a foot, with a mirror behind its flame. The flame is a part of its own. */
   'stand-lamp': two([1.5, 6.9, 1.5], (m, rich) => { const n = rich ? 10 : 5; m.at(0.9).lathe([[0.75, 0], [0.72, 0.12], [0.3, 0.3], [0.1, 0.6], [0.1, 2.4], [0.2, 2.6], [0.1, 2.8], [0.08, 4.9], [0.28, 5.1], [0.34, 5.25], [0, 5.25]], n, [0.8, 1, 0.9, 1, 1.15, 1, 1, 1, 1.1, 0.8]).at(1.2).lined((o) => { const e = rich ? 14 : 8; for (let i = 0; i < e; i++) { const p = (k: number): V => [0.62 * Math.sin((k / e) * TAU), 6.2 - 0.68 * Math.cos((k / e) * TAU), -0.3]; o.tri([0, 6.2, -0.34], p(i), p(i + 1)); } }).at(0.9).box(-0.05, 5.2, -0.34, 0.05, 5.6, -0.24); }),
@@ -141,7 +141,7 @@ export const roomParts: Forms = {
   'lacquer-box': two([0.9, 0.5, 0.65], (m) => { m.at(1).box(-0.45, 0, -0.32, 0.45, 0.34, 0.32, 'b').at(1.15).box(-0.45, 0.35, -0.32, 0.45, 0.46, 0.32, 'b').at(1.6).plate(flame(0.24, 0, 0.06, 4), 0.32, 0.34); }, 2),
   plinth: two([1.6, 3.4, 1.6], (m) => m.at(0.95).box(-0.8, 0, -0.8, 0.8, 0.4, 0.8, 'b').at(1).box(-0.6, 0.4, -0.6, 0.6, 3, 0.6, 'bt').at(1.06).box(-0.8, 3, -0.8, 0.8, 3.4, 0.8)),
   'tall-vase': two([0.9, 1.1, 0.9], (m, rich) => m.at(1.05).lathe([[0.2, 0], [0.24, 0.06], [0.42, 0.45], [0.38, 0.72], [0.16, 0.95], [0.24, 1.1], [0.1, 1]], rich ? 14 : 6)),
-  'cut-roses': { size: [1.9, 1.35, 1.9], stretch: 1.4, fine: roses, plain: roses },
+  'cut-roses': { size: [1.5, 1.35, 1.5], stretch: 1.4, fine: roses, plain: roses },
   /** A painting in a gilded frame. What is on it is `painted-scene`. */
   'picture-frame': two([4.4, 3.4, 0.25], (m, rich) => { m.at(1); frame(m, -2.2, 0, 2.2, 3.4, 0, 0.3, 0.25); if (rich) for (const [x, y] of [[-2, 0.2], [2, 0.2], [-2, 3.2], [2, 3.2]]) m.at(1.25).stone(x, y, 0.2, 0.2, 0.36, 8); m.at(0.5).quad([-1.9, 0.3, 0.02], [1.9, 0.3, 0.02], [1.9, 3.1, 0.02], [-1.9, 3.1, 0.02]); }),
   'painted-scene': { size: [3.8, 2.8, 0.1], stretch: 2, fine: (m) => { const q = (x0: number, y0: number, x1: number, y1: number, t: number, z = 0.05) => m.at(t).quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]); q(-1.9, 1.6, 1.9, 2.8, 1.25); q(-1.9, 0, 1.9, 1.6, 0.8); for (let i = 0; i < 14; i++) { const x = -1.7 + 3.4 * chance(i, 41), h = 0.3 + 0.5 * chance(i, 42), y = 0.2 + 1.1 * chance(i, 43); m.at(0.4 + 0.9 * chance(i, 44)); leaf(m, [x, y], [x + 0.1, y + h], h * 0.55, 0.06, 0.01); } }, plain: 'bare' },
@@ -169,3 +169,6 @@ export const roomParts: Forms = {
   'silver-chalice': two([0.8, 1.1, 0.8], (m, rich) => m.at(1).lathe([[0.3, 0], [0.28, 0.06], [0.07, 0.16], [0.06, 0.4], [0.11, 0.46], [0.07, 0.52], [0.3, 0.68], [0.38, 1.1], [0.34, 1.08], [0.24, 0.74], [0, 0.7]], rich ? 16 : 6), 2),
   'oval-ring-a': { size: [3.4, 7.4, 0.36], stretch: 1.2, fine: oval(0), plain: oval(0) }, 'oval-ring-b': { size: [3.4, 7.4, 0.36], stretch: 1.2, fine: oval(1), plain: oval(1) }, 'oval-ring-c': { size: [3.4, 7.4, 0.36], stretch: 1.2, fine: oval(2), plain: oval(2) },
 };
+
+/** Rooms always draw the fine form, as nobody sees them from afar. Only the kitchen's door hangs outside too. */
+export const roomParts: Forms = Object.fromEntries(Object.entries(forms).map(([name, form]) => [name, name === 'flat-door' ? form : { ...form, plain: 'bare' as const }]));
