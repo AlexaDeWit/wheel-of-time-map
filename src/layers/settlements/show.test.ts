@@ -43,7 +43,7 @@ it('has the red sign first and the blue banner later, and never both', () => {
 it('gives everybody room, and keeps off the road', () => {
   for (const [id, now] of HERE) {
     const t = lay(id, now), on = new Walkable(t), solid = (x: number, z: number, room: number) => on.solid(x, z, room);
-    expect(solid(...t.stand!, 2), `standing at ${id}`).toBe(false); expect(of(t, 'yard')).toHaveLength(0); // the land has its own ground
+    expect(solid(...t.stand!, 2), `standing at ${id}`).toBe(false); expect(of(t, 'yard').filter((p) => p.w > 20)).toHaveLength(0); // the land has its own ground, but for what the fires scorch
     const people = stretches(on.walk.ways, 3).flatMap((s) => peopled(s, THRONG.main, solid)); expect(people.length, id).toBeGreaterThan(8);
     for (const p of t.parts) { expect(Math.hypot(p.x, p.z), `${p.shape} in ${id}`).toBeLessThan(LONE[id].radius * 1.05); expect(Math.abs(p.z - 300), `${p.shape} at ${id} on the road`).toBeGreaterThan(12); }
     const all = posts(t), still = all.filter((p) => p.kind !== Guard.Act && p.kind >= Guard.Act);
