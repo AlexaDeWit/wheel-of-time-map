@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import type { Line, Place, World, XY } from '../../contracts';
 import { bridgesOfIsle, isleBridges, isleOf } from '../../core/isles';
 import { Course } from '../water/course';
-import { WORKS } from '../settlements/works';
+import { liftAt, WORKS } from '../settlements/works';
 import { crossings } from './crossings';
 import { kitBridges } from './kit-bridges';
 
@@ -29,4 +29,13 @@ it('takes the height of a bridge to an island from the lake, and leaves the road
   expect(all.deckFt([outer[0], outer[1] - 0.1])).toBe(891);
   expect(all.over(road)).toHaveLength(1);
   expect(all.deckFt([outer[0], outer[1] + 0.1])).toBeNull();
+});
+
+it('slopes down to the land at the ends of a roadway, and its building stands on the water under it', () => {
+  const works: NonNullable<World['harbours']>[number]['works'] = [['carysford-bridge', 0, 0, -Math.PI / 2]], river = course('river', 0.0155, [0, 5, 40], [0, -5, 40]), road = course('road', 0.01, [-5, 0], [5, 0]), met = crossings([road], [river], LAP);
+  const all = kitBridges(world([town('carysford', [0, 0])], [{ place: 'carysford', docks: 'wood', piers: [], ships: [], works }]), met), at = (ft: number) => all.deckFt([ft / 6000, 0])! - river.waterFt(met[0].downstream);
+  expect(at(80)).toBeCloseTo(WORKS['carysford-bridge'].over!);
+  for (const end of [-1, 1]) { expect(at(end * 120)).toBeLessThan(at(end * 100)); expect(at(end * 148)).toBeLessThan(0); }
+  expect(at(0) - liftAt(works, 0, 0)).toBeCloseTo(0);
+  expect(liftAt(works, 50, 0)).toBe(0);
 });

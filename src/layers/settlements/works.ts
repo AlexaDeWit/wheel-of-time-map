@@ -1,6 +1,7 @@
 // The docks, shipyards and landings of the kits that stand in a harbour. Each was built for the gallery on stone of its own, with the
 // water before it at 0. On the map it is pushed out into the shallows until only its land side lies on the bank, and it brings that
 // stone along. world/harbours.json says which port has which, tools/harbours finds the spot, and port.ts puts it up. Pure.
+import type { Harbour } from '../../contracts';
 import type { Placed } from '../../kits/format';
 
 /** In feet, as the building is modelled: x along the bank, and z out over the water. */
@@ -13,6 +14,8 @@ export interface Works {
   foot?: number;
   /** A bridge: how far its roadway lies above the water. One to an island stands where src/core/isles.ts says. */
   over?: number;
+  /** Where a slope goes down from its roadway to the land: how far out from its middle that begins, back or front, and how long and wide it is. */
+  ramps?: readonly { from: number; long: number; wide: number }[];
   /** It carries a road over a river, and this is the widest that the river may be. */
   crosses?: number;
   /** It stands on dry land, and this many feet round its middle are its own: no wood, field or farm comes there. */
@@ -47,8 +50,17 @@ export const WORKS: Readonly<Record<string, Works>> = {
   'cairhien-docks': { half: 215, back: -120, front: 98, keep: (p) => !/ramp/.test(p.shape) },
   'tanchico-ring-fort': { half: 150, back: -155, front: 155, foot: 0, land: 190 },
   // The land on either side is the map's.
-  'carysford-bridge': { half: 30, back: -95, front: 95, foot: 0, over: 5.4, crosses: 110, keep: (p) => !/river|^common:terrace$|terrace-bank|tree|crown|trunk/.test(p.shape) && p.mat !== 'tree' },
+  'carysford-bridge': { half: 30, back: -150, front: 150, foot: 0, over: 5.4, ramps: [{ from: -94, long: 56, wide: 18 }, { from: 94, long: 56, wide: 18 }], crosses: 110, keep: (p) => !/river|^common:terrace$|terrace-bank|tree|crown|trunk/.test(p.shape) && p.mat !== 'tree' },
   // The town's own gate and wall stand where the gallery shows them at the near end.
-  'far-madding-bridge': { half: 210, back: -2250, front: 2470, foot: 0, over: 11, keep: (p) => p.z > -2250 },
+  'far-madding-bridge': { half: 210, back: -2250, front: 2570, foot: 0, over: 11, ramps: [{ from: 2470, long: 100, wide: 32 }], keep: (p) => p.z > -2250 },
   'taren-ferry-landing': { half: 75, back: -119, front: 118, ferry: -42, keep: (p) => !/ferry-barge|ferry-irons|ferry-rope/.test(p.shape) && !(p.shape === 'common:lamplight' && p.z > 20) },
 };
+/** How deep the foot of a slope lies under the water's level, so that it ends in the ground. */
+export const SUNK = 1.6;
+/** Feet of a bridge's roadway above the water, so far out from its middle. */
+export function roadwayFt({ over = 0, ramps = [] }: Works, out: number): number {
+  for (const { from, long } of ramps) { const down = (out - from) * Math.sign(from); if (down > 0) return over - ((over + SUNK) * down) / long; }
+  return over;
+}
+/** How far a roadway that is laid as ground lifts the land at a spot of a harbour, where a bridge has its foot. */
+export const liftAt = (works: Harbour['works'], x: number, z: number): number => WORKS[works?.find((w) => WORKS[w[0]].over !== undefined && Math.hypot(w[1] - x, w[2] - z) < 2)?.[0] ?? '']?.over ?? 0;

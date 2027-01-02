@@ -30,7 +30,7 @@ import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import { lookOf } from '../../story/changes';
 import { story } from '../../story/date';
 import { isDrawn, isTown, portFt, radiusFt } from './size';
-import { WORKS } from './works';
+import { liftAt, WORKS } from './works';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, RISES, ROW } from './stock';
@@ -235,7 +235,10 @@ function rootOf(t: TownState, { roots, rootFt, read }: Stock, k: number): number
   if (read[k] === grounds) return rootFt[k];
   read[k] = grounds;
   point[0] = t.pos[0] + roots[k * 2] / FEET_PER_MILE; point[1] = t.pos[1] - roots[k * 2 + 1] / FEET_PER_MILE;
-  return (rootFt[k] = t.port ? (standingFt(ctx.terrain, point) - (t.port.downFt ?? 0)) / FEET_PER_MILE : ground());
+  if (!t.port) return (rootFt[k] = ground());
+  // A bridge mustn't stand on its own roadway, which the roads lay as ground.
+  const ft = standingFt(ctx.terrain, point), over = liftAt(t.port.works, roots[k * 2], roots[k * 2 + 1]), own = over && ft > ctx.terrain.elevFt(point) + over / 2 ? over : 0;
+  return (rootFt[k] = (ft - own - (t.port.downFt ?? 0)) / FEET_PER_MILE);
 }
 /** Stores the ground under one part. With a box, only if it stands in there. */
 function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) {
@@ -248,7 +251,7 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   point[0] = t.pos[0] + dx; point[1] = t.pos[1] + dy;
   own[e] = !drowned && house && t.damp && !t.level && isWet(ctx.terrain, point) ? WET : b.root[i * 2] < 0 ? ground() : rootOf(t, b, b.root[i * 2]); // docks stand in the water
   own[e + 1] = b.root[i * 2 + 1] < 0 ? own[e] : rootOf(t, b, b.root[i * 2 + 1]);
-  if (!b.leans[i]) return;
+  if (!b.leans[i] || t.port) return; // what stands in a harbour brings its own level floor
   // Tilt by the slope across the part's own length and depth.
   const half = (use === RISES ? 16 : 60) / FEET_PER_MILE, x0 = t.pos[0] + dx, y0 = t.pos[1] + dy;
   const slope = (ux: number, uz: number) => {

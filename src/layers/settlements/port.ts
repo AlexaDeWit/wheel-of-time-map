@@ -8,7 +8,7 @@ import type { When } from '../../story/when';
 import { SEEN, Use } from './basics';
 import { WATER } from './kits';
 import type { Part, Root, Town } from './plan';
-import { WORKS } from './works';
+import { SUNK, WORKS, type Works } from './works';
 import { standing } from './dress';
 import { portFt } from './size';
 
@@ -27,11 +27,15 @@ function hauled(from: number, to: number): Placed[] {
   }
   return out;
 }
+/** The slopes at the ends of a bridge, as its own parts. */
+const rampsOf = ({ over = 0, ramps = [] }: Works): Placed[] => ramps.map(({ from, long, wide }) => ({
+  shape: 'cairhien:terrace-slope', mat: 'stone', use: Use.Wall, order: 0, x: 0, z: from + (Math.sign(from) * long) / 2, up: -SUNK, turn: from < 0 ? Math.PI : 0, w: wide, h: over + SUNK, d: long, shade: 0.9, seen: 0, seed: 0,
+}));
 /** A building of the kits that stands in the water, on its own stone. All of it goes by the height of the water, so it has one foot, at its seaward end. */
 export function worksOf([id, x, z, turn, over]: NonNullable<Harbour['works']>[number], now?: When): Placed[] {
   const { keep, again, out, front, foot: by = front, ferry = 0 } = WORKS[id], parts = standing(id, now).filter((p) => !isSea(p) && (!keep || keep(p))), row = again ? parts.filter((p) => p.x < again.to && Math.abs(p.z) < 32) : [];
   const ropes = over ? hauled(17, over + ferry - 24) : [];
-  const all = [...parts, ...ropes, ...Array.from({ length: again?.times ?? 0 }, (_, i) => row.map((p) => ({ ...p, x: p.x + (i + 1) * again!.by }))).flat()], way = turn + (out ? 0 : Math.PI / 2), foot = { x: x + by * Math.cos(way), z: z + by * Math.sin(way) };
+  const all = [...parts, ...rampsOf(WORKS[id]), ...ropes, ...Array.from({ length: again?.times ?? 0 }, (_, i) => row.map((p) => ({ ...p, x: p.x + (i + 1) * again!.by }))).flat()], way = turn + (out ? 0 : Math.PI / 2), foot = { x: x + by * Math.cos(way), z: z + by * Math.sin(way) };
   return stand(all.map(({ foot: _, ...p }) => p), x, z, turn).map((p) => ({ ...p, foot }));
 }
 export function portPlan(port: Harbour, now?: When): Town {

@@ -279,7 +279,7 @@
        {"id": "tower-west-stable", "value": 4, "unique": 0},
        {"id": "tremalking-splice", "value": 4, "unique": 0},
        {"id": "upriver-run", "value": 2, "unique": 0}]},
-    {"people": "far-madding", "value": 98,
+    {"people": "far-madding", "value": 108,
      "new_parts": ["deep-eaves", "blind-wall", "courtyard-wall", "statue"],
      "have": ["ashlar", "slates", "door", "window", "chimney", "cobbles"],
      "buildings": [
@@ -287,6 +287,7 @@
        {"id": "counsels-head", "value": 14, "unique": 0},
        {"id": "crown-of-maredo", "value": 13, "unique": 0},
        {"id": "zerams-boot-shop", "value": 12, "unique": 0},
+       {"id": "far-madding-gate", "value": 10, "unique": 0},
        {"id": "golden-wheel", "value": 8, "unique": 0},
        {"id": "far-madding-bridge-fort", "value": 6, "unique": 0},
        {"id": "far-madding-watchstand", "value": 6, "unique": 1},
