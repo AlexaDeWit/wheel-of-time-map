@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Biome, FEET_PER_MILE, type Ctx, type XY } from '../../contracts';
 import { Picked } from '../../core/picked';
 import neutral from '../../styles/neutral';
+import { herds } from '../../farmland/herds';
 import farmland from './index';
 
 function start(tilled: number) {
@@ -47,6 +48,15 @@ describe('the farmland', () => {
     let met = 0;
     for (const [at, own] of a.things()) if (before.has(at)) { met++; expect(before.get(at)).toEqual(own); }
     expect(met).toBeGreaterThan(before.size * 0.5);
+  });
+  it('tells where its beasts are, as long as they are near', () => {
+    const a = start(1);
+    a.look([0.2, 0.3]);
+    const all = [...herds.values()].flat(), shown = a.things();
+    expect(all.length).toBeGreaterThan(5);
+    for (const b of all) { expect(b.ft).toBe(100); expect([...shown.keys()].some((k) => { const [x, z] = k.split(',').map(Number); return Math.hypot(x - b.x * FEET_PER_MILE, z + b.y * FEET_PER_MILE) < 2; })).toBe(true); }
+    a.look([0.2, 0.3], 9000);
+    expect(herds.size).toBe(0);
   });
   it('has nothing where nobody tills', () => { const a = start(0); a.look([0.2, 0.3]); expect(a.things().size).toBe(0); });
   it('rests when nobody is near the ground, and follows the ground when that changes', () => {

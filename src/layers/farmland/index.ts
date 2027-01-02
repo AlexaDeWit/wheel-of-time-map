@@ -10,6 +10,8 @@ import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
+import { BEASTS, type Beast } from '../../farmland/crops';
+import { herds } from '../../farmland/herds';
 import { isWorked, plotsOf, unbend, type Plot } from '../../farmland/plots';
 import { fieldsOf, squaresNear, standingIn, TREES, type Fields, type Kind } from '../../farmland/standing';
 import { cutStock, sizeOfStock, STOCK } from '../../farmland/stock';
@@ -111,6 +113,8 @@ function grow(c: Patch) {
   c.stale = false;
   c.elev = ctx.terrain.elevFt(mid);
   const all = standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => tilled(s) && free([s.x, s.y], 7)), need = Math.ceil(all.length / HELD);
+  const beasts = all.filter((s) => (BEASTS as readonly string[]).includes(s.kind));
+  if (beasts.length) herds.set(keyOf(c), beasts.map(({ kind, x, y, turn, size, seed }) => ({ kind: kind as Beast, x, y, ft: ctx.terrain.elevFt([x, y]), turn, size, seed }))); else herds.delete(keyOf(c));
   while (c.slots.length > need) pool.give(c.slots.pop()!);
   while (c.slots.length < need) { const slot = pool.take(); if (slot < 0) break; c.slots.push(slot); }
   c.empty = !c.slots.length;
@@ -123,7 +127,7 @@ function grow(c: Patch) {
     pool.send(slot, out);
   });
 }
-function drop(c: Patch) { for (const s of c.slots) pool.give(s); c.slots = []; c.stale = true; patches.delete(keyOf(c)); }
+function drop(c: Patch) { for (const s of c.slots) pool.give(s); c.slots = []; c.stale = true; patches.delete(keyOf(c)); herds.delete(keyOf(c)); }
 
 const over = () => Math.max(0, ctx.camera.position.y - ctx.terrain.elevFt(ctx.flight.pos) * FT * ctx.space.exaggeration);
 /** Lists the fields within reach of the eye, the nearest first, and lets go of those left behind. */
@@ -190,7 +194,7 @@ const farmland: Layer = {
     pool.dispose(ctx.renderer);
     material?.dispose();
     for (const s of shapes) s.dispose();
-    material = undefined; shapes = []; wanted = []; patches.clear(); squares.clear(); spot = [Infinity, 0]; some = false;
+    material = undefined; shapes = []; wanted = []; patches.clear(); herds.clear(); squares.clear(); spot = [Infinity, 0]; some = false;
   },
 };
 export default farmland;
