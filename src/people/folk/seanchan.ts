@@ -42,7 +42,7 @@ const folk: Folk = {
       id: 'settler', name: 'A settler', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 6], weight: 3, moves: ['shoulder', 'hoe', 'walk'],
       dyes: { a: ['graybrown', 'tan', 'mustard', 'green'], b: ['undyed', 'tan'], c: ['blue', 'blue', 'brown', 'gray'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.13, to: 0.75 }).boots('leather', { to: 0.18 }).shirt('a', { hem: 0.36, loose: 0.05 }).sash('b').hair('cropped').hat('cap', 'red').sack('tan'),
-      says: [book('Farmers and craftsfolk came across the ocean by the thousand, to stay.', 'WH 14', 'CoT 1'), book('One is seen in a round cap of red and blue breeches, cut baggy.', 'CoT 1'), guess('The long shirt, the sash and the boots.', 'The books say only that settlers dress plainly, and not very strangely.')],
+      says: [book('Farmers and craftsfolk came across the ocean by the thousand, to stay.', 'WH 14', 'CoT 1'), book('One is seen in blue breeches, cut baggy, and a round red cap.', 'CoT 1'), guess('The long shirt, the sash and the boots.', 'The books say only that settlers dress plainly, and not very strangely.')],
     },
     {
       id: 'settlerwoman', name: 'A woman of the settlers', build: { frame: 'woman', girth: 1.06 }, tall: [5, 5.6], weight: 3, moves: ['carry', 'stand', 'walk'],
