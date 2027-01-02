@@ -29,6 +29,7 @@ export function looks(kind: 0 | 1, u: number, v: number): { at: V; turn: number 
 const out = (kind: 0 | 1, u: number, v: number, d: number): V => { const p = wave(kind, u, v), e = 0.004, a = wave(kind, Math.max(0, u - e), v), b = wave(kind, Math.min(1, u + e), v), c = wave(kind, u, Math.max(0, v - e)), f = wave(kind, u, Math.min(1, v + e)), s = [0, 1, 2].map((k) => b[k] - a[k]), t = [0, 1, 2].map((k) => f[k] - c[k]), n = [t[1] * s[2] - t[2] * s[1], t[2] * s[0] - t[0] * s[2], t[0] * s[1] - t[1] * s[0]], l = Math.hypot(...n) || 1; return [p[0] + (n[0] * d) / l, p[1] + (n[1] * d) / l, p[2] + (n[2] * d) / l]; };
 /** One of its three lengths, about its own middle. */
 const length = (cut: number) => { const from = cut / WAVE.cuts, mid = (from + 0.5 / WAVE.cuts - 0.5) * WAVE.long; return { u: (t: number) => from + t / WAVE.cuts, here: (p: V): V => [p[0] - mid, p[1], p[2]] }; };
+const PLAIN = { nu: 9, nv: 19 };
 const water = (kind: 0 | 1, cut: number, nu: number, nv: number, rich: boolean) => (m: Model) => {
   const { u, here } = length(cut);
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = here(wave(kind, u(i / nu), j / nv)), b = here(wave(kind, u((i + 1) / nu), j / nv)), c = here(wave(kind, u((i + 1) / nu), (j + 1) / nv)), d = here(wave(kind, u(i / nu), (j + 1) / nv)), v = (j + 0.5) / nv; m.at((v > 0.6 ? 0.66 : v > 0.5 ? 1.12 : 0.97) * (rich ? 0.96 + 0.07 * chance(i, j + cut * 40) : 1)).quad(b, a, d, c); }
@@ -36,9 +37,11 @@ const water = (kind: 0 | 1, cut: number, nu: number, nv: number, rich: boolean) 
 /** Streaks that run with the water: up its back, over the crest and down into the hollow. */
 const streaks = (kind: 0 | 1, cut: number, every: number, nv: number) => (m: Model) => {
   const { u, here } = length(cut);
+  /** From afar they lie on the flat faces of the plain wave, or they would stand off it where it bends. */
+  const flat = (t: number, v: number): V => { const i = Math.min(PLAIN.nu - 1, Math.floor(t * PLAIN.nu)), f = t * PLAIN.nu - i, a = wave(kind, u(i / PLAIN.nu), v), b = wave(kind, u((i + 1) / PLAIN.nu), v), n = wave(kind, u(t), v), o = out(kind, u(t), v, 0.15); return here([0, 1, 2].map((c) => a[c] + (b[c] - a[c]) * f + o[c] - n[c]) as unknown as V); };
   for (let k = 0; k < 25; k += every) {
     const c = (k + 0.2 + 0.6 * chance(k, cut + 7)) / 25, w = (0.5 + 1.5 * chance(k, cut + 17) ** 2) * (every > 1 ? 0.026 : 0.011), from = 0.28 * chance(k, cut + 27), to = 1 - 0.3 * chance(k, cut + 37), side = (v: number, s: number) => Math.min(1, Math.max(0, c + 0.05 * Math.sin(v * 7 + k * 2.1) + 0.02 * Math.sin(v * 19 + k) + s * w * Math.sin(Math.min(1, Math.max(0, (v - from) / (to - from))) * Math.PI) ** 0.5));
-    for (let j = 0; j < nv; j++) { const a = from + ((to - from) * j) / nv, b = from + ((to - from) * (j + 1)) / nv, q = (v: number, s: number) => here(out(kind, u(side(v, s)), v, 0.55)); m.at((a > 0.6 ? 0.7 : 1) * (0.9 + 0.2 * chance(k, 47))).quad(q(a, 1), q(a, -1), q(b, -1), q(b, 1)); }
+    for (let j = 0; j < nv; j++) { const a = every > 1 ? Math.max(from, j / nv) : from + ((to - from) * j) / nv, b = every > 1 ? Math.min(to, (j + 1) / nv) : from + ((to - from) * (j + 1)) / nv, q = (v: number, s: number) => (every > 1 ? flat(side(v, s), v) : here(out(kind, u(side(v, s)), v, 0.55))); if (b - a < 0.002) continue; m.at((a > 0.6 ? 0.7 : 1) * (0.9 + 0.2 * chance(k, 47))).quad(q(a, 1), q(a, -1), q(b, -1), q(b, 1)); }
   }
 };
 /** Doors that lie flat against the ground, with steps somewhere below them. */
@@ -52,8 +55,8 @@ function cellar(m: Model, rich: boolean) {
 const SIZE: Form['size'] = [WAVE.long / 3, WAVE.high, WAVE.deep];
 export const libraryParts: Forms = {
   ...Object.fromEntries(([0, 1] as const).flatMap((kind) => [0, 1, 2].flatMap((cut): [string, Form][] => [
-    [`terrace-breaker-${kind}${cut}`, { size: SIZE, stretch: 2.6, fine: water(kind, cut, 40, 32, true), plain: water(kind, cut, 9, 19, false) }],
-    [`streaks-${kind}${cut}`, { size: SIZE, stretch: 2.6, keep: 2.5, fine: streaks(kind, cut, 1, 26), plain: streaks(kind, cut, 4, 10) }],
+    [`terrace-breaker-${kind}${cut}`, { size: SIZE, stretch: 2.6, fine: water(kind, cut, 40, 32, true), plain: water(kind, cut, PLAIN.nu, PLAIN.nv, false) }],
+    [`streaks-${kind}${cut}`, { size: SIZE, stretch: 2.6, keep: 2.5, fine: streaks(kind, cut, 1, 31), plain: streaks(kind, cut, 4, PLAIN.nv) }],
   ]))),
   'cellar-door': { size: [9, 1.4, 8], stretch: 1.9, fine: (m) => cellar(m, true), plain: (m) => cellar(m, false) },
 };
