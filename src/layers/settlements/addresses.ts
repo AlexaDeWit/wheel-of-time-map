@@ -34,7 +34,7 @@ export const ADDRESS: Record<string, Address> = {
   'cordamora-palace': { at: [0, 0], instead: 'keep' }, 'torkumens-house': { at: [0.1, -0.75] }, 'maradon-council-hall': { at: [-0.1, -0.65] }, 'maradon-avenue': { at: [0.6, 0] }, 'maradon-hill-fort': { at: [0, -1.25] },
   'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], instead: 'keep' }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
   // Tar Valon: what belongs to sailors and grain near Southharbor (TDR 30 to 32). Its own plan puts all of them on lanes. The other sides are guesses.
-  'harbor-granary': { at: [0.1, 0.74], seat: false }, 'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
+  'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
   'blue-cat': { at: [0.1, -0.2], seat: false }, 'golden-birds-bank': { at: [0.13, 0.05] }, 'kandori-guild-hall': { at: [-0.1, 0.12], seat: false }, 'upriver-run': { at: [-0.05, -0.62] },
   // Far Madding: the Hall in the middle, the Heights over the water.
   'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'palace' }, 'einion-avharin-statue': { at: [0, -0.6] }, 'golden-wheel': { at: [0.08, -0.55] }, 'zerams-boot-shop': { at: [0, 0.75], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.75, 0] }, 'far-madding-watchstand': { times: 5 },
@@ -50,15 +50,15 @@ export const ADDRESS: Record<string, Address> = {
 
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
-  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'chachin-ringwalls', 'tanchico-ring-fort', 'tar-valon-gate'],
+  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'chachin-ringwalls', 'tanchico-ring-fort'],
   'needs a moat, which its town has not': ['canluum-gate', 'maradon-wall'],
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
-    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats', 'tar-valon-bridge', 'northharbor', 'southharbor'],
+    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
   'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
   'is larger than the ground its place has on the map': ['kins-farm'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands among fields across the river, where its town has none': ['tar-valon-farm'],
-  'is drawn by the town itself': ['panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses'],
+  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses'],
   'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
 };
 /** A gate from the kits that stands in its town's own wall. */
