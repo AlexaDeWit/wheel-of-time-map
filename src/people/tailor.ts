@@ -34,7 +34,7 @@ export interface CoatCut {
 export interface Sleeves { ink?: Ink; /** Where they end, from the shoulder (0) to the wrist (1). */ to?: number; loose?: number; /** Width at the end, in feet over the arm. */ wide?: number; cuff?: Ink; /** Full above, tight below, in two dyes. */ puff?: Ink; slash?: Ink }
 export interface DressCut { hem: number; ink?: Ink; flare?: number; /** `oval` is high, with an opening below the throat. */ neck?: 'high' | 'round' | 'square' | 'narrow' | 'oval'; /** Sewn up at the left knee, over a petticoat. */ hitch?: boolean; trim?: Ink; /** A different dye from the waist down. */ skirt?: Ink; belt?: Ink; stripes?: readonly Stripe[]; panels?: Ink; pleats?: boolean; sleeves?: Sleeves; yoke?: Ink; split?: boolean }
 
-type Device = 'bird' | 'horse' | 'disc' | 'flame';
+type Device = 'bird' | 'horse' | 'disc' | 'flame' | 'lion';
 
 export class Tailor {
   readonly s = new Shape(); readonly b: Body; readonly T: number;
@@ -361,6 +361,12 @@ export class Tailor {
     const ridge = (a: number) => 0.03 * Math.exp(-((a / 0.35) ** 2));
     return this.wrap(this.rows(low, 0.825, [low + 0.02, 0.77, 0.8]), (y, a) => 0.12 + ridge(a) + (y < 0.6 ? 0.03 : 0), (d0, y) => { const d = Math.abs(d0); return y > 0.77 && d > 62 && d < 118 ? null : trim && this.level < 2 && (y < low + 0.02 || y > 0.8) ? trim : [ink, 1 + 0.08 * Math.cos(d * 2 * RAD)]; }, { weigh: this.b.trunkHold });
   }
+  /** A wide sash over one shoulder and round to the other hip, edged with lace. */
+  baldric(ink: Ink = 'd', edge: Ink = ink): this {
+    const { b } = this, n = this.n(28, 14, 8), wide = this.level === 0 ? [-1, -0.72, 0, 0.72, 1] : [-1, 0, 1];
+    this.s.net(wide.map((w) => this.angles(n).map((a): V => b.trunk(0.715 - 0.1 * Math.sin(a) + 0.03 * w, a, 0.125))), { round: true, weigh: b.trunkHold, paint: (_, v) => (edge !== ink && this.level === 0 && (v < 0.2 || v > 0.8) ? edge : ink) });
+    return this;
+  }
   /** Overlapping plates all down the trunk, and over the arms and the thighs. */
   segments(inks: readonly [Ink, Ink, Ink?], { low = 0.42 }: { low?: number } = {}): this {
     const { b, s } = this, n = this.n(11, 6, 3);
@@ -393,10 +399,10 @@ export class Tailor {
     return this;
   }
   /** A small device of cloth stitched on the chest. */
-  badge(ink: Ink, device: Device, off = 0.16): this {
-    // Half outlines, from the bottom up: a bird with its wings spread, a horse's head, a round patch and a flame, which is a teardrop.
-    const rows = { bird: [[0, 0.3], [0.2, 0.1], [0.42, 0.16], [0.52, 0.95], [0.72, 1], [0.8, 0.2], [1, 0.1]], horse: [[0, 0.42], [0.35, 0.3], [0.55, 0.5], [0.75, 0.55], [1, 0.14]], disc: [[0, 0.12], [0.2, 0.42], [0.5, 0.55], [0.8, 0.42], [1, 0.12]], flame: [[0, 0.12], [0.15, 0.42], [0.35, 0.5], [0.6, 0.3], [0.85, 0.1], [1, 0.02]] }[device];
-    const at = (u: number, v: number): V => this.b.trunk(0.69 + 0.075 * v, u * 24 * RAD, off);
+  badge(ink: Ink, device: Device, off = 0.16, { left = 0, size = 1 }: { /** Degrees to the left of the middle. */ left?: number; size?: number } = {}): this {
+    // Half outlines, from the bottom up: a bird with its wings spread, a horse's head, a round patch, a flame, which is a teardrop, and a lion's head in its mane.
+    const rows = { bird: [[0, 0.3], [0.2, 0.1], [0.42, 0.16], [0.52, 0.95], [0.72, 1], [0.8, 0.2], [1, 0.1]], horse: [[0, 0.42], [0.35, 0.3], [0.55, 0.5], [0.75, 0.55], [1, 0.14]], disc: [[0, 0.12], [0.2, 0.42], [0.5, 0.55], [0.8, 0.42], [1, 0.12]], flame: [[0, 0.12], [0.15, 0.42], [0.35, 0.5], [0.6, 0.3], [0.85, 0.1], [1, 0.02]], lion: [[0, 0.16], [0.14, 0.4], [0.3, 0.38], [0.5, 0.58], [0.72, 0.5], [0.9, 0.38], [1, 0.14]] }[device];
+    const at = (u: number, v: number): V => this.b.trunk(0.69 + 0.0375 * (1 - size) + 0.075 * v * size, (u * 24 * size - left) * RAD, off);
     this.s.net(rows.map(([v, w]) => [-1, -0.5, 0, 0.5, 1].map((u) => at(u * w, v + (device === 'bird' ? 0.28 * (Math.abs(u) * w) ** 1.5 * v : 0)))), { weigh: this.b.trunkHold, paint: ink });
     return this;
   }
@@ -582,10 +588,11 @@ export class Tailor {
     return this;
   }
   /** Hats, each from the brow up. */
-  hat(kind: 'brim' | 'cone' | 'flatstraw' | 'cap' | 'slouch' | 'velvet' | 'close' | 'leather' | 'drum' | 'tall', ink: Ink = 'e', band?: Ink): this {
+  hat(kind: 'brim' | 'cone' | 'flatstraw' | 'cap' | 'slouch' | 'velvet' | 'close' | 'leather' | 'drum' | 'tall', ink: Ink = 'e', band?: Ink, /** Laid flat along the brim. */ plume?: Ink): this {
     const { b, s, T } = this, k = T / 5.75, weigh = b.headHold, sides = this.n(22, 10, 6), c = b.head(0.68, Math.PI / 2, 0), z = (b.head(0.68, 0)[2] + b.head(0.68, Math.PI)[2]) / 2, big = b.child ? 0.92 : 1, r = 0.315 * k * big * (b.child ? 1.1 : 1), at: V = [0, c[1], z], squash = [0.9, 1.04] as const;
     const turned = (p: readonly (readonly [number, number])[], paint: Paint | ((u: number, v: number, c: number, r: number) => Paint), lean?: (y: number) => V) => s.turned(at, p.map(([a, y]) => [a * r, y * r] as const), sides, { weigh, squash, paint, lean });
     if (kind === 'brim') turned([[1.04, -0.1], [1.78, -0.16], [1.81, -0.1], [1.12, 0], [1.12, 0.16], [1.1, 0.8], [0.88, 1.06], [0, 1]], (_, __, ___, i) => (i === 3 || i === 4 ? (i === 3 ? [band ?? ink, 0.9] : ink) : ink));
+    if (plume) this.lock([-0.5, -1.1, -1.8, -2.5, -3.1].map((a, i): V => add(at, [1.48 * r * squash[0] * Math.sin(a), (0.06 + 0.05 * Math.sin(i)) * r, 1.48 * r * squash[1] * Math.cos(a)])), 0.055, plume, weigh);
     if (kind === 'cone') turned([[2.15, -0.28], [1.66, 0.14], [1.16, 0.6], [0.62, 1.04], [0, 1.38]], (u) => [ink, 1 + 0.07 * Math.cos(u * 75)]);
     if (kind === 'flatstraw') turned([[1.04, -0.05], [1.95, -0.1], [1.97, -0.05], [1.13, 0.02], [1.1, 0.96], [1.05, 1], [0, 1.02]], (u, _, __, i) => (i === 3 && band ? band : [ink, 1 + 0.06 * Math.cos(u * 60)]));
     if (kind === 'cap') turned([[1.04, -0.14], [1.12, 0.04], [1.17, 0.5], [0.92, 0.9], [0, 1.02]], (_, v) => (v < 0.25 ? [band ?? ink, 0.9] : ink));

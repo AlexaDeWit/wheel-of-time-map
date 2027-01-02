@@ -5,6 +5,7 @@ import { DARK, type Mat } from '../../layers/settlements/kits';
 import { stateOf, SUBJECTS } from '../../story/changes';
 import { bookWall, casks, fire, foot, GILT, head, hung, lamp, LINEN, Q, ringLamp, runner, shut, stairwell, stand, tapestry, TO } from '../furniture/setting';
 import { carve, hang } from '../heraldry/banner';
+import { palacePeople, palaceSays } from './palace-people';
 import type { Finish, Inside, Rooms, Span } from '../rooms';
 import { book } from './inns';
 import { GOLD, REDSTONE, SNOW, WHITE } from './palace-build';
@@ -134,7 +135,8 @@ export const palaceRooms: Inside = {
     { what: 'Heads of Houses are received in a larger room, in high chairs set like a horseshoe before a hearth of white marble with red veins. It honours them more than an audience at the throne, because fewer people can listen.', basis: 'book', src: book('CoT', 13) },
     { what: 'The library is not small. An Aes Sedai who spends hours there keeps finding worn old books that she says are known nowhere else.', basis: 'book', src: book('WH', 7) },
     { what: 'One stand-lamp lights a hallway with four cells under the palace. Their doors are thick and have a small barred window.', basis: 'book', src: book('ToM', 23) },
+    ...palaceSays,
     { what: 'How one walks from any of these to the next, the entrance hall, the stairs, and the storeroom beside the cells.', basis: 'guess', why: 'The books name these rooms one at a time. None of them gives us a plan.' },
   ],
-  build(r, now) { state(r); grandHall(r, now); queens(r); library(r); below(r); },
+  build(r, now) { state(r); grandHall(r, now); queens(r); library(r); below(r); palacePeople(r); },
 };

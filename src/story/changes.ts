@@ -256,6 +256,10 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('LoC', 0), is: 'trophy', what: 'Rand holds audience in Caemlyn from a throne made of gilded Dragons. The Lion Throne stands on a pedestal behind him.', basis: 'book', why: 'We hear of it at the start of this book, and not on which day it was done.', src: book('LoC', 'prologue', 7, 16) },
     { from: at('TPoD', 28), is: 'as-drawn', what: 'The Lion Throne is back in its place in Caemlyn, and the throne of Dragons is gone.', basis: 'book', src: book('TPoD', 28) },
   ] },
+  // Who stands at Elayne's door: src/kits/andor/palace-people.ts.
+  guardswomen: { place: 'caemlyn', first: 'gone', turns: [
+    { from: at('WH', 12), is: 'as-drawn', what: 'The Daughter-Heir has a guard of her own, all of them women. They wear red silk and lace, and a white plume on a wide hat.', basis: 'book', src: book('WH', 12) },
+  ] },
   caemlyn: { place: 'caemlyn', turns: [
     { from: at('ToM', 'epilogue'), is: 'burning', what: 'Trollocs have come out of the Waygate in the middle of Caemlyn. From miles away one can see the city burn.', basis: 'book', src: book('ToM', 'epilogue') },
     { from: at('AMoL', 1), is: 'lost', what: 'Caemlyn is lost. Much of the city has burned, and those who could get away are on the roads.', basis: 'book', why: 'Not all of it burned. Which part did is a guess.', src: book('AMoL', 1, 2, 5) },
