@@ -20,10 +20,8 @@ describe.each([['baerlon', 'town', 'andoran'], ['falme', 'town', 'toman-head'], 
   const paved = laying.stretches.filter((s) => s.stones);
   it('have stones, on paved ground and on dry land alone', () => {
     expect(beds.length).toBeGreaterThan(300);
-    for (const b of beds) {
-      expect(open.blocked(b.x, b.z)).toBe(false);
-      expect(laying.squares.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < (q.w + q.d) / 2) || paved.some((s) => s.way.off(b.x, b.z) < s.width / 2), key(b)).toBe(true);
-    }
+    expect(beds.filter((b) => open.blocked(b.x, b.z)).map(key)).toEqual([]);
+    expect(beds.filter((b) => !laying.squares.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < (q.w + q.d) / 2) && !paved.some((s) => s.way.off(b.x, b.z) < s.width / 2)).map(key)).toEqual([]);
     for (const s of town.streets) expect(s.way === Way.Paved, `${s.width}`).toBe(!!stonesIn(p, s));
   });
   it('have hardly a bed that lies on another', () => {
@@ -51,6 +49,22 @@ describe.each([['baerlon', 'town', 'andoran'], ['falme', 'town', 'toman-head'], 
     const walk = new Walkable(walkOf({ ...town, solid: [...town.solid ?? [], ...boxes(laying)] }));
     expect(laying.things.every((t) => walk.solid(t.x, t.z))).toBe(true);
     expect(walk.spot(0, 0)).not.toBeNull();
+  });
+});
+
+describe('the great avenues of Caemlyn', () => {
+  const { town, laying } = (() => { const p = place({ id: 'caemlyn', type: 'city' }), town = planTown(p, { roads: [0, 1.57, 3.14, -1.57], blocked: () => false }); return { town, laying: all(laySteps(p, town, () => false))! }; })();
+  const beds = all(stonesOfDistrict(laying, { x0: -900, z0: -900, x1: 900, z1: 900 }, town)).filter((s) => !/:(kerb|drain|weeds)$/.test(s.shape)), planted = laying.stretches.filter((s) => s.street.open);
+  it('leave the strip for the trees in their middle free of stones, up to where they meet', () => {
+    expect(planted.length).toBeGreaterThan(3);
+    const [ex, ez] = planted[0].street.pts.at(-1)!;
+    for (const b of beds) if (Math.hypot(b.x - ex, b.z - ez) > 250) for (const s of planted) if (s.way.off(b.x, b.z) < s.street.open! / 2) expect(laying.stretches.some((o) => o !== s && o.width > s.width && o.way.off(b.x, b.z) < o.width / 2), key(b)).toBe(true);
+  });
+  it('have stones all over where they meet and where they part', () => {
+    const by = new Set(beds.map((b) => `${Math.floor(b.x / 20)} ${Math.floor(b.z / 20)}`)), near = (x: number, z: number) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => by.has(`${Math.floor(x / 20) + i} ${Math.floor(z / 20) + j}`)));
+    const bare: string[] = [];
+    for (let x = -850; x <= 850; x += 17) for (let z = -850; z <= 850; z += 17) { const on = planted.filter((s) => s.way.off(x, z) < s.width / 2 - 8); if (on.length && on.every((s) => s.way.off(x, z) > s.street.open! / 2 + 8 || on.length > 2) && !near(x, z)) bare.push(`${x} ${z}`); }
+    expect(bare).toEqual([]);
   });
 });
 

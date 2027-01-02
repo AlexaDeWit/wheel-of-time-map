@@ -8,6 +8,7 @@ import { thinned } from '../../core/ways';
 import { common } from '../../kits/common';
 import { Raise, type Placed } from '../../kits/format';
 import { field, inside, Line, pave, type Stones } from '../../kits/streets/lay';
+import { KINDS } from '../../kits/streets/paving';
 import { parts } from '../../kits/streets/parts';
 import type { People } from '../../kits/streets/people';
 import { along, at as putAt, standing, type Beside } from '../../kits/streets/street';
@@ -17,7 +18,7 @@ import type { Cell } from './close';
 import { PAVING } from './kits';
 import { isGround, runs } from './paint';
 import { BROAD, LIVES, peopleOf, SQUARE, stonesIn } from './paved';
-import type { Part, Street, Town } from './plan';
+import { CLEAR_END, type Part, type Street, type Town } from './plan';
 import { hashText, seeded } from './random';
 
 /** Where stones come up, as a share of how far off the kits show them: a little before they would be too fine to see. */
@@ -30,7 +31,7 @@ const CROSSING = 14, STRIP = 11, SHARE = 0.32;
 const CELL = 128;
 
 /** A stretch of a street without a break. */
-interface Stretch { way: Line; width: number; seed: number; stones: Stones | null; street: Street; /** The corners it lies within. */ box: readonly [x0: number, z0: number, x1: number, z1: number] }
+interface Stretch { way: Line; /** The same and on over both ends, which the land rounds off: there its stones lie up to those of the next. */ laid: Line; width: number; seed: number; stones: Stones | null; street: Street; /** The corners it lies within. */ box: readonly [x0: number, z0: number, x1: number, z1: number] }
 interface Square { x: number; z: number; turn: number; w: number; d: number; stones: Stones; seed: number }
 /** Something that stands by a street. `turn` has its front look at the middle of it. */
 export interface Fixture extends Omit<Beside, 's' | 'side'> { /** Feet above the ground that it stands on. */ up: number }
@@ -75,7 +76,9 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
       for (let i = 0; i < flat.length; i += 6) { if (!i) pts.push([flat[0], flat[1]]); pts.push([flat[i + 2], flat[i + 3]]); }
       const way = new Line(pts, street.width, ROUND);
       if (way.length < 8) continue;
-      stretches.push({ way, width: street.width, seed: hashText(`${place.id} ${pts[0].map(Math.round)} ${pts[1].map(Math.round)}`), stones, street, box: way.box(street.width / 2) });
+      const on = street.width / 2, [a, b] = [pts[1], pts[0]], [c, d] = [pts[pts.length - 2], pts[pts.length - 1]], more = (from: P2, to: P2): P2 => { const k = on / Math.hypot(to[0] - from[0], to[1] - from[1]); return [to[0] + (to[0] - from[0]) * k, to[1] + (to[1] - from[1]) * k]; };
+      const laid = new Line([more(a, b), ...pts, more(c, d)], street.width, ROUND);
+      stretches.push({ way, laid, width: street.width, seed: hashText(`${place.id} ${pts[0].map(Math.round)} ${pts[1].map(Math.round)}`), stones, street, box: way.box(street.width / 2) });
     }
   }
   stretches.sort((a, b) => b.width - a.width || b.way.length - a.way.length);
@@ -134,15 +137,20 @@ export function* thingsIn({ people, things }: Laying, { x0, z0, x1, z1 }: Cell):
 export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0, x1, z1 }: Cell, town: Pick<Town, 'blocked' | 'named'>): Generator<void, Part[]> {
   const out: Part[] = [], away = (x: number, z: number) => x < x0 || x >= x1 || z < z0 || z >= z1 || town.blocked(x, z);
   const take = (placed: readonly Placed[]) => { for (const { as: _, foot: __, ...p } of placed) out.push({ ...p, /* one for the whole town where a style picks the dye by it */ seed: p.mat.includes('|') ? undefined : 0.5, use: Use.Wall, rises: true, seen: Math.min(STONES_SEEN, (p.seen ?? 1) * NEARER) }); };
-  for (const [i, { way, width, stones, seed, box }] of stretches.entries()) {
+  for (const [i, { way, laid, width, stones, seed, box, street }] of stretches.entries()) {
     if (!stones || box[2] < x0 || box[0] >= x1 || box[3] < z0 || box[1] >= z1) continue;
     yield;
     const b = Raise.from('streets', parts, common, seed), kerb = !!stones.kerb;
     // Where a wider street or a square lies, and this one stops.
-    const over = (x: number, z: number) => near.on(x, z, (k) => (k < i && stretches[k].stones ? -inside(stretches[k].width, !!stretches[k].stones!.kerb) : null)) || squares.some((q) => within(q, x, z, 0));
-    for (const [from, to] of open(way, width / 2 - inside(width, kerb), over)) {
+    const over = (x: number, z: number, more = 0) => near.on(x, z, (k) => (k < i && stretches[k].stones ? more - inside(stretches[k].width, !!stretches[k].stones!.kerb) : null)) || squares.some((q) => within(q, x, z, more));
+    const bed = (KINDS[stones.kind].w + KINDS[stones.kind].d) / 4;
+    for (const [from, to, part] of open(laid, width / 2 - inside(width, kerb), over)) {
       if (to - from < 10) continue;
-      pave(b, way.part(from, to), width, stones, (x, z, edge) => away(x, z) || (edge && near.on(x, z, (k) => (k > i ? 0 : null))));
+      const left = (x: number, z: number, edge: boolean) => away(x, z) || way.off(x, z) > width / 2 - (edge ? 0 : 2) || (part && over(x, z, edge ? 0.5 : bed)) || (edge && near.on(x, z, (k) => (k > i ? 0 : null)));
+      // Trees stand down the middle of some, though not where it comes to its end in the middle of town.
+      const [ex, ez] = street.pts[street.pts.length - 1], q = laid.at(laid.length), last = street.open && Math.hypot(q.x - ex, q.z - ez) < width ? laid.length - width * (0.5 + CLEAR_END) : laid.length, cut = Math.min(to, Math.max(from, last));
+      if (cut - from > 10) pave(b, laid.part(from, cut), width, street.open ? { ...stones, drain: undefined, open: street.open } : stones, left);
+      if (to - cut > 10) pave(b, laid.part(cut, to), width, stones, left);
       yield;
     }
     take(b.parts);
@@ -156,16 +164,19 @@ export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0
   }
   return out;
 }
-/** The stretches of a line that lie clear of what is `over` it, looked at in its middle and at both edges. */
-function open(way: Line, half: number, over: (x: number, z: number) => boolean): [number, number][] {
-  const out: [number, number][] = [], free = (s: number) => [0, 0.9, -0.9].every((u) => { const p = way.at(s); return !over(p.x - Math.sin(p.way) * u * half, p.z + Math.cos(p.way) * u * half); });
-  const edge = (a: number, b: number, at: boolean) => { for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (free(m) === at) a = m; else b = m; } return at ? a : b; };
-  let from = free(0) ? 0 : -1, last = 0;
-  for (const s of way.steps(6)) {
-    const is = free(s);
-    if (is && from < 0) from = edge(last, s, false); else if (!is && from >= 0) { out.push([from, edge(last, s, true)]); from = -1; }
+/** The stretches of a line that lie clear of what is `over` it, and those that do so in `part`: where two streets part slowly, a
+ *  long wedge lies between them. */
+function open(way: Line, half: number, over: (x: number, z: number) => boolean): [from: number, to: number, part: boolean][] {
+  const out: [number, number, boolean][] = [];
+  /** 2 where it is clear from side to side, 1 in part, 0 not at all. */
+  const free = (s: number) => { const p = way.at(s), n = [0, 0.9, -0.9, 0.45, -0.45].filter((u) => !over(p.x - Math.sin(p.way) * u * half, p.z + Math.cos(p.way) * u * half)).length; return n === 5 ? 2 : n ? 1 : 0; };
+  const edge = (a: number, b: number, at: number) => { for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (free(m) === at) a = m; else b = m; } return (a + b) / 2; };
+  let from = 0, is = free(0), last = 0;
+  for (const s of [...way.steps(6), way.length]) {
+    const now = free(s);
+    if (now !== is) { const e = edge(last, s, is); if (is) out.push([from, e, is === 1]); from = e; is = now; }
     last = s;
   }
-  if (from >= 0) out.push([from, way.length]);
+  if (is) out.push([from, way.length, is === 1]);
   return out;
 }

@@ -565,8 +565,9 @@ function openLand(b: Builder, R: number, edge: (a: number) => number, chart: Cha
 }
 
 /** The great streets of a recorded plan, with their trees, and its squares. They take their ground first. */
-/** The share of a planted avenue that is grass. */
+/** The share of a planted avenue that is grass, and how many of its own widths before its end in the middle of town that stops. */
 const PLANTED = 0.36;
+export const CLEAR_END = 0.75;
 function* avenues(b: Builder, chart: Chart, R: number): Generator<void, void> {
   const at = ([x, z]: P2): P2 => [x * R, z * R];
   for (const q of chart.squares ?? []) {
@@ -576,10 +577,11 @@ function* avenues(b: Builder, chart: Chart, R: number): Generator<void, void> {
   }
   for (const v of chart.avenues) {
     yield;
-    if (v.planted) b.lane(v.pts.map(at), v.width * PLANTED, Way.Grass, true); // the street itself is one of chartStreets()
-    for (const [x, z, turn] of walk(v.pts.map(at), () => 120)) {
+    const pts = v.pts.map(at), [ex, ez] = pts[pts.length - 1], [px, pz] = pts[pts.length - 2], back = (v.width * CLEAR_END) / Math.hypot(ex - px, ez - pz);
+    if (v.planted && back < 1) b.lane([...pts.slice(0, -1), [ex + (px - ex) * back, ez + (pz - ez) * back]], v.width * PLANTED, Way.Grass, true); // the street itself is one of chartStreets()
+    for (const [x, z, turn] of walk(pts, () => 120)) {
       b.ground.take(x, z, 126, v.width, turn);
-      if (v.planted) b.tree(Use.Field, x, z, 38);
+      if (v.planted && Math.hypot(x - ex, z - ez) > v.width * CLEAR_END + 10) b.tree(Use.Field, x, z, 38);
     }
   }
   if (chart.belt > 0.05) for (let i = 0; i < 420; i++) { // groves inside the wall
