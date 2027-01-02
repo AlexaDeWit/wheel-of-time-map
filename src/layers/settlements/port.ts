@@ -29,9 +29,9 @@ function hauled(from: number, to: number): Placed[] {
 }
 /** A building of the kits that stands in the water, on its own stone. All of it goes by the height of the water, so it has one foot, at its seaward end. */
 export function worksOf([id, x, z, turn, over]: NonNullable<Harbour['works']>[number], now?: When): Placed[] {
-  const { keep, again, out, front, ferry = 0 } = WORKS[id], parts = standing(id, now).filter((p) => !isSea(p) && (!keep || keep(p))), row = again ? parts.filter((p) => p.x < again.to && Math.abs(p.z) < 32) : [];
+  const { keep, again, out, front, foot: by = front, ferry = 0 } = WORKS[id], parts = standing(id, now).filter((p) => !isSea(p) && (!keep || keep(p))), row = again ? parts.filter((p) => p.x < again.to && Math.abs(p.z) < 32) : [];
   const ropes = over ? hauled(17, over + ferry - 24) : [];
-  const all = [...parts, ...ropes, ...Array.from({ length: again?.times ?? 0 }, (_, i) => row.map((p) => ({ ...p, x: p.x + (i + 1) * again!.by }))).flat()], way = turn + (out ? 0 : Math.PI / 2), foot = { x: x + front * Math.cos(way), z: z + front * Math.sin(way) };
+  const all = [...parts, ...ropes, ...Array.from({ length: again?.times ?? 0 }, (_, i) => row.map((p) => ({ ...p, x: p.x + (i + 1) * again!.by }))).flat()], way = turn + (out ? 0 : Math.PI / 2), foot = { x: x + by * Math.cos(way), z: z + by * Math.sin(way) };
   return stand(all.map(({ foot: _, ...p }) => p), x, z, turn).map((p) => ({ ...p, foot }));
 }
 export function portPlan(port: Harbour, now?: When): Town {

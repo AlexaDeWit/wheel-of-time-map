@@ -122,6 +122,8 @@ export function faults(id: string, given: XY[], laid: Point[], isPlace: (p: XY) 
   return out;
 }
 
+/** Miles from the nearest great bridge. */
+const offBridges = (p: XY, bridges: readonly Bridge[]) => Math.min(...bridges.map(({ outer: [ax, ay], inner: [bx, by] }) => { const dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy); }));
 /** Roads that come to water and find no way over it. A narrow river gets a plain bridge and a wide one a ferry, in
  *  src/layers/roads/. So what is left is a landmark's own water, where its bridge must stand, and the sea and lakes. */
 export function stranded(world: World, bridges: readonly Bridge[], isSea: (p: XY) => boolean, keep = (_: Line, work: () => XY[]) => work()): string[] {
@@ -130,12 +132,12 @@ export function stranded(world: World, bridges: readonly Bridge[], isSea: (p: XY
     const c = new Course(l, lap, { elevFt: () => 0 }), at = (s: number): XY => { const { x, y } = c.place(s); return [x, y]; };
     const say = (what: string, [x, y]: XY) => out.push(`${l.id} ${what} at ${x.toFixed(1)}, ${y.toFixed(1)}`);
     for (const [from, to] of stretchesInside(pads, c.length, (s) => c.place(s))) for (const s of [from, to]) if (s > 0.05 && s < c.length - 0.05) {
-      const p = at(s), off = Math.min(...bridges.map(({ outer: [ax, ay], inner: [bx, by] }) => { const dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy); }));
+      const p = at(s), off = offBridges(p, bridges);
       if (off > 0.05) say('stops at the water with no bridge', p);
     }
     for (const p of keep(l, () => {
       const wrong: XY[] = [];
-      for (let s = 0.5, wet = 0; s < c.length; s += 0.25) { wet = isSea(at(s)) ? wet + 1 : 0; if (wet === 3) wrong.push(at(s)); }
+      for (let s = 0.5, wet = 0; s < c.length; s += 0.25) { wet = isSea(at(s)) && offBridges(at(s), bridges) > 0.05 ? wet + 1 : 0; if (wet === 3) wrong.push(at(s)); }
       return wrong;
     })) say('runs into open water', p);
   }

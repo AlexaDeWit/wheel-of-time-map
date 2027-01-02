@@ -2,6 +2,7 @@
 // draws it. What belongs where is in world/harbours.json. See docs/WORLD.md, "Harbours".
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Biome, FEET_PER_MILE, type Ctx, type Harbour, type Line, type Place, type World, type XY } from '../../src/contracts';
+import { bridgesOfIsle } from '../../src/core/isles';
 import { SHIPS, type Name } from '../../src/kits/ships/vessels';
 import { HARBOURS as RINGS, QUAY_FT, WALL, WHARF_FT } from '../../src/landmarks/white-tower/plan';
 import { hashText, seeded } from '../../src/layers/settlements/random';
@@ -11,13 +12,14 @@ import { cultureOf, kits } from '../../src/layers/settlements/kits';
 import { isTown, radiusFt } from '../../src/layers/settlements/size';
 import { standAt } from '../../src/layers/landmarks/place';
 import { whiteBridge } from '../../src/landmarks/white-bridge/plan';
+import { crossings } from '../../src/layers/roads/crossings';
 import { kitSide, landings, toldOf } from '../../src/layers/roads/landings';
 import { Course } from '../../src/layers/water/course';
 import { Ground } from '../roads/ground';
 import type { Kept } from '../roads/kept';
 
 type Many = Partial<Record<Name, number>>;
-export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; /** Docks and yards of the kits, and how far along the bank from the middle of the docks each is wanted, in feet: down the river, or to the right as one looks out to sea. */ works?: Record<string, number>; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
+export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; /** A bridge of the kits carries the road over the river here. */ crossing?: boolean; /** Docks and yards of the kits, and how far along the bank from the middle of the docks each is wanted, in feet: down the river, or to the right as one looks out to sea. */ works?: Record<string, number>; /** Buildings that stand on dry land round the harbour, and about where: feet east and south of the place. */ ashore?: Record<string, [number, number][]>; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
 export type Ports = Record<string, Port> & { usual: Record<'city' | 'town' | 'village', Port> };
 
 /** An oblong in the water, in feet: its middle, half its length and width, and its turn. */
@@ -50,6 +52,10 @@ export interface Water {
   river: boolean;
   /** Where the ferry lands on this side, which way it leaves, and how far the other bank is. */
   ferry?: { x: number; z: number; out: number; over: number };
+  /** Where the road through the place crosses its river, which way it goes there, and how wide the water is. */
+  ford?: { x: number; z: number; out: number; wide: number };
+  /** How high dry land lies, in feet. Null where it is wet. */
+  land?(x: number, z: number): number | null;
   /** Roads over it. */
   roads: Stretch[];
 }
@@ -84,6 +90,19 @@ export function placeWorks(id: string, want: number, water: Water, free: (b: Box
   return null;
 }
 
+/** The best hill near a spot for a building on dry land: high, but level for `r` feet round its middle. */
+function highest([x0, z0]: [number, number], r: number, water: Water, free: (b: Box) => boolean): Box | null {
+  let best: Box | null = null, most = -Infinity;
+  for (let far = 0; far <= 900; far += 100) for (let k = 0, n = Math.max(1, Math.round(far / 16)); k < n; k++) {
+    const a = (k / n) * 2 * Math.PI, x = x0 + far * Math.cos(a), z = z0 + far * Math.sin(a), box = { x, z, long: r, wide: r, turn: 0 };
+    const feet = [0, 0.5, 1].flatMap((u) => Array.from({ length: u ? 8 : 1 }, (_, i) => water.land?.(x + u * r * Math.cos(i * 0.785), z + u * r * Math.sin(i * 0.785)) ?? null));
+    if (feet.some((f) => f === null)) continue;
+    const low = Math.min(...(feet as number[])), worth = feet[0]! - 4 * (Math.max(...(feet as number[])) - low) - far / 200;
+    if (worth > most && free(box)) { most = worth; best = box; }
+  }
+  return best;
+}
+
 /** Puts a port in its water. What finds no room is left out, and counted in `left`. */
 export function layPort(id: string, port: Port, water: Water): { harbour: Harbour; left: Many; lost?: string[] } {
   const lost: string[] = [], rng = seeded(hashText(`harbour/${id}`)), between = (a: number, b: number) => a + (b - a) * rng();
@@ -98,7 +117,14 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
 
   // The kits' own docks and yards come first. Each takes the spot nearest to where it is wanted that has a straight bank and water enough.
   for (const [id, want] of Object.entries(port.works ?? {})) {
-    const { half, back, front, ferry } = WORKS[id];
+    const { half, back, front, ferry, crosses } = WORKS[id];
+    if (crosses) { // in line with the road
+      if (!water.ford || water.ford.wide > crosses) { lost.push(id); continue; }
+      const { x, z, out } = water.ford;
+      taken.push({ x, z, long: (front - back) / 2, wide: half, turn: out });
+      (harbour.works ??= []).push([id, round(x), round(z), fine(out - Math.PI / 2)]);
+      continue;
+    }
     if (ferry !== undefined) { // in line with the road, where the boat puts in
       if (!water.ferry) { lost.push(id); continue; }
       const { x, z, out, over } = water.ferry, far = (d: number) => [x + d * Math.cos(out), z + d * Math.sin(out)] as const, [mx, mz] = far(-ferry), [bx, bz] = far((front + back) / 2 - ferry);
@@ -109,6 +135,17 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
     const at = placeWorks(id, want, water, (b) => clear(b) && !taken.some((o) => meet(b, o, 30)));
     if (!at) { lost.push(id); continue; }
     taken.push(...at.boxes); (harbour.works ??= []).push([id, round(at.x), round(at.z), fine(at.turn)]);
+  }
+
+  for (const { id: bridge, x, z, out, longFt } of bridgesOfIsle(id)) {
+    taken.push({ x, z, long: longFt / 2, wide: 20, turn: out });
+    (harbour.works ??= []).push([bridge, round(x), round(z), fine(out - Math.PI / 2)]);
+  }
+
+  for (const [id, spots] of Object.entries(port.ashore ?? {})) for (const spot of spots) {
+    const at = highest(spot, WORKS[id].land!, water, (b) => clear(b) && !taken.some((o) => meet(b, o, 30)));
+    if (!at) { lost.push(id); continue; }
+    taken.push(at); (harbour.works ??= []).push([id, round(at.x), round(at.z), fine(Math.atan2(at.x, -at.z))]); // its gate towards the town
   }
 
   const tied = list(port.tied), widest = Math.max(0, ...tied.map((n) => halves(n)[1])), wide = port.docks === 'stone' ? 26 : 20;
@@ -291,6 +328,16 @@ function ferryAt(ground: Ground, { id, pos }: Place, world: World): Water['ferry
   return undefined;
 }
 
+/** At a bridge over a small river no ship lies. */
+const NO_WATER: Water = { wet: () => false, bank: () => null, off: () => ({ x: 0, z: 0, lie: 0 }), across: 0, river: true, roads: [] };
+/** Where the road through a place meets its river. */
+function fordAt({ pos }: Place, world: World): Water['ford'] {
+  const lap = world.meta.xMax - world.meta.xMin, on = (type: Line['type']) => world.lines.filter((l) => l.type === type && l.points.length > 1).map((l) => new Course(l, lap, { elevFt: () => 0 }));
+  const local = (x: number, y: number) => { const dx = x - pos[0]; return { x: (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z: (pos[1] - y) * FEET_PER_MILE }; };
+  const [best] = crossings(on('road'), on('river'), lap).map((c) => ({ ...local(c.x, c.y), out: Math.atan2(-c.dy, c.dx), wide: 2 * c.river.place(c.downstream).halfWidth * FEET_PER_MILE })).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
+  return best && Math.hypot(best.x, best.z) < 3000 ? best : undefined;
+}
+
 /** Peoples who keep off the water, or whose places nobody lives in. */
 const NONE = /aiel|trolloc|blight/;
 /** Miles round a port within which a line may matter to it. */
@@ -316,9 +363,10 @@ export function run(kept: Kept, from: string, root: string, only?: string[]) {
     const told = ports[place.id], port = told ?? (['city', 'town', 'village'].includes(place.type) && place.status === 'inhabited' && !place.landmark && !NONE.test(place.culture) ? ports.usual[place.type as 'city'] : undefined);
     if (!port || !isTown(place)) { if (told) wrong.push(`${place.id} is no town`); continue; }
     const seen = { port, ...seenFrom(place, world, port.ring ? white : undefined) }, laid = kept.of(`harbour ${place.id}`, seen, ground, () => {
-      const { port, place, world, tower } = seen, water = waterAt({ world, terrain } as Ctx, ground, place, world.lines, port.river);
+      const { port, place, world, tower } = seen, water = port.crossing ? { ...NO_WATER, ford: fordAt(place, world) } : waterAt({ world, terrain } as Ctx, ground, place, world.lines, port.river);
       if (!water) return null;
       if (Object.keys(port.works ?? {}).some((w) => WORKS[w].ferry !== undefined)) water.ferry = ferryAt(ground, place, world);
+      if (port.ashore) water.land = (x, z) => { const p: XY = [place.pos[0] + x / FEET_PER_MILE, place.pos[1] - z / FEET_PER_MILE], ft = lowest(ground, p); return ft < 4 || ground.biome(p) === Biome.Lake ? null : ft; };
       const done = port.ring && tower ? ringed(place.id, port, [(tower[0] - place.pos[0]) * FEET_PER_MILE, (place.pos[1] - tower[1]) * FEET_PER_MILE], water) : layPort(place.id, port, water);
       return { ...done, river: water.river, across: water.across };
     });

@@ -31,6 +31,7 @@ import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import { lookOf } from '../../story/changes';
 import { story } from '../../story/date';
 import { isDrawn, isTown, portFt, radiusFt } from './size';
+import { WORKS } from './works';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, RISES, ROW, useIn } from './stock';
@@ -499,6 +500,10 @@ function beside(at: XY): [Neighbour[], Clear[]] {
     // planTown() builds this far out along the roads itself.
     near.push({ x, z, r: bare ? t.R + bare : t.R * 1.05 + Math.min(t.R * 0.38, 4000), run, fields: bare ? t.R + bare : t.R * 1.1 + Math.min(t.R * 1.8, 9000) });
     clear.push({ x, z, r: bare ? t.R + bare : t.R * 1.1 });
+  }
+  for (const { port, place } of towns) for (const [id, fx, fz] of port?.works ?? []) {
+    const x = (place.pos[0] - at[0]) * FEET_PER_MILE + fx, z = (at[1] - place.pos[1]) * FEET_PER_MILE + fz, { land } = WORKS[id];
+    if (land && Math.max(Math.abs(x), Math.abs(z)) < COUNTRY / 2 + land) clear.push({ x, z, r: land });
   }
   for (const { pos, r } of models3d) clear.push({ x: (pos[0] - at[0]) * FEET_PER_MILE, z: (at[1] - pos[1]) * FEET_PER_MILE, r });
   return [near, clear];

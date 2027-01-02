@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import harbours from '../../../world/harbours.json';
+import { bridgesOfIsle } from '../../core/isles';
 import { LEFT_OUT } from './addresses';
 import { worksOf } from './port';
 import { WORKS } from './works';
 import { at } from '../../story/when';
 
-const wanted = Object.values(harbours as unknown as Record<string, { works?: Record<string, number> }>).flatMap((p) => Object.keys(p.works ?? {}));
+const wanted = Object.values(harbours as unknown as Record<string, { works?: Record<string, number>; ashore?: Record<string, unknown> }>).flatMap((p) => Object.keys({ ...p.works, ...p.ashore }));
 describe('the docks and yards of the kits', () => {
   it('each belong to one harbour, and to no town', () => {
-    expect([...wanted].sort()).toEqual(Object.keys(WORKS).sort());
+    expect([...wanted, ...new Set(bridgesOfIsle('far-madding').map((b) => b.id))].sort()).toEqual(Object.keys(WORKS).sort());
     expect([...LEFT_OUT['is laid out with the harbour: see works.ts']].sort()).toEqual(Object.keys(WORKS).sort());
   });
   it.each(Object.entries(WORKS))('%s stands on the water as one, within the room that is kept for it', (id, { half, back, front, out, ferry }) => {
