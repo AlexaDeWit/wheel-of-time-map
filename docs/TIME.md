@@ -25,6 +25,7 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 - **A whole village that burns**: use the place's id. Nobody walks its streets then.
 - **Anything else in a town**: ask `stateOf('<subject>', b.set.now)` in its plan. Draw on every chance number as before, so that nothing else moves.
 - **The ground itself**: a hole goes in `src/core/hollows.ts`, and opens when its place is `gone`. The terrain makes the tiles that it touches again, and the sea stays out of it however deep it is. Ask `floorFt()` for the ground that one can come down to, never `Math.max(0, elevFt())`.
+- **The ground, in any other way**: a `Form` in `src/core/reshape/`, which gets the state of its subject and can have a lake. Rhuidean's valley is one. See "Ground that changes" in [ENGINE.md](ENGINE.md).
 - **Another layer**: ask `stateOf('<subject>', story.now)` and listen with `story.on()`.
 
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
@@ -45,7 +46,7 @@ People, ships and animals need it too: who walks in a town can depend on the dat
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
 - **The later seasons.** The map shows this one: see "The seasons". Later come a long heat and a late, hard winter, and the map is still summer green in both.
-- **Ground:** Rhuidean loses its fog and gains a lake (TSR 58, TFoH 2), the hill of Tremalking sinks (WH 35), Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
+- **Ground:** the hill of Tremalking sinks (WH 35), Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** Taien (TFoH 20), Selean (TFoH 24), Samara (TFoH 47), Salidar (TFoH 26, LoC 52), Amador (ACoS 26), Malden (KoD 28), Maradon and its palace (ToM 32), Emond's Field growing into a town (LoC prologue, WH 26), Fal Dara and Fal Moran (AMoL 13), Caemlyn in the Last Battle.
 - **Buildings:** the Sun Palace under scaffolding (CoT prologue), the Kin's farm (TPoD 6), Whitebridge's square (EotW 28), the striped pavilion outside Falme, which is there for one day (TGS 35) and is drawn at all dates today.
 - **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).

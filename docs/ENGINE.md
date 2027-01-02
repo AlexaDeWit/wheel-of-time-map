@@ -82,6 +82,19 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - Roads lie on a bed. Near a road, `beds.ts` keeps the ground of the finest tiles (depth 10 on) close to the height recorded for the road, so that it doesn't climb each small bump. Water and landmarks win over it. `tools/roads` finds those heights: see "Roads" in `WORLD.md`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
+## Ground that changes
+
+Two things shape the land after the bake, and both may depend on the date.
+
+- **A hole** is one line in `src/core/hollows.ts`. It opens when its place is `gone`.
+- **Anything else** is a `Form` in `src/core/reshape/`. Its `shape()` gets the height at a point, in feet from the middle of the place, with the state that the place is in, and answers with the height that it should have. It may also name a lake, which fills and drains by itself. `rhuidean.ts` there is the example: a valley, its mountains, and what the story does to both. Add yours to `FORMS`, and its subject to `src/story/changes.ts`.
+
+Each form stands alone in the country round it, so bring its height back to the land's own before `reach` ends. The baking of the roads reads `index.ts` and the forms too, so that roads and land agree. It takes the land at the opening, and `dated.ts` is kept apart so that a new chapter in the story never bakes the world again. A new form does, and its file goes in both cache keys of `.github/workflows/check.yml`. A test tells you if you forget.
+
+When the date turns one of them, the terrain remakes the tiles that it touches, keeps the old ones on screen until all the new ones are there, and then lets the one pass into the other for a couple of seconds.
+
+`src/layers/fog/` draws the bank over Rhuidean as two skins, one seen from outside and one from within. The style dyes them in `fog()`, and while the camera is inside the layer sets `uBlind` (how thick the gray is round it) and `uDome` (how much of the light is the dome's own). A style without those has a clear city.
+
 ## The globe
 
 The world is drawn on a sphere, since Alexandra tried it on 1 January 2027 and chose it. `src/core/globe.ts` explains how it works.

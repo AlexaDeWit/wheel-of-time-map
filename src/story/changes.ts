@@ -102,7 +102,7 @@ export const SUBJECTS: Record<string, Subject> = {
   // ---------- The Aiel Waste
   // The land itself follows this one: src/core/reshape/rhuidean.ts.
   rhuidean: { place: 'rhuidean', first: 'fog', turns: [
-    { from: at('TSR', 58), is: 'lake', what: 'The fog over Rhuidean has blown away, and half its great buildings lie in heaps. A mountain is gone from the north end of the valley. In the south, where the ground has sunk, a lake is rising out of the earth.', basis: 'book', why: 'Which buildings fell, and how the rift runs, is a guess.', src: book('TSR', 58) },
+    { from: at('TSR', 58), is: 'lake', what: 'The fog over Rhuidean has blown away, and half its great buildings lie in heaps. A mountain that shut the valley in the north is gone. In the south, where the ground has sunk, a lake is rising out of the earth.', basis: 'book', why: 'Which buildings fell, and how the rift runs, is a guess.', src: book('TSR', 58) },
   ] },
   'rhuidean-folk': { place: 'rhuidean', first: 'gone', turns: [
     { from: at('TFoH', 2), is: 'as-drawn', what: 'People are living in Rhuidean. Aiel have planted beans, squash and zemai down the middle of its broad streets, where nobody ever got round to planting trees.', basis: 'book', why: 'Which streets is a guess.', src: book('TFoH', 2, 3) },
