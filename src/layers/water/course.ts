@@ -59,6 +59,9 @@ export class Course {
     }
   }
 
+  /** Miles along at each of the line's points. */
+  get ends(): readonly number[] { return this.at; }
+
   private slope(a: number, b: number): [number, number] {
     const d = this.at[b] - this.at[a];
     return d ? [(this.px[b] - this.px[a]) / d, (this.py[b] - this.py[a]) / d] : [0, 0];
