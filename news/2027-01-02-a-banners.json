@@ -1,4 +1,5 @@
 {
   "note": "The White Lion of Andor has been redrawn and looks like a lion, on the banners of Caemlyn and on the Lion Throne. The other nations have new banners in the colours the books give them, and so has the Stone of Tear.",
-  "at": ["caemlyn", "stone-of-tear"]
+  "at": ["caemlyn", "stone-of-tear"],
+  "release": 29
 }
