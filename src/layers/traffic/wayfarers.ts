@@ -1,7 +1,7 @@
 // Merchants' trains, farm carts and riders on the roads, at their true size and pace. stretches.ts says who goes where, rounds.ts
 // where each one is at this moment, and teams.ts what it looks like.
 import { BufferAttribute, Vector2, BufferGeometry, Color, Vector3, type Material } from 'three/webgpu';
-import { attribute, clamp, cos, max, sin, tan, vec3 } from 'three/tsl';
+import { abs, attribute, clamp, cos, max, sign, sin, tan, vec3 } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Layer, type Placing, type XY } from '../../contracts';
 import { standingFt } from '../../core/ground';
 import { forget, wake } from '../../core/motion';
@@ -12,7 +12,7 @@ import { Afoot } from './afoot';
 import { chance, gone, type Party, type Stand, type Way } from './rounds';
 import { PACES, Timetable, type Spot, type Trip } from './timetable';
 import { wayfarers } from './stretches';
-import { INK, INKS, LAMP, LONG, TEAMS, WHEEL, type Team } from './rigs';
+import { INK, INKS, LAMP, LONG, TEAMS, WHEEL, cartOr, isFlock, type Team } from './rigs';
 import type { teamsOf } from './teams';
 import type { Cloth } from '../../people/dyes';
 import TeamWorker from './teams.worker?worker&inline';
@@ -38,9 +38,9 @@ const SWING = 0.27, STEP = 0.3;
 
 /** All legs and wheels go by one angle, that of a wagon's wheel: see `Move` in teams.ts. */
 const moved = (p: V3): V3 => {
-  const move = attribute<'vec3'>('aMove', 'vec3'), turn = own().z, stride = turn.mul(3) as F, down = max(0, move.y.sub(p.y)) as F;
-  const swing = tan(sin(stride).mul(move.z).mul(SWING)), share = clamp(down.div(move.y.max(0.1)), 0, 1);
-  const leg = vec3(p.x.add(swing.mul(down)), p.y.add(max(0, cos(stride).mul(move.z)).mul(STEP).mul(share)), p.z);
+  const move = attribute<'vec3'>('aMove', 'vec3'), turn = own().z, stride = turn.mul(3).mul(abs(move.z) as F) as F, down = max(0, move.y.sub(p.y)) as F;
+  const swing = tan(sin(stride).mul(sign(move.z) as F).mul(SWING)), share = clamp(down.div(move.y.max(0.1)), 0, 1);
+  const leg = vec3(p.x.add(swing.mul(down)), p.y.add(max(0, cos(stride).mul(sign(move.z) as F)).mul(STEP).mul(share)), p.z);
   const a = turn.mul(WHEEL).div(move.z.max(0.1)).negate(), x = p.x.sub(move.y), y = p.y.sub(move.z);
   const wheel = vec3(move.y.add(x.mul(cos(a))).sub(y.mul(sin(a))), move.z.add(x.mul(sin(a))).add(y.mul(cos(a))), p.z);
   return move.x.lessThan(0.5).select(p, move.x.lessThan(1.5).select(leg, wheel)) as V3;
@@ -183,7 +183,7 @@ const layer: Layer = {
       if (grown > 0.01) write(crowd.meshes[far > FINE * (0.75 + seed / 2) * pixels * FT ? 1 : 0], put(FT * grown), extra);
       const light = Math.max(grown * 0.6 * Math.min(1, night * 3), spread);
       // Not every guard carries one.
-      if (night > 0.01 && light > 0.01 && (team !== 'rider' || seed < 0.5)) write(lamps!, put(FT * light, LAMP[team]), extra);
+      if (night > 0.01 && light > 0.01 && !isFlock(team) && (team !== 'rider' || seed < 0.5)) write(lamps!, put(FT * light, LAMP[team]), extra);
     };
     afoot!.begin(dt);
     const walk = afoot!.reach;
@@ -218,7 +218,8 @@ const layer: Layer = {
           if (far > reach) return;
           if (carts) {
             const seed = chance(trip.slot + trip.turn * 131, office.seed);
-            draw(rolling(t, trip), 'cart', seed, 0, 0, spot.walked * FT, e.come);
+            const team = cartOr(trip, office);
+            draw(rolling(t, trip), team, seed, 0, 0, spot.walked * FT, isFlock(team) ? e.come * afoot!.day : e.come);
           }
           if (far < walk) afoot!.show(t, n, trip);
         });

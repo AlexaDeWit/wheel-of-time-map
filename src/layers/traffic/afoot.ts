@@ -9,7 +9,8 @@ import type { Folk, Look } from '../../people/format';
 import type { MoveName } from '../../people/moves';
 import { shown } from '../../people/room';
 import { folkOf, LATE, outAt } from '../townsfolk/who';
-import { chance, SORTS, type Party } from './rounds';
+import { chance, ease, SORTS, type Party } from './rounds';
+import { cartOr, isFlock, LONG } from './rigs';
 import { PACES, type Spot, type Timetable, type Trip } from './timetable';
 
 /** Of all in view at once. Over it, people show only from nearer by. With those of the streets it makes 1,500 at the most. */
@@ -20,6 +21,10 @@ const TALL = 6.3, WALKS: readonly MoveName[] = ['walk', 'carry', 'shoulder', 'st
 /** How many go together, one after another: most go alone. */
 const ALONE = 0.42, PAIR = 0.8;
 /** Feet from the middle of a cart to the driver who walks beside its oxen: ahead, and to the side away from other carts. */
+/** Share of people who are out when the flocks are brought in. */
+const DUSK = 0.5;
+/** Feet that somebody keeps behind a flock. */
+const HERDER = 5;
 const DRIVER = { ahead: 5.5, side: 4.2 };
 type Kit = typeof import('../townsfolk/wardrobe') & { placeOf: typeof import('../../people/moves').placeOf };
 interface Walker { who: Person; behind: number; aside: number; walk: number; stand: number; pace: number; lift: number; seen: number; here: number }
@@ -87,8 +92,10 @@ export class Afoot {
       if (!kit || !crowd || !this.ready.has(id) || performance.now() > this.until) { if (kit && !crowd) void this.open(this.ctx.style); return; }
       const folk = kit.allFolk.find((f) => f.id === id)!;
       g = { folk: [], seen: 0, late: drives ? -1 : chance(seed % 9973, 0.77) };
-      if (drives) g.folk.push(this.walker(folk, seed, -DRIVER.ahead, DRIVER.side * t.office.way, t.speed, true));
-      else {
+      const team = drives ? cartOr(trip, t.office) : undefined;
+      if (team && isFlock(team)) { g.late = DUSK; g.folk.push(this.walker(folk, seed, LONG[team] / 2 + HERDER, 0, t.speed, team === 'sheep')); }
+      else if (team === 'cart') g.folk.push(this.walker(folk, seed, -DRIVER.ahead, DRIVER.side * t.office.way, t.speed, true));
+      else if (!team) {
         const k = chance(seed % 9973, 0.11), many = k < ALONE ? 1 : k < PAIR ? 2 : 3 + (seed % 2);
         for (let i = 0; i < many; i++) g.folk.push(this.walker(folk, seed + i * 104729, Math.floor(i / 2) * 5.5 + 2.2 * chance(i, seed % 97), many === 1 ? 0 : i % 2 ? 1.1 : -1.1, t.speed, i < 2));
       }
@@ -96,6 +103,8 @@ export class Afoot {
     }
     this.place(g, g.late < this.out, (w) => t.at(trip, w.behind, w.aside, spot));
   }
+  /** How much of the day's flocks are still out: none by night. */
+  get day(): number { return ease((this.out - DUSK) / 0.3 + 0.5); }
   private readonly people = new Map<Party, number>();
   /** Those who walk with a caravan of the Tuatha'an, `d` miles into its round. */
   follow(party: Party, d: number, pull: number, lift: number, near: (x: number, y: number) => boolean): void {

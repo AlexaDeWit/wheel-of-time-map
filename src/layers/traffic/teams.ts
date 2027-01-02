@@ -1,6 +1,6 @@
 // What goes on the roads, as shapes: a merchant's wagon with its team, a farmer's ox-cart and a rider. Bow to +x, the road at
 // y = 0, in feet. The books tell of tall wagons under canvas behind six or eight horses, of high-wheeled ox-carts with the
-// driver walking beside them, and of mounted guards. The driver is one of src/people: see afoot.ts. The rest is ours. Plain numbers only, for a worker.
+// driver walking beside them, of mounted guards, of peddlers' great wagons hung with pots, and of small flocks. The driver is one of src/people: see afoot.ts. The rest is ours. Plain numbers only, for a worker.
 import { Biome } from '../../contracts';
 import { still } from '../../kits/beasts/still';
 import { manyHorses } from '../../kits/travelers/beasts';
@@ -10,7 +10,7 @@ import { Model, type V } from '../../kits/model';
 import { facing, type Cut } from './cut';
 import { CART, HOMES, INK, INKS, LAMP, WHEEL, type Team } from './rigs';
 
-/** How a corner moves: [0] still; [1, height of the hip, side] a leg, in step with those of the same side; [2, x, y of its hub] on a wheel. */
+/** How a corner moves: [0] still; [1, height of the hip, side] a leg, in step with those of the same side, and for 2 twice as quick; [2, x, y of its hub] on a wheel. */
 type Move = readonly [number, number, number];
 const STILL: Move = [0, 0, 0];
 
@@ -119,6 +119,42 @@ function rider(p: Put) {
   p.add(Biome.City, (m) => m.at(0.7).box(-1, 5.5, -0.7, 0.9, 5.85, 0.7));
   person(p, [-0.1, 6.2, 0], Biome.Ocean, 'rides');
 }
+const few = (i: number, seed: number) => { const v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v) - 0.5; };
+/** A small flock that fits the lane of a cart. Short legs step more often: `quick` times as a horse's do. */
+const flock = (beast: string, rows: number, [long, wide]: readonly [number, number], hip: number, quick: number, coats: readonly Biome[]) => (p: Put) => {
+  const one = still(beast, [1, 1, 1]);
+  for (let i = 0; i < rows * 3 - 1; i++) {
+    const x = ((rows - 1) / 2 - Math.floor(i / 3)) * long + few(i, 1) * long * 0.25 + ((i % 3) - 1) * long * 0.16, z = ((i % 3) - 1) * wide + few(i, 2) * wide * 0.25;
+    p.add(coats[i % coats.length], (m) => (p.rich ? one.fine(m) : (one.plain as (m: Model) => void)(m)), [x, 0, z], ([a, y, b]) => (y < hip * 0.85 && Math.abs(b) > 0.03 ? [1, hip, (a * b * (i % 2 ? 1 : -1) > 0 ? 1 : -1) * quick] : STILL), 0.9 + 0.2 * (few(i, 3) + 0.5));
+  }
+};
+/** A peddler's great wagon: wheels taller than a man, canvas over hoops, and pots hung along its sides. */
+function peddler(p: Put) {
+  const r = p.rich, X = -7.5, half = 6, floor = 4, rail = 6.2, n = r ? 14 : 3, k = r ? 10 : 4;
+  for (const x of [X - 3.6, X + 3.6]) for (const s of [-1, 1]) wheel(p, x, s * 3.1, CART, r ? 12 : 4);
+  p.add(Biome.Hills, (m) => {
+    m.at(0.9).box(X - half, floor, -2.4, X + half, floor + 0.3, 2.4);
+    for (const s of [-1, 1]) { m.at(0.95).box(X - half, floor, s > 0 ? 2.3 : -2.5, X + half, rail, s > 0 ? 2.5 : -2.3); m.at(0.88).box(X + s * half - 0.1, floor, -2.4, X + s * half + 0.1, rail, 2.4); }
+    if (r) for (const x of [X - 3.6, X + 3.6]) m.at(0.6).beam([x, CART, -3.1], [x, CART, 3.1], 0.35);
+    m.at(0.85).box(X + half - 1.4, rail - 0.1, -2.1, X + half + 0.9, rail + 0.2, 2.1).at(0.75).beam([X + half - 1, 3.2, 0], [17.4, 3.2, 0], 0.3);
+  });
+  p.add(Biome.Beach, (m) => {
+    const hoop = (u: number, v: number): V => { const a = (v - 0.5) * Math.PI, lean = Math.cos(a), sag = 1 - 0.035 * Math.sin(u * Math.PI * 4) ** 2; return [X - 0.8 + (u - 0.5) * (2 * half - 1.4 + lean * 1.8), rail - 0.2 + lean * 4.6 * sag, Math.sin(a) * 2.6 * sag]; };
+    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) {
+      const q = [hoop(i / n, j / k), hoop((i + 1) / n, j / k), hoop((i + 1) / n, (j + 1) / k), hoop(i / n, (j + 1) / k)] as const;
+      m.at(1.1 - 0.1 * Math.sin(((i + 0.5) / n) * Math.PI * 4) ** 2).quad(q[3], q[2], q[1], q[0]); m.at(0.6).quad(q[0], q[1], q[2], q[3].map((v, d) => (d === 1 ? v - 0.02 : v)) as unknown as V);
+    }
+  });
+  // Above the wheels, so that nothing knocks against them.
+  for (const s of [-1, 1]) for (let i = 0; i < (r ? 9 : 3); i++) { const x = X - 5.2 + (i * 10.4) / (r ? 8 : 2), big = 0.34 + 0.12 * (i % 3); p.add(i % 3 === 1 ? Biome.Steppe : Biome.Ice, (m) => { ball(m, [x, 7 - big * 0.6, s * 2.95], [big, big * 0.9, big], r ? 8 : 4, r ? 5 : 3, 0.8); if (r) m.at(0.5).beam([x, 7, s * 2.9], [x, 7.9, s * 2.55], 0.07); }); }
+  p.add(Biome.City, (m) => {
+    for (const s of [-1, 1]) m.at(0.5).beam([X + half, 3.2, s * 0.9], [17.8, 4.2, s * 0.9], 0.12, 0.12, false);
+    for (const x of [6.6, 15.9]) { m.at(0.6).beam([x - 2.8, 3.1, -2.5], [x - 2.8, 3.1, 2.5], 0.25); if (r) for (const s of [-1, 1]) limb(m, [[x + 1.5, 5.2, s * 1.8, 0.62, 1.15], [x + 1.9, 5.3, s * 1.8, 0.62, 1.15]], 8, 0.55); }
+    m.at(0.7).beam([X + half - 0.6, rail, -2], [LAMP.peddler[0], 10.9, 0], 0.16);
+  });
+  [6.6, 15.9].forEach((x, i) => { for (const s of [0, 1]) horse(p, [x, 0, s ? 1.8 : -1.8], i * 2 + s + 1); });
+  person(p, [X + half - 0.2, rail + 0.6, 0.4], Biome.Steppe, 'sits');
+}
 /** Box, trim, roof, rims, spokes and every second spoke. The first is like the one that Mat meets (KoD 8), the second Raen's
  *  (EotW 25, TSR 41). The others are ours. */
 const COATS_OF: Record<(typeof HOMES)[number], readonly [Ink, Ink, Ink, Ink, Ink, Ink]> = {
@@ -142,5 +178,5 @@ const home = (kind: (typeof HOMES)[number]) => (p: Put) => {
   person(p, [X + 7.9, 5.95, 0.95], other === box ? trim : other, 'sits'); person(p, [X + 7.9, 5.9, -0.95], INKS[(n * 3 + 1) % 7], 'sits');
   if (n % 2 === 0) p.add(Biome.City, (m) => (p.rich ? mastiff.fine(m) : (mastiff.plain as (m: Model) => void)(m)), [1.5, 0, -5.1], ([x, y, z]) => (y < 1.1 && Math.abs(z) > 0.05 ? [1, 1.5, x * z > 0 ? 1 : -1] : STILL), 0.9);
 };
-const DRAW: Record<Team, (p: Put) => void> = { wagon, cart, rider, ...(Object.fromEntries(HOMES.map((h) => [h, home(h)])) as Record<(typeof HOMES)[number], (p: Put) => void>) };
+const DRAW: Record<Team, (p: Put) => void> = { wagon, cart, rider, peddler, sheep: flock('sheep', 4, [5.2, 2], 1.6, 3, [Biome.Snow]), geese: flock('goose', 5, [2.9, 1.5], 0.66, 6, [Biome.Snow, Biome.Ice, Biome.Snow, Biome.Snow, Biome.Ice]), ...(Object.fromEntries(HOMES.map((h) => [h, home(h)])) as Record<(typeof HOMES)[number], (p: Put) => void>) };
 export const teamsOf = (kind: Team) => [true, false].map((rich) => { const p = new Put(rich); DRAW[kind](p); return p.cut(); }) as [ReturnType<Put['cut']>, ReturnType<Put['cut']>];

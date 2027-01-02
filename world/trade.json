@@ -74,6 +74,12 @@
     "journeys": {"of": 0.12, "power": 0.5, "near": 30, "fall": 1, "least": 8},
     "share": {"foot": 0.6, "riders": 0.37, "trains": 0.03},
     "market": {"miles": 6.67, "people": 450, "settled": 0.6},
+    "among": {"sheep": 0.12, "geese": 0.07, "peddlers": 0.03, "basis": "guess",
+      "why": "Shares of the farm carts that are a small flock with its herder, or a peddler's wagon, instead of an ox-cart. That they are on the roads is told. How many they are is ours.",
+      "src": [
+        {"book": "LoC", "ch": 9, "note": "a road in Andor with an ox-cart, a man with a few sheep and a young woman herding geese"},
+        {"book": "EotW", "ch": 3, "note": "a peddler's great wagon with a team, wheels taller than a man, and clusters of pots that clatter"}
+      ]},
     "tuathaan": {"miles": 120, "wagons": [7, 22], "basis": "guess",
       "why": "One caravan of the Tuatha'an for so many miles of road. That they are on the roads, and how they travel, is told. How many there are, and how long each caravan is, is our guess. They come closer to the great cities here than they would like: KoD 8 says that they keep away from any place much larger than a village.",
       "src": [
