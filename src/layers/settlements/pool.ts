@@ -1,14 +1,15 @@
 // Every part of every town lies in one pool on the graphics card (core/picked.ts), in blocks of a few dozen. The
 // page decides, a few times a second, how much of each district to show, and brings in the blocks that takes. The
 // card decides for each part, every frame: in view or not, and how far it has grown.
-import { Color, Vector2, Vector3, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Color, Vector2, Vector3, Vector4, type Camera, type EventDispatcher, type Frustum, type Material, type Mesh } from 'three/webgpu';
 import { Loop, abs, attribute, clamp, dot, float, floor, fract, int, length, mix, mod, renderGroup, select, smoothstep, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Ctx, type Dye, type Placing, type Role, type StylePack } from '../../contracts';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, kindIn, LOST, PAINT, PART, RISES, ROW, STEPS, upTo, useIn, whatOf, WHATS, type Numbers } from './stock';
-import { brought, shape, type Shape } from './shapes';
+import { isBrought, nameOf } from './brought';
+import { brought, forget, shape, type Shape } from './shapes';
 import { uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
 import { treeOf, type TreeShape } from './trees';
@@ -200,6 +201,10 @@ const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const, START = 4_00
 const CALM = 600;
 /** Milliseconds after which a block that does not show may make way before more room is made. */
 const PAST = 15_000;
+/** Bytes of shapes from kits that the page keeps for towns one may come back to. */
+const SPARE = 12e6;
+/** Stands where a shape was let go. */
+const NONE = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(9), 3)).setAttribute('normal', new BufferAttribute(new Float32Array(9), 3)).setAttribute('aBand', new BufferAttribute(new Float32Array(3), 1));
 
 /** The blocks of a stock that it takes to show so much of it. */
 function blocksOf(s: Stock, show: Show): number[] {
@@ -222,6 +227,8 @@ export class Pool {
   private readonly claims = new Int32Array(KINDS);
   private readonly places = new Uint8Array(KINDS);
   private readonly materials = new Map<string, Material>();
+  /** The mesh that each was made ready with. three.js keeps a shader only as long as something that used it, so this one stays. */
+  private readonly first = new Map<string, Mesh>();
   /** Those whose shader is still being made. */
   private readonly making = new Set<Material>();
   /** The material of each mesh. */
@@ -231,11 +238,15 @@ export class Pool {
   private readonly stocks = new Set<Stock>();
   private now = 0;
   private some = false;
-  private calm = 0;
+  private calm = 0; private turn = 0;
   /** What `now` was the last time PAST had gone by, and the time before that: what was used no later is some time ago. */
   private marked = 0; private before = -1; private clock = 0;
   /** Kinds that nobody claims any more, whose shapes the card may forget. */
   private readonly loose = new Set<number>();
+  /** Shapes from kits that nobody claims, with their bytes in the page, those let go of first at the front. And places whose shape is gone. */
+  private readonly past = new Map<string, number>(); private readonly empty = new Set<number>();
+  /** Who is asked to let go of shapes, and calls forgot() when it may be done. */
+  forget: ((names: string[]) => void) | null = null;
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds = KINDS) {
     const { tier } = ctx.quality;
     dyeTrees(style); dyeTurf(style);
@@ -250,6 +261,7 @@ export class Pool {
     this.materials.set(mat, m);
     mesh.material = m;
     const made = m;
+    this.first.set(mat, mesh);
     this.making.add(made);
     warm(mesh, this.ctx, () => this.materials.get(mat) === made, true).finally(() => { this.making.delete(made); }); // other shapes of this material share its shader
   }
@@ -258,7 +270,7 @@ export class Pool {
   /** The same for some of `names`, until they are let go. */
   claim(names: readonly string[], uses: Iterable<number>): Claim {
     const kinds: number[] = [], mine: number[] = [];
-    for (const n of uses) { const k = this.kind(names[n]); kinds[n] = k; if (k >= 0) mine.push(k); }
+    for (const n of uses) { const k = this.kind(names[n]); kinds[n] = k; if (k >= 0) { mine.push(k); this.past.delete(nameOf(names[n])); } }
     return { kinds, free: () => { for (const k of mine.splice(0)) if (!--this.claims[k]) this.loose.add(k); } };
   }
   private ready(key: string): number {
@@ -274,11 +286,12 @@ export class Pool {
   }
   /** Room for a kind: new, or that of one which nobody claims any more. -1 if there is none. */
   private spare(n: number): number {
+    for (const k of this.empty) if (this.places[k] === n) { this.empty.delete(k); return k; }
     const end = this.picked.meshes.length;
     if (end + n <= this.mostKinds) { this.places[end] = n; return end; }
     let best = -1;
     for (let k = 0; k < end; k++) if (this.places[k] >= n && !this.claims[k] && (best < 0 || this.places[k] < this.places[best])) best = k;
-    if (best >= 0) this.kinds.delete(this.keys[best]);
+    if (best >= 0 && !this.empty.delete(best)) this.kinds.delete(this.keys[best]); // the key of an empty place may have another one by now
     return best;
   }
   /** Can these be drawn without a stop to make a shader? */
@@ -367,13 +380,42 @@ export class Pool {
     await this.picked.counted(this.ctx.renderer);
     return this.picked.triangles / cap;
   }
+  /** Asks to let go of the shapes that were left longest ago, once the page keeps more than SPARE of them. */
+  private ask() {
+    if (this.turn++ % 60) return;
+    let left = 0;
+    for (const b of this.past.values()) left += b;
+    if (left < SPARE) return;
+    const names: string[] = [];
+    for (const [name, b] of this.past) { if (left < SPARE * 0.7) break; left -= b; names.push(name); }
+    this.forget?.(names);
+  }
+  /** The worker will bring these again when they are named again, so the page lets go of them, but for those in use by now. */
+  forgot(names: readonly string[]) {
+    const by = new Map<string, [string, number][]>(names.filter((n) => this.past.has(n)).map((n) => [n, []])), first = new Set<object>(this.first.values());
+    for (const it of this.kinds) by.get(nameOf(it[0]))?.push(it);
+    for (const [name, of] of by) {
+      this.past.delete(name);
+      if (of.some(([, k]) => this.claims[k] || this.loose.has(k))) continue; // another material of it is in use, or has just been left
+      const meshes = of.flatMap(([, k]) => this.picked.meshes.slice(k, k + this.places[k]));
+      if (meshes.some((m) => first.has(m))) continue;
+      forget(name);
+      for (const [key, k] of of) { for (let i = k; i < k + this.places[k]; i++) this.picked.replace(i, NONE); this.kinds.delete(key); this.empty.add(k); }
+      for (const m of meshes) (m as unknown as EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); // or three.js keeps the shape for what it drew
+    }
+  }
   /** Lets go of what the card holds and no town in sight needs: shapes, and after a while the room that a city took. */
   private tidy() {
     for (const k of this.loose) { // nothing shows them now, and if they are claimed again three.js sends them again
       if (this.held[k] > 0 || this.making.has(this.picked.meshes[k].material as Material)) continue; // three.js would make its shader now
       this.loose.delete(k);
-      if (!this.claims[k]) for (let i = k; i < k + this.places[k]; i++) this.picked.meshes[i].geometry.dispose();
+      if (this.claims[k]) continue;
+      let bytes = 0;
+      for (let i = k; i < k + this.places[k]; i++) { const g = this.picked.meshes[i].geometry; g.dispose(); for (const a of Object.values(g.attributes)) bytes += a.array.byteLength; }
+      const name = nameOf(this.keys[k]);
+      if (isBrought(name)) { this.past.delete(name); this.past.set(name, bytes); }
     }
+    this.ask();
     const time = performance.now();
     if (time > this.clock + PAST) { this.clock = time; this.before = this.marked; this.marked = this.now; }
     if (this.picked.room <= START || this.showing() > START / 8) { this.calm = 0; return; }

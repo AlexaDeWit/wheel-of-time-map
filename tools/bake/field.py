@@ -70,7 +70,9 @@ def polyline(points, *defaults):
 
 
 class Field:
-    def __init__(self, features, places=(), equator_y=-3040.0, cities=None, isles=(), roads=()):
+    quiet = None
+
+    def __init__(self, features, places=(), equator_y=-3040.0, cities=None, isles=(), roads=(), quiet=()):
         """`features` and `isles` as in docs/WORLD.md. `roads` are their given points, which side ranges stay off."""
         self.equator_y = equator_y
         by = {}
@@ -89,6 +91,9 @@ class Field:
             drawn = [np.array(r + r[:1], float) for r in f["shores"]] if "shores" in f else [natural(f["ring"], True, f.get("rough", 0.28), 11, calm)]
             (self.hole_rings if f.get("hole") else self.land_rings).extend(drawn)
             self.all_coasts += [(f, ring) for ring in drawn]
+        # Shores drawn by hand for a city's harbour: the bake adds next to nothing of its own there.
+        if len(quiet):
+            self.quiet = cKDTree(np.array([[wrap_x(x), y] for x, y in quiet], float))
         self.land = Rings(self.land_rings, 420) if self.land_rings else None
         self.holes = Rings(self.hole_rings, 420) if self.hole_rings else None
         self.shore = self._shore_tree()
@@ -458,6 +463,13 @@ class Field:
         return np.interp(np.arange(len(x)), k, np.where(np.isfinite(low), low, 1e9))
 
     # ------------------------------------------------------------ evaluation, x already wrapped
+    def _wild(self, x, y):
+        """How freely the shore wanders here: 1 nearly everywhere, and close to 0 along a harbour drawn by hand."""
+        if self.quiet is None:
+            return 1.0
+        d = np.minimum(self.quiet.query(np.column_stack([x, y]), distance_upper_bound=3)[0], 3)
+        return 0.03 + 0.97 * smooth((d - 0.6) / 2.4)
+
     def shore_miles(self, x, y, step):
         s = self._raw_shore(x, y)
         for bx, by, r in self.bumps:
@@ -468,8 +480,8 @@ class Field:
                 s[near] = np.maximum(s[near], lump)
         near = np.abs(s) < 6
         if near.any():
-            s[near] += 0.7 * fbm(x[near], y[near], 3.7, step, 21) * smooth(2 - np.abs(s[near]) / 3)
-        s = mouths.wash(self.mouths.values(), x, y, step, s)
+            s[near] += 0.7 * fbm(x[near], y[near], 3.7, step, 21) * smooth(2 - np.abs(s[near]) / 3) * self._wild(x[near], y[near])
+        s = mouths.wash(self.mouths.values(), x, y, step, s, self._wild)
         isle = self.isles.shore(x, y, step)
         return np.where(isle > -REACH, np.maximum(s, isle), s)
 

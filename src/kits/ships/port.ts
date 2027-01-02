@@ -39,6 +39,7 @@ export function raisePort({ place, docks, piers, ships }: Harbour): Placed[] {
   for (const [kind, x, z, turn, way] of ships) {
     const name = kind as Name, at = b.apart(x, z, turn);
     if (!(name in SHIPS)) continue;
+    if (way === 'wreck') { at.put(`${name}-hull-broken`, TARRED, 0, -SHIPS[name].hull.deep * b.between(0.1, 0.35), 0, { seen: 0, shade: b.between(0.35, 0.6) }); continue; }
     if (name === 'bumboat') bumboat(at, 0, 0, 0);
     else if (name === 'fisher') fishing(at, 0, 0, 0, b.pick([BROWN, GRAY, OAK]));
     else {

@@ -21,6 +21,7 @@ import { BROAD, LAID, lightOf, peopleOf, SQUARE, stonesIn } from './paved';
 import { boxOf, inRing, over, toRing } from './grown';
 import { spread } from './commons';
 import { setOut } from './market';
+import type { Pit } from './moat';
 import { off, type Part, type Street, type Town } from './plan';
 import { hashText, seeded } from './random';
 
@@ -149,7 +150,19 @@ export function reached({ stretches, squares, things }: Laying, step: number, at
   for (const t of things) at(t.x, t.z, true);
 }
 /** Is this over a moat? The gates bring their own bridges. */
-const dug = ({ pits }: Pick<Town, 'pits'>, x: number, z: number) => !!pits?.some(({ a, b, half }) => off(x, z, a, b) < half + 4);
+const dug = ({ pits }: Pick<Town, 'pits'>, x: number, z: number) => !!pits?.length && !!nearPits(pits).get(Math.floor(x / 128) * 65536 + Math.floor(z / 128))?.some(({ a, b, half }) => off(x, z, a, b) < half + 4);
+/** Those that reach into each square of 128 feet. A city with canals has thousands. */
+const nearPits = (pits: readonly Pit[]): Map<number, Pit[]> => {
+  let map = sorted.get(pits);
+  if (map) return map;
+  sorted.set(pits, (map = new Map()));
+  for (const p of pits) {
+    const r = p.half + 4, [x0, x1, z0, z1] = [Math.min(p.a[0], p.b[0]) - r, Math.max(p.a[0], p.b[0]) + r, Math.min(p.a[1], p.b[1]) - r, Math.max(p.a[1], p.b[1]) + r].map((v) => Math.floor(v / 128));
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i * 65536 + j, c = map.get(k); if (c) c.push(p); else map.set(k, [p]); }
+  }
+  return map;
+};
+const sorted = new WeakMap<readonly Pit[], Map<number, Pit[]>>();
 /** What somebody sells from, and what somebody sits on. */
 const SOLD_FROM: ReadonlySet<string> = new Set<ThingName>(['stall', 'fruit', 'bread', 'cloth', 'pots', 'blades', 'fish', 'tray', 'barrow', 'pies', 'grinder']), SAT_ON: ReadonlySet<string> = new Set<ThingName>(['bench', 'stone-bench']);
 /** Where people sell and sit, as Walk in spot.ts has it. */
@@ -158,7 +171,7 @@ export const keepers = ({ things }: Laying) => ({
   benches: new Float32Array(things.filter((t) => SAT_ON.has(t.name)).flatMap(({ x, z, turn, up }) => [x, z, turn, up])),
 });
 /** The boxes of what stands by the streets, for whoever walks there. */
-export const boxes = ({ things }: Laying) => things.flatMap(({ name, x, z, turn }) => {
+export const boxes = ({ things }: Pick<Laying, 'things'>) => things.flatMap(({ name, x, z, turn }) => {
   const { long, deep, gate } = THINGS[name] as Thing, c = Math.cos(turn), s = Math.sin(turn), more = SOLD_FROM.has(name) && deep < 6 ? 1.6 : 0; // whoever buys at a barrow stands in the street
   // Something with a wall round it is open inside, and so is its gate.
   if (gate) { const end = (long - gate) / 2; return ([[0, 1 - deep / 2, long, 2], [1 - long / 2, 0, 2, deep], [long / 2 - 1, 0, 2, deep], [-(gate + end) / 2, deep / 2 - 1, end, 2], [(gate + end) / 2, deep / 2 - 1, end, 2]] as const).map(([u, v, w, d]) => ({ x: x + u * c - v * s, z: z + u * s + v * c, turn, w, d })); }
@@ -167,6 +180,12 @@ export const boxes = ({ things }: Laying) => things.flatMap(({ name, x, z, turn 
 /** Has a district any stones? */
 export const paves = ({ stretches, squares }: Laying, c: Cell) => stretches.some(({ stones, box: [x0, z0, x1, z1] }) => stones && x1 > c.x0 && x0 < c.x1 && z1 > c.z0 && z0 < c.z1) || squares.some((q) => q.stones && Math.abs(q.x - (c.x0 + c.x1) / 2) < (q.w + q.d + c.x1 - c.x0) / 2 && Math.abs(q.z - (c.z0 + c.z1) / 2) < (q.w + q.d + c.z1 - c.z0) / 2);
 
+/** One thing by a street or on a green, in full. */
+export function thingAt({ name, x, z, turn, up }: Fixture, people: People): Part[] {
+  const b = Raise.from('streets', parts, common, hashText(`${x.toFixed(1)} ${z.toFixed(1)}`));
+  putAt(b, name, people, x, z, turn, up);
+  return b.parts.map(({ foot, as: _, ...p }) => ({ ...p, use: Use.Wall, root: foot }));
+}
 /** What stands along the streets of one district, in full. */
 export function* thingsIn({ people, things }: Laying, { x0, z0, x1, z1 }: Cell): Generator<void, Part[]> {
   const out: Part[] = [];
@@ -174,9 +193,7 @@ export function* thingsIn({ people, things }: Laying, { x0, z0, x1, z1 }: Cell):
   for (const t of things) {
     if (t.x < x0 || t.x >= x1 || t.z < z0 || t.z >= z1) continue;
     if (++n % 20 === 0) yield;
-    const b = Raise.from('streets', parts, common, hashText(`${t.x.toFixed(1)} ${t.z.toFixed(1)}`));
-    putAt(b, t.name, people, t.x, t.z, t.turn, t.up);
-    for (const { foot, as: _, ...p } of b.parts) out.push({ ...p, use: Use.Wall, root: foot });
+    out.push(...thingAt(t, people));
   }
   return out;
 }
