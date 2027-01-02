@@ -29,9 +29,9 @@ function backs(b: Raise, kit: CultureKit, houses: readonly string[], trades: rea
     x += w;
   }
 }
-const scene = (id: string, name: string, kit: CultureKit, houses: readonly string[], trades?: readonly Trade[]): Building => ({
+const scene = (id: string, name: string, kit: CultureKit, houses: readonly string[], trades?: readonly Trade[], says?: Building['says']): Building => ({
   id: `yards-${id}`, name, place: null, ground: [190, 170], sign: null,
-  says: [trades ? { what: 'A sign hangs over the door of each, and behind the house stands what the trade needs.', basis: 'guess', why: 'The books name such people in many towns and seldom say what stood in their yards. Real workshops were furnished so.' }
+  says: says ?? [trades ? { what: 'A sign hangs over the door of each, and behind the house stands what the trade needs.', basis: 'guess', why: 'The books name such people in many towns and seldom say what stood in their yards. Real workshops were furnished so.' }
     : { what: 'Privies, hens, washing and kitchen beds stand behind the houses, and some houses have grown a wing into the yard.', basis: 'history', read: [READ], why: 'The books tell of streets and inns and seldom look over a garden wall. Real towns of this size kept their yards so.' }],
   build: (b) => backs(b, kit, houses, trades),
 });
@@ -47,6 +47,13 @@ export const scenes: Building[] = [
   scene('smith', 'A smith, a wheelwright and a cooper', andor, ['caemlyn-house', 'baerlon-house', 'tall-cottage'], ['smith', 'wheelwright', 'cooper']), scene('fire', 'A potter, a baker and a stable', tear, ['wooden-house', 'row-house', 'stone-house'], ['potter', 'baker', 'stable']),
   scene('water', 'A tanner, a dyer and a carpenter', cairhien, ['plank-house', 'daubed-house', 'slated-house'], ['tanner', 'dyer', 'carpenter']),
   scene('stores', 'A storehouse, a weaver and a chandler', andor, ['caemlyn-house', 'tall-cottage', 'baerlon-house'], ['storer', 'weaver', 'chandler']),
+  scene('civic', 'A guild hall, a school and a bath house', andor, ['merchants-house', 'tall-cottage', 'timbered-house'], ['guild', 'school', 'bath'], [
+    { what: 'The guilds have halls of their own in Tear, Ebou Dar and Tar Valon.', basis: 'book', src: [{ book: 'KoD', ch: 21 }, { book: 'ACoS', ch: 29 }, { book: 'NS', ch: 4 }] },
+    { what: 'Each craft has its sign on the front of this one, and a bell on the roof calls the masters in.', basis: 'guess', why: 'The books say that such halls are there, and not what they look like in a town of this size.' },
+    { what: 'Children learn letters and sums in a school, and people without a tub at home pay for hot water.', basis: 'guess', why: 'Plenty of people in the books can read, and one of them had his letters from his sister, in a garden (TFoH 29). We found no school for children. Baths are in inns and keeps. We gave towns both.' }]),
+  scene('watch', 'The Watch, a smith and a stable', andor, ['caemlyn-house', 'baerlon-house', 'tall-cottage'], ['watch', 'smith', 'stable'], [
+    { what: 'The Watch has a guard house by the gates in Baerlon, and so have the guards of Cairhien.', basis: 'book', src: [{ book: 'EotW', ch: 17 }, { book: 'TGH', ch: 25 }] },
+    { what: 'Other towns have one too, in a house on a road in.', basis: 'guess', why: 'The Town Watch wears round steel caps and carries quarterstaffs in Baerlon (EotW 15). Few other towns are described so closely.' }]),
   scene('two-rivers', 'Back yards in the Two Rivers', twoRivers, ['whitewashed', 'timbered', 'boarded']), scene('andor', 'Back yards in Andor', andor, ['caemlyn-house', 'tall-cottage', 'baerlon-house']),
   scene('cairhien', 'Back yards in Cairhien', cairhien, ['slated-house', 'flat-house', 'plank-house']), scene('altara', 'Back yards in Ebou Dar', altaran, ['ebou-dar-house', 'circle-house-ebou-dar', 'ebou-dar-shop']),
   scene('tear', 'Back yards in Tear', tear, ['wooden-house', 'row-house', 'stone-house']), scene('shienar', 'Back yards in Shienar', shienar, ['stone-house', 'board-house', 'shop']),

@@ -22,6 +22,7 @@ describe('trades', () => {
   it('keeps the kilns and the tan pits out at the edge, and bread nearer to hand', () => {
     expect(far(town.homes, 'potter')).toBeGreaterThan(far(town.homes, 'baker')); expect(far(town.homes, 'tanner')).toBeGreaterThan(town.radius * 0.5);
   });
+  it('puts the guild hall nearer the market than the watch, which looks after the gates', () => { expect(far(town.homes, 'guild')).toBeLessThan(far(town.homes, 'watch')); });
   it('sends tanners to the water', () => {
     const wet = planTown(place('some-andor', 'town', 'andoran'), { ...dry, blocked: (x: number) => x > 900 });
     const own = wet.homes.filter((h) => h.trade === 'tanner');

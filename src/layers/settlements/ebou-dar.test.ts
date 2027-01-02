@@ -9,7 +9,7 @@ import { crowdsOf } from './crowds';
 import { posted } from './falme';
 import type { Pit } from './moat';
 import { planTown, type Town } from './plan';
-import { Guard } from './spot';
+import { Guard } from './acts';
 
 const TURN = charts['ebou-dar'].turn!, c = Math.cos(TURN), s = Math.sin(TURN);
 /** Feet along the plan as it is written down: u towards the harbour, v down along it. */

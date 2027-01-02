@@ -8,7 +8,7 @@ import type { Builder, P2, Street } from './plan';
 import { SOOT } from '../../kits/burnt';
 import { Use } from './basics';
 import { seeded } from './random';
-import { Guard } from './spot';
+import { Guard } from './acts';
 
 /** The share of houses that lose their roofs. */
 export const ROOFLESS = 0.05;
@@ -32,6 +32,9 @@ export function holed(b: Builder, streets: readonly Street[]) {
   }
 }
 
+/** Leaves out those who came to watch and would stand in a wagon or a rope. */
+export const inTheOpen = (posts: Float32Array, solid: (x: number, z: number) => boolean) => new Float32Array([...posts].flatMap((kind, i) => (i % 4 || kind === Guard.Act && solid(posts[i + 1], posts[i + 2]) ? [] : [...posts.subarray(i, i + 4)])));
+
 /** In Ebou Dar sul'dam stand at the gate to look at all who come in (WH 16), and soldiers before the palace. How many, and where each stands, is ours. */
 function ebouDar(named: readonly Plot[], now: When | undefined, solid: (x: number, z: number) => boolean): Float32Array<ArrayBuffer> | undefined {
   if (['gone', 'battle'].includes(stateOf('ebou-dar-held', now))) return undefined;
@@ -54,7 +57,7 @@ export function posted(place: string, named: readonly Plot[] = [], now?: When, s
   if (!house) return undefined;
   const c = Math.cos(house.turn), s = Math.sin(house.turn), put = (kind: number, u: number, v: number, turn = 0) => { const x = house.x + u * c - v * s, z = house.z + u * s + v * c; if (!solid(x, z)) out.push(kind, x, z, turn - house.turn); };
   for (const k of [-1, 1]) {
-    put(Guard.Grolm, k * 9, 79); put(Guard.Soldier, k * 12.5, 78); put(Guard.Soldier, k * 5.5, 75);
+    put(Guard.Beast, k * 9, 79); put(Guard.Soldier, k * 12.5, 78); put(Guard.Soldier, k * 5.5, 75);
     for (let i = 0; i < 8; i++) put(Guard.Soldier, k * (17 + i * 3.4), 81);
   }
   if (stateOf('falme-day', now) !== 'gone') for (let row = 0; row < 20; row++) for (let file = 0; file < 5; file++) put(Guard.Soldier, 40 - row * 4.2, 90 + file * 3, Math.PI / 2);

@@ -143,6 +143,7 @@ export interface Town {
   markets?: readonly Market[];
   /** Where people dance in a ring, on the night of a festival. */
   dances?: readonly P2[];
+  /** Who has a place of their own there: see Walk in spot.ts. */ posts?: Float32Array<ArrayBuffer>;
   /** Nobody lives here any more, so nobody hangs out washing. */ empty?: boolean;
   /** The kinds of tree that grow round it. */
   trees?: readonly Species[];
@@ -220,6 +221,8 @@ export class Builder {
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.min(16, Math.max(7, reach / 520))); }
   /** The same builder on other ground. */
   on(set: Setting): Builder { return Object.assign(Object.create(Builder.prototype) as Builder, this, { set }); }
+  /** The same builder with dice of its own, so that what it does shifts nothing else in the town. */
+  aside(rng: Rng): Builder { return Object.assign(Object.create(Builder.prototype) as Builder, this, { rng }); }
   pick<T>(m: readonly T[]): T { return m[Math.min(m.length - 1, Math.floor(this.rng() * m.length))]; }
   between(a: number, b: number) { return a + (b - a) * this.rng(); }
   add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
@@ -337,19 +340,28 @@ export function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
 
 export interface Decay { ruined: number }
 
+/** Cities that the books show as orderly or cared for, where no plot in a row stays empty. */
+const WELL_KEPT: ReadonlySet<string> = new Set(['tar-valon', 'cairhien', 'far-madding']);
 /** A kit's houses on a stretch of street, wall to wall or each by itself. What is added here is how they look from afar. */
 function dressed(b: Builder, dress: Dress, x: number, z: number, turn: number, w: number, d: number, tall: number) {
   const first = choose(b.rng, dress, { storeys: tall, w: w > 52 ? undefined : w, many: true, deep: d > 40 ? undefined : d, row: w > 52 && b.rng() < (dress.rows ?? 0.7) }), lone = isAlone(first), [least, most] = first.w, gap = lone ? 5 : 0;
   const n = Math.max(1, Math.ceil((w + gap) / (most + gap)), Math.min(Math.floor((w + gap) / (least + gap)), Math.round((w + gap) / (b.between(Math.max(least, 25), Math.max(least, Math.min(most, 33))) + gap))));
+  const luck = seeded(hashText(`${x.toFixed(1)},${z.toFixed(1)} gap`));
+  if (!lone && n > 3 && dress.quarter !== 'inner' && !WELL_KEPT.has(dress.kit) && luck() < 0.16) { // one of them fell, and nobody has built there again
+    const one = w / n, k = 1 + Math.floor(luck() * (n - 2)), at = (u: number) => [x + u * Math.cos(turn), z + u * Math.sin(turn)] as const;
+    homeOf(b, dress, first, ...at((k * one - w) / 2), turn, k * one, d, tall, k);
+    homeOf(b.aside(luck), dress, first, ...at(((k + 1) * one) / 2), turn, (n - k - 1) * one, d, tall, n - k - 1, false, b.homes[b.homes.length - 1]);
+    return;
+  }
   if (!lone) { homeOf(b, dress, first, x, z, turn, w, d, tall, n); return; }
   for (let i = 0; i < n; i++) { const one = (w + gap) / n, u = (i + 0.5) * one - (w + gap) / 2; homeOf(b, dress, i ? choose(b.rng, dress, { storeys: tall, w: one - gap, kind: kindOf(first) }) : first, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, one - gap, d, tall, 1); }
 }
-/** One home of `count` houses from a kit, on a plot w by d. */
-export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: number, turn: number, w: number, d: number, tall: number, count: number, hall = false) {
+/** One home of `count` houses from a kit, on a plot w by d. `like` is the other part of the same row, if it is in two. */
+export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: number, turn: number, w: number, d: number, tall: number, count: number, hall = false, like?: Home) {
   const house = houseOf(dress, id), into = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v)), bodies = keep(house.bodies, dress.bodies), roofs = keep(house.roofs, dress.roofs);
-  const deep = Math.min(d, into(d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, house.deep)), yard = d - deep, storeys = hall ? 1 : into(tall, house.storeys), body = b.pick(bodies), kind = kindOf(house), flat = kind === 'flat' || kind === 'stack';
-  const roof = b.pick(roofs), pitch = b.between(...(house.pitch ?? [0.72, 0.88])), rise = deep * pitch, h = storeys * b.between(9.3, 10.6) + (storeys === 1 ? 1 : 0), [walls, tiles] = tonesOf(dress, house, body, roof);
-  const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
+  const deep = Math.min(d, into(d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, house.deep)), yard = d - deep, storeys = hall ? 1 : into(tall, house.storeys), body = like?.was?.body ?? like?.body ?? b.pick(bodies), kind = kindOf(house), flat = kind === 'flat' || kind === 'stack';
+  const roof = like?.was?.roof ?? like?.roof ?? b.pick(roofs), pitch = like?.pitch ?? b.between(...(house.pitch ?? [0.72, 0.88])), rise = deep * pitch, h = like ? like.was?.h ?? like.h : storeys * b.between(9.3, 10.6) + (storeys === 1 ? 1 : 0), [walls, tiles] = tonesOf(dress, house, body, roof);
+  const near = like && !like.was ? like : undefined, shade = near?.shade ?? b.between(0.88, 1.08) * walls, tone = near?.tone ?? b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
   b.seed = seed;
   const lost = typeof b.burning === 'number' ? b.burning : b.burning(x, z), shell = b.shells && isStony(body) ? 0.62 + 0.34 * ((seed * 97) % 1) : 0;
@@ -788,7 +800,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false, beds: false }; } // no gardens between the houses
   if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
   if (place.id === 'seven-towers') { const { stand, clear } = yield* sevenTowers(b); return { ...done([], false, stand), clear }; }
-  if (place.id in LONE) { const { stand, clear, streets = [] } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear }; }
+  if (place.id in LONE) { const { stand, clear, streets = [], posts } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear, posts }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { const { stand, streets } = yield* hold(b, place.id, hashText(place.id), R * 1.4); return done(streets, false, stand); }
@@ -1043,7 +1055,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     yield* rahad(b, kit, chart.across.look, [chart.across.at[0] * R, chart.across.at[1] * R], hashText('rahad'));
   }
   const people = ruined || WATERED.has(place.id) ? undefined : peopleOf(place);
-  const shared = people && (yield* commons({ streets, lanes: b.lanes, homes: b.homes, markets, parts: b.parts, blocked: set.blocked, free: (...at) => b.ground.free(...at) }, R, people, village, hashText(`${place.id} wells`), ({ x, z, turn }, long, deep) => b.ground.take(x, z, long, deep, turn)));
+  const shared = people && (yield* commons({ streets, lanes: b.lanes, homes: b.homes, markets, parts: b.parts, blocked: set.blocked, free: (...at) => b.ground.free(...at) }, R, gates, people, village, hashText(`${place.id} wells`), ({ x, z, turn }, long, deep) => b.ground.take(x, z, long, deep, turn)));
   return { commons: shared, ...done(streets, !village, undefined, (x, z) => !!mine.inner && (oval ? inward(x, z) < 1 : Math.hypot(x, z) < R * edge(Math.atan2(z, x)) * mine.inner.radius), markets) };
 }
 

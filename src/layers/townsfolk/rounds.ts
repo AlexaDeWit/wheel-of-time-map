@@ -1,6 +1,7 @@
 // Where people are in a street. It is cut into stretches, and in each stretch they walk in lanes: out on one side, round,
 // and back on the other. Everybody in a lane keeps one pace, so nobody walks through the one in front. Others stand about
 // along the walls, alone or in talk. Pure, in feet from the middle of the town, x east and z south.
+import type { Act } from '../settlements/acts';
 import { seeded, type Rng } from '../settlements/random';
 
 /** Streets in pieces. Each is a line of points, `pts` holding x and z in turn. */
@@ -47,7 +48,7 @@ export class Loop {
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
 export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number; /** Somebody who isn't of the town: their people and look. */ as?: readonly [folk: string, look: string] }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard';
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'juggle' | 'balance' | 'prop' | 'teeter' | 'draw';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -199,6 +200,12 @@ export function lookingOn(x: number, z: number, turn: number, long: number, seed
 }
 /** Somebody on guard at a spot. */
 export const onGuard = (x: number, z: number, yaw: number, seed: number, as: Walker['as']): Walker => ({ loop: spot(x, z), from: 0, go: 0, yaw, does: 'guard', order: 0, seed, as });
+
+/** Somebody with a place of their own in a show: see ACTS in settlements/acts.ts. They all stop together at dusk, and those who watch go home by and by. */
+export function acting(x: number, z: number, yaw: number, seed: number, { look, does, rope }: Act): Walker {
+  const s = Math.sin(yaw) * (rope ?? 0) / 2, c = Math.cos(yaw) * (rope ?? 0) / 2;
+  return { loop: rope ? even([[x - s, z - c], [x + s, z + c]]) : spot(x, z), from: seed % 100, go: rope ? 1.9 : 0, yaw, does, order: look ? 0.5 : 0.1 + 0.9 * ((seed * 0.618034) % 1), seed, ...(look && { as: ['showfolk', look] as const }) };
+}
 
 /** Where somebody is at a moment, in seconds. `y` is how far between two points of the loop, for the ground there. */
 export interface Stand { x: number; z: number; yaw: number; /** The point before, the one after, and how far between them. */ a: number; b: number; k: number }

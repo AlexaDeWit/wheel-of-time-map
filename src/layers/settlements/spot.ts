@@ -14,8 +14,6 @@ function gap(x: number, z: number, b: Float32Array, o: number): number {
 }
 
 /** All of that in plain numbers, as draft.ts works it out away from the page. */
-/** Who can stand on guard. Grolm are drawn with the animals, soldiers with the people. */
-export const Guard = { Soldier: 0, Grolm: 1, Suldam: 2 } as const;
 export interface Walk {
   /** Six for each solid thing: x, z, the cosine and sine of its turn, width and depth. */
   solid: Float32Array<ArrayBuffer>;
@@ -38,7 +36,7 @@ export interface Walk {
   crowds?: Float32Array<ArrayBuffer>;
   /** Two for each ring of dancers: the middle of it. */
   dances?: Float32Array<ArrayBuffer>;
-  /** Four for each soldier or beast on guard: what it is (see Guard), x, z, and the way it looks. */
+  /** Four for each soldier or beast on guard: what it is (see Guard in acts.ts), x, z, and the way it looks. */
   posts?: Float32Array<ArrayBuffer>;
 }
 export function walkOf(town: Town): Walk {

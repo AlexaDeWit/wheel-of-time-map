@@ -77,6 +77,12 @@ MOVE = {
     "two-rivers-camp": ([-1216.5, -612], "South of Emond's Field, where Perrin rides for some hours and comes back northward (TSR 40 to 42). The exact spot is ours.", 15),
     "almizar-camps": ([-1363, -1380.6], "In the fields round Almizar. They are all about the town, and only the north is known to hold something else, a field for raken.", 2),
     "ebou-dar-camps": ([-1055, -1701.6], "Outside Ebou Dar, we think to the north, where travelers arrive.", 6),
+    "show-sienda": ([-1237.3, -1291.4], "In a clearing by the road, more than five miles west of Sienda. Which clearing is ours.", 3),
+    "show-samara": ([-1026.97, -1201.83], "Half a mile from the walls of Samara, where the governor lets menageries set up. On which side is ours.", 1),
+    "show-ebou-dar": ([-1052.61, -1701.55], "About two miles north of the city, on the west of the Great North Road, which is a hundred paces from the banner.", 1),
+    "show-jurador": ([-1047.5, -1493.07], "Beside the road, outside the gates of Jurador. On which side is ours.", 1),
+    "show-runnien-crossing": ([-1038.29, -1485.41], "In a clearing by the small river at Runnien Crossing. Which side of it is ours.", 1),
+    "show-maderin": ([-1004.33, -1454.52], "In a pasture beside the road, outside Maderin. Which pasture is ours.", 1),
     "salidar-camp": ([-1040.1, -1327], "In the woods round Salidar, most of it north of the village and back from the river. How far off is ours.", 2),
     "rebel-snow-camp": ([-545, -915], "In the north of Murandy, a long morning's slow ride south of a lake where the nobles of Andor and Murandy came to talk. The exact spot is ours.", 40),
     "rebel-lake": ([-546, -903], "A long morning's slow ride north of the sisters' camp, and near enough to Andor for nobles of both lands to come. The exact spot is ours.", 40),
@@ -680,7 +686,7 @@ CULTURE = {  # region -> building kit
     "tear": "tairen", "toman-head": "toman-head", "aiel-waste": "aiel", "shara": "sharan", "seanchan": "seanchan", "seanchan-north": "seanchan", "seanchan-south": "seanchan",
     "sea-folk-islands": "seafolk", "aile-somera": "seafolk", "aile-jafar": "seafolk", "aile-dashar": "seafolk", "great-blight": "shadow", "blasted-lands": "shadow",
 }
-CULTURE_OF = {"rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
+CULTURE_OF = {"show-sienda": "amadician", "show-samara": "ghealdanin", "show-ebou-dar": "altaran", "show-jurador": "altaran", "show-runnien-crossing": "altaran", "show-maderin": "altaran", "rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
 LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount": "dragonmount", "stone-of-tear": "stone-of-tear", "whitebridge": "white-bridge", "shayol-ghul": "shayol-ghul",
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
@@ -832,6 +838,24 @@ FILLS = {
     ],
     "salidar-camp": [
         ("The number of clearings and where they lie, and that eight men share a fire. We show a few thousand of the soldiers, and there were more.", "The books speak of several camps in the woods, and put most of the men north of the village.", None),
+    ],
+    "show-sienda": [
+        ("How the wagons and cages stand, and how many there are of each.", "The book tells of wagons and cages in a clearing, and of two poles with a rope between them.", None),
+    ],
+    "show-samara": [
+        ("The round of the canvas, and where each act and wagon is behind it. The names of the other two menageries, and what they have to show, we leave out.", "The book puts the boar-horses by the way in and the archer's lane by the north wall, and gives no plan.", None),
+    ],
+    "show-ebou-dar": [
+        ("The side streets, and which wagon is where, apart from a few.", "The book describes the banner, the main street and Luca's own wagon.", None),
+    ],
+    "show-jurador": [
+        ("That the show has the same plan as outside Ebou Dar.", "The book tells of the same main street, and has the cages and horselines by the wall again.", None),
+    ],
+    "show-runnien-crossing": [
+        ("That the show has the same plan as outside Ebou Dar.", "The book says only that each wagon had its place.", None),
+    ],
+    "show-maderin": [
+        ("That the show has the same plan as outside Ebou Dar.", "The book has no more than the wall, the banner and the people who wait.", None),
     ],
     "field-of-merrilor": [
         ("How far apart its hill, its rock, its ford and its ruins are, to the last few hundred paces, and the shape of each.", "The books say on which side of each other they lie, and roughly how high they are. The outlines are ours.", None),
