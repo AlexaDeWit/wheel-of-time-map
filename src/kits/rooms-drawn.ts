@@ -9,6 +9,7 @@ import { kitOf } from './found';
 import { common } from './common';
 import { Raise, type Building, type CultureKit, type Placed } from './format';
 import { chance, Model } from './model';
+import { groinPieces } from './groins';
 import { ceilingAt, inBox, Rooms, spell, type Box, type Door, type Finish, type Inside, type Plan, type Room, type Span, type Stairs, type Window } from './rooms';
 import { START, type When } from '../story/when';
 import { Use } from '../layers/settlements/basics';
@@ -18,7 +19,7 @@ import { formOf, modelled } from './shapes';
 /** Triangles of one material. Three numbers a corner, in feet; four, -127 to 127, for the way it faces; and four, 0 to 255: its
  *  brightness, the day and the lamplight on it, each at 128 for 1, and a number of its own. Of what glows, the day says instead how far
  *  it sways: 128 for not at all. */
-export interface Skin { mat: Mat; /** The part of the building that it belongs to: see `Room.part`. */ part: string; /** The change in story/changes.ts that it is there for, if not always. */ when?: string; at: Float32Array<ArrayBuffer>; out: Int8Array<ArrayBuffer>; light: Uint8Array<ArrayBuffer> }
+export interface Skin { mat: Mat; /** The part of the building that it belongs to: see `Room.part`. */ part: string; /** The change in story/changes.ts that it is there for, if not always. */ when?: string; /** It turns about this point, once in so many seconds, and its corners count from there. */ spin?: { at: readonly [number, number, number]; seconds: number }; at: Float32Array<ArrayBuffer>; out: Int8Array<ArrayBuffer>; light: Uint8Array<ArrayBuffer> }
 /** A door to the open air. Its leaf is drawn round the middle of its hinge, and swings inwards about it. */
 export interface Gate { leaf: Skin[]; hinge: [x: number, y: number, z: number]; /** The way out, as for Raise.from. */ turn: number; /** The middle of its sill, where the outside ends. */ at: [x: number, y: number, z: number]; w: number; h: number; /** From how many feet outside one sees in, if its doors always stand open. */ stands?: number; /** The part that one comes into. */ part: string }
 export interface RoomsDrawn {
@@ -44,8 +45,8 @@ interface Lit { room: Room | null; sources: Source[]; shades: Shades; walls: Wal
 
 class Cloth {
   at: number[] = []; out: number[] = []; light: number[] = [];
-  constructor(readonly mat: Mat, readonly part: string, readonly when?: string) {}
-  skin(from?: P3): Skin { const { mat, part, when } = this; return { mat, part, ...(when && { when }), at: Float32Array.from(this.at, (v, i) => v - (from?.[i % 3] ?? 0)), out: Int8Array.from(this.out, (v) => Math.round(v * 127)), light: Uint8Array.from(this.light, (v) => Math.min(255, Math.max(0, Math.round(v)))) }; }
+  constructor(readonly mat: Mat, readonly part: string, readonly when?: string, readonly spin?: Skin['spin']) {}
+  skin(from: readonly number[] | undefined = this.spin?.at): Skin { const { mat, part, when, spin } = this; return { mat, part, ...(when && { when }), ...(spin && { spin }), at: Float32Array.from(this.at, (v, i) => v - (from?.[i % 3] ?? 0)), out: Int8Array.from(this.out, (v) => Math.round(v * 127)), light: Uint8Array.from(this.light, (v) => Math.min(255, Math.max(0, Math.round(v)))) }; }
 }
 
 const cornersOf = (r: Room): [number, number][] => {
@@ -221,9 +222,9 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
   inside.build(r, now);
   const plan = planOf(r, b.parts), cloths = new Map<string, Cloth>(), shells = new Map<string, number[]>();
   /** The part of the building, and the change of the story, that what comes next belongs to. */
-  let part = '', when: string | undefined;
+  let part = '', when: string | undefined, /** What it turns about. */ spin: Skin['spin'];
   yield;
-  const of = (mat: Mat, list = cloths) => { const key = `${part}#${mat}#${when ?? ''}`; let c = list.get(key); if (!c) list.set(key, (c = new Cloth(mat, part, when))); return c; };
+  const of = (mat: Mat, list = cloths) => { const key = `${part}#${mat}#${when ?? ''}#${spin?.at ?? ''}`; let c = list.get(key); if (!c) list.set(key, (c = new Cloth(mat, part, when, spin))); return c; };
   const shellOf = () => { let l = shells.get(part); if (!l) shells.set(part, (l = [])); return l; };
 
   // ---------- Where the light comes from ----------
@@ -267,6 +268,9 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
       if (top && (room.sky || room.vault)) continue;
       const look = top ? room.ceiling : room.floor, y = top ? hi : lo, long = look.across ? z1 - z0 : x1 - x0, deep = look.across ? x1 - x0 : z1 - z0;
       const holes = plan.wells.filter((w) => Math.abs(w.y[top ? 0 : 1] - y) < 0.3);
+      // One plain sheet close behind, as specks of light show through the joints of many small pieces.
+      const all: [number, number][][] = room.plan ? (holes.length ? [] : [c.map(([x, z]): [number, number] => [x, z])]) : holes.reduce((l, w) => without(l, [w.x[0], w.z[0], w.x[1], w.z[1]]), [[x0, z0, x1, z1] as Rect]).map(([a, e, f, g]) => [[a, g], [f, g], [f, e], [a, e]]);
+      for (const shape of all) flat(look.mat, lit, (top ? shape.reverse() : shape).map(([x, z]): P3 => [x, top ? y + 0.05 : y - 0.05, z]), [0, top ? -1 : 1, 0], (look.shade ?? 1) * 0.8);
       if (look.lay === 'diamonds') { // squares on their corners, cut off at the walls
         const d = look.size ?? 2, mats = look.mats ?? [look.mat];
         for (let i = 0; i <= (x1 - x0) / d + 1; i++) for (let j = 0; j <= ((z1 - z0) / d) * 2 + 2; j++) {
@@ -292,7 +296,13 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
       }
     }
     const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, round = c.length > 9 ? ([x, , z]: P3): P3 => { const d = Math.hypot(x - mx, z - mz) || 1; return [(mx - x) / d, 0, (mz - z) / d]; } : null;
-    if (room.vault) { // in bands from where the walls end
+    if (room.vault?.groins) {
+      for (const { at, out, tone, wall } of groinPieces(room.vault.groins, (x1 - x0) / 2)) {
+        const look = wall ? room.walls : room.ceiling, from = at.map(([x, y, z]): P3 => [mx + x, hi + y, mz + z]), faces = new Map(from.map((p, i) => [p, out[i]]));
+        flat(look.mat, lit, from, (p) => faces.get(p)!, tone * (look.shade ?? 1));
+        if (++n % 60 === 0) yield;
+      }
+    } else if (room.vault) { // in bands from where the walls end
       const { rise, along } = room.vault, form = plan.rooms.find((o) => o.id === room.id)!, bands = Math.max(along ? 10 : 5, Math.ceil((along ? Math.PI * Math.max(rise, along === 'x' ? (z1 - z0) / 2 : (x1 - x0) / 2) * 0.8 : Math.max(rise, (x1 - x0) / 2)) / (room.ceiling.size ?? 3.5))), own = room.ceiling.shade ?? 1;
       /** The way in from a point of the vault: down and to its middle. */
       const a = (x1 - x0) / 2, b0 = (z1 - z0) / 2, inwards = ([x, y, z]: P3): P3 => { const v: P3 = [along === 'x' ? 0 : (mx - x) / (a * a), (hi - y) / (rise * rise), along === 'z' ? 0 : (mz - z) / (b0 * b0)], l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -313,6 +323,7 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     for (let i = 0; i < c.length; i++) {
       const p = c[i], q = c[(i + 1) % c.length], long = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / long, uz = (q[1] - p[1]) / long, into: P3 = [uz, 0, -ux]; // the room is on its left
       const holes = [...r.doors, ...r.windows].flatMap((h): Rect[] => { const k = h.y < hi && h.y + h.h > lo ? cut(h, p, q) : null; return k ? [[k.from, h.y - lo, k.to, h.y + h.h - lo]] : []; });
+      for (const [a, v0, f, v1] of holes.reduce((l, h) => without(l, h), [[0, 0, long, hi - lo] as Rect])) { const at = (u: number, v: number): P3 => [p[0] + ux * u - into[0] * 0.05, lo + v, p[1] + uz * u - into[2] * 0.05]; flat(room.walls.mat, lit, [at(f, v0), at(a, v0), at(a, v1), at(f, v1)], round ?? into, (room.walls.shade ?? 1) * 0.8); }
       for (const [tile, tone, which] of tiles(long, hi - lo, room.walls, i + 11)) {
         let list = [tile];
         for (const h of holes) list = without(list, h);
@@ -427,11 +438,11 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
   for (const [i, p] of b.parts.entries()) {
     if (!p.shape.includes(':')) throw new Error(`${p.shape} can't be used in a room: take a part from a kit`);
     const o = stretched(p.shape, p.w, p.h, p.d);
-    part = roomOf([p.x, p.up + Math.min(1, p.h / 2), p.z])?.part ?? ''; when = p.when;
+    part = roomOf([p.x, p.up + Math.min(1, p.h / 2), p.z])?.part ?? ''; when = p.when; spin = p.turns ? { at: [p.x, p.up, p.z], seconds: p.turns } : undefined;
     solid(p.mat, o.pos, o.shade, p.shade, { x: p.x, y: p.up, z: p.z, turn: p.turn }, undefined, cloths, Math.floor(chance(i, 77) * 255), p.shape.includes('flame') ? Math.min(1, p.h / 3) / p.h : 0);
     yield;
   }
-  when = undefined;
+  when = spin = undefined;
 
   // ---------- Doors to the open air ----------
   const gates: Gate[] = [], full = (name: string): string => (name.includes(':') ? name : `${name in kit.parts ? kit.id : 'common'}:${name}`);

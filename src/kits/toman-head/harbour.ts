@@ -47,7 +47,9 @@ export const towers: Building = {
     const top = b.from(-12, CLIFF, -42); top.put('yard', GRASS, 0, 0.1, 0, { size: [296, 0.3, 176], seen: 0, shade: 0.9 }); top.put('strip', DIRT, 20, 0.2, 2, { size: [150, 0.3, 8], seen: 0 });
     // The tallest stands at the edge over the ships' way, with the fire and the cage.
     watch(top, 92, 68, 62, 38, Math.PI * 0.8); top.put('brazier', DARK, 92, 69.5, 68, { size: [4.6, 6, 4.6], seen: 0 }).put('embers', 'glow', 92, 74.4, 68, { seen: 1 });
+    const hung = b.parts.length; // the Seanchan put it there
     const arm = top.from(92, 0, 68); arm.put('box', WOOD, 0, 63.4, 24, { size: [1.3, 1.5, 34], seen: 0 }); arm.from(0, 48, 20.4, 0).put('strut', WOOD, 0, 0, 0, { seen: 3 }); arm.put('cage', DARK, 0, 47.6, 38.6, { seen: 0, shade: 0.9 });
+    for (const p of b.parts.slice(hung)) p.when = 'falme-fleet';
     watch(top, -4, 56, 42, 31, Math.PI); watch(top, 108, -44, 36, 28, Math.PI * 0.4);
     const wall = (x0: number, z0: number, x1: number, z1: number) => wallTo(top, [x0, z0], [x1, z1], 10);
     wall(12, 58, 73, 66); wall(100, 48, 107, -30); wall(-20, 54, -74, 44); wall(-74, 44, -84, -52); wall(-84, -52, -18, -66); wall(4, -66, 94, -52);
@@ -105,7 +107,8 @@ export const docks: Building = {
     const on = (deg: number) => { const a = (deg / 180) * Math.PI; return mid.from((BAY - 1) * Math.sin(a), 0, -(BAY - 1) * Math.cos(a), a + Math.PI / 2); };
     const stone = (deg: number, long: number) => { const f = on(deg); f.put('block', STONE, long / 2 - 2, 0, 0, { size: [long + 4, QUAY - 0.2, 24], seen: 0, shade: WALL * 1.25 }); for (const e of [-1, 1]) { const g = f.from(long / 2, 0, e * 12, e < 0 ? Math.PI : 0); g.bays('rubblework', STONE, long, 0, { size: [undefined, QUAY - 1], seen: 0, shade: WALL * 1.35 }); g.bays('kerb', PALE, long, QUAY - 0.9, { z: -1.1, seen: 3, shade: CUT }); } const t = f.from(0, QUAY - 0.2, 0); paved(t, long - 2, 20, long / 2, 0); for (let x = 30; x < long; x += 44) for (const e of [-1, 1]) t.put('bollard', PALE, x, 0.3, e * 9, { seen: 3, shade: CUT * 0.9 }); t.from(long - 36, 0.3, 0, 1.57).put('crane', WOOD, 0, 0, 0, { size: [9, 30, 26], seen: 0 }); for (const x of [34, 74]) t.put('crates', WOOD, x, 0.3, -5, { shade: 1.05 }); return f; };
     const west = stone(-36, 230), east = stone(34, 220);
-    greatship(west, 150, 54, { turn: Math.PI }); greatship(east, 146, -54, { shade: 1.15 }); greatship(mid, -14, -24, { turn: 0.35, shade: 1.45 });
+    const before = b.parts.length; greatship(west, 150, 54, { turn: Math.PI }); greatship(east, 146, -54, { shade: 1.15 }); greatship(mid, -14, -24, { turn: 0.35, shade: 1.45 });
+    for (const p of b.parts.slice(before)) p.when = 'falme-fleet';
     for (const [deg, long] of [[-10, 130], [12, 120]] as const) { const f = on(deg); pierOut(f, long, WOOD, { crane: null, shade: 1.15 }); f.put('box', WOOD, -1, 8, 0, { size: [6, QUAY - 7.8, 20], seen: 3 }); for (const [x, e, t] of [[36, -1, 0], [88, -1, Math.PI], [42, 1, Math.PI], [92, 1, 0]] as const) if (b.rng() < 0.85) smack(f, x, e * 20, { turn: t, shade: b.between(0.8, 1.2), hull: x > 80 ? BLUE : WOOD }); f.put('beast-gull', WHITE, long - 6, 10.8, e10(deg)); }
     for (const [deg, x] of [[-54, 24], [-50, 24], [52, 22], [57, 24]]) { const a = (deg / 180) * Math.PI; smack(mid, (BAY - x) * Math.sin(a), -(BAY - x) * Math.cos(a), { turn: a, shade: b.between(0.85, 1.2) }); }
     for (const [x, y, z, t] of [[30, QUAY + 2.6, 9, 1], [74, QUAY + 2.6, -9, 2.4], [118, QUAY + 2.6, 9, 0.4]]) west.put('beast-gull', WHITE, x, y + 1, z, { turn: t });

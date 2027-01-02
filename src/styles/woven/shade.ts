@@ -17,7 +17,7 @@ import { coldBetween, coldCrops, coldGround, land, overcast, weather } from './w
 /** A dye as it looks on screen, which is how the shaders mix. */
 const dye = (hex: string) => new Vector3(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
 const one = (hex: string): V3 => { const d = dye(hex); return vec3(d.x, d.y, d.z); };
-const dyes = (list: readonly string[]) => { const a = uniformArray(list.map(dye), 'vec3'); return (i: Node<'int'> | number): V3 => a.element(typeof i === 'number' ? int(i) : i) as unknown as V3; };
+export const dyes = (list: readonly string[]) => { const a = uniformArray(list.map(dye), 'vec3'); return (i: Node<'int'> | number): V3 => a.element(typeof i === 'number' ? int(i) : i) as unknown as V3; };
 const biomes = Object.values(ground);
 
 const { uTime } = sceneUniforms;

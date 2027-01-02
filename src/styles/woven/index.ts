@@ -4,6 +4,7 @@ import type { Biome, Role, StylePack } from '../../contracts';
 import { solidMaterial } from '../../core/shader';
 import fontUrl from './almendra.woff2?url';
 import { banners, blight, crops, ground, herbs, roles, stock, trees } from './palette';
+import { cavern } from './cavern';
 import { pit } from './pit';
 import { crystal, lightFrom, shades, solid, uniforms } from './shade';
 import { sun } from './sun';
@@ -20,7 +21,7 @@ function material(role: Role, { tint, place, snowy }: NonNullable<Parameters<Sty
 }
 
 const woven: StylePack = {
-  id: 'woven', name: 'Woven', sun, uniforms, shade: { ...shades, pit }, material,
+  id: 'woven', name: 'Woven', sun, uniforms, shade: { ...shades, pit, cavern }, material,
   biomeColor: Object.fromEntries(Object.entries(ground).map(([b, d]) =>
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,
   trees, crops, herbs, stock, winter, weather, blight, dyes: banners,

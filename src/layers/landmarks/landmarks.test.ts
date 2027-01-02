@@ -2,7 +2,7 @@ import { Mesh, type Object3D } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { Line } from '../../contracts';
 import { Instances } from '../../core/shader';
-import { buildNow, groundData, seatNow, type PlacedLandmark } from '../../landmarks/kit';
+import { buildNow, deckUnder, groundData, seatNow, type PlacedLandmark } from '../../landmarks/kit';
 import neutral from '../../styles/neutral';
 import { Footing, levelFor, modelToWorld, standAt, worldToModel } from './place';
 
@@ -26,10 +26,12 @@ describe('landmark models', () => {
     for (const [level, most] of [[0, 30_000], [1, 12_000], [2, 2_500]] as const) {
       const { calls, triangles, bad } = count(buildNow(l, level, neutral, false));
       expect(bad).toBe(0);
-      expect(calls).toBeLessThanOrEqual(6);
+      // One with rooms brings the buildings round their doors from the kits, each stuff by itself.
+      expect(calls).toBeLessThanOrEqual((l as PlacedLandmark).rooms ? [24, 8, 8][level] : 6);
       expect(triangles).toBeLessThanOrEqual(most);
     }
-    expect(count(buildNow(l, 0, neutral, true)).triangles).toBeLessThanOrEqual(200_000);
+    console.log(l.id, count(buildNow(l, 0, neutral, true)));
+    expect(count(buildNow(l, 0, neutral, true)).triangles).toBeLessThanOrEqual((l as PlacedLandmark).rooms ? 270_000 : 200_000);
   });
   it('gives Dragonmount a vent for the style to smoke from, at every level', () => {
     const l = models['../../landmarks/dragonmount/index.ts'].default;
@@ -96,4 +98,15 @@ describe('ground laid by a model', () => {
       expect(h === null || Number.isFinite(h)).toBe(true);
     });
   });
+});
+
+it('lets one stand on a terrace, and keeps people on foot from stepping off it', () => {
+  const deck = { x: [0, 200], z: [-100, 100], y: 750, open: '-z', gaps: [{ x: 0, z: 0, r: 9 }] } as const, on = (x: number, z: number, ft: number) => deckUnder(deck, x, z, ft);
+  expect(on(50, 0, 756)).toEqual({ floorFt: 750, roofFt: Infinity });
+  expect(on(50, 0, 300)).toBeNull(); // far below, in the town
+  expect(on(50, 0, 2_000)).toBeNull(); // high above
+  expect(on(205, 0, 756)?.wall).toBe(true);
+  expect(on(205, 0, 775)).toBeNull(); // who flies goes over
+  expect(on(-4, 0, 756)).toBeNull(); // the doorway
+  expect(on(50, -105, 756)).toBeNull(); // the open side
 });

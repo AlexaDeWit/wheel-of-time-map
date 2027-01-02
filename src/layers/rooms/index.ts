@@ -66,13 +66,16 @@ class Inside {
   /** The part somebody was in last. */
   private part = '';
   private readonly leaves: Group[] = [];
+  private readonly turning: { group: Group; seconds: number }[] = [];
   ready = false; gone = false;
   constructor(public house: House, private readonly drawn: RoomsDrawn, private readonly ctx: Ctx) {
     const { xMin, xMax } = ctx.world.meta;
     this.open = { name: drawn.name, house, plan: drawn.plan, lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h, stands, part }) => ({ at, turn, w, h, open: 0, stands, part })) };
     const veil = mask(true), add = (mesh: Solid, to: Group, order: number) => { mesh.renderOrder = order; mesh.frustumCulled = false; to.add(mesh); return mesh; };
     const skin = (s: Skin, to: Group, pane = false) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); this.parts.push({ mesh, veil: over, part: s.part, pane, when: s.when }); };
-    for (const s of drawn.skins) skin(s, this.group);
+    const about = new Map<string, Group>();
+    const turned = ({ at, seconds }: NonNullable<Skin['spin']>) => { const key = at.join(); let g = about.get(key); if (!g) { g = new Group(); g.position.set(...at); about.set(key, g); this.group.add(g); this.turning.push({ group: g, seconds }); } return g; };
+    for (const s of drawn.skins) skin(s, s.spin ? turned(s.spin) : this.group);
     for (const s of drawn.panes) skin(s, this.group, true);
     for (const { leaf, hinge } of drawn.gates) { const g = new Group(); g.position.set(...hinge); this.group.add(g); this.leaves.push(g); for (const s of leaf) skin(s, g); }
     const shut = mask(false);
@@ -132,6 +135,7 @@ class Inside {
     if (!this.group.visible) return;
     // What lies more than two doors away can't be seen from here.
     if (inside) this.part = roomAt(this.open.plan, x, z, y)?.part ?? this.part; else this.part = gates[seen].part;
+    for (const { group, seconds } of this.turning) group.rotation.y = calm ? 0 : (performance.now() / 1000 / seconds) * 2 * Math.PI;
     const near = this.open.plan.sees[this.part] ?? Object.keys(this.open.plan.sees); // everything, while somebody is in no room yet
     for (const p of this.parts) { p.mesh.visible = near.includes(p.part) && !(p.pane && inside) && isThere(p.when, story.now); p.veil.visible = p.mesh.visible && !inside; }
     for (const w of this.walls) w.mesh.visible = inside && near.includes(w.part);
