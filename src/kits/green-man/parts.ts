@@ -44,8 +44,8 @@ const DEEP = 46;
 function way(m: Model, rich: boolean) {
   const n = rich ? 14 : 6, k = rich ? 10 : 6, line: [number, number][] = [[-ARCH.open, 0], ...Array.from({ length: k + 1 }, (_, i) => arc(ARCH.open, i, k)), [ARCH.open, 0]];
   const ring = (i: number): V[] => { const t = i / n, [x, y] = wound(t); return line.map(([u, v]): V => [u + x, v + y, -t * DEEP]); };
-  for (let i = 0; i < n; i++) { const a = ring(i), b = ring(i + 1), dim = 0.95 * (1 - (i + 0.5) / n) ** 1.7 + 0.03; for (let j = 0; j < line.length; j++) { const q = (j + 1) % line.length; m.at(dim * (j === line.length - 1 ? 0.8 : rich ? 0.94 + 0.12 * chance(i, j + 9) : 1)).quad(a[j], a[q], b[q], b[j]); } }
-  const end = ring(n), c: V = [wound(1)[0], wound(1)[1] + 9, -DEEP]; m.at(0.01); for (let j = 0; j < end.length; j++) m.tri(c, end[j], end[(j + 1) % end.length]);
+  for (let i = 0; i < n; i++) { const a = ring(i), b = ring(i + 1), dim = 0.95 * (1 - (i + 0.5) / n) ** 1.7 + 0.03; for (let j = 0; j < line.length; j++) { const q = (j + 1) % line.length; m.at(dim * (j === line.length - 1 ? 0.8 : rich ? 0.94 + 0.12 * chance(i, j + 9) : 1)).quad(a[j], b[j], b[q], a[q]); } }
+  const end = ring(n), c: V = [wound(1)[0], wound(1)[1] + 9, -DEEP]; m.at(0.01); for (let j = 0; j < end.length; j++) m.tri(c, end[(j + 1) % end.length], end[j]);
 }
 /** The side of the hill round the arch, with an opening left in its face. */
 function bank(m: Model, rich: boolean) {
@@ -54,11 +54,12 @@ function bank(m: Model, rich: boolean) {
   const lump = (x: number, z: number) => (rich ? 1.3 * Math.sin(x * 0.31 + z * 0.2) + 0.7 * Math.sin(x * 0.8 - z * 0.47) : 0);
   // The face leans back, and wraps round at both sides.
   const fx = [...Array.from({ length: nx / 2 }, (_, i) => -half + ((half - w) * i) / (nx / 2 - 1)), ...Array.from({ length: nx / 2 }, (_, i) => w + ((half - w) * i) / (nx / 2 - 1))], ny = rich ? 6 : 2;
-  const bend = (x: number) => -0.0062 * Math.max(0, Math.abs(x) - w) ** 2 * (x > 0 ? 0.8 : 1), face = (x: number, t: number): V => { const y = -4 + (crest(x) + 4) * t, lean = 0.32 * Math.max(0, y) * Math.min(1, Math.max(0, (Math.abs(x) - w) / 8)); return [x, y, bend(x) - lean - (rich && t > 0 && t < 1 ? 0.35 * lump(x * 2.3, y * 3) * Math.min(1, (Math.abs(x) - w) / 5) : 0)]; };
+  const bend = (x: number) => -0.0062 * Math.max(0, Math.abs(x) - w) ** 2 * (x > 0 ? 0.8 : 1), face = (x: number, t: number): V => { const y = -4 + (crest(x) + 4) * t, lean = 0.32 * Math.max(0, y) * Math.min(1, Math.max(0, (Math.abs(x) - w) / 30)); return [x, y, bend(x) - lean - (rich && t > 0 && t < 1 ? 0.35 * lump(x * 2.3, y * 3) * Math.min(1, (Math.abs(x) - w) / 5) : 0)]; };
   const stone = (i: number, j: number) => (rich ? 0.86 + 0.24 * chance(i, j + 21) : 0.98);
   for (let i = 0; i < fx.length - 1; i++) {
     if (i === nx / 2 - 1) { // over the arch
       const y = crest(w); m.at(0.98).quad([-w, top, 0], [w, top, 0], [w, y, 0], [-w, y, 0]);
+      const round = rich ? 10 : 4; for (let k = 0; k < round; k++) { const p = arc(w, k, round), q = arc(w, k + 1, round); m.quad([...p, 0], [...q, 0], [q[0], top, 0], [p[0], top, 0]); } // and down to its curve
       continue;
     }
     for (let j = 0; j < ny; j++) m.at(stone(i, j)).quad(face(fx[i], j / ny), face(fx[i + 1], j / ny), face(fx[i + 1], (j + 1) / ny), face(fx[i], (j + 1) / ny));
