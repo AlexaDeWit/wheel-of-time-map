@@ -62,7 +62,7 @@ const stables: Building = {
   id: 'craft-town-stables', name: 'The carters’ stables', place: 'black-tower', ground: [280, 230], sign: null,
   says: [{ what: 'The horses for carts and wagons are kept here, by the wagon yards. Carters go out from here to buy food, coal and whatever else is needed.', basis: 'book', src: [...GUIDE] }, { what: 'In the village of the Asha’man nobody rode but workmen on carts and wagons.', basis: 'book', src: WINTER }, THERE, OURS, SIZES],
   build(b) {
-    b.put('strip', MUD, 0, 0, 14, { size: [256, 0.12, 170], seen: 0, shade: 1.15 }); stable(b.from(-62, 0, -88), 140, 9); stable(b.from(112, 0, -20, Q), 130, 8, 0.88);
+    b.put('strip', MUD, 0, 0, 14, { size: [256, 0.12, 170], seen: 0, shade: 1.15 }); stable(b.apart(-62, -88), 140, 9); stable(b.apart(112, -20, Q), 130, 8, 0.88);
     for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) if ((i * 5 + j) % 4) b.put(i % 3 ? 'cart' : 'yard-cart', 'wood', -100 + i * 24, 0, -10 + j * 34, { turn: Q + b.between(-0.12, 0.12), shade: b.between(0.85, 1.1) });
     b.put('sacks', CANVAS, -76, 3.1, -10, { size: [6.6, 3, 3.9], turn: Q, shade: 0.85 }).put('wheels', 'wood', 54, 0, -70).put('haystack', THATCH, 44, 0, -96, { seen: 0 }).put('haystack', THATCH, 60, 0, -102, { seen: 0, shade: 0.92 }).put('trough', 'stone', -20, 0, -58).put('trough', 'stone', -8, 0, -58).put('hitchrail', 'wood', -70, 0, -60).put('hitchrail', 'wood', -95, 0, -60);
     b.put('windmill', 'wood', 66, 0, -50, { seen: 0 }).put('windmill-sails', CANVAS, 66, 23, -45, { seen: 0 }); railed(b, -50, 84, 16, 4); for (const [x, z, t, k] of [[-90, 82, 0.5, 0.6], [-60, 90, 2.9, 0.9], [-30, 78, 4.4, 0.75], [-8, 88, 1.3, 0.5], [84, -66, 3, 0.8]] as const) b.put('beast-horse', OAK, x, 0, z, { turn: t, seen: 4, shade: k });

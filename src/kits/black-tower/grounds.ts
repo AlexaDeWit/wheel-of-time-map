@@ -6,8 +6,11 @@ import { book, BRICK, CANVAS, DARK, DEAL, GRASS, GROUND, LANE, MUD, OAK, SOOT, T
 import { hall, SIZES, wayIn } from './village';
 
 const Q = Math.PI / 2, WINTER = book('WH', 'prologue'), GUIDE = [{ book: 'Companion', note: 'Black Tower' }] as const;
+type Puts = { put(...a: Parameters<Raise['put']>): Puts };
+/** For wide grounds: whatever is put there stands on the land under itself. */
+const each = (b: Raise): Puts => { const on: Puts = { put(shape, mat, x = 0, y = 0, z = 0, o) { b.apart(x, z).put(shape, mat, 0, y, 0, o); return on; } }; return on; };
 /** A rail fence round a rectangle, with a gap in the middle of its front. */
-export function railed(b: Raise, x: number, z: number, nx: number, nz: number, gap = true) {
+export function railed(b: Puts, x: number, z: number, nx: number, nz: number, gap = true) {
   for (const s of [-1, 1]) { for (let i = 0; i < nx; i++) if (!gap || s < 0 || i !== nx >> 1) b.put('fence', 'wood', x + (i - (nx - 1) / 2) * 9, 0, z + s * nz * 4.5); for (let i = 0; i < nz; i++) b.put('fence', 'wood', x + s * nx * 4.5, 0, z + (i - (nz - 1) / 2) * 9, { turn: Q }); }
 }
 /** A long stable, its doors along the front. */
@@ -86,22 +89,23 @@ export const training: Building = {
     { what: 'Which part of the grounds is for what, and the posts bound with straw.', basis: 'guess', why: 'The books give no plan.' },
     SIZES,
   ],
-  build(b) {
-    b.put('yard', GROUND, 0, 0, 40, { size: [840, 0.1, 480], seen: 0 });
+  build(whole) {
+    const b = each(whole), { between, rng } = { between: (x: number, y: number) => whole.between(x, y), rng: () => whole.rng() };
+    // The land isn't level, so each thing here follows the ground under itself. The beaten ground between is part of the map's own: see settlements/black-tower.ts.
     // Two squares of beaten clay for the sword, ringed with posts to strike at, and a third, with a rope round it, for bare hands.
-    for (const x of [-290, -130]) { b.put('strip', MUD, x, 0, 60, { size: [124, 0.14, 124], seen: 0, shade: 1.1 }); for (let i = 0; i < 7; i++) b.put('pell', 'wood', x - 51 + i * 17, 0, -18, { turn: b.between(-0.2, 0.2), shade: b.between(0.85, 1.1) }); b.put('bench', 'wood', x - 20, 0, 130).put('bench', 'wood', x + 20, 0, 130); }
+    for (const x of [-290, -130]) { b.put('strip', MUD, x, 0, 60, { size: [124, 0.14, 124], seen: 0, shade: 1.1 }); for (let i = 0; i < 7; i++) b.put('pell', 'wood', x - 51 + i * 17, 0, -18, { turn: between(-0.2, 0.2), shade: between(0.85, 1.1) }); b.put('bench', 'wood', x - 20, 0, 130).put('bench', 'wood', x + 20, 0, 130); }
     b.put('strip', BRICK, 20, 0, 60, { size: [84, 0.14, 84], seen: 0, shade: 1.15 }); for (const s of [-1, 1]) for (const t of [-1, 1]) b.put('pell', 'wood', 20 + s * 43, 0, 60 + t * 43, { size: [2.4, 5.2, undefined], turn: Q / 2 }); for (const t of [-1, 1]) { b.put('box', WORN, 20, 3.6, 60 + t * 43, { size: [84, 0.16, 0.16], seen: 1 }).put('box', WORN, 20 + t * 43, 3.6, 60, { size: [0.16, 0.16, 84], seen: 1 }); }
     b.put('barrel', 'wood', -210, 0, 130).put('barrel', 'wood', -206, 0, 132, { shade: 0.9 }).put('trough', 'stone', 72, 0, 130);
     // The butts, with a bank behind them to stop what goes past.
-    for (let i = 0; i < 7; i++) b.put('archery-butt', THATCH, 150 + i * 24, 0, -196, { shade: b.between(0.9, 1.1) }); for (let i = 0; i < 7; i++) b.put('terrace-bank', WORN, 132 + i * 30, 0, -222, { turn: Math.PI, seen: 0, shade: 0.9 }); b.put('box', 'wood', 222, 0.1, 50, { size: [172, 0.35, 0.5], seen: 2 });
+    for (let i = 0; i < 7; i++) b.put('archery-butt', THATCH, 150 + i * 24, 0, -196, { shade: between(0.9, 1.1) }); for (let i = 0; i < 7; i++) b.put('terrace-bank', WORN, 132 + i * 30, 0, -222, { turn: Math.PI, seen: 0, shade: 0.9 }); b.put('box', 'wood', 222, 0.1, 50, { size: [172, 0.35, 0.5], seen: 2 });
     // Horses: two stables with a yard between, a corral, and a ring to ride in.
-    stable(b.from(-280, 0, -236), 150, 9); stable(b.from(-90, 0, -236), 150, 9); for (const x of [-362, -12]) b.put('haystack', THATCH, x + (x < -100 ? -30 : 12), 0, -200, { seen: 0 });
-    b.put('windmill', 'wood', -185, 0, -262, { seen: 0 }).put('windmill-sails', CANVAS, -185, 23, -257, { seen: 0 }).put('trough', 'stone', -185, 0, -232).put('trough', 'stone', -185, 0, -224, { shade: 0.9 }).put('hitchrail', 'wood', -230, 0, -205).put('hitchrail', 'wood', -130, 0, -205).put('yard-cart', 'wood', 14, 0, -228, { turn: 1.1 });
+    stable(whole.apart(-280, -236), 150, 9); stable(whole.apart(-90, -236), 150, 9); for (const x of [-362, -12]) b.put('haystack', THATCH, x + (x < -100 ? -30 : 12), 0, -200, { seen: 0 });
+    whole.apart(-185, -262).put('windmill', 'wood', 0, 0, 0, { seen: 0 }).put('windmill-sails', CANVAS, 0, 23, 5, { seen: 0 }); b.put('trough', 'stone', -185, 0, -232).put('trough', 'stone', -185, 0, -224, { shade: 0.9 }).put('hitchrail', 'wood', -230, 0, -205).put('hitchrail', 'wood', -130, 0, -205).put('yard-cart', 'wood', 14, 0, -228, { turn: 1.1 });
     railed(b, -230, -120, 20, 9); for (const [x, z, t, k] of [[-290, -130, 0.4, 0.8], [-262, -104, 2.3, 0.55], [-210, -136, 4, 0.95], [-182, -110, 5.3, 0.5], [-240, -122, 1.5, 0.7]] as const) b.put('beast-horse', OAK, x, 0, z, { turn: t, seen: 4, shade: k });
     b.put('mound', WORN, -20, -0.2, -110, { size: [120, 0.6, 90], seen: 0, shade: 0.9 }); for (const [x, z] of [[-52, -110], [-20, -132], [14, -106]] as const) b.put('pell', 'wood', x, 0, z, { size: [3.6, 6, undefined] });
     // Where they learn what else they can do: stumps, holes and split stones, all of it black.
-    for (let i = 0; i < 16; i++) { const x = b.between(160, 420), z = b.between(110, 270); b.put('strip', SOOT, x, 0, z, { size: [b.between(8, 22), 0.16, b.between(8, 20)], turn: b.rng() * 3, seen: 4, shade: b.between(0.3, 0.55) }); if (i % 2) b.put('common:rubble', i % 4 === 1 ? 'stone' : DARK, x + 3, 0, z - 2, { size: [b.between(5, 9), b.between(1, 2.6), b.between(4, 7)], turn: b.rng() * 6, shade: b.between(0.35, 0.8) }); else b.put('block', 'trunk', x - 4, 0, z + 3, { size: [2.4, b.between(1, 2.4), 2.4], seen: 2, shade: 0.3 }); }
-    for (const [x, z] of [[190, 90], [260, 88], [330, 92]] as const) b.put('block-heap', 'stone', x, 0, z, { turn: b.rng() * 3, size: [13, 6], seen: 0, shade: 0.8 });
-    for (let i = 0; i < 26; i++) { const a = b.rng() * 6.28; b.put('weeds', i % 3 ? WORN : GRASS, 425 * Math.cos(a), 0, 20 + 275 * Math.sin(a), { seen: 3 }); }
+    for (let i = 0; i < 16; i++) { const x = between(160, 420), z = between(110, 270); b.put('strip', SOOT, x, 0, z, { size: [between(8, 22), 0.16, between(8, 20)], turn: rng() * 3, seen: 4, shade: between(0.3, 0.55) }); if (i % 2) b.put('common:rubble', i % 4 === 1 ? 'stone' : DARK, x + 3, 0, z - 2, { size: [between(5, 9), between(1, 2.6), between(4, 7)], turn: rng() * 6, shade: between(0.35, 0.8) }); else b.put('block', 'trunk', x - 4, 0, z + 3, { size: [2.4, between(1, 2.4), 2.4], seen: 2, shade: 0.3 }); }
+    for (const [x, z] of [[190, 90], [260, 88], [330, 92]] as const) b.put('block-heap', 'stone', x, 0, z, { turn: rng() * 3, size: [13, 6], seen: 0, shade: 0.8 });
+    for (let i = 0; i < 26; i++) { const a = rng() * 6.28; b.put('weeds', i % 3 ? WORN : GRASS, 425 * Math.cos(a), 0, 20 + 275 * Math.sin(a), { seen: 3 }); }
   },
 };

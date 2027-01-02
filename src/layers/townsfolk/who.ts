@@ -84,7 +84,9 @@ const VILLAGE: Mix = { soldier: 5, dedicated: 1.6, ashaman: 0.5, 'old-soldier': 
 const CRAFTSFOLK: Mix = { mason: 2.5, workman: 2.5, wife: 2, carrier: 1, child: 2, dedicated: 0.2 };
 export function mixAt(place: string, now: When, x: number, z: number): Mix | undefined {
   if (place !== 'black-tower') return undefined;
-  return inCraft(x, z) ? CRAFTSFOLK : ['village', 'gated'].includes(stateOf(place, now)) ? CAPTIVES : VILLAGE;
+  const is = stateOf(place, now);
+  if (is === 'farm' || is === 'named') return is === 'farm' ? { pupil: 3, wife: 1, child: 1.5 } : { soldier: 4, pupil: 1, wife: 1, carrier: 0.5, child: 1 }; // farm coats at first (LoC 3), and black ones weeks later (LoC 42)
+  return inCraft(x, z) ? CRAFTSFOLK : is === 'village' || is === 'gated' ? CAPTIVES : VILLAGE;
 }
 /** People to a foot of the show's streets. */
 export const THRONG = { main: 0.06, lane: 0.03, door: 0 };

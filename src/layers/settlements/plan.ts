@@ -205,6 +205,7 @@ export class Builder {
   readonly details: Part[] = [];
   readonly insides: Inside[] = [];
   readonly pits: Pit[] = [];
+  /** Where no tree of the land may stand, if the layout says so. */ readonly clear: NonNullable<Town['clear']> = [];
   /** Set while the parts being added belong to one of `homes`. */
   home = false;
   seed: number | undefined;
@@ -795,7 +796,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (place.id === 'seven-towers') { const { stand, clear } = yield* sevenTowers(b); return { ...done([], false, stand), clear }; }
   if (place.id === 'salidar') { const { stand, clear } = yield* salidar(b); return { ...done([], false, stand), clear }; }
   if (place.id in LONE) { const { stand, clear, streets = [], posts } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear, posts }; }
-  if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
+  if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return { ...done([], false, stand ?? undefined), ...(b.clear.length && { clear: b.clear }) }; }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { const { stand, streets } = yield* hold(b, place.id, hashText(place.id), R * 1.4); return done(streets, false, stand); }
   if (place.id in CAMPS) { const { stand, streets } = yield* tuathaanCamp(b, place.id); return done(streets, false, stand); }

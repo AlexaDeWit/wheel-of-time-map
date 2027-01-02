@@ -30,6 +30,11 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
   if (is === 'farm' || is === 'named') {
     const id = is === 'farm' ? 'black-tower-farm' : 'black-tower-farm-named', [w, d] = kitOf('black-tower')!.buildings.find((k) => k.id === id)!.ground;
     b.ground.take(0, 0, w, d, 0);
+    // A clearing in the woods, with its yard trodden bare, and a track that leads away to the south.
+    b.clear.push({ x: 0, z: 0, r: Math.hypot(w, d) * 0.5, grassy: true });
+    if (is === 'farm') { b.lane([[-62, -8], [62, -4]], 100, Way.Trodden); b.lane([[40, 92], [116, 90]], 46, Way.Trodden); } else { b.lane([[-150, -40], [30, -30]], 150, Way.Trodden); b.lane([[-80, 104], [80, 104]], 84, Way.Trodden); }
+    for (const l of b.lanes) l.lonely = true;
+    b.lane([[0, 52], [4, 150], [-10, d / 2 + 60]], 13, Way.Dirt);
     b.build(standing(id, b.set.now), 0, 0, 0);
     return [0, d / 2 + 20];
   }
@@ -65,6 +70,7 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
   lane([[-700, SOUTH], [700, SOUTH]], 30); lane([[-700, SOUTH], [-700, 330]], 30);
   // Past the tree to the training grounds, and on through the wood to the Craft Town.
   lane([[1340, 330], [1340, 761], [1760, 761], [2070, 800]], 24); lane([[1340, 761], [1420, 1260], [1900, 1800], [2560, 2130], [2990, 2270]], 34);
+  b.lane([[2190, 1060], [2930, 1040]], 330, Way.Trodden); b.lanes.at(-1)!.lonely = true;
   lane([[-1340, -430], [-1340, -170]], 30);
   yield;
   for (const [id, x, z, turn] of STANDS) {
