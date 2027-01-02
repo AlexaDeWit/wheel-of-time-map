@@ -1,4 +1,5 @@
 // Carridin's palace and Liandrin's house on the Verana, and the Panarch's Palace.
+import type { HistorySource } from '../../contracts';
 import type { Building, Raise } from '../format';
 import { LACE, OURS, SIDES, TWIN, book, court, domed, fountain, gateway, lamp, line, mass, paved, rug, sedan, stable, towered, tree, window, worn, type Side, type Sides } from './build';
 import { BRICK, CREAM, CRIMSON, GOLD, GROUND, INDIGO, PAVING, PLASTER, STONE, WATER } from './stuffs';
@@ -11,6 +12,7 @@ function range(b: Raise, w: number, d: number, floors: number, { sides = SIDES, 
   return s;
 }
 
+const CAIRO: HistorySource = { work: 'Mamluk architecture, Wikipedia', url: 'https://en.wikipedia.org/wiki/Mamluk_architecture', note: 'Read for the outline of Cairo’s later domes, strongly pointed on tall drums, and for their ribs.' };
 export const carridin: Building = {
   id: 'carridins-palace-tanchico', name: 'Carridin’s palace on the Verana', place: 'tanchico', ground: [330, 330], sign: null,
   says: [
@@ -18,6 +20,7 @@ export const carridin: Building = {
     { what: 'Tall narrow windows look out on gardens under trees.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Its owner had laid claim to the Throne of the Light, and lost his head for it.', basis: 'book', src: book(['TSR', 38]) },
     TWIN, { ...LACE, basis: 'inferred', why: 'Told of the Panarch’s Palace.' },
+    { what: 'The domes rise straight into their points, ribbed from foot to tip, and swell nowhere.', basis: 'history', read: [CAIRO], why: 'The books say pointed and no more. The ribbed stone domes of old Cairo share their city with crowds of slender towers, as these do.' },
     { what: 'Four domes, four towers, a wall round the gardens and a stable by the gate.', basis: 'guess', why: 'The book gives no number for any of them.' }, OURS,
   ],
   build(b) {
@@ -30,7 +33,7 @@ export const carridin: Building = {
       domed(wing, 0, 2 * FL, 0, 40, { gold: e > 0, top: 'vane' });
       for (const x of [-26, 0, 26]) w.front.put('balcony', PLASTER, x, FL - 1.6, 1, { size: [13, 13.6, undefined] });
       for (let i = 0; i < 7; i++) w.back.put('walk', PLASTER, (i - 3) * 11, 0, 0.9, { seen: 0 });
-      towered(b, e * 53, 62, 118, 13.4, { rings: 1 }); towered(b, e * 122, -28, 92, 11.6, { top: 'vane' });
+      towered(b, e * 53, 62, e < 0 ? 146 : 84, 13.4, { rings: 1 }); towered(b, e * 122, -28, e < 0 ? 72 : 112, 11.6, { top: 'vane' }); // no two of a height, as if each had been added in its own century
       for (let i = 0; i < 5; i++) tree(b, e * (70 + (i % 3) * 30), -62 - Math.floor(i / 2) * 32 - (i % 2) * 12, b.between(24, 34), b.between(0.85, 1.1));
       tree(b, e * 136, 60, 28); tree(b, e * 138, 22, 25, 0.9); tree(b, e * 30, -112, 30, 0.95);
       court(b, e < 0 ? [-E, 156] : [9, 156], e < 0 ? [-9, 156] : [E, 156], 14); court(b, e < 0 ? [-E, -E] : [E, 156], e < 0 ? [-E, 156] : [E, -E], 14);

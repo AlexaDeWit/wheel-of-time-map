@@ -10,21 +10,20 @@ import { borderland } from '../borderland/parts';
 import { mine as shienar } from '../shienar/parts';
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
+import { turned } from '../domes';
 import { emblems } from './emblems';
 
 type P = readonly [number, number];
 const TAU = Math.PI * 2, some = (from: Forms, names: readonly string[]): Forms => Object.fromEntries(names.map((n) => [n, from[n]]));
 
 // ---------- Pointed domes and spires ----------
-/** Widest just over its foot, then drawn up into a needle. */
-const OGEE: readonly P[] = [[18.4, 0], [19.6, 2], [20, 5], [19.5, 8.5], [18, 12.5], [15.6, 16.5], [12.5, 20.5], [9.3, 24.4], [6.5, 28.4], [4.3, 32.6], [2.7, 37], [1.5, 42], [0.6, 48]];
+/** A folded dome: nowhere wider than its foot, and drawn up straight into a needle, as the umbrella domes of Armenia's churches are. */
+const OGEE: readonly P[] = [[20, 0], [19.8, 2], [19.2, 5], [18.3, 8.5], [17, 12.5], [15.4, 16.5], [13.4, 20.5], [11.2, 24.4], [8.8, 28.4], [6.3, 32.6], [3.9, 37], [1.9, 42], [0.5, 48]];
+const FOLDS = 16;
+/** Sheets of metal over sixteen folds, each with its ridge and its valley, that close towards the point. */
 const dome = (m: Model, rich: boolean) => {
-  if (!rich) { m.at(0.98).lathe(OGEE.filter((_, i) => [0, 2, 5, 8, 10].includes(i)).concat([[0, 48]]), 12); return; }
-  m.at(1).lathe([...OGEE, [0, 48.2]], 32, [...OGEE.slice(1).map((_, k) => 0.95 + 0.07 * (k % 2)), 1]);
-  for (let i = 0; i < 16; i++) { // a raised seam up each side of every sheet
-    const a = ((i + 0.5) / 16) * TAU, e = 0.3, at = (k: number, s: number, o: number): V => { const [r, y] = OGEE[k], q = r + o, w = (s * e * (0.4 + (0.6 * r) / 20)) / Math.max(r, 1); return [q * Math.cos(a + w), y, -q * Math.sin(a + w)]; };
-    for (let k = 0; k < 10; k++) m.at(1.16).quad(at(k, -1, 0.45), at(k, 1, 0.45), at(k + 1, 1, 0.45), at(k + 1, -1, 0.45)).at(0.68).quad(at(k, 1, 0.45), at(k, 1, -0.2), at(k + 1, 1, -0.2), at(k + 1, 1, 0.45)).quad(at(k, -1, -0.2), at(k, -1, 0.45), at(k + 1, -1, 0.45), at(k + 1, -1, -0.2));
-  }
+  if (!rich) { m.at(0.98).lathe(OGEE.filter((_, i) => [0, 3, 6, 9].includes(i)).map(([r, y]): P => [r * 0.93, y]).concat([[0, 48]]), 12); return; }
+  turned(m.at(1), [...OGEE, [0, 48.2]], { sides: FOLDS * 2, swell: (k, i) => (i % 2 ? 1 - 0.2 * Math.max(0, 1 - k / 13) : 1), tone: (k, i) => 0.97 + 0.05 * (k % 2) + (i % 2 ? 0.15 : -0.15) });
 };
 /** What is left of one: some of its shell, standing in the heap. */
 const shard = (m: Model, rich: boolean) => {
@@ -33,9 +32,8 @@ const shard = (m: Model, rich: boolean) => {
 };
 /** A drum for a dome to stand on, with pointed lights round it. */
 const collar = (m: Model, rich: boolean) => {
-  const r = 18, h = 12;
+  const r = 18, h = 12, many = 16;
   if (rich) m.at(1).lathe([[r, -1], [r, h - 1.6], [r + 1.3, h - 0.8], [r + 1.3, h], [0, h]], 32, [0.98, 0.8, 1.1, 1]); else m.at(0.98).lathe([[r, -1], [r, h - 1], [r + 1.3, h], [0, h]], 12);
-  const many = 12;
   for (let i = 0; i < many; i++) {
     const a = (i / many) * TAU, at = (u: number, y: number, o: number): V => [(r + o) * Math.cos(a) - u * Math.sin(a), y, -((r + o) * Math.sin(a) + u * Math.cos(a))];
     if (!rich) { m.at(0.3).tri(at(-1.3, 2, 0.1), at(1.3, 2, 0.1), at(0, 9.4, 0.1)); continue; }

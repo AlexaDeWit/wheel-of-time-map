@@ -41,6 +41,8 @@ export interface Kit extends Look {
   wall: { mat: Mat; height: number; thick: number; shade?: number; tower: 'tower' | 'square' | 'none'; cap?: Mat; every: number };
   marks: Mix<Mark>;
   markMat: Mat; markRoof: Mix<Mat>;
+  /** The outline of its domes from afar. */
+  dome?: 'onion' | 'pointed' | 'lantern' | 'loaf';
   /** Share of side streets that are canals. */
   canals?: number;
   fields: { hedge: Mat | null; orchards: number };
@@ -69,7 +71,7 @@ export const kits = {
   shienaran: BORDER,
   arafellin: { ...BORDER, pitch: 1, roof: [SLATE, 'roof', 'wood'], marks: ['bells', 'keep'], markRoof: ['metal'] },
   // Bright glazed roof tiles over stone.
-  kandori: { ...BORDER, pitch: 0.8, body: ['stone', BRICK], roof: ['roof', BLUE, GREEN, TEAL, OCHRE], storeys: [1, 3], marks: ['palace', 'keep'], markRoof: [BLUE, 'roof'] },
+  kandori: { ...BORDER, pitch: 0.8, body: ['stone', BRICK], roof: ['roof', BLUE, GREEN, TEAL, OCHRE], storeys: [1, 3], marks: ['palace', 'keep'], dome: 'onion', markRoof: [BLUE, 'roof'] },
   saldaean: { ...BORDER, pitch: 0.65, body: ['stone', 'wall'], roof: [SLATE, 'roof'], wall: { ...BORDER.wall, height: 75, thick: 45 }, marks: ['keep'] },
   malkieri: { ...BORDER, marks: ['keep'] },
   // Straight lines, right angles, exact proportion, dark and plain; terraced square farms.
@@ -82,18 +84,18 @@ export const kits = {
   'tar-valon': { ...ANDOR, body: ['whitestone', 'whitestone', BRICK, 'wall'], roof: ['roof', 'roof', SLATE, TEAL], shape: ['gable', 'hip'], pitch: 0.5, storeys: [2, 4], walled: [], marks: [] },
   // Tall square timber boxes, stacked, hung with banners on packed-earth streets.
   domani: { ...ANDOR, body: ['wood', 'wood', 'wall'], roof: ['wood'], shape: ['stack', 'stack', 'stack', 'hip'], storeys: [3, 5], front: [34, 46], depth: 38, gap: 20, pitch: 0.35, marks: ['banners', 'palace'], markMat: 'wood', markRoof: ['roof'] },
-  taraboner: { ...ANDOR, body: [PLASTER, 'wall', CLAY], roof: ['roof', PLASTER, OCHRE], shape: ['flat', 'flat', 'hip', 'gable'], pitch: 0.3, storeys: [1, 3], marks: ['domes', 'spires'], markRoof: ['whitestone', 'metal'], fields: { hedge: null, orchards: 0.3 } },
+  taraboner: { ...ANDOR, body: [PLASTER, 'wall', CLAY], roof: ['roof', PLASTER, OCHRE], shape: ['flat', 'flat', 'hip', 'gable'], pitch: 0.3, storeys: [1, 3], marks: ['domes', 'spires'], dome: 'pointed', markRoof: ['whitestone', 'metal'], fields: { hedge: null, orchards: 0.3 } },
   amadician: { ...ANDOR, body: ['stone', 'wood', 'wall'], roof: [SLATE, THATCH, 'roof'], walled: ['city', 'fortress'], marks: ['keep'], markRoof: ['whitestone'] },
   ghealdanin: { ...ANDOR, body: ['wall', 'stone', 'wood'], roof: [SLATE], marks: ['square-towers'], markMat: 'stone', markRoof: [SLATE] },
   // White plaster on the coast, stone or brick under reddish tile inland; olive groves.
-  altaran: { ...ANDOR, body: ['stone', BRICK, 'wall', PLASTER], roof: ['roof', 'roof', OCHRE], shape: ['hip', 'gable', 'flat'], pitch: 0.32, storeys: [1, 3], marks: ['domes'], markRoof: ['roof', BLUE, OCHRE], fields: { hedge: 'stone', orchards: 0.42 } },
+  altaran: { ...ANDOR, body: ['stone', BRICK, 'wall', PLASTER], roof: ['roof', 'roof', OCHRE], shape: ['hip', 'gable', 'flat'], pitch: 0.32, storeys: [1, 3], marks: ['domes'], dome: 'onion', markRoof: ['roof', BLUE, OCHRE], fields: { hedge: 'stone', orchards: 0.42 } },
   // Gray stone under tiles of every colour, often neglected.
   murandian: { ...ANDOR, body: ['stone', 'stone', 'wall'], roof: [BLUE, 'roof', PLUM, GREEN], marks: ['keep'], wall: { ...GRAY_WALL, height: 32, every: 900 } },
   // Pale stone, towers and palaces under red and green tiles, purple on the greatest, cut by canals, no wall.
   illianer: { ...ANDOR, body: ['whitestone', 'wall', 'whitestone'], roof: ['roof', GREEN], shape: ['hip', 'gable'], pitch: 0.4, storeys: [2, 4], walled: [], marks: ['palace', 'spires', 'spires'], markMat: 'whitestone', markRoof: [PLUM, 'roof', GREEN], canals: 0.5, fields: { hedge: null, orchards: 0.12 } },
   // Narrow winding streets under slate and tile; towers and white-domed palaces within a dark gray wall.
   // The timber in the outer town is a guess.
-  tairen: { ...ANDOR, body: ['wood', 'stone', 'wall'], roof: ['roof', SLATE], shape: ['hip', 'gable'], pitch: 0.35, storeys: [1, 3], front: [30, 50], gap: 6, walled: ['city', 'fortress'], wall: { ...GRAY_WALL, mat: DARK, height: 55 }, marks: ['domes', 'spires'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { hedge: null, orchards: 0.3 } },
+  tairen: { ...ANDOR, body: ['wood', 'stone', 'wall'], roof: ['roof', SLATE], shape: ['hip', 'gable'], pitch: 0.35, storeys: [1, 3], front: [30, 50], gap: 6, walled: ['city', 'fortress'], wall: { ...GRAY_WALL, mat: DARK, height: 55 }, marks: ['domes', 'spires'], dome: 'loaf', markMat: 'whitestone', markRoof: ['whitestone'], fields: { hedge: null, orchards: 0.3 } },
   mayener: { ...ANDOR, body: ['whitestone', 'stone', 'wall'], roof: ['roof', TEAL], shape: ['hip', 'gable'], pitch: 0.35, marks: ['palace'], wall: { ...GRAY_WALL, height: 60 } },
   // Falme: dark stone, slate roofs, steep streets, no wall.
   'toman-head': { ...ANDOR, body: [DARK, DARK, 'stone'], roof: [SLATE], pitch: 0.6, walled: [], marks: [], storeys: [1, 2] },
@@ -152,7 +154,7 @@ const KANDOR_STONE = { mat: dyed('stone', Biome.Ice), shade: 0.62 };
 export const own: Record<string, Own> = {
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
-  caemlyn: { wall: { height: 50, thick: 16, shade: 1.28 }, inner: { radius: 0.25, high: 38, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
+  caemlyn: { wall: { height: 50, thick: 16, shade: 1.28 }, inner: { radius: 0.25, high: 38, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], dome: 'lantern', markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
   // High gray walls in an exact square round a strict grid; the timber Foregate crowds
   // round the three sides away from the river. The Sun Palace stands where the two avenues cross.
   'cairhien-city': { bare: Math.PI, wall: { height: 30, thick: 16 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },

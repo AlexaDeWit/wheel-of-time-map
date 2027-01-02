@@ -4,10 +4,10 @@ import { chance, type Model, type V } from '../model';
 import { arch, band, lace, thin, type P } from './curves';
 
 const TAU = Math.PI * 2;
-/** Swells out over its foot and runs up into a point. */
-const TURNIP: P[] = [[16.6, 0], [18.2, 1.8], [19.4, 4], [20, 7], [19.9, 10], [19.2, 13], [17.9, 16], [16, 19], [13.6, 21.8], [10.9, 24.4], [8.2, 26.8], [5.8, 29.2], [3.9, 31.8], [2.5, 34.6], [1.4, 38], [0.7, 42]];
-/** Slimmer, widest lower down, with a long neck. */
-const PEAR: P[] = [[14.6, 0], [16.4, 2], [17.5, 5], [17.8, 8.5], [17.2, 12], [15.9, 15.5], [14, 19], [11.8, 22.4], [9.7, 25.8], [7.9, 29.2], [6.3, 32.6], [4.9, 36], [3.5, 39.5], [2.3, 43], [1.3, 46.6], [0.7, 50]];
+/** A turnip stood on its leaves: squat and broad over a narrow neck, then all at once a long thin root. */
+const TURNIP: P[] = [[10.8, 0], [14.6, 1], [17.8, 3.4], [19.6, 7], [20, 10.6], [19.2, 14.4], [17, 17.8], [13.8, 20.6], [10.4, 23], [7.5, 25.2], [5.3, 27.4], [3.8, 29.8], [2.7, 32.6], [1.9, 35.8], [1.2, 39], [0.7, 42]];
+/** A pear: heavy below, drawn in to a waist, with a round head of its own under the stalk. */
+const PEAR: P[] = [[10.4, 0], [14.2, 1.2], [16.8, 3.8], [17.8, 7.4], [17.3, 11.2], [15.4, 15], [12.6, 18.6], [10, 22], [8.6, 25.2], [8.4, 28], [8.3, 31], [7.2, 34], [5, 36.8], [2.9, 39.6], [1.5, 44], [0.7, 50]];
 const KNOB: P[] = [[0.7, 0], [1.3, 0.5], [1.3, 1.2], [0.5, 1.9], [0.35, 3.4], [0, 4.6]];
 const topped = (line: readonly P[]): P[] => { const [, y] = line[line.length - 1]; return [...line, ...KNOB.slice(1).map(([r, h]): P => [r, y + h])]; };
 const COARSE = [0, 2, 4, 6, 9, 12, 15], FINE = 36, FEW = 12;
@@ -38,7 +38,7 @@ const rings = (line: readonly P[], w: number, where: readonly P[]): Form => {
   };
 };
 /** What is left of a dome that came down: part of its shell, standing in the heap. */
-const shard = (line: readonly P[], w: number): Form => {
+export const shard = (line: readonly P[], w: number): Form => {
   const shell = (m: Model, sides: number, from: number, to: number, step: number) => {
     const at = (k: number, i: number, r = 0): V => { const a = (i / sides) * TAU, [x, y] = line[k]; return [(x - r) * Math.cos(a), y, (x - r) * Math.sin(a)]; };
     for (let i = from; i < to; i++) { const high = Math.round((3 + 6 * Math.sin(((i - from + 0.5) / (to - from)) * Math.PI) + 2 * chance(Math.floor((i / sides) * 17), 3)) / step) * step; for (let k = 0; k < high; k += step) m.at(0.95).quad(at(k, i), at(k + step, i), at(k + step, i + 1), at(k, i + 1)).at(0.6).quad(at(k, i + 1, 1.2), at(k + step, i + 1, 1.2), at(k + step, i, 1.2), at(k, i, 1.2)); m.at(1.05).quad(at(high, i), at(high, i, 1.2), at(high, i + 1, 1.2), at(high, i + 1)); }
@@ -76,8 +76,8 @@ const walk = (m: Model, rich: boolean) => {
 };
 
 export const grand: Forms = {
-  dome: dome(TURNIP, 40), 'dome-rings': rings(TURNIP, 40, [[3.2, 4.1], [5.6, 6.5], [8.2, 9.2]]), 'dome-broken': shard(TURNIP, 40),
-  'dome-pear': dome(PEAR, 35.6), 'dome-pear-rings': rings(PEAR, 35.6, [[3.4, 4.5], [7.2, 8.4]]), 'dome-pear-broken': shard(PEAR, 35.6),
+  dome: dome(TURNIP, 40), 'dome-rings': rings(TURNIP, 40, [[2.1, 2.9], [4.2, 5], [6.3, 7.2]]), 'dome-broken': shard(TURNIP, 40),
+  'dome-pear': dome(PEAR, 35.6), 'dome-pear-rings': rings(PEAR, 35.6, [[2.5, 3.4], [5.2, 6.2], [9, 9.9]]), 'dome-pear-broken': shard(PEAR, 35.6),
   /** The round wall under a dome, with a light between each pair of ribs. */
   'cupola-drum': {
     size: [36, 12, 36], stretch: 2.6,
