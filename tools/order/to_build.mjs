@@ -31,7 +31,7 @@ async function models(list) {
     }
     for (const sides of Object.values(towns.GATES)) for (const g of Object.values(sides).flat()) stands.add(g.id);
     const left = new Set();
-    for (const [why, ids] of Object.entries(towns.LEFT_OUT)) for (const id of ids) /drawn by the town|is part of/.test(why) ? stands.add(id) : left.add(id);
+    for (const [why, ids] of Object.entries(towns.LEFT_OUT)) for (const id of ids) /drawn by the town|is part of|laid out with the harbour/.test(why) ? stands.add(id) : left.add(id);
     // Layers that lay out one place by hand name their models themselves.
     const layers = files('src/layers', /(?<!\.test)\.ts$/).filter((f) => !f.endsWith('/addresses.ts')).map(text).join('\n');
     for (const b of buildings) if (!left.has(b.id) && (!places.has(b.place) || isTown(places.get(b.place))) && new RegExp(`['"]${b.id}['"]`).test(layers)) stands.add(b.id);
