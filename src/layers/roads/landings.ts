@@ -11,6 +11,8 @@ import { WIDEST } from './span';
 const FT = 1 / FEET_PER_MILE;
 /** Feet from the water's edge: how far a jetty goes out over wide water, and how far in over the land. */
 const HEAD = 190, FOOT = 50;
+/** Feet of water below which a boat has no way to go. */
+const NARROW = 250;
 /** Feet of its boards above the water. */
 export const BOARDS = 5;
 /** Feet of ramp at its end on land. */
@@ -23,7 +25,7 @@ export const toldOf = (c: Crossing) => trade.ferries.find((f) => 'road' in f && 
 /** Crossings that need a boat: where the books have one, or the water is too wide for a plain bridge or kept open for masts, with no great bridge of its own. */
 export function ferriesAt({ world }: { world: World }, all: readonly Crossing[]): Crossing[] {
   const lap = world.meta.xMax - world.meta.xMin, pads = [...padsOf(world).values()], spans = world.places.filter((p) => p.landmark?.includes('bridge'));
-  const wide = all.filter((c) => (c.span > WIDEST || isKeptOpen(c) || toldOf(c)) && !isFilled(pads, c.x - Math.floor((c.x - world.meta.xMin) / lap) * lap, c.y)
+  const wide = all.filter((c) => (c.span > WIDEST || isKeptOpen(c) || toldOf(c)) && c.span * FEET_PER_MILE > NARROW && !isFilled(pads, c.x - Math.floor((c.x - world.meta.xMin) / lap) * lap, c.y)
     && !spans.some(({ pos: [x, y] }) => Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
   // Roads that come to the water together share one landing.
   return wide.filter((c, i) => !wide.slice(0, i).some((d) => d.river === c.river && Math.abs(d.downstream - c.downstream) < 0.1));

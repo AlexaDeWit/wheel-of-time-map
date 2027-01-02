@@ -85,6 +85,15 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
     }
     expect(n).toBeGreaterThan(2);
   });
+  it('has room to turn: no tree or house stands where anyone rides', () => {
+    const cells = new Map<string, number[][]>(), key = (x: number, y: number) => `${Math.round(x)},${Math.round(y)}`;
+    for (const f of world.clearings!) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const k = key(f[0] + i, f[1] + j); cells.set(k, [...(cells.get(k) ?? []), f]); }
+    for (const r of new Set(all.map((p) => p.round))) for (let d = 0; d < r.length; d += 0.004) {
+      const q = r.at(d, 0, a), m = r.middle(d, b);
+      if (Math.hypot(q.x - m.x, q.y - m.y) * FEET_PER_MILE < 38) continue;
+      if (!cells.get(key(q.x, q.y))?.some(([x, y, far]) => Math.hypot(q.x - x, q.y - y) < far)) throw new Error(`${r.road.line.id} at ${q.s}, ${Math.hypot(q.x - m.x, q.y - m.y) * FEET_PER_MILE} ft off`);
+    }
+  }, 20_000);
   it('never has two in one place', () => {
     for (const time of Array.from({ length: 40 }, (_, i) => 1.8e9 + i * 5432.1)) {
       const cells = new Map<string, { x: number; y: number; id: string; team: string }[]>();

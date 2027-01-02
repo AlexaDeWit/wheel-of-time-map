@@ -35,8 +35,9 @@ export class Ferry {
     const at = (v: number): XY => [x + dx * v, y + dy * v];
     this.lane = new Course({ id: 'ferry', name: '', type: 'river', importance: 5, confidence: 'high', points: [this.off, long - this.off].map((v) => [...at(v), 0, 0]) }, lap, flat);
     this.boat = new Trips(this.fleet(1, seedOf(told?.id ?? `${c.road.line.id} ${c.river.line.id}`)));
-    this.others = Math.max(0, (told?.boats ?? 1) - 1);
+    this.others = Math.max(0, Math.ceil(((told?.boats ?? 1) - 1) / 2) * 2);
   }
+  // Theirs are lanes of their own, so there is an even number.
   private fleet(count: number, seed: number): Fleet {
     const { c } = this.land, track = new Track([{ course: this.lane, from: 0, to: this.lane.length }], this.lap);
     return { kind: 'barge', track, count, out: FERRY.mph, back: FERRY.mph, slot: 0, seed, ferry: FERRY.rest, water: { course: c.river, s: c.downstream } };
@@ -60,7 +61,7 @@ export class Passage implements Way {
   private readonly over: number;
   /** `room` is how many miles of road there are beyond the water, towards the road's end and its start. `skirt` are places along
    *  the road, in miles, where trains turn: riders give them a wide berth. */
-  constructor(readonly ferry: Ferry, room: readonly [far: number, near: number], private readonly skirt: readonly number[]) {
+  constructor(readonly ferry: Ferry, room: readonly [far: number, near: number], readonly skirt: readonly number[]) {
     const { boat } = this.ferry, cycle = boat.period, walk = (k: number) => (mph * (FERRY.rest - 2 * SETTLE + k * cycle)) / 3600, out = (k: number) => (walk(k) - BULB) / 2;
     const most = room.map((r) => { let k = 0; while (out(k + 1) <= Math.min(OUT, r + this.ferry.off)) k++; return k; });
     this.walks = [walk(most[0]), walk(most[1])]; this.outs = [out(most[0]), out(most[1])];
@@ -73,6 +74,10 @@ export class Passage implements Way {
   get to() { return this.ferry.land.banks[1] + this.outs[0] - this.ferry.off; }
   get road() { return this.ferry.land.c.road; }
 
+  /** The ground where they ride wide of others who turn, as circles. */
+  wide(): [x: number, y: number, radius: number][] {
+    return this.skirt.filter((s) => s > this.from && s < this.to).flatMap((v) => Array.from({ length: 15 }, (_, i): [number, number, number] => { const p = this.road.place(v + (i - 7) * 0.0135); return [p.x, p.y, 95 * FT]; }));
+  }
   /** Miles of the whole way that the middle of a party has behind it. */
   gone(phase: number, time: number): number {
     const { boat } = this.ferry, { period } = boat, half = period / 2, n = this.slots, [far, near] = this.walks;

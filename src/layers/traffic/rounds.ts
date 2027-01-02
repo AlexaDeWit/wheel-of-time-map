@@ -80,7 +80,7 @@ export class Round implements Way {
 export function fields({ road, from, to }: Way, { end }: Sort): [x: number, y: number, radius: number][] {
   const r = Math.abs(end[1] - end[0]) / 2, mid = (end[0] + end[1]) / 2;
   // They part before they turn, so a field is longer than it is wide.
-  return [[from, 1], [to, -1]].flatMap(([s, on]) => [[0, 14], [0.02, 9], [0.04, 0]].map(([back, more]): [number, number, number] => { const p = road.place(s + on * back); return [p.x + p.nx * mid * FT, p.y + p.ny * mid * FT, (r + more) * FT]; }));
+  return [[from, 1], [to, -1]].flatMap(([s, on]) => [0, 0.01, 0.02, 0.03, 0.04, 0.05].map((back): [number, number, number] => { const p = road.place(s + on * back); return [p.x + p.nx * mid * FT, p.y + p.ny * mid * FT, (r + 20) * FT]; }));
 }
 /** Miles of the round that a party's first has behind it at a moment, in seconds. */
 export const gone = (p: Party, time: number) => p.round.gone ? p.round.gone(p.phase, time) + (p.long * FT) / 2 : p.phase * p.round.length + (time / 3600) * SORTS[p.sort].mph;

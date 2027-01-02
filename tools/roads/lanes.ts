@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { World, XY } from '../../src/contracts';
 import { sea } from '../../world/trade.json';
+import { Passage } from '../../src/layers/traffic/ferries';
 import { SORTS, fields } from '../../src/layers/traffic/rounds';
 import { wayfarers } from '../../src/layers/traffic/stretches';
 
@@ -123,13 +124,13 @@ export function lanes(world: World, log: (s: string) => void = () => {}): NonNul
   return out;
 }
 
-/** Where wagons and riders turn round, so that no tree stands there. */
+/** Where wagons and riders turn round, or give those a wide berth, so that no tree or house stands there. */
 export function clearings(world: World): NonNullable<World['clearings']> {
   const seen = new Set<object>(), out: NonNullable<World['clearings']> = [], short = (v: number) => Math.round(v * 1e5) / 1e5;
   for (const parties of wayfarers(world, { elevFt: () => 0 })) for (const { round, sort } of parties ?? []) {
     if (seen.has(round)) continue;
     seen.add(round);
-    for (const [x, y, r] of fields(round, SORTS[sort])) out.push([short(x), short(y), short(r)]);
+    for (const [x, y, r] of [...fields(round, SORTS[sort]), ...(round instanceof Passage ? round.wide() : [])]) out.push([short(x), short(y), short(r)]);
   }
   return out;
 }

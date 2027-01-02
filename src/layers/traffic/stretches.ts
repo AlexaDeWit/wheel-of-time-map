@@ -7,7 +7,7 @@ import { WIDEST } from '../roads/span';
 import { crossing } from '../roads/crossings';
 import { isTown, radiusFt } from '../settlements/size';
 import { Course } from '../water/course';
-import { landings, toldOf } from '../roads/landings';
+import { landings, toldOf, type Landing } from '../roads/landings';
 import { Ferry, Passage } from './ferries';
 import { Round, SORTS, spread, train, type Party } from './rounds';
 
@@ -62,7 +62,7 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
       if (near || isFilled(pads, q.x, q.y)) cuts.push({ from: Math.max(0, s - 0.3), to: s + 0.3, carts: 0 }); else taken.push([q.x, q.y]);
     }
     // Those who cross a river ride on to the houses, as many ferries lie just outside a town.
-    const stops = [...cuts, ...reach.filter((o) => o.last >= o.first).map((o) => ({ from: o.first, to: o.last }))];
+    const stops: { from: number; to: number; land?: Landing }[] = [...cuts, ...reach.filter((o) => o.last >= o.first).map((o) => ({ from: o.first, to: o.last }))];
     for (const { p, from, to } of reach) if (to >= from) cuts.push({ from, to, carts: CARTS[p.type === 'city' || p.type === 'town' ? 'town' : 'village'][p.importance - 1] });
     for (const [x, y] of taken) { const k = cell(x, y), all = cells.get(k); if (all) all.push([x, y]); else cells.set(k, [[x, y]]); }
     // Water. One goes over it only where there is a bridge to go over.
@@ -72,14 +72,16 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
       const none = !!toldOf(c) || c.span > WIDEST || trade.unbridged.some((u) => u.river === c.river.line.id && u.road === r.id) || spans.some(({ pos: [x, y] }) => Math.hypot(apart(c.x, x), c.y - y) < 3);
       const land = all.find((o) => o.c.road.line.id === r.id && o.c.river.line.id === c.river.line.id && Math.abs(o.c.along - c.along) < 0.1);
       if (land) ferries.push(new Ferry(land, lap, flat));
-      if (none) cuts.push({ from: (land?.banks[0] ?? c.along - c.span / 2) - BANK, to: (land?.banks[1] ?? c.along + c.span / 2) + BANK, carts: 0 }); else bridges.push(c.along);
+      const from = (land?.banks[0] ?? c.along - c.span / 2) - BANK, to = (land?.banks[1] ?? c.along + c.span / 2) + BANK;
+      if (none) { cuts.push({ from, to, carts: 0 }); stops.push({ from, to, land }); } else bridges.push(c.along);
     }
     cuts.sort((a, b) => a.from - b.from);
     // The ferries' own riders. They go as far as the next town or ferry, or as far as they get in a day's errand, and have the lane to themselves.
     const own: { from: number; to: number }[] = [];
     for (const ferry of ferries) {
       yield;
-      const { banks: [low, high] } = ferry.land, far = stops.reduce((n, o) => (o.to > high ? Math.min(n, Math.max(high, o.from)) : n), road.length), near = stops.filter((o) => o.from < low).map((o) => ({ to: Math.min(low, o.to) })).reduce((n, o) => Math.max(n, o.to), 0);
+      const others = stops.filter((o) => o.land !== ferry.land);
+      const { banks: [low, high] } = ferry.land, far = others.reduce((n, o) => (o.to > high ? Math.min(n, Math.max(high, o.from)) : n), road.length), near = others.filter((o) => o.from < low).map((o) => ({ to: Math.min(low, o.to) })).reduce((n, o) => Math.max(n, o.to), 0);
       if (Math.min(far - high, low - near) < ROOM) continue; // a town at the landing
       const p = new Passage(ferry, [far - high, low - near], [low - BANK, high + BANK]);
       own.push(p);

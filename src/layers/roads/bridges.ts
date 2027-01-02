@@ -4,7 +4,7 @@ import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contract
 import { Anchors } from '../../core/anchors';
 import { Instances, seated } from '../../core/shader';
 import type { Crossing } from './crossings';
-import { isKeptOpen } from './landings';
+import { isKeptOpen, toldOf } from './landings';
 import { WIDEST } from './span';
 
 const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14;
@@ -50,7 +50,7 @@ export class Bridges {
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     // No plain bridge near one with its own model, where the books have a ferry, or over the way of tall ships.
     const taken = ctx.world.places.filter((p) => p.landmark?.includes('bridge') || /\bferry\b/i.test(`${p.name} ${p.look} ${p.terrain}`));
-    const mine = all.filter((c) => c.span <= WIDEST && !isKeptOpen(c) && !taken.some(({ pos: [x, y] }) =>
+    const mine = all.filter((c) => c.span <= WIDEST && !isKeptOpen(c) && !toldOf(c) && !taken.some(({ pos: [x, y] }) =>
       Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
     const stone = this.material(ctx.style);
     for (const c of mine) {

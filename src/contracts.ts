@@ -130,7 +130,7 @@ export interface World {
   meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
   /** The ways of ships over the open sea, found by the bake (tools/roads/lanes.ts). `id` is a route's in world/trade.json. */
   lanes?: { id: string; points: XY[] }[];
-  /** Fields where wagons and riders turn round, kept clear of trees: a middle and a radius in miles. From the bake too. */
+  /** Fields where wagons and riders turn round, kept clear of trees and houses: a middle and a radius in miles. From the bake too. */
   clearings?: [x: number, y: number, radius: number][];
 }
 
