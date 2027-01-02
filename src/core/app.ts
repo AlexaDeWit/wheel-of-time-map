@@ -3,6 +3,7 @@ import { FEET_PER_MILE, type Ctx, type Frame, type Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
 import { FirstView } from '../opening';
+import { closest } from './solids';
 import { caveAt } from './caves';
 import { pageIsOld } from './fresh';
 import { Globe, globe, plainTable, useGlobe } from './globe';
@@ -166,9 +167,10 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
     // On a terrace high over the land, that is the ground. Under a roof a wall may be right beside one.
     const { pos } = ctx.flight, cave = caveAt(pos, (camera.position.y / space.exaggeration) * FEET_PER_MILE), close = cave && cave.roofFt < Infinity ? 1 : open.close;
-    const ground = space.toScene(pos, Math.max(standingFt(ctx.terrain, pos), cave && cave.roofFt === Infinity ? cave.floorFt : -Infinity)).y;
+    const ground = space.toScene(pos, Math.max(standingFt(ctx.terrain, pos, (camera.position.y / space.exaggeration) * FEET_PER_MILE), cave && cave.roofFt === Infinity ? cave.floorFt : -Infinity)).y;
     clear = Math.max(0.001, camera.position.y - ground);
     camera.near = Math.max(0.0005, clear * 0.05, (camera.position.y - 20) * 0.6) * (1 - close) + 0.000075 * close; // nothing stands 20 miles tall, so low coasts stay clear of the sea
+    camera.near = Math.min(camera.near, Math.max(0.000075, (closest.ft * 0.5) / FEET_PER_MILE)); // a wall that one slides along is nearer than the ground
     camera.far = Math.min(24_000, 400 + camera.position.y * 60);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
