@@ -8,10 +8,15 @@ const CANE: Mat = `roof|${Biome.Beach}`, GRAIN: Mat = `sail|${Biome.Beach}`, FRU
 const OURS: Say = { what: 'Woods, paint, and how the ropes run.', basis: 'guess', why: 'The books leave these out.' };
 const RIVER: Say = { what: 'River boats carry triangular sails on long slanted booms, and long sweeps for when the wind fails. They steer with a tiller.', basis: 'book', src: [{ book: 'TDR', ch: 32 }, { book: 'TDR', ch: 36 }] };
 /** One trader's boat, full of whatever sells. */
-function bumboat(b: Raise, x: number, z: number, turn: number) {
+export function bumboat(b: Raise, x: number, z: number, turn: number) {
   const at = afloat(b, 'bumboat', x, z, turn, { wood: b.pick([BROWN, OAK, GRAY, PINE, 'wood']), shade: b.between(0.85, 1.2), oars: true }), y = 0.75;
   if (b.rng() < 0.6) at.put('boat-awning', b.pick([PAINT.red, PAINT.blue, PAINT.green, WHITE, GRAIN]), -1, y, 0, { size: [7.4, undefined, 6.6], seen: 2 });
   for (const [u, v] of [[-3.4, -1.4], [-0.4, 1.3], [2.6, -1], [4.6, 1.2]]) { const k = b.rng(); if (k < 0.3) at.put('baskets', CANE, u, y, v, { size: [6, 1.6, 3], turn: 0.2, seen: 1.5 }).put('fruit', FRUIT, u, y + 0.9, v, { size: [5, 2.1, 3.6], seen: 1.5, shade: 1.2 }); else if (k < 0.55) at.put('barrel', 'wood', u, y, v, { size: [1.9, 2.6, 1.9] }); else if (k < 0.8) at.put('sacks', GRAIN, u, y, v, { size: [5, 2.5, 3], seen: 1.5 }); else at.put('baskets', CANE, u, y, v, { size: [6, 1.6, 3], seen: 1.5 }).put('fish', SILVER, u, y, v, { size: [6, 1.6, 3], seen: 1.5 }); }
+}
+/** A fishing boat at work, with its nets out on poles. */
+export function fishing(b: Raise, x: number, z: number, turn: number, wood: Mat) {
+  const at = afloat(b, 'fisher', x, z, turn, { wood, shade: 1.05 });
+  at.put('poles-out', PINE, 1.5, 0.7, 0, { seen: 2 }).put('net-out', NET, 1.5, 0.2, 0, { seen: 2, shade: 1.1 }).put('baskets', CANE, -5.5, 0.7, 0, { size: [5.9, 1.5, 3], turn: 1.57, seen: 1.5 }).put('fish', SILVER, -5.5, 0.7, 0, { size: [5.9, 1.5, 3], turn: 1.57, seen: 1.5 });
 }
 export const shore: Building[] = [
   {
@@ -84,7 +89,7 @@ export const shore: Building[] = [
     ],
     build(b) {
       water(b, 210, 140); reeds(b, 210, [-70, -30], 30);
-      for (const [x, z, t, m] of [[-58, 8, 0.1, BROWN], [14, -2, -0.08, GRAY], [70, 26, 0.16, OAK]] as const) { const at = afloat(b, 'fisher', x, z, t, { wood: m, shade: 1.05 }); at.put('poles-out', PINE, 1.5, 0.7, 0, { seen: 2 }).put('net-out', NET, 1.5, 0.2, 0, { seen: 2, shade: 1.1 }).put('baskets', CANE, -5.5, 0.7, 0, { size: [5.9, 1.5, 3], turn: 1.57, seen: 1.5 }).put('fish', SILVER, -5.5, 0.7, 0, { size: [5.9, 1.5, 3], turn: 1.57, seen: 1.5 }); }
+      for (const [x, z, t, m] of [[-58, 8, 0.1, BROWN], [14, -2, -0.08, GRAY], [70, 26, 0.16, OAK]] as const) fishing(b, x, z, t, m);
       waders(b, [[-80, -26], [-76, -29], [-30, -27], [8, -28], [11, -31], [44, -27], [88, -26]]);
     },
   },

@@ -7,6 +7,7 @@
 import { grownTo, kindFor } from './trees';
 import { BRICK, CROPS, DARK, GRASS, GROUND, THATCH } from './kits';
 import { choose, houseOf, raised } from './dress';
+import { burnt } from '../../kits/burnt';
 import { EAVES, SEEN, THICK, Use, YARD } from './basics';
 export { SEEN };
 import type { Home, Part, Town } from './plan';
@@ -53,7 +54,9 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       const u = (i + 0.5) * plot - h.w / 2, [least, most] = h.dress ? houseOf(h.dress, h.house!).storeys : [1, 4], storeys = Math.max(least, Math.min(most, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
       const v = (h.d - deep) / 2, [x, z] = at(u, v);
       const wall = { seed, far: { h: h.h, up: 0, mat: h.body, shade: h.shade } };
-      if (h.dress) {
+      if (h.was) {
+        for (const { foot: _, as: __, ...p } of burnt(raised(h.dress!, houseOf(h.dress!, h.house!), { w: plot, deep, h: h.was.h, rise: h.was.rise, storeys: h.was.storeys, place: 'alone', body: h.was.body, roof: h.was.roof }, Math.floor(seed * 1e9) + i), Math.floor(seed * 1e6) + i)) out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root: { x, z }, seed, ...(p.seen ? { seen: p.seen } : { far: { h: h.h, up: 0, mat: h.body, shade: h.shade } }) });
+      } else if (h.dress) {
         // The kit's own house. Its walls and roof start out as the terrace's, and the rest grows in on them.
         const like = { storeys, row: count > 1, w: plot, body: h.body, roof: h.roof, kind: h.kind }, first = houseOf(h.dress, h.house!), house = i ? choose(rng, h.dress, like) : first, fits = house.bodies.includes(h.body) && house.roofs.includes(h.roof) ? house : first;
         const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', parts = raised(h.dress, fits, { w: plot, deep, h: high, rise, storeys, place, body: h.body, roof: h.roof }, Math.floor(rng() * 1e9));
@@ -89,8 +92,8 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       }
       if (yard < YARD) continue;
       // The plot behind: grass, a kitchen garden or bare earth, with a wall, a shed, sometimes a tree.
-      const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), crop = dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;
-      add('strip', crop, Use.Ground, yx, yz, h.turn, plot, BED_FT + 0.2, yard, 0, between(0.82, 1), { seed, far: { h: THICK + 0.6, up: 0, mat: GRASS, shade: h.yard } });
+      const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), ash = !!h.was?.ash, crop = ash ? GROUND : dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;
+      add('strip', crop, Use.Ground, yx, yz, h.turn, plot, BED_FT + 0.2, yard, 0, between(0.82, 1) * (ash ? 0.3 : 1), { seed, far: { h: THICK + 0.6, up: 0, mat: ash ? GROUND : GRASS, shade: h.yard } });
       const [wx, wz] = at(u + plot / 2, mid), [bx, bz] = at(u, -h.d / 2);
       add('block', stony, Use.Wall, wx, wz, h.turn, 1.2, 5.5, yard, 0, 0.85, { seen: 5 });
       add('block', stony, Use.Wall, bx, bz, h.turn, plot, 5.5, 1.2, 0, 0.85, { seen: 5 });

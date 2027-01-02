@@ -57,8 +57,7 @@ describe('the great avenues of Caemlyn', () => {
   const beds = all(stonesOfDistrict(laying, { x0: -900, z0: -900, x1: 900, z1: 900 }, town)).filter((s) => !/:(kerb|drain|weeds)$/.test(s.shape)), planted = laying.stretches.filter((s) => s.street.open);
   it('leave the strip for the trees in their middle free of stones, up to where they meet', () => {
     expect(planted.length).toBeGreaterThan(3);
-    const [ex, ez] = planted[0].street.pts.at(-1)!;
-    for (const b of beds) if (Math.hypot(b.x - ex, b.z - ez) > 250) for (const s of planted) if (s.way.off(b.x, b.z) < s.street.open! / 2) expect(laying.stretches.some((o) => o !== s && o.width > s.width && o.way.off(b.x, b.z) < o.width / 2), key(b)).toBe(true);
+    for (const b of beds) for (const s of planted) if (s.way.off(b.x, b.z) < s.street.open! / 2 && Math.min(...[s.way.at(0), s.way.at(s.way.length)].map((e) => Math.hypot(e.x - b.x, e.z - b.z))) > s.street.open! / 2) expect(laying.stretches.some((o) => o !== s && o.width > s.width && o.way.off(b.x, b.z) < o.width / 2), key(b)).toBe(true);
   });
   it('have stones all over where they meet and where they part', () => {
     const by = new Set(beds.map((b) => `${Math.floor(b.x / 20)} ${Math.floor(b.z / 20)}`)), near = (x: number, z: number) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => by.has(`${Math.floor(x / 20) + i} ${Math.floor(z / 20) + j}`)));

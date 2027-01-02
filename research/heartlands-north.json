@@ -125,7 +125,7 @@
     }
    ],
    "terrain": "A ford in a deep river, less than a quarter of a mile from hills that run east and west along Kandor's southern edge.",
-   "look": "Crossing at the south-eastern tip of Kandor, where Egwene's army holds the river. The book gives the ford no name; ours only says what it is.",
+   "look": "Crossing at the south-eastern tip of Kandor. The book gives the ford no name; ours only says what it is.",
    "src": [
     {
      "book": "AMoL",
@@ -4501,7 +4501,7 @@
    "terrain": "Rolling grass without end, with thickets few and far apart.",
    "climate": "Temperate; dry grass and strong wind, cold winters.",
    "ground": "Unfarmed grassland, once settled under vanished kingdoms.",
-   "look": "Empty grass to every horizon; now and then a copse, a ruin, or a line of bright Tinker wagons.",
+   "look": "Empty grass to every horizon; now and then a copse, a ruin, or a line of bright wagons of the Traveling People.",
    "src": [
     {
      "book": "TSR",

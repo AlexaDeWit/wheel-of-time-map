@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { closeUp, floorOf } from './close';
-import { dressOf } from './dress';
+import { at } from '../../story/when';
+import { dressOf, standing } from './dress';
 import { kits, type Culture } from './kits';
 import { planTown } from './plan';
 
@@ -9,7 +10,7 @@ const place = (culture: string, type: string, id = `${culture}-${type}`): Place 
   id, name: id, aliases: [], type, region: null, pos: [0, 0], posErr: 0, elevFt: 0, area: 'a', importance: 4,
   status: 'inhabited', culture, look: '', terrain: '', confidence: 'medium', stated: true, src: [], fills: [],
 });
-const lay = (p: Place) => planTown(p, { roads: [0, 2.5], blocked: () => false });
+const lay = (p: Place, now?: number) => planTown(p, { roads: [0, 2.5], blocked: () => false, now });
 /** Some of a town's houses as they stand near by. */
 function near(town: ReturnType<typeof lay>, some = 50) {
   const steps = closeUp(town, town.homes.filter((_, i) => i % Math.ceil(town.homes.length / some) === 0), floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 });
@@ -30,9 +31,26 @@ it('takes the materials the books give one town', () => {
   expect(bodies.size).toBeGreaterThan(0);
   expect(bodies).not.toContain('whitestone');
 });
-it.each([['baerlon', 'town', 1], ['caemlyn', 'city', 1], ['whitebridge', 'town', 0]])('scrawls the Dragon’s Fang on a few doors, or none: %s', (id, type, least) => {
-  // Of Caemlyn's doors 1 in 40 is marked: enough of them that chance can't leave none.
-  const parts = near(lay(place('andoran', type, id)), 250), marks = parts.filter((p) => p.shape === 'common:dragons-fang').length;
-  expect(marks).toBeGreaterThanOrEqual(least);
-  expect(marks).toBeLessThanOrEqual(least * parts.filter((p) => p.shape === 'body').length / 8);
+it.each([['baerlon', 'town', at('EotW', 13)], ['caemlyn', 'city', at('EotW', 39)]] as const)('scrawls the Dragon’s Fang on a few doors, while the books tell of it: %s', (id, type, when) => {
+  const marks = (now?: number) => {
+    const town = lay(place('andoran', type, id), now), parts = near(town, 600);
+    return { n: parts.filter((p) => p.shape === 'common:dragons-fang').length, houses: parts.filter((p) => p.shape === 'body').length };
+  };
+  const during = marks(when);
+  expect(marks().n).toBe(0);
+  expect(during.n).toBeGreaterThan(0);
+  expect(during.n).toBeLessThan(during.houses / 8);
+}, 60_000);
+it('opens with a clean door at the inn, which is marked the morning after Winternight', () => {
+  const marked = (now?: number) => standing('winespring-inn', now).some((p) => p.shape === 'common:dragons-fang');
+  expect([undefined, at('EotW', 7), at('EotW', 20)].map(marked)).toEqual([false, true, false]);
+});
+it('burns half of Emond’s Field and moves nothing else', () => {
+  const homes = (now?: number) => lay(place('two-rivers', 'village', 'emonds-field'), now).homes, before = homes(), after = homes(at('EotW', 7)), lost = after.filter((h) => h.was).length;
+  expect(after.map((h) => [h.x, h.z])).toEqual(before.map((h) => [h.x, h.z]));
+  expect(before.some((h) => h.was)).toBe(false);
+  expect(lost / after.length).toBeGreaterThan(0.3);
+  expect(lost / after.length).toBeLessThan(0.7);
+  const parts = near(lay(place('two-rivers', 'village', 'emonds-field'), at('EotW', 7)), 600);
+  expect(parts.every((p) => [p.x, p.z, p.w, p.h, p.d, p.up, p.shade].every(Number.isFinite))).toBe(true);
 });

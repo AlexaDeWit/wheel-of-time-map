@@ -62,7 +62,18 @@ const shine = property('float', 'wvShine') as F;
 /** Brightness of the thread last drawn, so that haze keeps the cloth. */
 const lastThread = property('float', 'wvThread') as F;
 
+/** A function of its own in the shader. three.js writes its text once and gives that to every material, names of uniforms included,
+ *  and another material may give those names to other uniforms. So it may read nothing but what it is given: see typedHere. */
 const typed = (fn: (...a: any[]) => Node, args: Record<string, string>, returns: string) => Fn((a: any) => fn(...a), { ...args, return: returns } as any) as any;
+/** The same for one that reads uniforms or textures: its text is written anew for each shader. Its name has to stay the same there,
+ *  or no two things would share a shader and each would be compiled by itself. */
+const typedHere = (name: string, fn: (...a: any[]) => Node, args: Record<string, string>, type: string) => {
+  const made = new WeakMap<object, (...a: any[]) => Node>(), inputs = Object.entries(args).map(([name, type]) => ({ name, type }));
+  return Fn((a: any, shader: any) => {
+    if (!made.has(shader)) made.set(shader, Fn((a: any) => fn(...a), { name, type, inputs, return: type } as any) as any);
+    return made.get(shader)!(...a);
+  }) as any;
+};
 export const lin = (c: V3): V3 => c.mul(c.mul(c.mul(0.305306).add(0.682171)).add(0.012523));
 const hash = typed((p0: V2) => {
   const p = fract(p0.mul(vec2(0.1031, 0.1030))).toVar();
@@ -120,7 +131,7 @@ function weave({ world, part: near0, viewMiles: miles }: Surface) {
   const mid = <N extends F | V3>(v: N): N => (v as any).add(dFdx(v as any).mul(px.x)).add(dFdy(v as any).mul(px.y)).toVar();
   /** How fast v changes, per mile. */
   const steep = (v: F): F => length(inv0.mul(dFdx(v)).add(inv1.mul(dFdy(v)))).toVar();
-  return { size, ideal, next, bright, dye: own, hatch, row, whole, at, id, small, mid, steep, to: d };
+  return { size, ideal, next, bright, dye: own, hatch, row, whole, at, id, small, mid, steep, seen, to: d };
 }
 const TAU = Math.PI * 2;
 type Weave = ReturnType<typeof weave>;
@@ -160,7 +171,7 @@ function layers(elev: F, level: F, drift: F, sway: F): V2 {
 }
 /** Farmland from high up: a quilt that nests in one fixed grid, each level four times finer. A piece has its own crop or
  *  takes its parent's, so coming closer only divides pieces and never moves them. level: their side is 4^level miles. */
-const quilt = typed((whole: V2, p: V2, level: F, tilled: F) => {
+const quilt = typedHere('wvQuilt', (whole: V2, p: V2, level: F, tilled: F) => {
   const side = power(level.mul(2)).toVar(), cell = grid(whole, p, side).toVar(), seed = mod(cell.xy, 512).toVar(), much = farmland.thresholdOf(hash(seed.add(43))).toVar();
   Loop(6, () => { // whose crop grows here
     If(side.greaterThan(100).or(hash(seed.add(31)).greaterThan(0.5)), () => { Break(); });
@@ -174,7 +185,7 @@ const quilt = typed((whole: V2, p: V2, level: F, tilled: F) => {
 const strips = (crop: Node<'int'>, dark: F): V3 => mix(cropLight(crop), cropDark(crop), dark);
 /** Single fields, as src/farmland/plots.ts cuts them: what grows, in strips and ridges as the plough leaves them, and the
  *  hedge, wall or lane round it. Alpha: is it worked? */
-const plot = typed((whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => {
+const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => {
   const all = whole.add(floor(p)).toVar(), within = fract(p).toVar() as V2, cell = mod(all, 1024).toVar() as V2, seed = farmland.seedOf(cell).toVar() as any;
   const f = farmland.plotAt(within, seed, farmland.FIELD), FT = 1 / 6000, out = vec4(0).toVar();
   If(tilled.greaterThan(farmland.threshold(seed, f.node, f.parcel)), () => {
@@ -197,7 +208,7 @@ const plot = typed((whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => {
   return out;
 }, { whole: 'vec2', p: 'vec2', size: 'float', ideal: 'float', tilled: 'float', own: 'float' }, 'vec4') as (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => V4;
 /** A little higher up, the pieces of land that lanes run round, each as one. */
-const parcels = typed((p: V2, tilled: F) => {
+const parcels = typedHere('wvParcels', (p: V2, tilled: F) => {
   const seed = farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2).toVar() as any, f = farmland.plotAt(fract(p) as V2, seed, farmland.PARCEL), much = farmland.thresholdOf(farmland.lot(seed, f.parcel, 1));
   const crop = farmland.cropOf(farmland.landAt(floor(p).add(0.5) as V2, seed), farmland.lot(seed, f.parcel, 3)).toVar() as unknown as Node<'int'>;
   return vec4(strips(crop, mod(floor(select(f.along, f.inside.y, f.inside.x).mul(4)), 2).mul(0.6) as F), smoothstep(much.sub(0.3), much.add(0.3), tilled));
@@ -345,13 +356,21 @@ function unfinished({ much, round, lap }: NonNullable<Surface['bare']>, w: Weave
 function water(s: Surface, depthFt: F, flow: F): V4 {
   const w = weave(s), off = max(0, w.mid(s.shore).negate()).toVar(), run = w.mid(flow), steep = w.steep(s.shore), flows = flow.greaterThan(0).toVar();
   const up = light(s.biomeA).toVar(), down = dark(s.biomeA).toVar(), c = vec3(0).toVar();
+  /** Sheets laid over each other, two dyes by turns. r counts them. */
+  const laid = (r: F): V3 => {
+    const f = fract(r).toVar(), sheet = select(mod(floor(r), 2).lessThan(0.5), 0.1, 0.72) as unknown as F;
+    return mix(down, up, sheet).mul(float(1).sub(smoothstep(0.8, 1, f).mul(0.16)).add(float(1).sub(smoothstep(0, 0.14, f)).mul(0.1))); // a lit crest, and the shade of the next sheet
+  };
   If(flows, () => {
-    /** Lines along the banks, a few threads across. */
+    /** Lines along the banks, a few threads across, that the current bends. */
     const stream = (wide: F): V3 => {
-      const f = fract(off.div(wide).add(sin(run.div(wide).mul(1.1).sub(uTime.mul(0.9))).mul(0.3))).toVar();
+      const bend = sin(run.div(max(wide, 0.001)).mul(1.1).sub(uTime.mul(0.9))); // miles from the source are only known to a foot
+      const f = fract(off.div(wide).add(bend.mul(0.3))).toVar();
       return select(f.lessThan(0.45), down, select(f.lessThan(0.88), up, mix(up, foam, 0.6))) as unknown as V3;
     };
-    c.assign(mix(stream(w.size.mul(4)), stream(w.size.mul(8)), w.next));
+    // Seen edge-on such lines clash with the screen's own rows, in great wavy bands. There the water lies in broad sheets.
+    const clear = mix(w.seen(w.size.mul(0.8)), w.seen(w.size.mul(1.6)), w.next);
+    c.assign(mix(laid(swell(w, 32, uTime.mul(0.006)).mul(4)), mix(stream(w.size.mul(4)), stream(w.size.mul(8)), w.next), clear));
   }).Else(() => {
     // Broad sheets, as on land. Along a coast they follow it. A few sheets out they no longer count the miles to it: the
     // ground knows those only roughly, and a slip would show as fringes. World-sized views would show the pattern space
@@ -359,8 +378,7 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
     const out = clamp(off.div(w.ideal.mul(9)), 0, 1).toVar(), calm = smoothstep(250, 1100, s.viewMiles).toVar();
     const r = float(1).sub(out).mul(float(1).sub(out)).mul(-1.6).add(swell(w, 32, uTime.mul(0.006)).sub(0.5).mul(float(1).sub(calm)).mul(out.mul(3).add(1))).add(8.5).toVar();
     const rows = (y: F) => select(mod(y, 8).lessThan(1), 1, hash(vec2(mod(y, 512), 7)).mul(0.25)) as unknown as F;
-    const f = fract(r).toVar(), sheet = select(mod(floor(r), 2).lessThan(0.5), 0.1, 0.72) as unknown as F;
-    c.assign(mix(down, up, sheet).mul(float(1).sub(smoothstep(0.8, 1, f).mul(0.16)).add(float(1).sub(smoothstep(0, 0.14, f)).mul(0.1)))); // a lit crest, and the shade of the next sheet
+    c.assign(laid(r));
     c.assign(mix(c, mix(down, up, mix(rows(w.id.y), rows(floor(w.id.y.div(2))), w.next)), calm.mul(out)));
   });
   shine.assign(0);

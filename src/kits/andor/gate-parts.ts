@@ -1,12 +1,11 @@
-// What only the gates in Caemlyn's great wall need: a vault for ten giants, streaked stone, the Lion banner.
+// What only the gates in Caemlyn's great wall need: a low vault for ten giants side by side, streaked stone, the Lion banner.
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { arched } from './arch';
-import { lion } from './emblems';
 
-export const W = 60, H = 50, D = 30;
+export const W = 86, H = 50, D = 30;
 /** Half the way through, how high its curve rises, and where that starts: 20 high in all, as the books say. */
-const R = 17, RISE = 12.5, SPRING = 7.5;
+const R = 30, RISE = 12, SPRING = 8;
 
 const LEAF = R, TOP = SPRING + RISE, curve = (x: number) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - ((R - x) / R) ** 2));
 /** One leaf of the gates, hinged at its left edge: its top follows the arch. Strapped with iron on both faces. */
@@ -41,26 +40,14 @@ function veins(m: Model, count: number, wide: number, steps: number, at: (x: num
 const ROUND = 16; // a common `drum`'s shaft, which is 2 wider at its foot
 const roundAt = (x: number, y: number): V => { const r = ROUND + Math.max(0, 2 - y / 4) + 0.36, a = (x / 100) * Math.PI * 2; return [r * Math.cos(a), y, -r * Math.sin(a)]; };
 
-/** The cloth of a banner, flying from its pole at x = 0 towards +x. Flat where the Lion is, and rippling behind. */
-function cloth(m: Model, n: number) {
-  const z = (x: number) => (x < 9 ? 0 : 0.9 * Math.sin((x - 9) * 0.75)), y = (x: number, t: number) => t - (x > 9 ? (x - 9) * 0.12 : 0);
-  for (let i = 0; i < n; i++) {
-    const a = (i * 18) / n, b = ((i + 1) * 18) / n, t = (x: number) => z(x) + 0.06, u = (x: number) => z(x) - 0.06;
-    m.at(1 + (i >= n / 2 ? 0.14 * Math.cos((a - 9) * 0.75) : 0)).quad([a, y(a, 0), t(a)], [b, y(b, 0), t(b)], [b, y(b, 10), t(b)], [a, y(a, 10), t(a)]).quad([b, y(b, 0), u(b)], [a, y(a, 0), u(a)], [a, y(a, 10), u(a)], [b, y(b, 10), u(b)]);
-  }
-}
 
 const GATE = { W, H, D, R, RISE, SPRING };
 
 export const gateParts: Forms = {
-  /** Like the common one, a slab with an open way through, but 30 deep, with a way 34 wide and 20 high. z = 0 is its middle. */
-  archway: { size: [W, H, D], stretch: 1.2, fine: (m) => arched(m, 15, true, GATE), plain: (m) => arched(m, 6, false, GATE) },
+  /** Like the common one, a slab with an open way through, but 30 deep, with a way 60 wide and 20 high. z = 0 is its middle. */
+  archway: { size: [W, H, D], stretch: 1.2, fine: (m) => arched(m, 23, true, GATE), plain: (m) => arched(m, 8, false, GATE) },
   'great-leaf': { size: [LEAF, TOP, 1.5], stretch: 1.3, fine: (m) => leaf(m, 14, true), plain: (m) => leaf(m, 4, false) },
   /** Streaks on a wall 50 high, to lay over `ashlar-great`, and on the shaft of a common `drum`. */
   streaks: { size: [40, 50, 0.1], stretch: [1.5, 1.2, 1.5], fine: (m) => veins(m, 14, 40, 10, (x, y) => [x, y, 0.58]), plain: (m) => veins(m, 14, 40, 3, (x, y) => [x, y, 0.58]) },
   'streaks-round': { size: [36, 50, 36], stretch: [2, 2.6, 2], fine: (m) => veins(m, 30, 100, 10, roundAt), plain: (m) => veins(m, 30, 100, 1, roundAt) },
-  /** A pole 34 high, its banner, and the Lion for either side of it: its foot at the foot of the cloth. */
-  flagpole: { size: [1, 34, 1], stretch: 1.3, plain: 'bare', keep: 1.5, fine: (m) => m.lathe([[0.3, 0], [0.16, 33], [0.42, 33.4], [0, 34]], 6) },
-  banner: { size: [18, 10, 1.8], stretch: 1.3, fine: (m) => cloth(m, 16), plain: (m) => cloth(m, 8) },
-  'lion-great': { size: [9, 9, 0.5], stretch: 1.4, fine: (m) => lion(m, 4.3), plain: (m) => lion(m, 4.3, true) },
 };

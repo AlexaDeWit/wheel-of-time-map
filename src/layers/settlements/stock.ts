@@ -19,8 +19,8 @@ const layered = (p: Part) => p.use === Use.Ground && !!p.far;
  *  its colour, and its colour from afar packed into one; then the size it is seen at (below 0 for panes), height
  *  from afar over its own, base from afar in miles, and use and seed packed into one. */
 export const PART = 24, AT = { wide: 0, tall: 3, deep: 4, up: 7, x: 8, z: 9, kind: 10, order: 11, ground: 12, tint: 16, far: 19, seen: 20, use: 23 } as const;
-/** Numbers in a block's row: the town's centre from the camera (x, z), how far its largest blocks stand however near they are, 1 if it shows; two
- *  that are free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
+/** Numbers in a block's row: the town's centre from the camera (x, z), how far its largest blocks stand however near they are, 1 if it shows; how
+ *  much nearer it is drawn, one that is free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
 export const ROW = 12;
 /** Parts in a block. */
 export const BLOCK = 32;

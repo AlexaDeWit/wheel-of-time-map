@@ -1,6 +1,7 @@
 // Where towns have ended up, for layers that must keep clear of them. A town can move off the water once
 // the ground is known, so this changes while the map loads.
-import type { XY } from '../../contracts';
+import type { Place, XY } from '../../contracts';
+import type { Walkable } from './spot';
 
 export interface Footprint { pos: XY; /** Miles to the last house, and to the last field. */ houses: number; fields: number; /** Miles to the last thing of any kind, by direction. */ toward: number[];
   /** For open country instead: circles round its villages and farms, in miles east and north of `pos`. */ spots?: { x: number; y: number; r: number }[] }
@@ -9,9 +10,13 @@ export const SECTORS = 24;
 export const sector = (a: number) => ((Math.floor((a / (2 * Math.PI)) * SECTORS) % SECTORS) + SECTORS) % SECTORS;
 /** Where to stand in a town, and which way to look: 0 north, a quarter turn east. */
 export interface Spot { pos: XY; headingDeg: number }
-interface Ways { spot(p: XY): (Spot & { miles: number }) | null; blocked(p: XY): boolean }
+interface Ways { spot(p: XY): (Spot & { miles: number }) | null; blocked(p: XY): boolean; streets?: Streets }
+/** Where people can walk in a town or a stretch of country, in feet from `pos`. Each laying out makes a new one. */
+export interface Streets { place: Place; pos: XY; /** Feet to the last house. */ reach: number; walkable: Walkable }
 const ways = new Map<string, Ways>();
 export function setWays(id: string, w: Ways | null) { if (w) ways.set(id, w); else ways.delete(id); }
+/** Those of all towns that are laid out. */
+export function* allStreets(): Generator<Streets> { for (const { streets } of ways.values()) if (streets) yield streets; }
 /** The open point nearest to `p` on a street or square of the town there, at least 15 ft from any wall, looking
  *  along the street towards the middle. Null where no town is laid out.
  *  Ask when someone lands, not every frame: the first call in a town takes a while. */

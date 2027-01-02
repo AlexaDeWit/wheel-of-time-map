@@ -4,7 +4,8 @@ import { FEET_PER_MILE, type Ctx, type Line } from '../../contracts';
 import type { Instances } from '../../core/shader';
 import { Course } from '../water/course';
 import { crossings } from './crossings';
-import { banksOf, Ferries, ferriesAt } from './ferries';
+import { Ferries } from './ferries';
+import { banksOf, ferriesAt } from './landings';
 
 const LAP = 21900, terrain = { elevFt: () => 500, onRefine: () => () => {} };
 const course = (type: Line['type'], width: number, ...at: [number, number][]) =>

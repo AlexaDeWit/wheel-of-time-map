@@ -31,6 +31,18 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 
 Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coarse height at first. Re-seat things on `onRefine`. A layer's `update` runs only after its `init` resolves, so a layer that streams should resolve early. A layer that throws is reported and dropped, and the rest of the map carries on.
 
+## Time
+
+The whole map shows one date in the story. Everything that is true for only part of the books asks for it, and nothing else decides when it shows.
+
+1. Say what changes and when: one entry in `SUBJECTS` in `src/story/changes.ts`, such as `'stag-and-lion': { place: 'baerlon', turns: [{ from: at('EotW', 17), is: 'burnt', what, basis, src }] }`. `is` can be any word that your drawing knows.
+2. Draw it by that word: `stateOf('stag-and-lion', story.now)`, with `story` from `src/story/date.ts`. Without a turn yet it is `as-drawn`, or what `first` says.
+3. Change with it: `const off = story.on((now, settled) => { if (settled) … })`, and call `off()` in `dispose`. Until the date has `settled` it may run past a hundred chapters. Keep the old look until the new one is ready, as with anything that arrives late.
+
+Code in a worker can't import `date.ts`. Send the date along with the work, as `TownOrder.now` in `settlements/draft.ts` does. A town's plan finds it in `b.set.now`, and the town is laid out anew by itself when a subject of its `place` turns.
+
+The time strip, the card, search, labels and journeys follow from the same list. Spoilers, the kits' ready-made states and what still needs a date are in [TIME.md](TIME.md).
+
 ## Smooth motion
 
 One rule for every layer: **whatever changes in view changes gradually, and no frame carries a big piece of work.**
@@ -143,10 +155,12 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
+- Lines only a few threads apart clash with the screen's own rows where water is seen edge-on, and show as great wavy bands. Woven draws a river's lines only where `seen()` from its `weave()` says threads are wide enough on screen, and broad sheets elsewhere.
 - **Roads are part of the land.** Within about 2 miles of the ground there is no road surface at all: the ground's own shader draws it, so it can't float, flicker or tear. `core/ways.ts` keeps plain shapes (a stretch, half its width and a kind: grass, trodden, water, dirt or paved). A layer hands them in with `layWays()`, which gives back what takes them off again. `core/waypaint.ts` sorts them into cells round the camera, and `s.ways(offset, rough)` gives a style the weight of each kind. Never lay a flat part over a road or street. Raised stones over the dirt are fine.
+- **A hole in the land** is a shape of the kind `PIT` in the same sheets: the ground's shader draws nothing inside it. Whoever digs one builds its bed and sides, with a kerb or a wall over the edge. `settlements/moat.ts` does it for moats. From about 16 miles off the hole is closed, and by then it must be too narrow to see. The camera and `elevFt()` know nothing of it, so nobody can go down into one.
 - From 1.3 to 1.8 miles up the lines of `water/ribbons.ts` fade in over country roads, as threads for the far view. They call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
 - Rivers and roads keep their true width on the ground. Once that is under 1.7 CSS pixels they become a thread that wide, and grow fainter instead of wider. They keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
-- A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets a ferry: a jetty on either bank and a boat (`roads/ferries.ts`). Both are ours.
+- A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets a ferry, and so does a crossing that `ferries` in `world/trade.json` names with its `road`. `roads/landings.ts` says where, `roads/ferries.ts` draws a jetty on either bank, and the traffic layer has the boat. Bridges and jetties are ours, and so are all ferries but those in that file.
 
 ## Style packs
 
@@ -189,7 +203,11 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
 - Between the towns, open country is laid out in squares of four miles round the camera (`roam()` in `index.ts`, `country.ts`): villages, hamlets, farms, manors, inns, mills, houses along the roads from a town's gate, and ruins. `lived.ts` says how settled the land is. What the books say of a stretch is in `research/countryside.json`, where it lies is in `world/country.json`, and it always wins, with how far houses run on outside each town (`suburbs`) and the ground its people keep bare (`bareFt`). Everywhere else it is a guess from nations, towns and roads. No single farm or ruin there comes from the books, and a place they name belongs in `research/` instead.
-- Cities stand at their real size, in `world/cities.json`. A city marked `open` there, with more land than its houses fill, has crowded quarters along its main streets and farmland between them (`openLand()` in `plan.ts`). A great city stands back from a wide river until its edge is on the bank. From far off a city is sent without its houses and smaller blocks (`distant()` in `index.ts`), which would fill a phone's memory, and they are sent for well before they could show. Its largest blocks stand until they are there, also after a jump. Its houses must hold its people, at 3.5 to 8 to a house; `people.test.ts` checks the cities whose numbers are told.
+- Cities stand at their real size, in `world/cities.json`. One marked `open` there has farmland inside its walls (none is now). A great city stands back from a wide river until its edge is on the bank. From far off a city is sent without its houses and smaller blocks (`distant()` in `index.ts`), which would fill a phone's memory, and they are sent for well before they could show. Its largest blocks stand until they are there, also after a jump. Its houses must hold its people, at 3.5 to 8 to a house; `people.test.ts` checks the cities whose numbers are told.
+- A city that no one planned is laid out by `quilt: true` in its chart (`charts.ts`), as Caemlyn is. All its great streets lead to a ring street round its inner city. `quilt.ts` fills the land outside with quarters that each have a direction and a closeness of their own, most crowded by the great streets, and winds the streets inside round the hill. Farther out, gardens take more of each street, so that the houses suit both the size and the people the books give it.
+- `views` in a chart names what was laid out to be seen and from where. No building there stands higher than the line of sight. Caemlyn has one: from the palace's garden wall to the last curve of the main street (EotW 39). A test walks the line over the hills.
+- A planted street has a green middle (`open` on a `Street`: how wide). `lengths()` in `plan.ts` ends it well before a gate or a crossing, where both halves join, and narrows the paving to the arch.
+- `world/hills.json` raises hills under a town that the books tell of, in steps. The page adds them (`core/hills.ts`), so a change there needs no new bake.
 - A town covers the same ground from every height. From afar plain blocks stand for its houses (`settlements/blocks.ts`): each covers the ground of the houses it stands for and no more, and is up before they sink into it.
 - A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about a mile on a phone, less in the busiest views, `close.ts` takes over with row houses, yards and gardens.
 - A town's streets, squares and village grass are ways of the land too. Call `b.lane(points, width, way)` for a path, or with `Way.Water` for a stream or a canal too small to be a river of the map, or add a `strip` or `floor` with `Use.Ground`: `paint.ts` turns both into shapes. Where a country road comes in, `armOf()` gives its course, and the street follows it. Say so to `b.ground.take()` as well, or trees and houses will stand in it.
@@ -198,6 +216,8 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Check a town from 5.5 ft up, where one stands, from the air, and while flying forward.
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.
+- The Aiel's holds are canyons among buttes, built by `settlements/hold.ts` on level ground out of sections of `slope()` from their kit. Cold Rocks follows the books. The others are smaller and set by their seed.
+- The Rahad, over the river from Ebou Dar, is laid out by `settlements/rahad.ts`: it finds the bank and runs its streets and canals along it. Another city's far bank can have one too, through `across` in `charts.ts`.
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
@@ -237,7 +257,8 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts and riders:
 
 - `stretches.ts` cuts each road of `roads` in `world/trade.json` at towns, at water without a bridge and where two roads are one. `rounds.ts` sends everyone round and round on a stretch: out on the right, a turn through a field at the end, and back. All of one sort keep one pace, so nobody has to overtake in their own lane.
-- The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on the verge, on one side both ways, up to 39 ft from the middle. Houses and trees keep off that strip (`VERGE`). Where trains turn round, a tree may still stand in the way.
+- The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on the verge, on one side both ways, up to 39 ft from the middle. Houses and trees keep off that strip (`VERGE`). The fields where they turn round are `clearings` in `world.json`, which trees and houses keep off too: `npm run roads -- --lanes` writes them.
+- At a ferry, trains turn round, and riders cross (`ferries.ts`), unless a town leaves them no road beyond it, as at Tear. The boat sails by the clock, and every party rides out just so far that it is back at the landing in time, so there is one party to a passage and nobody waits. Each road's crossing has riders of its own, and other riders keep to the road beyond them.
 - `teams.ts` draws each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
 - On a bridge everybody goes by the deck under the middle of the road, where the ground is the river bed. There they are lifted and pulled towards the eye a little more than the bridge (`PULL`, `LIFT`), or it paints over them. Near the ground the road is the ground itself, so elsewhere they stand on it as they are. From about a mile up all are lifted, before the road lines of the far view come in (`HIGH`).
 - After a change of roads, towns or `roads`: `BAKE=public/world npx vitest run src/layers/traffic`.
@@ -248,7 +269,8 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts
 
 - `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
 - `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
-- Only the one place near the camera has its herds, and they go again when it is left.
+- `fields.ts` brings the beasts of the fields to life. `src/farmland/herds.ts` says which stand where near the camera, and they graze round those places, inside their own hedges.
+- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera.
 
 ## Journeys
 
@@ -260,7 +282,7 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts
 - A stop the books only place `near` something is a ring, never a dot, and the strip says it is a guess.
 - `flight.follow(ride)` lets a layer steer, one pose a frame. A hand, a panel or another flight ends it, and the promise gives false. After a `flyTo()`, compare `flight.moves` to tell whether it was left alone.
 - To put controls beside search and news, use `src/layers/ui/slots.ts`.
-- A timeline may come later, so nothing here assumes that a place has one form: a stop knows its book and its `order`.
+- The map's date goes along: on `play` the world rewinds or runs on to where the road begins, and then time passes with the traveller (`datesOf()` in `books.ts`). See [TIME.md](TIME.md). When the journey is put away, the date stays.
 
 ## The Blight
 
@@ -278,7 +300,7 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 
 `src/kits/` holds detailed parts and recipes for each culture, shown in `gallery.html`. They join the towns one people at a time, by `settlements/dress.ts`. [KITS.md](KITS.md) says how to add one and how it gets on the map.
 
-`src/people/` holds people in each land's dress, shown in `people.html`. They aren't on the map yet. [FIGURES.md](FIGURES.md) says how to dress a people and how to place a crowd.
+`src/people/` holds people in each land's dress, who walk the streets through `src/layers/townsfolk/` and are shown in `people.html`. [FIGURES.md](FIGURES.md) says how to dress a people and how to place a crowd.
 
 ## The test world
 

@@ -18,7 +18,7 @@ import type { Cell } from './close';
 import { PAVING } from './kits';
 import { isGround, runs } from './paint';
 import { BROAD, LIVES, peopleOf, SQUARE, stonesIn } from './paved';
-import { CLEAR_END, type Part, type Street, type Town } from './plan';
+import { off, type Part, type Street, type Town } from './plan';
 import { hashText, seeded } from './random';
 
 /** Where stones come up, as a share of how far off the kits show them: a little before they would be too fine to see. */
@@ -52,10 +52,15 @@ class Near {
       }
     } }
   }
+  /** Does it lie past an end of a street, rather than beside it? Asked with the pieces of it that are near. */
+  private past(n: number, x: number, z: number, from: number, to: number): boolean {
+    const { way } = this.of[n], before = (k: number, end: 0 | 1) => { const ends = way.piece(k), p = ends[end], q = ends[1 - end]; return (x - p.x) * (q.x - p.x) + (z - p.z) * (q.z - p.z) < 0; };
+    return (from === 0 && before(0, 0)) || (to === way.pieces && before(to - 1, 1));
+  }
   /** Is this point on some street, or within `more` feet of it? At most CROSSING, and null leaves that street out. */
   on(x: number, z: number, more: (n: number) => number | null): boolean {
     const c = this.cells.get(Math.floor(x / CELL) * 65536 + Math.floor(z / CELL));
-    if (c) for (let o = 0; o < c.length; o += 3) { const n = c[o], add = more(n); if (add !== null && this.of[n].way.off(x, z, c[o + 1], c[o + 2]) < this.of[n].width / 2 + add) return true; }
+    if (c) for (let o = 0; o < c.length; o += 3) { const n = c[o], add = more(n); if (add !== null && this.of[n].way.off(x, z, c[o + 1], c[o + 2]) < this.of[n].width / 2 + add && !(this.of[n].street.open && this.past(n, x, z, c[o + 1], c[o + 2]))) return true; }
     return false;
   }
 }
@@ -78,7 +83,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
       const way = new Line(pts, street.width, ROUND);
       if (way.length < 8) continue;
       const on = street.width / 2, [a, b] = [pts[1], pts[0]], [c, d] = [pts[pts.length - 2], pts[pts.length - 1]], more = (from: P2, to: P2): P2 => { const k = on / Math.hypot(to[0] - from[0], to[1] - from[1]); return [to[0] + (to[0] - from[0]) * k, to[1] + (to[1] - from[1]) * k]; };
-      const laid = new Line([more(a, b), ...pts, more(c, d)], street.width, ROUND);
+      const laid = street.open ? way : new Line([more(a, b), ...pts, more(c, d)], street.width, ROUND); // one with trees ends square, and the next length goes on from there
       stretches.push({ way, laid, width: street.width, seed: hashText(`${place.id} ${pts[0].map(Math.round)} ${pts[1].map(Math.round)}`), stones, street, box: way.box(street.width / 2) });
     }
   }
@@ -97,7 +102,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
       const { long, deep } = THINGS[t.name] as Thing, c = Math.cos(t.turn), s = Math.sin(t.turn);
       if (t.name === 'sedan' && life === 'home' && hashText(`${t.x} ${t.z}`) % 12) continue; // not at every other door
       if (life === 'home' && !solid(t.x + 12 * s, t.z - 12 * c, 14)) continue; // a barrel belongs by somebody's wall
-      if ([-0.5, 0, 0.5].some((u) => { const x = t.x + u * long * c, z = t.z + u * long * s; return !clear(x, z) || town.blocked(x, z) || solid(x, z, deep / 2 + 0.5); })) continue;
+      if ([-0.5, 0, 0.5].some((u) => { const x = t.x + u * long * c, z = t.z + u * long * s; return !clear(x, z) || town.blocked(x, z) || dug(town, x, z) || solid(x, z, deep / 2 + 0.5); })) continue;
       things.push({ name: t.name, x: t.x, z: t.z, turn: t.turn, up });
     }
   };
@@ -123,6 +128,8 @@ export function reached({ stretches, squares, things }: Laying, step: number, at
   for (const q of squares) at(q.x, q.z, false);
   for (const t of things) at(t.x, t.z, true);
 }
+/** Is this over a moat? The gates bring their own bridges. */
+const dug = ({ pits }: Pick<Town, 'pits'>, x: number, z: number) => !!pits?.some(({ a, b, half }) => off(x, z, a, b) < half + 4);
 /** The boxes of what stands by the streets, for whoever walks there. */
 export const boxes = ({ things }: Laying) => things.map(({ name, x, z, turn }) => { const { long, deep } = THINGS[name] as Thing; return { x, z, turn, w: long, d: deep }; });
 /** Has a district any stones? */
@@ -143,8 +150,8 @@ export function* thingsIn({ people, things }: Laying, { x0, z0, x1, z1 }: Cell):
 }
 
 /** The stones of one district. A street is laid in the same way for each district that it runs through, and each keeps its own. */
-export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0, x1, z1 }: Cell, town: Pick<Town, 'blocked' | 'named'>): Generator<void, Part[]> {
-  const out: Part[] = [], away = (x: number, z: number) => x < x0 || x >= x1 || z < z0 || z >= z1 || town.blocked(x, z);
+export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0, x1, z1 }: Cell, town: Pick<Town, 'blocked' | 'named' | 'pits'>): Generator<void, Part[]> {
+  const out: Part[] = [], away = (x: number, z: number) => x < x0 || x >= x1 || z < z0 || z >= z1 || town.blocked(x, z) || dug(town, x, z);
   const take = (placed: readonly Placed[]) => { for (const { as: _, foot: __, ...p } of placed) out.push({ ...p, /* one for the whole town where a style picks the dye by it */ seed: p.mat.includes('|') ? undefined : 0.5, use: Use.Wall, rises: true, seen: Math.min(STONES_SEEN, (p.seen ?? 1) * NEARER) }); };
   for (const [i, { way, laid, width, stones, seed, box, street }] of stretches.entries()) {
     if (!stones || box[2] < x0 || box[0] >= x1 || box[3] < z0 || box[1] >= z1) continue;
@@ -156,10 +163,8 @@ export function* stonesOfDistrict({ near, stretches, squares }: Laying, { x0, z0
     for (const [from, to, part] of open(laid, width / 2 - inside(width, kerb), over)) {
       if (to - from < 10) continue;
       const left = (x: number, z: number, edge: boolean) => away(x, z) || way.off(x, z) > width / 2 - (edge ? 0 : 2) || (part && over(x, z, edge ? 0.5 : -bed)) || (edge && near.on(x, z, (k) => (k > i ? 0 : null)));
-      // Trees stand down the middle of some, though not where it comes to an end inside the town.
-      const short = (s: number, [x, z]: P2) => { const q = laid.at(s); return Math.hypot(q.x - x, q.z - z) < width ? width * (0.5 + CLEAR_END) : 0; }, { pts, open: trees } = street, n0 = b.parts.length;
-      const a = trees && !street.gate ? short(0, pts[0]) : 0, z = laid.length - (trees ? short(laid.length, pts[pts.length - 1]) : 0);
-      for (const [s0, s1, planted] of [[from, Math.min(a, to), false], [Math.max(from, a), Math.min(to, z), !!trees], [Math.max(from, z), to, false]] as const) if (s1 - s0 > 8) pave(b, laid.part(s0, s1), width, planted ? { ...stones, drain: undefined, open: trees } : stones, left);
+      const n0 = b.parts.length;
+      pave(b, laid.part(from, to), width, street.open ? { ...stones, drain: undefined, open: street.open } : stones, left);
       if (part) for (const p of b.parts.slice(n0)) p.up -= 0.09; // under the edge of those that they run into
       yield;
     }
