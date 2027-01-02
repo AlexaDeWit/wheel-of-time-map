@@ -7,12 +7,13 @@
 import { Vector2, StorageBufferAttribute } from 'three/webgpu';
 import { Discard, If, cameraPosition, Loop, abs, clamp, cos, dFdx, dFdy, dot, float, floor, int, length, max, min, mix, mod, renderGroup, select, sin, smoothstep, sqrt, storage, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Paving, type XY } from '../contracts';
+import { deadline } from './motion';
 import { worldAt, type F, type V2, type V3, type V4 } from './shader';
 import { AHEAD, BARE, emptied, fill, GONE, Grows, HOLE, laid, LAWN, LISTS, MADE, N, Rim, sheets, TOLD, Way, WINDOWS, type Filled } from './ways';
 
 const FT = 1 / FEET_PER_MILE, TAU = Math.PI * 2;
-/** Time to spend on new windows in a frame. */
-const SLICE_MS = 0.8;
+/** Time to spend on new windows in a frame. A device with few frames a second takes longer, as the other layers do, or a city's streets would stay bare. */
+const SLICE_MS = 1.2;
 
 const FAR = WINDOWS[1];
 
@@ -26,8 +27,8 @@ const all = (): Window[] => (windows ??= WINDOWS.map((spec) => {
 }));
 
 /** Once a frame: moves the windows along with the camera. */
-export function updateWays({ camera, space, world: { meta } }: Pick<Ctx, 'camera' | 'space' | 'world'>, height: number) {
-  const lap = meta.xMax - meta.xMin, eye = space.toWorld(camera.position.x, camera.position.z), until = performance.now() + SLICE_MS;
+export function updateWays({ camera, space, world: { meta } }: Pick<Ctx, 'camera' | 'space' | 'world'>, height: number, dt = 0) {
+  const lap = meta.xMax - meta.xMin, eye = space.toWorld(camera.position.x, camera.position.z), until = dt > 0.05 ? performance.now() + dt * 40 : deadline(SLICE_MS);
   for (const [i, w] of all().entries()) {
     const side = N * w.spec.cell * FT, snap = side / 32;
     const off = (c: XY) => { let dx = eye[0] - c[0] - side / 2; dx -= Math.round(dx / lap) * lap; return Math.max(Math.abs(dx), Math.abs(c[1] - side / 2 - eye[1])); };
