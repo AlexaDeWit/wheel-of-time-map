@@ -8,11 +8,14 @@ import type { ThingName } from './things';
 import type { Dye } from './stuffs';
 
 /** What we read on real streets. */
-export const READ: Record<'paving' | 'britain' | 'conduit' | 'shops', HistorySource> = {
+export const READ: Record<'paving' | 'britain' | 'conduit' | 'shops' | 'wells' | 'sweep' | 'washing', HistorySource> = {
   paving: { work: 'Paving Towns', author: 'Leslie Carr-Riegel', url: 'https://memo.imareal.sbg.ac.at/?edmc=3815', note: 'Cobbles were set in sand over gravel, a drain often ran down the middle, and only the main streets of many towns were paved. Wood paved the wet north.' },
   britain: { work: 'Britain’s historic paving, in Context 152', author: 'Richard Guise, David Harrison and Robert Huxford', url: 'https://www.designingbuildings.co.uk/wiki/Britain%27s_historic_paving', note: 'River cobbles in villages and lanes with a drain down the middle; flags for grand streets; stones cut to one size laid across the road, and along it beside the kerb.' },
   conduit: { work: 'For the poor to drink and the rich to dress their meat: the first London water conduit', author: 'David Lewis', url: 'https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-4072-1/dissemination/pdf/LAMAS_Vol55_39-68_ForThePoorToDrinkAndRichToDressTheirMeatLondonWaterConduit.pdf', note: 'People filled their own pots at taps in the street, over a stone basin that caught what was spilled.' },
   shops: { work: 'Researching the history of shops', author: 'Jean Manco', url: 'https://www.buildinghistory.org/buildings/shops.shtml', note: 'Stalls were put up and taken down again, often under an awning right before a shop’s window, and slowly became shops.' },
+  wells: { work: 'Water Wells and Handpumps of Uttlesford, in Saffron Walden Historical Journal 21', author: 'Michael Furlong', url: 'https://saffronwaldenhistory.org.uk/pumps-and-wells-of-uttlesford/', note: 'A handle turned a roller to raise the bucket, and a roof kept it dry. One parish well served nineteen houses.' },
+  sweep: { work: 'Well sweep', author: 'Museum voor de Oudere Technieken, Grimbergen', url: 'https://mot.be/en/opzoeken/waterputten/putwip', note: 'An arm swings in the fork of a post, often a split trunk, with a weight at one end. It is quick, and serves where water lies a few yards down.' },
+  washing: { work: 'Lavoirs: the history of French wash houses', author: 'Victoria Gibson', url: 'https://www.completefrance.com/travel/lavoirs-the-history-of-french-wash-houses/', note: 'They stood by a river or a spring and had a basin to wash in and another to rinse in, with sloping edges. Most are younger than the towns of this map.' },
 };
 
 /** What a people puts in its streets: the names of things in things.ts, repeated to weight them. */
@@ -25,6 +28,8 @@ export interface Ways {
   lamps?: number;
   /** Dyes of awnings, two at a time, and of what hangs out to dry. */
   cloth: readonly (readonly [Dye, Dye])[];
+  /** How a bucket comes up in its towns, repeated to weight it. A roof keeps the snow out, if it doesn't say. Villages have poles too: see settlements/commons.ts. */
+  wells?: readonly ThingName[];
   /** The stone that benches, troughs and fountains are cut from. */
   stone: Dye;
   says: readonly Say[];
@@ -74,7 +79,7 @@ export const WAYS = {
     ],
   },
   tairen: {
-    paved: { village: null, outer: null, city: st('flag', S.GRAY, 0.35), inner: st('broad', S.GRAY, 0.15, { kerb: true }) }, trade: ['fish', 'fish', 'barrow', 'porter', 'sacks', 'coop'], home: ['rail', 'barrel', 'planks', 'barrel'], cloth: [[S.LINEN, S.SAND], [S.BLUE, S.LINEN]], stone: S.GRAY,
+    wells: ['bow-well'], paved: { village: null, outer: null, city: st('flag', S.GRAY, 0.35), inner: st('broad', S.GRAY, 0.15, { kerb: true }) }, trade: ['fish', 'fish', 'barrow', 'porter', 'sacks', 'coop'], home: ['rail', 'barrel', 'planks', 'barrel'], cloth: [[S.LINEN, S.SAND], [S.BLUE, S.LINEN]], stone: S.GRAY,
     says: [
       book('Wide stone paving begins at the gates of the inner city. Outside them the streets are dirt, which turns to mud.', ['TDR', 50], ['TSR', 13], ['TSR', 18]),
       book('Late in the story a steam wagon from Cairhien runs through the city, and its studded iron wheels throw sparks off the gray paving.', ['KoD', 21]),
@@ -83,7 +88,7 @@ export const WAYS = {
     ],
   },
   illianer: {
-    paved: { village: null, outer: st('cobble', S.PALE, 0.45), city: st('flag', S.PALE, 0.5), inner: st('flag', S.WHITE, 0.12, { kerb: true }) }, trade: ['fish', 'fruit', 'pots', 'porter', 'sedan', 'stall'], home: ['mounting', 'tub', 'stone-bench', 'mounting'], lamps: 130, cloth: [[S.GREEN, S.LINEN], [S.RED, S.LINEN]], stone: S.PALE,
+    wells: ['bow-well'], paved: { village: null, outer: st('cobble', S.PALE, 0.45), city: st('flag', S.PALE, 0.5), inner: st('flag', S.WHITE, 0.12, { kerb: true }) }, trade: ['fish', 'fruit', 'pots', 'porter', 'sedan', 'stall'], home: ['mounting', 'tub', 'stone-bench', 'mounting'], lamps: 130, cloth: [[S.GREEN, S.LINEN], [S.RED, S.LINEN]], stone: S.PALE,
     says: [
       book('The paving is rough and uneven, and slippery in rain.', ['TDR', 42], ['TDR', 43], ['TDR', 44]),
       book('Blocks of gray stone for getting up on a horse stand in front of an inn.', ['TDR', 42], ['TDR', 43]),
@@ -99,7 +104,7 @@ export const WAYS = {
     ],
   },
   taraboner: {
-    paved: { village: null, outer: null, city: st('fist', S.PALE, 0.6), inner: st('sett', S.WHITE, 0.25, { kerb: true }) }, trade: ['fruit', 'pots', 'cloth', 'barrow', 'stall'], home: ['wall-fountain', 'stone-bench', 'jar-tub', 'barrel'], cloth: [[S.LINEN, S.RED], [S.LINEN, S.TEAL]], stone: S.PALE,
+    wells: ['bow-well'], paved: { village: null, outer: null, city: st('fist', S.PALE, 0.6), inner: st('sett', S.WHITE, 0.25, { kerb: true }) }, trade: ['fruit', 'pots', 'cloth', 'barrow', 'stall'], home: ['wall-fountain', 'stone-bench', 'jar-tub', 'barrel'], cloth: [[S.LINEN, S.RED], [S.LINEN, S.TEAL]], stone: S.PALE,
     says: [
       book('Tanchico’s streets wind up and down its hills and are paved with stone. Rioters have pried some of it up and left holes.', ['TSR', 11], ['TSR', 54]),
       book('Women fill their pots at a little fountain built against a wineshop, where a bronze fish spouts the water.', ['TSR', 46]),
@@ -107,7 +112,7 @@ export const WAYS = {
     ],
   },
   domani: {
-    paved: { village: null, outer: null, city: null, inner: null }, trade: ['cloth', 'fish', 'stall', 'pots'], home: ['bench', 'tub', 'barrel'], cloth: [[S.PURPLE, S.LINEN], [S.RED, S.OCHRE], [S.TEAL, S.LINEN]], stone: S.BROWNSTONE,
+    wells: ['bow-well'], paved: { village: null, outer: null, city: null, inner: null }, trade: ['cloth', 'fish', 'stall', 'pots'], home: ['bench', 'tub', 'barrel'], cloth: [[S.PURPLE, S.LINEN], [S.RED, S.OCHRE], [S.TEAL, S.LINEN]], stone: S.BROWNSTONE,
     says: [
       book('Bandar Eban leaves its streets as earth. People go along them on long, strong walks of wood, above the mud.', ['TGS', 31], ['TGS', 42]),
       like('The planks lie across heavy beams on posts.', 'The book gives no more than a mention of logs. Towns of the wet north built their streets so. Novgorod laid new ones about every eighteen years.', READ.paving),
@@ -115,7 +120,7 @@ export const WAYS = {
     ],
   },
   altaran: {
-    paved: { village: null, outer: st('fist', S.GRAY, 0.5), city: st('flag', S.WHITE, 0.25), inner: st('block', S.WHITE, 0.08, { kerb: true }) }, trade: ['fruit', 'cloth', 'stall', 'sedan', 'barrow', 'porter'], home: ['tub', 'stone-bench', 'tub', 'sedan'], lamps: 140, cloth: [[S.GREEN, S.LINEN], [S.RED, S.LINEN], [S.LINEN, S.BLUE]], stone: S.WHITE,
+    wells: ['bow-well'], paved: { village: null, outer: st('fist', S.GRAY, 0.5), city: st('flag', S.WHITE, 0.25), inner: st('block', S.WHITE, 0.08, { kerb: true }) }, trade: ['fruit', 'cloth', 'stall', 'sedan', 'barrow', 'porter'], home: ['tub', 'stone-bench', 'tub', 'sedan'], lamps: 140, cloth: [[S.GREEN, S.LINEN], [S.RED, S.LINEN], [S.LINEN, S.BLUE]], stone: S.WHITE,
     says: [
       book('The paving of Ebou Dar’s great square is pale. That of the Rahad across the river is narrow, uneven and broken.', ['LoC', 47], ['LoC', 13], ['ACoS', 38]),
       book('Every square has a fountain or a statue larger than life, and women of pale marble stand at the end of a bridge.', ['ACoS', 14]),
@@ -161,7 +166,7 @@ export const WAYS = {
     says: [book('Maradon is cobbled, up to the foot of its walls. Its streets are narrow and wind in odd ways.', ['ToM', 24], ['ToM', 28], ['ToM', 32]), guess('Rails and troughs for horses all along.', 'Saldaeans are known for their horsemen. The books show none of these in the street.')],
   },
   'far-madding': {
-    paved: { village: null, outer: null, city: st('sett', S.GRAY, 0.15, { kerb: true }), inner: st('flag', S.WHITE, 0.08) }, trade: ['pies', 'sedan', 'tray', 'barrow'], home: ['stone-bench', 'bollard', 'rain'], lamps: 80, cloth: [[S.LINEN, S.BLUE], [S.LINEN, S.LINEN]], stone: S.GRAY,
+    wells: ['bow-well'], paved: { village: null, outer: null, city: st('sett', S.GRAY, 0.15, { kerb: true }), inner: st('flag', S.WHITE, 0.08) }, trade: ['pies', 'sedan', 'tray', 'barrow'], home: ['stone-bench', 'bollard', 'rain'], lamps: 80, cloth: [[S.LINEN, S.BLUE], [S.LINEN, S.LINEN]], stone: S.GRAY,
     says: [
       book('The streets have stone paving, and the alleys behind the houses are bare stony soil with the ruts of rubbish barrows.', ['WH', 33]),
       book('The round square before the Hall of the Counsels is paved with white stone.', ['WH', 24]),
@@ -170,7 +175,7 @@ export const WAYS = {
     ],
   },
   mayener: {
-    paved: { village: null, outer: null, city: st('cobble', S.PALE, 0.3), inner: st('flag', S.PALE, 0.1, { kerb: true }) }, trade: ['fish', 'fish', 'pots', 'fruit', 'porter'], home: ['stone-bench', 'tub', 'barrel'], lamps: 80, cloth: [[S.BLUE, S.LINEN], [S.GOLD, S.BLUE]], stone: S.PALE,
+    wells: ['bow-well'], paved: { village: null, outer: null, city: st('cobble', S.PALE, 0.3), inner: st('flag', S.PALE, 0.1, { kerb: true }) }, trade: ['fish', 'fish', 'pots', 'fruit', 'porter'], home: ['stone-bench', 'tub', 'barrel'], lamps: 80, cloth: [[S.BLUE, S.LINEN], [S.GOLD, S.BLUE]], stone: S.PALE,
     says: [guess('Cobbles, with flags round the palace, and lamps that burn the city’s own oil.', 'No street in Mayene is described. It lives by lamp oil.')],
   },
   aiel: {

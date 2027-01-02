@@ -73,8 +73,8 @@ export function* setOut(market: Market, people: People, city: boolean, seed: num
   const rim = [...over(ring, 14)].filter(([x, z]) => { const room = toRing(ring, x, z); return room > 16 && room < 34; }), from = beasts || !rim.length ? focus : pick(rim);
   let pens = BARE.has(people) ? 0 : sells === 'hay' || sells === 'cloth' ? 0 : beasts ? 16 : city ? 4 : 6;
   for (const [u, v] of spiral(7)) { if (!pens) break; const [x, z] = at(from, u * 17.5, v * 12 + Math.floor(v / 2) * 12); if (put('pen', x, z, turn, 9, 0)) pens--; }
-  // What came with the sellers. A pump, a trough and a board stand on every one.
-  const loose: ThingName[] = ['pump', 'trough', 'notices', ...(sells ? BROUGHT[sells] : []), 'cart', 'hay', 'coop', 'sacks', 'cart', 'crates', 'barrels', 'horse', ...(beasts ? ['hay', 'cart', 'trough', 'horse'] as const : []), ...(chief && city ? ['pies', 'barrow', 'tray', 'pies', 'cart', 'porter'] as const : ['barrow'] as const)], spots = [...over(ring, 9)];
+  // What came with the sellers. A pump, a trough and a board stand on every one, and the town's scales wherever goods go by weight.
+  const loose: ThingName[] = ['pump', 'trough', 'notices', ...(beasts || sells === 'greens' ? [] : ['scales'] as const), ...(sells ? BROUGHT[sells] : []), 'cart', 'hay', 'coop', 'sacks', 'cart', 'crates', 'barrels', 'horse', ...(beasts ? ['hay', 'cart', 'trough', 'horse'] as const : []), ...(chief && city ? ['pies', 'barrow', 'tray', 'pies', 'cart', 'porter'] as const : ['barrow'] as const)], spots = [...over(ring, 9)];
   for (const name of BARE.has(people) ? ['pump', 'notices', 'pies', 'tray', 'barrow'] as const : loose) for (let i = 0; i < 24 && spots.length; i++) { const [x, z] = pick(spots); if (Math.hypot(x - focus[0], z - focus[1]) < reach / 2 && put(name, x + between(-4, 4), z + between(-4, 4), exact ? Math.floor(rng() * 4) * (Math.PI / 2) : rng() * 6.28, 9, 5)) break; }
   // Lamps round the edge, where the people have them.
   const { lamps: every }: Ways = WAYS[people];

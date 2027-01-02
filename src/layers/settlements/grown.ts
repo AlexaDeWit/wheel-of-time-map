@@ -31,7 +31,7 @@ export const inRing = (ring: readonly P2[], x: number, z: number): boolean => {
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const ax = ring[i][0], az = ring[i][1], bx = ring[j][0], bz = ring[j][1]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) is = !is; }
   return is;
 };
-const toLine = ([ax, az]: P2, [bx, bz]: P2, x: number, z: number) => { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
+export const toLine = ([ax, az]: P2, [bx, bz]: P2, x: number, z: number) => { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
 /** Feet from a point to the line round some ground. */
 export const toRing = (ring: readonly P2[], x: number, z: number): number => {
   let least = Infinity;

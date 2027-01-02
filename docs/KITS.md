@@ -19,7 +19,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/beasts/` | Every animal and creature, each pose a part. `place` and `herd` put them into any recipe. See [BEASTS.md](BEASTS.md) |
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/furniture/` | What stands in rooms, for every people: hearths, tables, beds, lamps, crockery. Part of `common` |
-| `src/kits/yards/` | What stands behind a house, for every people: privies, hens, washing, kitchen beds, fences, and the wings that houses grow. Also nine trades with their workshops and signs, and the market hall. Its buildings are samples. See "Yards and wings" below |
+| `src/kits/yards/` | What stands behind a house, for every people: privies, hens, washing, kitchen beds, fences, and the wings that houses grow. Also thirteen trades with their workshops and signs, and the market hall. Its buildings are samples. See "Yards and wings" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
 | `src/kits/toman-head/rooms.ts` | A room by itself, with its ceiling and one wall left off: Turak's, with the Horn. It waits in the gallery for its building to be opened, as [ROOMS.md](ROOMS.md) explains |
@@ -213,7 +213,8 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - It goes by what the ground shows there: kale and beanpoles where the land draws beds, a chopping block on bare earth. Nothing is in leaf that wouldn't be at the end of a long winter.
 - `wing(kit, parts, plot, yard, seed)` adds a wing or a lean-to to a finished house. It knows none of the peoples. It takes the courses off the house's own back wall, one of its windows and its roof, and lays them over something smaller, at half their size at the least. So name a window part something with `window`, `sash`, `slit`, `lattice`, `shutters` or `vent` in it and a door something with `door`, or a wing can't tell them from brick.
 - A wing keeps clear of the back door, under the ridge and within the yard. `yards.test.ts` tries every house of every kit.
-- **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`.
+- **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water, stores where goods are unloaded, the town's weigher by its market. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`.
+- **Wells and washing places.** `settlements/commons.ts` gives a town its water: a well for so many houses, beside the street where there's room, the first of a village on its green, and a tank under a roof to wash in, by the water if there is any. `wells` in `streets/people.ts` says how a people raises a bucket. Villages often use a long pole. Places drawn by hand, such as Emond's Field, set out their own, and so do lands whose streets nobody has looked up yet. Tar Valon has its fountains and Malden its cistern, so they get none.
 - **Market halls.** `onPosts()` in `hall.ts` takes one of a people's own houses, lifts it onto posts and puts a bell on the roof. A town whose streets have grown by themselves has one on its chief market, where there's room, and so has every cloth market in a city, and some of a city's other markets too.
 - The samples show three houses of a people from behind, the trades at work and three halls. They hold whole houses out of other kits, which `borrows` in the kit's `index.ts` says, so the gallery can't ruin them.
 
@@ -282,7 +283,7 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 | Triangles in it, if all of it were drawn fine at once | 162,000, or 61,000 for each acre |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
-Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one. Crystal is the exception and keeps its own.
+Each kind costs a draw call and a place in the pool, and two if it has a plain form. Something small, of 120 triangles at most, can go without one: `small` in `streets/stalls.ts` makes both forms the same, and then it counts once. A part borrowed from another kit counts once too if it says whose it is, with `of`. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one. Crystal is the exception and keeps its own.
 
 ## Checking your work
 

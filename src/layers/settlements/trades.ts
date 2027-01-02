@@ -1,7 +1,8 @@
 // Who works where. The books name smiths, bakers and tanners in every other town and seldom say where their shops stood, so
 // this goes by what real craftsmen had to reckon with. Smiths and stables wait where travellers come in. Potters keep their
 // fires, and tanners their stink, out at the edge, beside water if there is any, and dyers settle near them for the same
-// water. Bakers are everywhere, because everybody eats. Pure, like plan.ts.
+// water. Bakers are everywhere, because everybody eats. Grain and goods are stored where carts and boats unload, and the town's
+// scales stand by its market. Pure, like plan.ts.
 import { Way } from '../../core/ways';
 import type { Trade } from '../../kits/yards/work';
 import { TRADES } from '../../kits/yards/work';
@@ -23,6 +24,7 @@ const HABITS: Record<Trade, Habit> = {
   smith: { every: 130, from: 15, deep: 22, wide: 20, rim: 0.5, road: 1 }, baker: { every: 80, from: 40, deep: 18, wide: 18, road: 0.5, market: 0.5 }, cooper: { every: 260, from: 60, deep: 24, wide: 20, road: 0.4, market: 0.3 },
   wheelwright: { every: 300, from: 40, deep: 26, wide: 21, rim: 0.7, road: 1 }, carpenter: { every: 220, from: 30, deep: 24, wide: 20, rim: 0.4 }, potter: { every: 420, from: 80, deep: 28, wide: 20, rim: 1, together: 0.4 },
   tanner: { every: 520, from: 150, deep: 28, wide: 20, rim: 1, water: 1.6, together: 1 }, dyer: { every: 480, from: 150, deep: 24, wide: 22, rim: 0.4, water: 1, together: 0.8 }, stable: { every: 190, from: 60, deep: 30, wide: 21, rim: 0.7, road: 1.4 },
+  storer: { every: 260, from: 60, deep: 28, wide: 20, road: 0.9, water: 0.9, market: 0.4, together: 0.4 }, weaver: { every: 210, from: 40, deep: 24, wide: 19 }, chandler: { every: 340, from: 110, deep: 24, wide: 18, market: 0.4, road: 0.4 }, weigher: { every: 2600, from: 150, deep: 20, wide: 20, market: 2.5, road: 0.5 },
 };
 /** All that a garrison needs. */
 export const IN_A_FORT: readonly Trade[] = ['smith', 'baker', 'stable'];
