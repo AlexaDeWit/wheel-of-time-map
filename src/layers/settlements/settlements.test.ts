@@ -4,10 +4,10 @@ import { type Part, type Town } from './plan';
 import { SHAPE, Way } from '../../core/ways';
 import { type P2 } from './basics';
 import { isGround, paintSteps } from './paint';
+import { streamAt } from './emonds-field';
 import { BED_FT, closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
-import { streamAt } from './emonds-field';
 import { CROPS, cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
 import { AT, Names, numberSteps, PART, upTo } from './stock';
@@ -70,11 +70,18 @@ describe('town plans', () => {
     for (const r of own.chachin.walls!) expect(chachin.some((w) => Math.abs(w - r) < 0.12)).toBe(true);
   });
   it('lay canals on the floor of the town', () => {
-    const { parts } = planTown(place({ id: 'illian-city', type: 'city', importance: 1, culture: 'illianer' }), { ...open, blocked: (x) => x > 2000 });
-    const tiles = parts.filter((p) => p.shape === 'floor'), water = parts.filter((p) => p.shape === 'strip' && p.h === 2);
-    expect(water.length).toBeGreaterThan(1000);
+    const town = planTown(place({ id: 'illian-city', type: 'city', importance: 1, culture: 'illianer' }), { ...open, blocked: (x) => x > 2000 }), canals = town.lanes.filter((l) => l.way === Way.Water), tiles = town.parts.filter((p) => p.shape === 'floor');
+    expect(canals.reduce((n, l) => n + l.pts.length, 0)).toBeGreaterThan(1000);
     expect(tiles.every((t) => t.x + t.w * 0.49 <= 2000)).toBe(true);
-    expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up + 1e-6))).toBe(true);
+    for (const { pts } of canals) for (const [x, z] of pts) expect(tiles.some((t) => Math.abs(t.x - x) < t.w / 2 && Math.abs(t.z - z) < t.d / 2)).toBe(true);
+  });
+  it('let the stream run through the land, with mud at its edge, and the roads over it', () => {
+    const paint = paintNow(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open));
+    for (const x of [-500, -200, 300, 600]) {
+      const { z, wide } = streamAt(x);
+      expect(under(paint, x, z)).toBe(Way.Water);
+      expect(under(paint, x, z + wide / 2 + 12)).not.toBe(Way.Water);
+    }
   });
   it('leave the fields to the land itself', () => {
     for (const culture of ['andoran', 'cairhienin', 'two-rivers']) expect(planTown(place({ id: 'quilt', culture }), open).parts.filter((p) => p.shape === 'field' && p.w > 250)).toHaveLength(0);
@@ -98,15 +105,14 @@ describe('recorded city plans', () => {
     for (const [x, z] of c.outline) expect(edge(Math.atan2(z, x))).toBeCloseTo(Math.hypot(x, z), 2);
     for (const { pts } of c.avenues) for (const [x, z] of pts) expect(Math.hypot(x, z)).toBeLessThan(edge(Math.atan2(z, x)) * 1.04);
   });
-  it('bring the roads of the map to open gates along streets clear of houses', () => {
-    for (const [id, culture] of [['caemlyn', 'andoran'], ['ebou-dar', 'altaran']]) {
-      const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
-      for (const a of roads) {
-        const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
-        expect(parts.filter((p) => p.shape === 'curtain' && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
-        expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
-      }
+  it.each([['caemlyn', 'andoran'], ['ebou-dar', 'altaran']])('bring the roads of the map to open gates along streets clear of houses in %s', (id, culture) => {
+    const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
+    for (const a of roads) {
+      const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
+      expect(parts.filter((p) => (p.shape === 'curtain' || p.shape === 'rampart') && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
+      expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
     }
+    expect(parts.some((p) => p.shape === 'rampart')).toBe(true);
   });
   it('leave the wall open to the harbour', () => {
     const walls = city('tanchico', 'taraboner').filter((p) => p.shape === 'curtain');
@@ -216,13 +222,11 @@ describe('streets', () => {
       }
     }
   });
-  it('have open places to stand, clear of every wall', () => {
-    for (const [id, culture, type] of [['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']]) {
-      const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
-      expect(spot).not.toBeNull();
-      expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
-      for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
-    }
+  it.each([['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']])('have open places to stand in %s, clear of every wall', (id, culture, type) => {
+    const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
+    expect(spot).not.toBeNull();
+    expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
+    for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
   });
   it("lead to the Green at Emond's Field", () => {
     const s = new Walkable(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open)).spot(500, 500)!;
@@ -236,7 +240,7 @@ function under(paint: Float32Array, x: number, z: number): number {
   let top = -1, rank = -1;
   for (let i = 0; i < paint.length; i += SHAPE) {
     const [ax, az, bx, bz, half, code] = paint.subarray(i, i + SHAPE), dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    if (Math.hypot(x - ax - t * dx, z - az - t * dz) < half && code >> 3 >= rank) { rank = code >> 3; top = code & 3; }
+    if (Math.hypot(x - ax - t * dx, z - az - t * dz) < half && code >> 4 >= rank) { rank = code >> 4; top = code & 7; }
   }
   return top;
 }

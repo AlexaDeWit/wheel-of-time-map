@@ -262,7 +262,7 @@ const FIELDS = 22;
 const SPECK = 3.5;
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
  *  move slowly, so that a busy view loses detail without a jump. */
-let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes, and which way it last went. */ gain = 1, lately = 1;
+let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes (up to 2, as a city that is a little too much would take half a minute to rest), and which way it last went. */ gain = 1, lately = 1;
 /** The same two for `finer`. */
 let tuned = 1, turned = 1;
 /** Houses give way to blocks where a small one comes to about 3 pixels, and those to larger ones where they do. */
@@ -287,7 +287,7 @@ function begin(whole = true) {
   // Not while the last change is still easing in. Seen from straight above, a whole city changes over at one
   // distance, so the steps get smaller each time one went too far, or this would swing for ever.
   if (whole && off !== 1 && Math.abs(give - Math.sqrt(thinned)) < 0.01) {
-    gain = off < 1 === lately < 1 ? Math.min(1, gain * 1.3) : gain * 0.4;
+    gain = off < 1 === lately < 1 ? Math.min(2, gain * 1.3) : gain * 0.4;
     lately = off;
     thinned *= off ** gain;
   }
@@ -500,6 +500,8 @@ const settlements: Layer = {
       if (!isTown(place) || (mine && (mine.whole && mine.sizeFt / 2 > R * 0.7 || place.type !== 'city' && place.type !== 'town' && place.type !== 'village'))) continue;
       const clear: Clear[] = [];
       for (const o of places) {
+        // A landmark with a pad fills only what its ring holds, which is water and wall to a village beside it.
+        if (!mine && o.id !== place.id && laid.has(o.landmark!) && place.type === 'village') continue;
         for (const { pos, r } of sizes.get(o.id)?.circles ?? []) {
           const dx = pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - pos[1]) * FEET_PER_MILE;
           if (Math.hypot(x, z) < R * 2 + r * 2) clear.push({ x, z, r });

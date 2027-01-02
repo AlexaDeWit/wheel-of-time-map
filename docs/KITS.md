@@ -16,6 +16,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
 | `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
+| `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
@@ -119,6 +120,8 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 The fish market, the guild hall of horses and the bank of birds (`tar-valon/free-parts.ts`) go on from there. `limb()` makes a neck or a leg from a few rows of numbers, and `side()` says where a fish's flank is, for its doors. Close both ends of a skin, or the sky shows through it.
 
+**A bridge that rises** (`tar-valon/bridge-parts.ts`). A part can't lean, so the arch is made of straight stretches, each with a slope and a bay of its own. Six slopes are enough: they meet at a degree or so, which nobody sees. `bridgeSpan(b, baysFor(feet))` in `tar-valon/bridge.ts` lays one over any width of water, with its road level with the ground at x = ± half its length, 60 feet wide. `{ far: true }` gives the same arch in two parts, for miles away. `bridgeGate()` and `harbor()` put up the rest. All of it is at book size, which is larger than the landmark that the map still shows: the walls are 170 feet high.
+
 **A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
 
 **Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
@@ -172,6 +175,16 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **A palace on a platform** stands on a `terrace`, in the frame `b.from(0, height, 0)`. Ruins then treat the platform's top as the ground.
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
 
+## Streets
+`src/kits/streets/` paves and furnishes a street for any people. So far it shows only in the gallery.
+
+- `street(b, { people, quarter, line, width, life })` does all of it: `people.ts` says what each people lays for each quarter and what stands there, with its sources. `pave()` and `field()` in `lay.ts` lay only the stones, along a line or over a square. Both give back the corners of every piece, which the tests use.
+- There is no slab. Each stone stands half a foot deep in the land's own dirt road, which shows in the joints. Nothing may lie in the plane of the ground, or it flickers. Stones keep 1.5 ft inside the road's edge with a kerb and 3 ft without, since that edge wanders.
+- Any bed fits beside any other of its kind, and after half a turn: courses stick out at the sides by turns, by the same amount in every bed. In a bend each lane has its own number of single courses. `fan` runs in waves and needs a straight street: in a bend `sett` takes its place.
+- Stones go long before they are too small to see, and then the land's own road has to carry their colour.
+- On a slope, `apart` gives each thing along the street its own ground. Paving has none yet: whoever lays it on the map seats every piece on `terrain.elevFt` and tilts it as the towns tilt their lanes.
+- A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
+
 ## Houses under the grass
 
 The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall. They have no streets, so the kit has no ordinary houses: `ogier-house` is the one a stedding repeats, and `house()` in `build.ts` puts it up in any size.
@@ -193,6 +206,10 @@ Animals leave, and so do fires: call an animal `beast-` something, and the glow 
 Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
 Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
+
+Shadar Logoth (`src/kits/aridhol`) is built broken, without `ruin()`, because the story depends on what still stands where. Each recipe has a `Fate`: how high the walls stand at any point. Bays, floors, posts and domes all ask it, so a breach runs on round a corner and a floor hangs only from a wall that is there. With `WHOLE` in its place the same plan gives the palace as it was. Its great domes come whole, `-hacked`, `-half` and `-shard`. A street by night is a building of its own.
+
+Ruins and wonders that belong to no one people's towns stand in `src/kits/old-stones`: the Tower of Ghenjei, Portal Stones, Manetheren, the kings of the Arinelle and other statues. Add the next one there. `carved.ts` makes heads from one set of features (`hair`, `beard`, `grim`, `crown`, `worn`). Its `weather()` darkens what faces down, because a face on its shaded side would otherwise vanish in the weave. Landed in the gallery only: these scenes bring their own hills, and the map should use its own ground instead. Still to build: the snowline remains above the Jangai Pass, of which nothing is told but that they are large.
 
 ## Limits the tests hold
 
@@ -222,7 +239,11 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 **A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
 
-In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What no town can show yet, such as gates and docks, is in `LEFT_OUT` there with the reason. The Black Tower is drawn by hand in `black-tower.ts`.
+In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What no town can show yet, such as docks, is in `LEFT_OUT` there with the reason. The Black Tower is drawn by hand in `black-tower.ts`.
+
+**A gate.** List it in `GATES` in `settlements/addresses.ts`, with how far its own stretch of wall reaches and the side of the town it is for. `ringWall()` in `settlements/plan.ts` puts it where the road crosses the wall, and the town's wall runs up to both its ends. Give the town's wall in `kits.ts` the height, thickness and stone that the gate has. A gate with a moat waits until its town has one.
+
+**The Dragon's Fang.** `scrawl(parts)` in `src/kits/scrawl.ts` marks the front door of a building. In towns where the books speak of marked doors, `scrawled` in `PLACE` gives the share of houses that have one. Min foresees an inn in the Two Rivers with the mark inlaid on its door as a sign of hope (ToM 25): that waits for a map that can show other times.
 
 **The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
 

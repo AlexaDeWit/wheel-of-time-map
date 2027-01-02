@@ -1,0 +1,16 @@
+// All the parts of a street: paving, its edges, what is sold, what stands about, and things borrowed from other peoples' kits.
+import { borderland } from '../borderland/parts';
+import type { Forms } from '../format';
+import { beasts } from '../travelers/beasts';
+import { camp } from '../travelers/camp';
+import { parts as house } from '../two-rivers/parts';
+import { villageParts } from '../two-rivers/village-parts';
+import { furniture } from './furniture';
+import { edges, paving } from './paving';
+import { stalls } from './stalls';
+
+const pick = (from: Forms, ...names: string[]): Forms => Object.fromEntries(names.map((n) => { if (!from[n]) throw new Error(`No part "${n}" to borrow`); return [n, from[n]]; }));
+export const parts: Forms = {
+  ...paving, ...edges, ...stalls, ...furniture,
+  ...pick(villageParts, 'cart', 'cart-wheel'), ...pick(camp, 'crates', 'casks', 'hay', 'sacks'), ...pick(beasts, 'beast-horse'), ...pick(borderland, 'lamp-post'), ...pick(house, 'door', 'window-small'),
+};

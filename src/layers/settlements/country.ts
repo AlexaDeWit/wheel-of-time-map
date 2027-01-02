@@ -14,6 +14,7 @@ import { dressOf } from './dress';
 import { hashText, seeded } from './random';
 import { armsOf, distance, type Stretch } from './site';
 import type { Stead } from '../../farmland/tilth';
+import { VERGE } from '../traffic/rounds';
 
 /** A town near by: where it is, in feet from the square's centre, how far its walls reach, and how far its houses run on along its roads. */
 export interface Neighbour { x: number; z: number; r: number; run: number; /** And its fields. */ fields: number }
@@ -69,8 +70,8 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
     return null;
   };
   const keep = (x: number, z: number, r: number, free: Town['free'], open = true) => { taken.push({ x, z, r, free }); if (open) spots.push({ x, z, r }); };
-  /** Feet from a point to the edge of the nearest road. */
-  const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - l.half), Infinity);
+  /** Feet from a point to the edge of the nearest road, its verge included. */
+  const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - Math.max(l.half, VERGE)), Infinity);
   /** Takes in something that was laid out round its own middle, but for what would stand on a road. */
   const details: Part[] = [];
   const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; homes: Town['homes']; lanes: Town['lanes'] }, ways: Street[] = []) => {

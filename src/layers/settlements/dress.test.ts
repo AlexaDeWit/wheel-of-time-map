@@ -11,8 +11,8 @@ const place = (culture: string, type: string, id = `${culture}-${type}`): Place 
 });
 const lay = (p: Place) => planTown(p, { roads: [0, 2.5], blocked: () => false });
 /** Some of a town's houses as they stand near by. */
-function near(town: ReturnType<typeof lay>) {
-  const steps = closeUp(town, town.homes.filter((_, i) => i % Math.ceil(town.homes.length / 50) === 0), floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 });
+function near(town: ReturnType<typeof lay>, some = 50) {
+  const steps = closeUp(town, town.homes.filter((_, i) => i % Math.ceil(town.homes.length / some) === 0), floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 });
   for (;;) { const s = steps.next(); if (s.done) return s.value.filter((p) => p.root); }
 }
 const PEOPLES = (Object.keys(kits) as Culture[]).filter((c) => dressOf(place(c, 'village')));
@@ -29,4 +29,10 @@ it('takes the materials the books give one town', () => {
   const bodies = new Set(lay(place('andoran', 'town', 'whitebridge')).homes.map((h) => h.body));
   expect(bodies.size).toBeGreaterThan(0);
   expect(bodies).not.toContain('whitestone');
+});
+it.each([['baerlon', 'town', 1], ['caemlyn', 'city', 1], ['whitebridge', 'town', 0]])('scrawls the Dragon’s Fang on a few doors, or none: %s', (id, type, least) => {
+  // Of Caemlyn's doors 1 in 40 is marked: enough of them that chance can't leave none.
+  const parts = near(lay(place('andoran', type, id)), 250), marks = parts.filter((p) => p.shape === 'common:dragons-fang').length;
+  expect(marks).toBeGreaterThanOrEqual(least);
+  expect(marks).toBeLessThanOrEqual(least * parts.filter((p) => p.shape === 'body').length / 8);
 });

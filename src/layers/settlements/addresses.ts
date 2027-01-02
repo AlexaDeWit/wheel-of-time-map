@@ -47,15 +47,38 @@ export const ADDRESS: Record<string, Address> = {
 
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
-  'belongs in the town’s own wall, or outside its gate': ['caemlyn-gate', 'origan-gate', 'cairhien-walls', 'jangai-gate', 'canluum-gate', 'chachin-ringwalls', 'moldine-gate', 'maradon-wall', 'shilene-gate', 'samara-gate', 'baerlon-gate', 'baerlon-caemlyn-gate', 'fal-dara-gate', 'tanchico-ring-fort'],
+  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'chachin-ringwalls', 'tanchico-ring-fort', 'tar-valon-gate'],
+  'needs a moat, which its town has not': ['canluum-gate', 'maradon-wall'],
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
-    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
+    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats', 'tar-valon-bridge', 'northharbor', 'southharbor'],
   'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
   'is larger than the ground its place has on the map': ['kins-farm'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'is drawn by the town itself': ['panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses'],
   'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
 };
+/** A gate from the kits that stands in its town's own wall. */
+interface Gate {
+  id: string;
+  /** Half the length of the wall it brings, in feet from its middle, and how far the middle of that wall lies before its own. */
+  half: number; line: number;
+  /** The way out it is for, in radians clockwise from east: the gate that lies nearest takes it. Without, it stands at every gate that is left. */
+  faces?: number;
+}
+const E = 0, S = Math.PI / 2, N = -Math.PI / 2;
+export const GATES: Record<string, { outer?: readonly Gate[]; inner?: readonly Gate[] }> = {
+  caemlyn: { outer: [{ id: 'caemlyn-gate', half: 148, line: 0 }], inner: [{ id: 'origan-gate', half: 123, line: 0, faces: N }] }, // no book says on which side the Origan Gate lies
+  'cairhien-city': { outer: [{ id: 'jangai-gate', half: 161, line: 0, faces: E }] }, // TFoH 46
+  'ebou-dar': { outer: [{ id: 'moldine-gate', half: 165, line: 0, faces: S }] }, // ACoS 14
+  lugard: { outer: [{ id: 'shilene-gate', half: 198, line: 0, faces: S }] }, // a guess: Shilen lies south
+  baerlon: { outer: [{ id: 'baerlon-caemlyn-gate', half: 74, line: 14, faces: E }, { id: 'baerlon-gate', half: 74, line: 44, faces: N }] }, // the road to Caemlyn runs east, and Taren Ferry lies the other way
+  'fal-dara': { outer: [{ id: 'fal-dara-gate', half: 172, line: 11 }] }, samara: { outer: [{ id: 'samara-gate', half: 144, line: 1 }] },
+};
+export interface InWall extends Gate { w: number; d: number }
+const sized = (list: readonly Gate[] = []) => list.map((g): InWall => { const [w, d] = allKits.flatMap((k) => k.buildings).find((b) => b.id === g.id)!.ground; return { ...g, w, d }; });
+/** The gates for a town's outer wall, and for the wall of its inner city. */
+export const gatesOf = (place: string) => ({ outer: sized(GATES[place]?.outer), inner: sized(GATES[place]?.inner) });
+const inWalls = new Set(Object.values(GATES).flatMap((t) => [...t.outer ?? [], ...t.inner ?? []]).map((g) => g.id));
 const left = new Set(Object.values(LEFT_OUT).flat());
 /** Peoples whose places are laid out in their own way: Seanchan, the Black Tower in black-tower.ts, the holds of the Aiel and the stedding not yet. */
 export const APART: readonly string[] = ['seanchan-home', 'black-tower', 'aiel', 'ogier'];
@@ -63,7 +86,7 @@ export const APART: readonly string[] = ['seanchan-home', 'black-tower', 'aiel',
 export interface Addressed extends Address { id: string; w: number; d: number; seat: boolean }
 /** The named buildings of a town, those that others stand beside first. */
 export function addressed(place: Pick<Place, 'id'>): Addressed[] {
-  const found = allKits.filter((k) => !APART.includes(k.id)).flatMap((k) => k.buildings).filter((b) => b.place === place.id && !left.has(b.id)).flatMap((b): Addressed[] => {
+  const found = allKits.filter((k) => !APART.includes(k.id)).flatMap((k) => k.buildings).filter((b) => b.place === place.id && !left.has(b.id) && !inWalls.has(b.id)).flatMap((b): Addressed[] => {
     const { times = 1, ...to } = ADDRESS[b.id] ?? {}, [w, d] = b.ground, seat = to.seat ?? Math.max(w, d) > 215;
     return Array.from({ length: times }, (_, i) => ({ ...to, ...(i && { at: undefined }), id: b.id, w, d, seat }));
   });

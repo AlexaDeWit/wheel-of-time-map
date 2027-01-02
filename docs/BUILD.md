@@ -161,15 +161,31 @@ The map should show distinct cultures, not only their buildings. `PEOPLES.md` sa
 Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on them for pull requests. They look in every few days or weeks. The coordinator attaches that message to each build thread. It covers this repository and the map's own published pages, nothing else.
 
 - **Pull requests are the lock and the log.** Branch from `main`, open a draft, and mark it ready when done. The thread that did the work merges it (squash) once the checks pass and a fresh reader who did not write it has passed it. No review is requested from Alexandra.
-- **The checks stand in for the human reviewer.** Run `npm run check:changed` in your own container before you mark a pull request ready, and say so in it. GitHub then does all that a publish does before the map goes out, on your branch merged with the newest `main`: every test, the real world baked, the flights, the public check and the copy to download. So what would stop a publish shows before the merge. Wait until the result called `check` says success on your newest commit: GitHub itself stops nobody, and a draft's skipped `check` is no pass. A failed check is never merged, and a check is never loosened in the same pull request as the work it blocks.
-- **Keep `main` publishable.** The same checks run on `main` after a merge, because two pull requests that are each fine can break together. If they fail, whoever merged last mends it before anything else merges. If `main` has changed what your branch builds on since your checks ran, merge it in and let them run again.
-- **Don't waste GitHub's machines.** They are free for a public repository, but runs still queue, and a changed world takes ten minutes more to bake. Stay a draft until you are done, then push once rather than often. Drafts and changes to notes run nothing. If GitHub refuses to start a run because of the account's billing, your own full `npm run check` and the fresh reader are enough to merge.
+- **The checks stand in for the human reviewer.** Run `npm run check:changed` in your own container before you mark a pull request ready, and say so in it. If it changes how the map looks or moves, fly it there too and look at the pictures: GitHub doesn't. Then wait until the result called `check` says success on your newest commit. A draft's skipped `check` is no pass. A failed check is never merged, and a check is never loosened in the same pull request as the work it blocks.
+- **Keep `main` publishable.** `main` runs the full set after every merge, because two pull requests that are each fine can break together. If it fails, whoever merged last mends it. Until then the last good version can still be published.
+- **Stay a draft until you are done**, then push once rather than often. Drafts and changes to notes run nothing. If GitHub refuses to start a run because of the account's billing, your own full `npm run check` and the fresh reader are enough to merge.
 - **Old branches go by themselves.** GitHub deletes a branch when its pull request merges. Every Monday `branch-cleanup.yml` deletes what that missed: branches whose last commit was merged or is on `main` already, and `experiment/`, `probe/` or `check/` branches idle for 14 days. Name a branch `keep/...` to hold on to it. Each run lists every branch and its commit, so a deleted one can be restored.
 - **Conflicts:** update from `main` and rerun the checks. If two threads need the same shared file, the foundation or integration owner makes that change alone, first.
 - **Rollback:** each release is a tag. Revert the offending commit on `main`, and publish the last good tag at once (`RELEASE.md`). No history rewriting on `main`.
 - **Watchdog:** each cycle starts by checking that the last publish run was green (`RELEASE.md`). It flies over the live map itself. A broken live map outranks all other work.
 - **Two strikes:** a target that fails its checks in two cycles is parked with a note in `STATUS.json`, and the next one is picked. No endless retries.
 - **Stay quiet.** Improvements appear in the map's "what's new since your last visit" panel. Write to Alexandra only when something needs them: spending, sharing the map outside, changing hosting, changing the chosen style, or a problem that stops all cycles.
+
+**What GitHub checks.** Alexandra's rule (1 January 2027): add no check that is incoherent or wasteful. This is a fan map that can be rolled back in minutes. So before adding one, name the fault it would have caught, see that no other check catches it, and see that the machine can judge it. The details are in `check.yml`.
+
+| Check | Pull request | `main` | What it has caught on GitHub so far |
+|---|---|---|---|
+| Search for private details and book passages | yes | yes, and again when publishing | only a web address it took for a private folder, mended in PR 192. Strict all the same, as publishing can't be undone |
+| Type check | yes | yes | nothing yet, and it takes a second |
+| Quick tests | yes | yes | news notes too long, a broken bridge deck, a file missing from a list |
+| Slow town tests | if something in the towns changed | yes | nine runs with faults in how towns are laid out and drawn |
+| World tools' tests | if the world or its tools changed | yes | a guessed place that didn't say so |
+| The built page opens and draws (`OPENS_ONLY` in `tools/flight/run.mjs`) | if the map can change | yes, and once it is live | WebGPU breaking down on start |
+| Baking the real world, and the copy to download | no | yes | needed for a publish anyway |
+
+- **Nothing on GitHub measures drawing.** Its machines have no graphics card. Of some 25 flights that failed there, nearly all failed because the machine was slow. Speed and smoothness are measured on a real graphics card with the recorder (`?record`).
+- **The phone holds nothing up.**
+- **A pull request takes one machine and 10 minutes at most.** The account's other repositories share the limit on jobs at once. If a check makes it longer, shorten it or move it to `main`.
 
 ## The ongoing cycle
 
@@ -194,14 +210,14 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 - positions outside the target unchanged; spots fade out at their radius; rivers run downhill; places on land
 - shared tile edges identical to their neighbours, coarse and fine
 - size and performance budgets
-- a scripted flight over the target and its surroundings on a desktop screen, no errors, with screenshots compared to the last release
+- a scripted flight over the target and its surroundings in your own container, no errors, with a look at the pictures
 
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact. They check that the place shows its own people and not a neighbour's, and that nothing makes them a copy of one real culture.
 
 **5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository is public too, since 1 Jan 2027, so anything pushed to any branch, pull request or log can be read by anyone at once: no book text beyond a short quotation (`FORMAT.md`), and no personal details. `NOTICE.md` has the rules for using the books. A workflow publishes every night, so a cycle only has to merge, with a note in `news/` about what people can now see:
-- it takes the newest commit on `main`, stops if that commit is already live, and runs every check on it
-- it stages the release, checks that nothing private or copied from the books is in it, and flies over the exact files
-- it publishes, flies over the live map, then tags the commit `release-N`
+- after each merge, `check` on `main` stages the site, sees that nothing private or copied from the books is in it, and opens the exact files
+- each night, `publish` takes the newest version that has passed, and stops if that one is already live
+- it numbers the release, publishes it, opens the live map, then tags the commit `release-N`
 
 It can also be run by hand. If a step fails before publishing, the live map stays as it was. Details and rollback are in `RELEASE.md`. A failed area never blocks the others.
 
