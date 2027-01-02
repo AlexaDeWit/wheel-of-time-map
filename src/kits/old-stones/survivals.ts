@@ -40,7 +40,7 @@ export const steps: Building = {
   },
 };
 export const end: Building = {
-  id: 'portal-stone-hardan', name: 'The half-buried stone in Hardan', place: 'kinslayers-dagger', ground: [170, 170], sign: null,
+  id: 'portal-stone-hardan', name: 'The half-buried stone in Hardan', place: 'portal-stone-hardan', ground: [170, 170], sign: null,
   says: [
     { what: 'A deep, nearly round hollow in Hardan, where Ingtar makes camp. Loial sits down on a half-buried stone and finds that it was once a column, with marks on it.', basis: 'book', src: src(['TGH', 11]) },
     { what: 'Rand, Loial and Hurin sleep beside it, and wake up in another world.', basis: 'book', src: src(['TGH', 11], ['TGH', 13]) }, STONES, SIGNS,
@@ -51,7 +51,7 @@ export const end: Building = {
   },
 };
 export const grassland: Building = {
-  id: 'portal-stone-tear', name: 'The Portal Stone on the hill near Tear', place: 'tear-waygate', ground: [230, 200], sign: null,
+  id: 'portal-stone-tear', name: 'The Portal Stone on the hill near Tear', place: 'tear-portal-stones', ground: [230, 200], sign: null,
   says: [
     { what: 'A gray stone column, three spans long and a pace thick, lies half sunk in the side of a round hill, hidden by long grass.', basis: 'book', src: src(['TSR', 22]) },
     { what: 'It is carved all over. Each sign has a ring of script round it, in a tongue that nobody knows.', basis: 'book', src: src(['TSR', 22]) },

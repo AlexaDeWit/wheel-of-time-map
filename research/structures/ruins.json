@@ -234,7 +234,8 @@
      "half-buried Portal Stone"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "portal-stone-hardan"
   },
   {
    "id": "portal-stone-tear",
@@ -305,7 +306,8 @@
      "Portal Stone lying in a slope"
     ]
    },
-   "worth": 4
+   "worth": 4,
+   "place": "tear-portal-stones"
   },
   {
    "id": "portal-stone-chaendaer",
@@ -575,7 +577,8 @@
      "ring of ramparts with trees on it"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "caemlyn-road-hill-fort"
   },
   {
    "id": "leaning-tower-oak",
@@ -624,7 +627,8 @@
      "tower that leans on an oak"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "leaning-tower-oak"
   },
   {
    "id": "hardan-manor",
@@ -684,7 +688,8 @@
      "rags of tile"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "hardan-manor"
   },
   {
    "id": "merrilor-fortress",
@@ -741,7 +746,27 @@
      "fallen towers under chokevine"
     ]
    },
-   "worth": 4
+   "worth": 4,
+   "changes": [
+    {
+     "what": "The armies of most nations camp on the field round the ruins, and the Dragon's Peace is signed there.",
+     "src": [
+      {
+       "book": "ToM",
+       "ch": 56
+      }
+     ]
+    },
+    {
+     "what": "The Last Battle is fought here. Tam's men hold the river bank at the ruins.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "coremanda-arch",
@@ -789,7 +814,8 @@
      "arch of huge stones with worn carving"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "coremanda-arch"
   },
   {
    "id": "londaren-cor-remains",
@@ -890,7 +916,8 @@
      "halls sunk to their windows in snow"
     ]
    },
-   "worth": 2
+   "worth": 2,
+   "place": "mountains-of-mist-ruins"
   },
   {
    "id": "river-kings",
@@ -957,7 +984,7 @@
    "id": "tremonsien-statue",
    "name": "The stone giant at Tremonsien",
    "kind": "statue",
-   "place": "tremonsien",
+   "place": "tremonsien-statue",
    "people": "westlands",
    "where": "In a great pit near the village.",
    "looks": [
@@ -1043,7 +1070,40 @@
      "hand with a ball of crystal"
     ]
    },
-   "worth": 5
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Hundreds of diggers have laid the whole giant open in a pit a hundred paces deep and ten times as wide. The ball in the hand glows when Rand comes near.",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 20
+      },
+      {
+       "book": "TGH",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "what": "The ball blazes like the sun for a moment while Rand fights at Rhuidean. The giant is still half buried.",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 58
+      }
+     ]
+    },
+    {
+     "what": "Nobody has dug for a year. The pit stays beside the road, and for hours a light brighter than noon comes out of it while Rand cleanses saidin.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "shiotan-queen",
@@ -1116,7 +1176,8 @@
      "hand with a broken sword"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "shiotan-queen"
   },
   {
    "id": "altara-column-forest",
@@ -1182,7 +1243,8 @@
      "toes of a giant statue"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "altara-column-forest"
   },
   {
    "id": "altara-statue-head",
@@ -1239,7 +1301,8 @@
      "head and shoulders with a grimace"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "altara-statue-head"
   },
   {
    "id": "ghealdan-sword-arm",
@@ -1300,7 +1363,8 @@
      "arm with a sword, out of the ground"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "amahnrukane-hand"
   },
   {
    "id": "maredo-stone-face",
@@ -1356,7 +1420,8 @@
      "woman’s face two paces long"
     ]
    },
-   "worth": 2
+   "worth": 2,
+   "place": "maredo-stone-face"
   },
   {
    "id": "shadar-logoth-palace",
@@ -2208,6 +2273,15 @@
    },
    "worth": 5,
    "changes": [
+    {
+     "what": "Rand lifts the fallen pieces of the fence back into place and weaves a trap round the Waygate.",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
     {
      "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
      "src": [
