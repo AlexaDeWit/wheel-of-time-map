@@ -19,7 +19,7 @@ export const kings: Building = {
   },
 };
 export const giant: Building = {
-  id: 'tremonsien-statue', name: 'The stone giant at Tremonsien', place: 'tremonsien', ground: [520, 470], sign: null,
+  id: 'tremonsien-statue', name: 'The stone giant at Tremonsien', place: 'tremonsien-statue', ground: [520, 470], sign: null,
   says: [
     { what: 'A man of stone as big as a hill lies buried near the village of Tremonsien. Diggers have laid bare his bearded face and the hand that holds a ball of crystal.', basis: 'book', src: src(['TGH', 20]) },
     { what: 'The ball is at least twenty paces across. To Rand, light seems to dance in it, and he wonders that nobody else notices.', basis: 'book', src: src(['TGH', 20]) },
@@ -39,7 +39,7 @@ export const giant: Building = {
   },
 };
 export const queen: Building = {
-  id: 'shiotan-queen', name: 'The fallen queen of Shiota', place: 'venir-mountains', ground: [200, 170], sign: null,
+  id: 'shiotan-queen', name: 'The fallen queen of Shiota', place: 'shiotan-queen', ground: [200, 170], sign: null,
   says: [
     { what: 'Pieces of a huge statue lie among the boulders below a pass. A ringed hand grips a broken sword, and a cracked head wears a crown of daggers that stand on end.', basis: 'book', src: src(['TPoD', 22]) },
     { what: 'Nobody knows her name.', basis: 'book', src: src(['TPoD', 22]) },
@@ -53,7 +53,7 @@ export const queen: Building = {
   },
 };
 export const columns: Building = {
-  id: 'altara-column-forest', name: 'The forest of columns', place: 'kins-farm', ground: [300, 260], sign: null,
+  id: 'altara-column-forest', name: 'The forest of columns', place: 'altara-column-forest', ground: [300, 260], sign: null,
   says: [
     { what: 'A whole forest of thick fluted columns stood here among the trees. Farmers who needed stone have cut nearly all of them down to the ground.', basis: 'book', src: src(['TPoD', 3]) },
     { what: 'The boulders beside the track were once the toes of a warrior queen, whose statue was almost two hundred feet high.', basis: 'book', src: src(['TPoD', 3]) },
@@ -68,16 +68,16 @@ export const columns: Building = {
 };
 const MEADOW_STONE = 'stone|5' as const;
 export const head: Building = {
-  id: 'altara-statue-head', name: 'The stone giant up to his shoulders', place: 'altara', ground: [170, 150], sign: null,
+  id: 'altara-statue-head', name: 'The stone giant up to his shoulders', place: 'altara-statue-head', ground: [170, 150], sign: null,
   says: [
-    { what: 'In the forested hills of Altara the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.', basis: 'book', src: src(['LoC', 34]) },
+    { what: 'In forested hills somewhere between Caemlyn and Salidar the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.', basis: 'book', src: src(['LoC', 34]) },
     { what: 'Whether the rest of him is still below, nobody in the story asks.', basis: 'inferred', src: src(['LoC', 34]), why: 'The scene passes it by in a line.' },
     { what: 'His size.', basis: 'guess', why: 'Enormous is all that is told. This head is sixteen feet high.' }, WHO,
   ],
   build(b) { hill(b.from(0, 0, -18), 130, 12, 110, TURF, 1.3); const at = b.from(0, 3, 4, 0.15), k = 1.9; at.put('wild-shoulders', STONE, 0, 0, 0, { size: [39 * 1.15, 19 * 1.1, 19.5 * 1.15], seen: 0, shade: GRAY }).put('wild-head-grim', STONE, 0, 15.4, 0.6, { size: [8.6 * k, 10.2 * k, 10 * k], seen: 0, shade: GRAY * 1.08 }); for (const [x, z] of [[-24, 8], [22, 10], [30, -6], [-32, -4], [6, 15]] as const) bramble(b, x, z, 4); at.from(-15, 0, 9.5).put('creeper', 'leaf', 0, 0, 0, { size: [9, 11, undefined], seen: 0, shade: 0.8 }); wood(b, 165, 145, 40, (x, z) => Math.hypot(x, z) > 42 && !(z > -10 && Math.abs(x) < 62), { low: 44, high: 72 }); grass(b, 160, 140, 70, (x, z) => Math.hypot(x, z) > 26, TURF, (x, z) => mound(x, z + 18, 130, 12, 110) - 0.2); blocks(b, 90, 80, 12, { big: 3.6, free: (x, z) => Math.hypot(x, z) > 28 }); },
 };
 export const arm: Building = {
-  id: 'ghealdan-sword-arm', name: 'The arm with the sword', place: 'jehannah-road', ground: [190, 150], sign: null,
+  id: 'ghealdan-sword-arm', name: 'The arm with the sword', place: 'amahnrukane-hand', ground: [190, 150], sign: null,
   says: [
     { what: 'A huge statue lies on its side, nearly all of it under the ground. One arm stands up out of the earth and holds the hilt of a sword, and the blade runs into the ground.', basis: 'book', src: src(['ToM', 10]) },
     { what: 'A patch of trees is beside it, and open meadow in front.', basis: 'book', src: src(['ToM', 10]) },
@@ -87,7 +87,7 @@ export const arm: Building = {
   build(b) { hill(b.from(-16, 0, -14, 0.2), 120, 8, 56, TURF, 1.35); b.put('wild-sword-arm', STONE, -6, 1.5, 0, { seen: 0, shade: LIGHT }); grass(b, 185, 145, 150, (x, z) => Math.hypot(x + 9, z) > 5, TURF, (x, z) => Math.max(0, mound(x + 16, z + 14, 120, 8, 56) - 0.6)); wood(b, 180, 140, 46, (x, z) => x > 34 && z < 10 || z < -48, { low: 36, high: 58 }); for (const [x, z] of [[-14, 6], [-2, -9], [34, 6]] as const) bramble(b, x, z, 3); blocks(b, 90, 40, 7, { big: 3, free: (x) => Math.abs(x) > 16 }); },
 };
 export const woman: Building = {
-  id: 'maredo-stone-face', name: 'The stone face above the plain', place: 'plains-of-maredo', ground: [170, 150], sign: null,
+  id: 'maredo-stone-face', name: 'The stone face above the plain', place: 'maredo-stone-face', ground: [170, 150], sign: null,
   says: [
     { what: 'On a wooded hill a night’s ride from Illian lies a stone face two paces long, so worn that only the hair shows it to be a woman’s.', basis: 'book', src: src(['TDR', 44]) },
     { what: 'The stones on the hill have corners too square to be natural. Something stood here once.', basis: 'book', src: src(['TDR', 44]) },

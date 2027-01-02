@@ -4,24 +4,24 @@
 import { seeded, type Rng } from '../settlements/random';
 
 /** Streets in pieces. Each is a line of points, `pts` holding x and z in turn. */
-export interface Stretch { pts: number[]; width: number; x: number; z: number; long: number; seed: number }
+export interface Stretch { pts: number[]; width: number; x: number; z: number; long: number; seed: number; /** Is it paved with stones? */ stony?: boolean }
 /** Feet of a stretch, from a short one to a long one, and the least in which it is worth walking to and fro. */
 const LONG = [260, 640] as const, LEAST = 60;
 
 /** Cuts the ways of a town (see Walk in settlements/spot.ts) into stretches. */
-export function stretches(ways: Float32Array, seed: number): Stretch[] {
+export function stretches(ways: Float32Array, seed: number, paved?: Uint8Array): Stretch[] {
   const out: Stretch[] = [], rng = seeded(seed);
-  let pts: number[] = [], long = 0, goal = 0, width = 0;
+  let pts: number[] = [], long = 0, goal = 0, width = 0, stony = false;
   const end = () => {
-    if (pts.length > 2) { const m = Math.floor(pts.length / 4) * 2; out.push({ pts, width, x: (pts[0] + pts.at(-2)! + pts[m]) / 3, z: (pts[1] + pts.at(-1)! + pts[m + 1]) / 3, long, seed: Math.floor(rng() * 1e9) }); }
+    if (pts.length > 2) { const m = Math.floor(pts.length / 4) * 2; out.push({ pts, width, x: (pts[0] + pts.at(-2)! + pts[m]) / 3, z: (pts[1] + pts.at(-1)! + pts[m + 1]) / 3, long, seed: Math.floor(rng() * 1e9), stony }); }
     pts = []; long = 0; goal = LONG[0] + (LONG[1] - LONG[0]) * rng();
   };
   end();
   for (let i = 0; i < ways.length; i += 5) {
     let ax = ways[i], az = ways[i + 1];
     const bx = ways[i + 2], bz = ways[i + 3];
-    if (pts.length && (pts.at(-2) !== ax || pts.at(-1) !== az || width !== ways[i + 4])) end();
-    width = ways[i + 4];
+    if (pts.length && (pts.at(-2) !== ax || pts.at(-1) !== az || width !== ways[i + 4] || stony !== !!paved?.[i / 5])) end();
+    width = ways[i + 4]; stony = !!paved?.[i / 5];
     if (!pts.length) pts.push(ax, az);
     for (let left = Math.hypot(bx - ax, bz - az); left > 0;) {
       const go = Math.min(left, goal - long), k = go / left;

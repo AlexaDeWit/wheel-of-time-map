@@ -3,6 +3,7 @@ import { CAMPS, campFt } from './camps';
 import type { Harbour, Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import type { P2 } from './basics';
+import { LONE } from './lone-places';
 import { hashText } from './random';
 
 /** Feet, for towns that are not as large as their kind and importance would have them. Emond's Field is as far as from the Wagon
@@ -13,8 +14,8 @@ const RADII: Record<string, number> = {
   'emonds-field': 1100, 'watch-hill': 560, 'taren-ferry': 480, tremonsien: 620, jurador: 1700, maderin: 2000,
   malden: 1300, 'cold-rocks-hold': 1700, 'smoke-springs-hold': 1250, 'kins-farm': 560, 'towers-of-midnight': 2500, 'shadar-logoth': 5200, 'black-tower': 7600,
 };
-/** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-const absent = new Set(['stone-of-tear', 'manetheren-city', 'rhuidean']);
+/** Never drawn here: a landmark's own model fills them or, for Rhuidean, fog hides it. */
+const absent = new Set(['stone-of-tear', 'rhuidean']);
 const SETTLED = new Set(['city', 'town', 'village', 'farm', 'inn', 'fortress', 'ruin', 'stedding']);
 const RADIUS: Record<string, number[]> = { // by importance 1 to 5
   city: [6200, 4600, 3700, 3000, 2600], town: [2400, 2000, 1500, 1150, 900], village: [900, 700, 560, 460, 380],
@@ -34,10 +35,10 @@ export function sizeOf(id: string, hash: number): Stedding {
 }
 /** Hawkwing's statue lies in one that was empty long before him. */
 export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur-hawkwing-statue-ruin';
-export const isTown = (p: Place) => (SETTLED.has(p.type) || p.id === 'kins-farm' || p.id in CAMPS) && !absent.has(p.id);
-export const radiusFt = (p: Place): number => isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? RADII[p.id] ?? (p.id in CAMPS ? campFt(p.id) : undefined) ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
+export const isTown = (p: Place) => p.id in LONE || (SETTLED.has(p.type) || p.id === 'kins-farm' || p.id in CAMPS) && !absent.has(p.id);
+export const radiusFt = (p: Place): number => LONE[p.id]?.radius ?? (isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? RADII[p.id] ?? (p.id in CAMPS ? campFt(p.id) : undefined) ?? RADIUS[p.type]?.[p.importance - 1] ?? 500);
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
-const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'kins-farm']);
-export const isDrawn = (p: Place) => DRAWN.has(p.id);
+const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'kins-farm', 'shadar-logoth']);
+export const isDrawn = (p: Place) => DRAWN.has(p.id) || p.id in LONE;
 /** How far a harbour's docks and ships reach, in feet. */
 export const portFt = ({ piers, ships }: Harbour) => Math.max(600, ...piers.map(([x, z, , long]) => Math.hypot(x, z) + long), ...ships.map(([, x, z]) => Math.hypot(x, z) + 200));

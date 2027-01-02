@@ -180,10 +180,6 @@
    "id": "portal-stone-hardan",
    "name": "The half-buried stone in Hardan",
    "kind": "portal stone",
-   "near": [
-    "hardan",
-    "kinslayers-dagger"
-   ],
    "people": "westlands",
    "where": "In a deep, round hollow on the hunters’ road through Hardan.",
    "looks": [
@@ -234,16 +230,13 @@
      "half-buried Portal Stone"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "portal-stone-hardan"
   },
   {
    "id": "portal-stone-tear",
    "name": "The Portal Stone on the hill near Tear",
    "kind": "portal stone",
-   "near": [
-    "tear-waygate",
-    "tear-city"
-   ],
    "people": "westlands",
    "where": "On a round hill in the grass, a ride out of Tear.",
    "looks": [
@@ -305,7 +298,8 @@
      "Portal Stone lying in a slope"
     ]
    },
-   "worth": 4
+   "worth": 4,
+   "place": "tear-portal-stones"
   },
   {
    "id": "portal-stone-chaendaer",
@@ -514,10 +508,6 @@
    "id": "caemlyn-road-hill-fort",
    "name": "The hill fort in the forest",
    "kind": "fort",
-   "near": [
-    "caemlyn-road",
-    "whitebridge"
-   ],
    "people": "westlands",
    "where": "In the forest north of the Caemlyn Road.",
    "looks": [
@@ -545,7 +535,7 @@
     },
     {
      "about": "as told",
-     "what": "Perrin, Egwene and Elyas pass it on their way with the wolves. Nobody says who built it.",
+     "what": "Perrin and Egwene pass it on foot, some days before they meet Elyas. Nobody says who built it.",
      "basis": "book",
      "src": [
       {
@@ -575,16 +565,13 @@
      "ring of ramparts with trees on it"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "caemlyn-road-hill-fort"
   },
   {
    "id": "leaning-tower-oak",
    "name": "The tower that leans on an oak",
    "kind": "tower",
-   "near": [
-    "caemlyn-road",
-    "whitebridge"
-   ],
    "people": "westlands",
    "where": "In the forest north of the Caemlyn Road.",
    "looks": [
@@ -624,15 +611,13 @@
      "tower that leans on an oak"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "leaning-tower-oak"
   },
   {
    "id": "hardan-manor",
    "name": "A dead manor house in Hardan",
    "kind": "manor",
-   "near": [
-    "hardan"
-   ],
    "people": "westlands",
    "where": "On the road that the Hunt takes through Hardan.",
    "looks": [
@@ -684,7 +669,8 @@
      "rags of tile"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "hardan-manor"
   },
   {
    "id": "merrilor-fortress",
@@ -741,15 +727,41 @@
      "fallen towers under chokevine"
     ]
    },
-   "worth": 4
+   "worth": 4,
+   "changes": [
+    {
+     "what": "The armies of most nations camp on the field round the ruins.",
+     "src": [
+      {
+       "book": "ToM",
+       "ch": 56
+      }
+     ]
+    },
+    {
+     "what": "The rulers sign the Dragon's Peace on the field.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 6
+      }
+     ]
+    },
+    {
+     "what": "The Last Battle is fought here. Tam's men hold the river bank at the ruins.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "coremanda-arch",
    "name": "The arch of Coremanda",
    "kind": "arch",
-   "near": [
-    "caemlyn"
-   ],
    "people": "westlands",
    "where": "Beside the road from Caemlyn to Tar Valon.",
    "looks": [
@@ -789,7 +801,8 @@
      "arch of huge stones with worn carving"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "coremanda-arch"
   },
   {
    "id": "londaren-cor-remains",
@@ -848,9 +861,6 @@
    "id": "mountains-of-mist-remains",
    "name": "Half-buried halls in the Mountains of Mist",
    "kind": "ruin",
-   "near": [
-    "mountains-of-mist"
-   ],
    "people": "westlands",
    "where": "In the high valleys round Perrin’s winter camp.",
    "looks": [
@@ -890,7 +900,8 @@
      "halls sunk to their windows in snow"
     ]
    },
-   "worth": 2
+   "worth": 2,
+   "place": "mountains-of-mist-ruins"
   },
   {
    "id": "river-kings",
@@ -957,7 +968,7 @@
    "id": "tremonsien-statue",
    "name": "The stone giant at Tremonsien",
    "kind": "statue",
-   "place": "tremonsien",
+   "place": "tremonsien-statue",
    "people": "westlands",
    "where": "In a great pit near the village.",
    "looks": [
@@ -1043,16 +1054,45 @@
      "hand with a ball of crystal"
     ]
    },
-   "worth": 5
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Hundreds of diggers have laid the whole giant open in a pit a hundred paces deep and ten times as wide. The ball in the hand glows when Rand comes near.",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 20
+      },
+      {
+       "book": "TGH",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "what": "The ball blazes like the sun for a moment while Rand fights at Rhuidean. The giant is still half buried.",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 58
+      }
+     ]
+    },
+    {
+     "what": "Nobody has dug for a year. The pit stays beside the road, and for hours a light brighter than noon comes out of it while Rand cleanses saidin.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "shiotan-queen",
    "name": "The fallen queen of Shiota",
    "kind": "statue",
-   "near": [
-    "venir-mountains",
-    "altara"
-   ],
    "people": "westlands",
    "where": "Among boulders below a mountain pass.",
    "looks": [
@@ -1116,16 +1156,13 @@
      "hand with a broken sword"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "shiotan-queen"
   },
   {
    "id": "altara-column-forest",
    "name": "The forest of columns",
    "kind": "ruin",
-   "near": [
-    "ebou-dar",
-    "kins-farm"
-   ],
    "people": "westlands",
    "where": "Near the Kin’s farm north of Ebou Dar.",
    "looks": [
@@ -1182,22 +1219,19 @@
      "toes of a giant statue"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "altara-column-forest"
   },
   {
    "id": "altara-statue-head",
    "name": "The stone giant up to his shoulders",
    "kind": "statue",
-   "near": [
-    "altara",
-    "salidar"
-   ],
    "people": "westlands",
    "where": "In forested hills on the way to Salidar.",
    "looks": [
     {
      "about": "as told",
-     "what": "In the forested hills of Altara the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.",
+     "what": "In forested hills somewhere between Caemlyn and Salidar the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.",
      "basis": "book",
      "src": [
       {
@@ -1239,16 +1273,13 @@
      "head and shoulders with a grimace"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "altara-statue-head"
   },
   {
    "id": "ghealdan-sword-arm",
    "name": "The arm with the sword",
    "kind": "statue",
-   "near": [
-    "ghealdan",
-    "jehannah-road"
-   ],
    "people": "westlands",
    "where": "In a meadow where Perrin’s people camp.",
    "looks": [
@@ -1300,16 +1331,13 @@
      "arm with a sword, out of the ground"
     ]
    },
-   "worth": 3
+   "worth": 3,
+   "place": "amahnrukane-hand"
   },
   {
    "id": "maredo-stone-face",
    "name": "The stone face above the plain",
    "kind": "statue",
-   "near": [
-    "maredo-causeway",
-    "illian"
-   ],
    "people": "westlands",
    "where": "On a wooded hill, a night’s ride from Illian.",
    "looks": [
@@ -1356,7 +1384,8 @@
      "woman’s face two paces long"
     ]
    },
-   "worth": 2
+   "worth": 2,
+   "place": "maredo-stone-face"
   },
   {
    "id": "shadar-logoth-palace",
@@ -2208,6 +2237,15 @@
    },
    "worth": 5,
    "changes": [
+    {
+     "what": "Rand lifts the fallen pieces of the fence back into place and weaves a trap round the Waygate.",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
     {
      "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
      "src": [

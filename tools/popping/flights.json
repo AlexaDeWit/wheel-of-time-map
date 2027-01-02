@@ -16,5 +16,6 @@
   { "id": "harbour", "at": "tear-city", "off": [-1.9, -0.7], "up": 0.06, "heading": 65, "pitch": -7, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "high", "at": "tar-valon", "off": [0, -60], "up": 60, "heading": 0, "pitch": -40, "seconds": 2.5, "keys": ["ArrowUp", "KeyF"] },
   { "id": "river", "at": "aringill", "off": [2.4, -4.5], "up": 0.03, "heading": 5, "pitch": -6, "seconds": 4, "keys": ["ArrowUp"] },
-  { "id": "road", "at": "four-kings", "off": [2.6, 1.2], "up": 0.03, "heading": 63, "pitch": -6, "seconds": 4, "keys": ["ArrowUp"] }
+  { "id": "road", "at": "four-kings", "off": [2.6, 1.2], "up": 0.03, "heading": 63, "pitch": -6, "seconds": 4, "keys": ["ArrowUp"] },
+  { "id": "paving", "at": "baerlon", "off": [0, -0.06], "up": 0.006, "heading": 20, "pitch": -14, "seconds": 3, "keys": ["ArrowUp", "KeyR"] }
 ]

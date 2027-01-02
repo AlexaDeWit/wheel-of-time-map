@@ -1,6 +1,7 @@
 // How settled the land is at any point. The books describe some stretches, and those win: world/country.json says
 // where each lies, and research/countryside.json what the books say of it. Elsewhere this follows from nations,
 // towns and roads, and is a guess for this map.
+import { LONE } from './lone-places';
 import country from '../../../world/country.json';
 import cities from '../../../world/cities.json';
 import type { Line, Place, Region, World, XY } from '../../contracts';
@@ -105,7 +106,7 @@ function living({ places, lines, regions }: Land): Lived {
   };
 }
 /** Ground round a town's wall that its people keep bare, in feet: no fields, no houses, nothing to hide behind. */
-export const bareFt = (id: string): number => (country.bareFt as Record<string, number>)[id] ?? (id.startsWith('stedding-') ? WOOD_FT : id.startsWith('abandoned-stedding-') ? WOOD_FT / 3 : 0);
+export const bareFt = (id: string): number => (country.bareFt as Record<string, number>)[id] ?? (id.startsWith('stedding-') ? WOOD_FT : id.startsWith('abandoned-stedding-') ? WOOD_FT / 3 : id in LONE ? 100 : 0); // nobody ploughs among the ruins that stand alone
 /** Nobody farms in the wood of a stedding. */
 const WOOD_FT = 20_000;
 /** How far a town's houses run on along its roads, as a share of its radius. None where nobody lives. */

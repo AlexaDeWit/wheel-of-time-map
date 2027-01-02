@@ -29,7 +29,7 @@ const CELL = 800;
 const TALL = 6.3, REACH = 420;
 
 /** People that come and go together: those of a stretch, or at the doors of a cell. */
-interface Group { town: Town; x: number; z: number; make(): Walker[]; folk: Walker[]; people: (Person | null)[]; /** The share of them that was out when it was made. */ out: number; here: number; live: boolean; /** Was it in front of the camera, and so drawn? */ seen: boolean }
+interface Group { town: Town; /** Feet that they stand above the land, on paving. */ up: number; x: number; z: number; make(): Walker[]; folk: Walker[]; people: (Person | null)[]; /** The share of them that was out when it was made. */ out: number; here: number; live: boolean; /** Was it in front of the camera, and so drawn? */ seen: boolean }
 interface Town { on: Streets; dress: string; size: Size; /** Their miles from the scene's middle, in this frame. */ x: number; z: number; cells: Map<string, Group[]> | null }
 
 /** What is only loaded once somebody comes near a street. */
@@ -72,10 +72,12 @@ function townOf(on: Streets): Town | null {
   const dress = folkOf(on.place, story.now);
   return dress ? { on, dress, size: sizeOf(on.place), x: 0, z: 0, cells: null } : null;
 }
+/** How high the stones of a street stand out of the ground, in feet: see standing() in kits/streets/street.ts. */
+const STONES = 0.15;
 function cellsOf(t: Town): Map<string, Group[]> {
-  const cells = new Map<string, Group[]>(), { walkable } = t.on, { ways, doors } = walkable.walk, seed = hashText(t.on.place.id), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
-  const put = (x: number, z: number, make: () => Walker[]) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, g: Group = { town: t, x, z, make, folk: [], people: [], out: 0, here: 0, live: false, seen: false }, c = cells.get(key); if (c) c.push(g); else cells.set(key, [g]); };
-  for (const s of stretches(ways, seed)) put(s.x, s.z, ((s: Stretch) => () => peopled(s, s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane, solid))(s));
+  const cells = new Map<string, Group[]>(), { walkable } = t.on, { ways, stony, doors } = walkable.walk, seed = hashText(t.on.place.id), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const put = (x: number, z: number, make: () => Walker[], up = 0) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, g: Group = { town: t, up, x, z, make, folk: [], people: [], out: 0, here: 0, live: false, seen: false }, c = cells.get(key); if (c) c.push(g); else cells.set(key, [g]); };
+  for (const s of stretches(ways, seed, stony)) put(s.x, s.z, ((s: Stretch) => () => peopled(s, s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane, solid))(s), s.stony ? STONES : 0);
   if (much.door) for (let i = 0; i < doors.length; i += 3) { const [x, z, turn] = doors.subarray(i, i + 3); put(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
   if (ways.length) circlesOf(t.on.place.id).forEach(({ fire: [x, z] }, k) => put(x, z, () => dancing(x, z, seed + k, solid)));
   return cells;
@@ -103,7 +105,7 @@ function come(g: Group) {
   const { town } = g, folk = kit!.allFolk.find((f) => f.id === town.dress)!;
   g.out = outNow(); g.folk = g.make().filter((w) => w.order < g.out); g.live = true; live.add(g);
   g.people = g.folk.map((w) => { const p = person(folk, town.size, w); return crowd!.add({ ...p, here: 0, y: p.y }); });
-  g.folk.forEach((w, i) => { lifts.set(w, g.people[i]!.y); });
+  g.folk.forEach((w, i) => { lifts.set(w, g.people[i]!.y + g.up); });
 }
 /** Feet that they stand above the ground, on clogs. */
 let lifts = new WeakMap<Walker, number>();
