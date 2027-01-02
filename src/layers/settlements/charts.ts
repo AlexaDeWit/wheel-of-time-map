@@ -24,6 +24,8 @@ export interface Chart {
   belt: number;
   /** All its great streets lead to the wall of its inner city, and its side streets run every which way: see quilt.ts. */
   quilt?: boolean;
+  /** Its great streets keep their own bends even where a road of the map takes over a gate. */
+  bends?: boolean;
   /** Parks within the inner city, in feet. */
   parks?: Park[];
   /** What was laid out to be seen: from `eye`, `up` feet above the town's middle, one looks over everything to the line `over`. Nothing stands in the way. */
@@ -49,6 +51,23 @@ const CAEMLYN = cities.caemlyn.radiusFt, feet = (pts: P2[]): P2[] => pts.map(([x
 const round = (rx: number, rz: number): P2[] => Array.from({ length: 49 }, (_, i) => [rx * Math.cos((i / 48) * 2 * Math.PI), rz * Math.sin((i / 48) * 2 * Math.PI)]);
 
 export const charts: Record<string, Chart> = {
+  // All of it is ours, since no book describes Fal Moran, but that men built it after the Trolloc Wars and not Ogier (LoC 20). So
+  // it grew as castle towns did: the wall follows the edge of its hill, and no street leads straight from a gate to the palace.
+  // Each comes into a market square where a crowd from the country can shelter, turns a corner there, and turns again below the
+  // inner wall, so that whoever breaks in has to fight round every bend with the walls looking on.
+  'fal-moran': {
+    outline: [[0.2, -0.93], [0.52, -0.84], [0.8, -0.6], [0.96, -0.27], [0.9, 0.08], [0.97, 0.38], [0.74, 0.68], [0.4, 0.84], [0.08, 0.95], [-0.3, 0.92], [-0.62, 0.72], [-0.82, 0.42], [-0.98, 0.14], [-0.9, -0.2], [-0.72, -0.5], [-0.5, -0.78], [-0.16, -0.97]],
+    belt: 0.02, bends: true,
+    avenues: [
+      { pts: [[0.24, 0.9], [0.22, 0.64], [-0.1, 0.56], [-0.06, 0.34], [0.02, 0.27]], gate: true, width: 46 },
+      { pts: [[-0.95, 0.02], [-0.64, 0.06], [-0.58, -0.22], [-0.36, -0.2], [-0.27, -0.06]], gate: true, width: 42 },
+      { pts: [[0.1, -0.95], [0.14, -0.66], [0.44, -0.58], [0.38, -0.34], [0.2, -0.24]], gate: true, width: 42 },
+      { pts: [[0.93, 0.12], [0.64, 0.1], [0.6, 0.36], [0.36, 0.3], [0.27, 0.1]], gate: true, width: 42 },
+    ],
+    inner: { at: [0, 0], rx: 0.22, rz: 0.2, gates: [Math.PI / 2, -Math.PI / 2] }, palace: [0, 0],
+    squares: [{ at: [0.06, 0.6], w: 0.09, d: 0.07 }, { at: [-0.61, -0.08], w: 0.06, d: 0.08 }, { at: [0.29, -0.62], w: 0.08, d: 0.06 }, { at: [0.62, 0.23], w: 0.06, d: 0.08 }],
+  },
+
   // A great circle of wall with five gates, and in its middle, on the hills, the Inner City (EotW 35, LoC 1, AMoL prologue).
   // The boulevards all lead there (TDR 45). Inside, the streets curve with the hills and wind in on the Palace (EotW 39).
   // The widest comes up from the gate in the northwest, goes round by the north, and bends down out of the northeast into the Queen's Plaza.
@@ -135,10 +154,10 @@ export function laid(c: Chart, all: number[]): Chart {
   for (const { a, road, off } of pairs.sort((p, q) => p.off - q.off)) {
     if (off > 0.7 || met.has(road) || !free.delete(a)) continue;
     met.add(road);
-    a.pts = [gateAt(road), ...(c.quilt ? a.pts.slice(1) : [[0, 0] as P2])];
+    a.pts = [gateAt(road), ...(c.quilt || c.bends ? a.pts.slice(1) : [[0, 0] as P2])];
   }
-  for (const road of roads) if (!met.has(road)) avenues.push({ pts: [gateAt(road), c.quilt && c.inner ? [c.inner.rx * 1.04 * Math.cos(road), c.inner.rz * 1.04 * Math.sin(road)] : [0, 0]], gate: true, width: 60 });
-  if (c.quilt) for (const a of avenues) a.pts = rounded(a.pts, 0.004) as P2[];
+  for (const road of roads) if (!met.has(road)) avenues.push({ pts: [gateAt(road), (c.quilt || c.bends) && c.inner ? [c.inner.rx * 1.04 * Math.cos(road), c.inner.rz * 1.04 * Math.sin(road)] : [0, 0]], gate: true, width: 60 });
+  if (c.quilt || c.bends) for (const a of avenues) a.pts = rounded(a.pts, 0.004) as P2[];
   return {
     ...c, outline, avenues, palace: c.palace && spin(c.palace), squares: c.squares?.map((q) => ({ ...q, at: spin(q.at) })),
     circles: c.circles?.map((q) => ({ ...q, at: spin(q.at) })), water: c.water && { ...c.water, facing: c.water.facing + by },

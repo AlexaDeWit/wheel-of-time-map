@@ -229,8 +229,17 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('LoC', 0), is: 'scarred', basis: 'inferred', why: 'The fires are long out by then.', src: book('TFoH', 48) },
   ] },
   salidar: { place: 'salidar', turns: [
-    { from: at('TFoH', 27), is: 'lived', what: 'Salidar stood empty for years. Now Aes Sedai who have fled the Tower are mending its houses and cleaning out its wells.', basis: 'book', src: book('TFoH', 27, 49) },
-    { from: at('LoC', 52), is: 'as-drawn', what: 'The Aes Sedai and their army have marched away from Salidar.', basis: 'book', why: 'That nobody stayed behind is a guess.', src: book('LoC', 52) },
+    { from: at('TFoH', 27), is: 'mending', what: 'Salidar stood empty for years, and the forest had grown through it. Now Aes Sedai who have fled the Tower are clearing it, laying new thatch and cleaning out its wells.', basis: 'book', src: book('TFoH', 26, 27, 49) },
+    { from: at('LoC', 0), is: 'lived', what: 'Fresh thatch covers all of Salidar, and its dirt streets are full from morning to night.', basis: 'book', src: book('LoC', 'prologue', 8) },
+    { from: at('LoC', 52), is: 'emptied', what: 'The Aes Sedai and their army have marched away from Salidar.', basis: 'book', why: 'That nobody stayed behind is a guess.', src: book('LoC', 52) },
+  ] },
+  'salidar-mending': { place: 'salidar', first: 'gone', turns: [
+    { from: at('TFoH', 27), is: 'as-drawn', basis: 'book', src: book('TFoH', 26) },
+    { from: at('LoC', 0), is: 'gone', basis: 'book', src: book('LoC', 'prologue') },
+  ] },
+  'salidar-folk': { place: 'salidar', first: 'gone', turns: [
+    { from: at('TFoH', 27), is: 'as-drawn', basis: 'book', src: book('TFoH', 26) },
+    { from: at('LoC', 52), is: 'gone', basis: 'book', src: book('LoC', 52) },
   ] },
   'kins-farm': { place: 'kins-farm', turns: [
     { from: at('TPoD', 6), is: 'burnt', what: 'The Kin got away in time. Where their farm stood there is burning rubble, and bare foundations.', basis: 'book', src: book('TPoD', 6) },
@@ -350,6 +359,12 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   'rhuidean-fountains': { place: 'rhuidean', first: 'dry', turns: [
     { from: at('TFoH', 7), is: 'as-drawn', what: 'Water leaps in the fountains of Rhuidean, in the middle of the Waste.', basis: 'book', src: book('TFoH', 7) },
+  ] },
+  'alcair-dal-fair': { place: 'alcair-dal', first: 'gone', turns: [
+    { from: at('TSR', 49), is: 'gathering', what: 'The Goshien and the Shaarad have come to Alcair Dal before all the others. They have a blood feud, and only the peace that every clan owes this place stands between them.', basis: 'book', src: book('TSR', 49) },
+    { from: at('TSR', 57), is: 'as-drawn', what: 'Five camps look down on the fair in the hollow, yet hardly anybody is trading. Most of those who came are in the bowl, thousands of them, sitting on its slopes to hear the chiefs. Outside the gap the Taardad stand singing on both sides of the Shaido.', basis: 'book', src: book('TSR', 57) },
+    { from: at('TSR', 58), is: 'broken', what: 'Rain has fallen on Alcair Dal and turned its floor to mud. The Shaido are gone, and so are many from the other clans. Some of those threw down their spears and ran.', basis: 'book', src: book('TSR', 57, 58) },
+    { from: at('TFoH', 2), is: 'gone', basis: 'inferred', why: 'By then the clans are camped round Rhuidean.', src: book('TFoH', 2) },
   ] },
   avendesora: { place: 'rhuidean', turns: [
     { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: book('TSR', 58) },
