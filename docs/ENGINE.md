@@ -258,6 +258,8 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 
 `src/kits/` holds detailed parts and recipes for each culture, shown in `gallery.html`. They join the towns one people at a time, by `settlements/dress.ts`. [KITS.md](KITS.md) says how to add one and how it gets on the map.
 
+`src/people/` holds people in each land's dress, shown in `people.html`. They aren't on the map yet. [FIGURES.md](FIGURES.md) says how to dress a people and how to place a crowd.
+
 ## The test world
 
 `tools/testworld/build.mjs` writes it to `public/test-world`, which is not in git. Everything in it is invented. It has every biome, place type and line type, tiles from z0 to z10 at uneven depth, a rich spot at `test-capital` with both kinds of fill, and an island on the seam. Its `culture` names are examples: the settlements layer decides the real ones.

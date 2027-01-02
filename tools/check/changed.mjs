@@ -7,8 +7,8 @@ import { pathToFileURL } from 'node:url';
 const RESEARCH = 'python3 tools/check/run.py --skip bake world';
 /** Files that say how everything is built or checked. */
 const ALL = /^(package(-lock)?\.json|tsconfig.*\.json|vite\.config\.ts|\.github\/|tools\/(check\/changed|testworld\/))/;
-/** The gallery is a page of its own. The building kits are also on the map. */
-const GALLERY = /^(src\/gallery\/|gallery\.html$)/;
+/** The galleries are pages of their own. The building kits are also on the map. */
+const GALLERY = /^(src\/gallery\/|(gallery|people)\.html$)/;
 /** Data built into the app itself. changed.test.mjs fails if one is missing here. */
 export const BUILT_IN = /^(world\/(cities|country|farming|trade|trees|undergrowth|skeleton\/globe)|research\/peoples\/[^/]+)\.json$/;
 
