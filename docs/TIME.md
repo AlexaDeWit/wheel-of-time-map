@@ -109,6 +109,7 @@ Shares, smoke and how long it lasts are ours, and so is which houses burn, excep
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
 - **Ground:** the edge of the Blight moves (TSR 17, TGS 22).
+- **The Shadow:** bands of Trollocs, Draghkar, a pack of Darkhounds and the watching ravens come in the chapters that tell of them (`BANDS` and `SKIES` in `src/layers/animals/shadow.ts`). Still to do: Caemlyn while Trollocs hold it (ToM 57 to AMoL 12), and the marches of the Last Battle.
 - **Towns:** the Stag and Lion at twice its size, the other towns of Kandor (ToM epilogue, AMoL 9).
 - **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
 - **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`), Perrin's (`perrins-camps.ts`), Luca's show (`show.ts`) and the Shaido's round Malden (`malden.ts`), which leaves trampled ground and litter behind. The log huts in the Mountains of Mist stay when their people go, because a hut does. Still to do: the two Aiel camps on Chaendaer, which its card tells of once The Shadow Rising is open (TSR 23).

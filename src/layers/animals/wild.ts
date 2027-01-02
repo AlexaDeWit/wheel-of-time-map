@@ -15,6 +15,7 @@ import { at, type When } from '../../story/when';
 import { hashText, seeded } from '../settlements/random';
 import { LONE } from '../settlements/lone-places';
 import { isTown, radiusFt } from '../settlements/size';
+import { PROWLING, roaming, TROLLOCS } from './shadow';
 import { coverAt, distance, isWet, linesNear } from '../settlements/stand';
 import type { Air } from './air';
 import type { Kept } from './homes';
@@ -33,7 +34,7 @@ interface Wild {
   beast: string; /** How likely a square is to have them, 0 to 1. */ share(s: Site): number;
   many: readonly [least: number, most: number]; gap?: number; day?: Habits; night?: Habits; coat?: number; size?: number;
   /** Feet at which they make off, and the gait they do it in. */ shy?: readonly [near: number, gait: string]; air?: Air; bare?: readonly string[];
-  /** One more kind that goes with them, every so often. */ also?: readonly [beast: string, often: number];
+  /** One more kind that goes with them, every so often, and what it does if not the same. */ also?: readonly [beast: string, often: number, does?: Habits];
 }
 const BROWSE: Habits = { graze: [6, 1, 5], stand: [4, 1, 3], walk: [3, 3, 9], lie: [0.3, 4, 9] }, REST: Habits = { lie: [5, 6, 20], stand: [2, 1, 3], graze: [1, 1, 3] };
 const PROWL: Habits = { walk: [6, 5, 16], stand: [3, 1, 3], stalk: [1, 2, 5] }, DEN: Habits = { lie: [6, 6, 20], stand: [1, 1, 2], walk: [0.5, 3, 6] }, PACK: Habits = { trot: [5, 10, 30], walk: [3, 5, 14], stand: [3, 1, 3], lie: [1, 3, 8] };
@@ -71,6 +72,8 @@ export const WILD: readonly Wild[] = [
   { beast: 'raven', many: [6, 22], air: { way: 'flock', up: [70, 130] }, share: (s) => (s.dark ? 0 : 0.014 * Math.max(woods(s), open(s)) * (hungry(s) + 1)) },
   { beast: 'gull', many: [4, 11], air: { way: 'wheel', up: [35, 110] }, share: (s) => (s.dark || any(s.biome, Biome.Ice, Biome.Blight) ? 0 : !s.sea ? 0 : s.biome === Biome.Ocean ? 0.12 : 0.4) },
   { beast: 'owl', many: [1, 1], air: { way: 'soar', up: [45, 80] }, share: (s) => (s.dark ? 0.05 * woods(s) * lean(s) : 0) },
+  // Bands of Trollocs, most of them with a Fade: see shadow.ts.
+  ...TROLLOCS.map((beast): Wild => ({ beast, many: [7, 22], gap: 9, day: PROWLING.day, night: PROWLING.night, also: ['myrddraal', 0.6, PROWLING.fade], share: (s) => roaming(s.pos, s.biome === Biome.Blight, woods(s), s.now, s.dark) / TROLLOCS.length })),
 ];
 
 /** What lives at a site, by two throws of its own: one for the ground and one for the air. */
@@ -113,7 +116,7 @@ export function dwellers(ctx: Ctx, i: number, j: number, now: When, dark: boolea
   if (!on || c.tilled >= TILLED || isWet(ctx.terrain, pos) || inTown(ctx.world.places, pos)) return out;
   const many = size(on), patch = ground(ctx, pos, many), { beast, gap = 6, day = BROWSE, night = REST, shy, coat, size: big, also, bare } = on, home: Kept = { beast, many, gap, habits: day, night, shy, coat, size: big, bare, patch };
   out.push({ pos, seed: seed + 2, home });
-  if (also && rng() < also[1]) out.push({ pos, seed: seed + 3, home: { ...home, beast: also[0], many: 1, patch: { ...patch, spot: (r) => { const a = r() * Math.PI * 2, far = 22 * Math.sqrt(many + 1) + 12; return [far * Math.cos(a), far * Math.sin(a)]; } } } });
+  if (also && rng() < also[1]) out.push({ pos, seed: seed + 3, home: { ...home, beast: also[0], many: 1, habits: also[2] ?? day, night: also[2] ?? night, patch: { ...patch, spot: (r) => { const a = r() * Math.PI * 2, far = 22 * Math.sqrt(many + 1) + 12; return [far * Math.cos(a), far * Math.sin(a)]; } } } });
   return out;
 }
 
