@@ -171,13 +171,13 @@ export class Course {
       // The curve bends by little within a piece once it is short, so allow some slack only on long ones.
       const near = Math.hypot(Math.max(0, Math.hypot(dx, m.y - eye.pos[1]) - len * 0.5), eye.height);
       if (near > reach) { open = false; return; }
-      if (depth < DEPTH - 1 && (len > this.length / 4 || (len > detail * near && len > MIN_PIECE) || (len > CUT_PIECE && this.cuts.some(([a, b]) => to.along > a && from.along < b && !(from.along >= a && to.along <= b))))) {
+      if (depth < DEPTH - 1 && (len > this.length / 4 || (len > detail * near && len > MIN_PIECE) || (len > CUT_PIECE && this.cuts.length && this.cuts.some(([a, b]) => to.along > a && from.along < b && !(from.along >= a && to.along <= b))))) {
         visit(depth + 1, i * 2, from, m);
         visit(depth + 1, i * 2 + 1, m, to);
         return;
       }
-      if (this.gaps.some(([a, b]) => m.along > a && m.along < b && len < b - a)) { open = false; return; }
-      if (this.cuts.some(([a, b]) => m.along > a && m.along < b)) { open = false; return; }
+      if (this.gaps.length && this.gaps.some(([a, b]) => m.along > a && m.along < b && len < b - a)) { open = false; return; }
+      if (this.cuts.length && this.cuts.some(([a, b]) => m.along > a && m.along < b)) { open = false; return; }
       if (!open) emit(from, true);
       emit(to, false);
       open = true;
