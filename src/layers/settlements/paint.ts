@@ -33,7 +33,7 @@ export function runs(town: Pick<Town, 'blocked' | 'floored'>, pts: readonly P2[]
 /** Feet along a piece of town that says from afar how green it is, and between the spots where beds are looked for. */
 const PIECE = 512, LOOK = 64;
 /** The yards behind the houses, and how green each piece of town is with them and its beds. */
-function* gardens({ homes, parts, beds, free, blocked, floored, alleys }: Pick<Town, 'alleys' | 'homes' | 'parts' | 'beds' | 'free' | 'blocked' | 'floored'>, out: number[]): Generator<void, void> {
+function* gardens({ homes, parts, lanes, beds, free, blocked, floored, alleys }: Pick<Town, 'homes' | 'parts' | 'alleys' | 'lanes' | 'beds' | 'free' | 'blocked' | 'floored'>, out: number[]): Generator<void, void> {
   const green = new Map<number, number>(), add = (x: number, z: number, area: number) => { const k = Math.floor(z / PIECE) * 4096 + Math.floor(x / PIECE); green.set(k, (green.get(k) ?? 0) + area / PIECE ** 2); };
   let n = 0;
   for (const h of homes) {
@@ -43,6 +43,12 @@ function* gardens({ homes, parts, beds, free, blocked, floored, alleys }: Pick<T
     if (deep < YARD) continue;
     out.push(x - run * c, z - run * s, x + run * c, z + run * s, deep / 2, plotsOf(h.was?.ash ? 0 : h.count, h.yard));
     if (!h.was?.ash) for (const u of [-run / 2, run / 2]) add(x + u * c, z + u * s, (h.w * deep) / 2);
+  }
+  // Meadows within the walls are large yards of nothing but grass.
+  for (const { pts: [[ax, az], [bx, bz]], width, way } of lanes) if (way === Way.Plots) {
+    out.push(ax, az, bx, bz, width / 2, plotsOf(1, 0));
+    const long = Math.hypot(bx - ax, bz - az), nu = Math.ceil(long / 170), nv = Math.ceil(width / 170);
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const t = (i + 0.5) / nu, v = ((j + 0.5) / nv - 0.5) * width; add(ax + (bx - ax) * t - ((bz - az) / long) * v, az + (bz - az) * t + ((bx - ax) / long) * v, (long * width) / nu / nv); }
   }
   if (beds) for (const p of parts) if (p.shape === 'floor' && LIES.get(p.mat)?.way === Way.Trodden) {
     yield;
@@ -112,12 +118,12 @@ export function* paintSteps(town: Pick<Town, 'alleys' | 'radius' | 'homes' | 'be
   const markets = (late: boolean) => { for (const m of town.markets ?? []) if (m.way !== undefined && late === (m.way === Way.Trodden && m.sells !== undefined)) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: m.stone, worn: true }); };
   markets(false);
   for (const s of town.streets) { if (++n % 20 === 0) yield; if (!s.canal) lay({ ...s, way: s.way ?? Way.Dirt }); }
-  for (const l of town.lanes) if (!l.worn) { if (++n % 20 === 0) yield; lay(l); }
+  for (const l of town.lanes) if (!l.worn && l.way !== Way.Plots) { if (++n % 20 === 0) yield; lay(l); }
   yield* gardens(town, out); // after the trodden ground, which lies as high
   markets(true); // these lie in quarters with trodden ground of their own, where cabbages grow
   for (const l of town.lanes) if (l.worn) lay(l);
   // Nothing grows round a named building, or along the foot of a wall.
-  if (town.beds) { const grows = bedded(out); for (const p of [...town.named ?? [], ...town.parts.filter((p) => p.shape === 'curtain')]) if (p.d < 60) swept(p, grows, out); else for (const v of [-1, 1]) swept({ ...p, x: p.x - v * (p.d / 4 + 6) * Math.sin(p.turn), z: p.z + v * (p.d / 4 + 6) * Math.cos(p.turn), d: p.d / 2 - 12 }, grows, out); }
+  if (town.beds) { const grows = bedded(out); for (const p of [...(town.named ?? []).filter((n) => !n.rings), ...town.parts.filter((p) => p.shape === 'curtain')]) if (p.d < 60) swept(p, grows, out); else for (const v of [-1, 1]) swept({ ...p, x: p.x - v * (p.d / 4 + 6) * Math.sin(p.turn), z: p.z + v * (p.d / 4 + 6) * Math.cos(p.turn), d: p.d / 2 - 12 }, grows, out); }
   return new Float32Array(out);
 }
 /** Lines that cover some ground of any shape: one along its edge, which has the corners, and others side by side within. */

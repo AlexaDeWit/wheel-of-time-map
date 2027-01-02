@@ -68,7 +68,7 @@ export const DRAFT = { great: GREAT.draft, small: SMALL.draft };
 const made: Record<string, Form> = {};
 for (const [name, ship] of Object.entries(SHIPS) as [Name, Ship][]) {
   const h = ship.hull;
-  made[`${name}-hull`] = form(hull(h, name === 'greatship' ? 27 : h.long > 60 ? 30 : 18)); made[`${name}-hull-broken`] = form(wreckOf(h));
+  made[`${name}-hull`] = form(hull(h, name === 'greatship' ? 26 : h.long > 60 ? 30 : 18)); made[`${name}-hull-broken`] = form(wreckOf(h));
   if (h.long > 60 && name !== 'greatship') made[`${name}-band`] = form(bandOf(h, 0.72, 0.9), { keep: 1.2 });
   if (name === 'soarer') made[`${name}-shutters`] = form(shuttersOf(h));
   if (ship.rig) { made[`${name}-rig`] = form(spars(h, ship.rig)); made[`${name}-sails`] = form(sailsOf(h, ship.rig)); made[`${name}-furled`] = form(furledOf(ship.rig)); }

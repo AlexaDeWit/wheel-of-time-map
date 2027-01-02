@@ -419,13 +419,16 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
   If(flows, () => {
     /** Lines along the banks, a few threads across, that the current bends. */
     const stream = (wide: F): V3 => {
-      const bend = sin(run.div(max(wide, 0.001)).mul(1.1).sub(uTime.mul(0.9))); // miles from the source are only known to a foot
-      const f = fract(off.div(wide).add(bend.mul(0.3))).toVar();
+      // Two slow bends that never fall in step, and that lean across the river. One bend for all made every line the same zigzag.
+      const u = run.div(max(wide, 0.001)).toVar(), v = off.div(wide).toVar(); // miles from the source are only known to a foot
+      const bend = sin(u.mul(0.37).add(v.mul(0.9)).sub(uTime.mul(0.5))).mul(0.24).add(sin(u.mul(0.113).sub(v.mul(0.47)).sub(uTime.mul(0.2))).mul(0.5));
+      const f = fract(v.add(bend)).toVar();
       return select(f.lessThan(0.45), down, select(f.lessThan(0.88), up, mix(up, foam, 0.6))) as unknown as V3;
     };
-    // Seen edge-on such lines clash with the screen's own rows, in great wavy bands. There the water lies in broad sheets.
+    // Seen edge-on such lines clash with the screen's own rows, in great wavy bands. There the water has the dye that they make
+    // together, a little lighter here and darker there. Sheets with an edge, as at sea, looked like holes in a river.
     const clear = mix(w.seen(w.size.mul(0.8)), w.seen(w.size.mul(1.6)), w.next);
-    c.assign(mix(laid(swell(w, 32, uTime.mul(0.006)).mul(4)), mix(stream(w.size.mul(4)), stream(w.size.mul(8)), w.next), clear));
+    c.assign(mix(mix(down, up, swell(w, 32, uTime.mul(0.006)).mul(0.3).add(0.38)), mix(stream(w.size.mul(4)), stream(w.size.mul(8)), w.next), clear));
   }).Else(() => {
     // Broad sheets, as on land. Along a coast they follow it. A few sheets out they no longer count the miles to it: the
     // ground knows those only roughly, and a slip would show as fringes. World-sized views would show the pattern space
