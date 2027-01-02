@@ -15,6 +15,25 @@ def P(i, dx=0.0, dy=0.0, *rest):
 # ---- Hand moves -------------------------------------------------------------------------------
 # Places whose own statements leave them loose, set where the drawn rivers and roads need them.
 MOVE = {
+    # Houses, farms and inns that stand by themselves. Most of the books' words for where they are fit a whole country.
+    "tellaens-manor": ([-1445, -70], "Among the pine hills in the east of Arad Doman. Which hill isn't told.", 120),
+    "osanas-hunting-lodge": ([-1610, -190], "Deep in a forest of Arad Doman, some hours' ride from any road. We put it in the south, as lords from both sides of Almoth Plain meet there.", 200),
+    "amadician-royal-lodge": ([-1396, -1396], "By an old road that trade has left, a few miles north of a tangle of mountains. We take those for the hills at the head of the Shadow Coast.", 80),
+    "jumai-estate": ([-1200, -1266], "Amador is two days away to the west. Mountains should rise a few leagues north of here, but on our map none come so near to Amador, so we kept to the days.", 100),
+    "amadician-manor": ([-1239, -1286], "A few miles from the road, seen from a coach on the last stretch before Sienda.", 15),
+    "marriage-knife": ([-1077, -1545], "On the road south, a day's ride short of So Tehar.", 30),
+    "almoth-plain-village": ([-1712, -560], "The Whitecloaks who stop here are about to ride on to Toman Head, so we put it in the west of the plain.", 80),
+    "star-juggler-village": ([-1984, -572], "Past Atuan's Mill, and two days short of Falme.", 25),
+    "two-rivers-sickhouse": ([-1225.3, -600.1], "In the Westwood, past the split oak that is a mile from the village. How far past isn't told.", 2),
+    "grinwell-farm": ([-473, -737], "Near the Caemlyn Road, a short day's walk before Arien.", 30),
+    "caemlyn-road-farm": ([-276, -722], "Beside the road between Market Sheran and Carysford, where farms stand close together.", 10),
+    "wild-boar-village": ([-287, -783], "Past Forel Market, with about a week of snowy road still to go to Caemlyn.", 30),
+    "blight-border-towers": ([600, 689], "On the Border north of Fal Dara, a morning's ride from it.", 10),
+    "shienar-farm": ([592.5, 661.5], "By the road near Fal Dara.", 8),
+    "erinin-hamlet": ([552, 397], "On the north bank of the upper Erinin, where the riders from Fal Dara cross.", 30),
+    "saldaea-farm": ([-834, 606], "South of Maradon, where the land is best for horses. No book shows such a farm, so the spot is ours too.", 100),
+    "kinslayers-dagger-portal-stone": ([298, -84], "In the foothills on the north side of the mountains. Tremonsien is about two days' ride away, on the other side.", 40),
+    "tar-valon-farm": ([8, -6], "Beyond the bridge towns. Farms cover most of the land here.", 10),
     # Ruins that the books only tell of in passing.
     "caemlyn-road-hill-fort": ([-991, -461], "In the forest a few days' walk east of the Arinelle. Which hill isn't told.", 40),
     "leaning-tower-oak": ([-972, -468], "In the same forest as the hill fort, and further east.", 40),

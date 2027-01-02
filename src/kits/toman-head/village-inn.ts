@@ -5,11 +5,11 @@ import { village } from './houses';
 import { BLUE, CLAY, CUT, DRIFT, GOLD, INK, PALE, ROSE, SKIN, STONE, WOOD } from './mats';
 
 export const villageInn: Building = {
-  id: 'toman-head-empty-village-inn', name: 'The inn of the empty village', place: null, ground: [196, 176],
+  id: 'toman-head-empty-village-inn', name: 'The inn of the empty village', place: 'star-juggler-village', ground: [196, 176],
   sign: { what: 'A woman juggles stars. The sign bears no name.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
   says: [
     { what: 'The village covers a hill, and at the top of it is a paved square round a circle of stone walls. The inn is there.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
-    { what: 'Three larger buildings stood along one side of the square. They are shown whole; when Rand comes they are heaps of black rubble.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
+    { what: 'Three larger buildings stood along one side of the square. When Rand comes they are heaps of black rubble.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
     SAYS.flat,
     { what: 'The common room has a tiled floor and a big fireplace at each end, and the bedrooms are above.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
     { what: 'So it has two storeys and a great chimney at either end.', basis: 'inferred', src: [{ book: 'TGH', ch: 41 }], why: 'Rand climbs the stairs to bed, and rain drums on the roof over him.' },
@@ -37,7 +37,12 @@ export const villageInn: Building = {
     // Three larger houses along the west side.
     [-22, 19, 60].forEach((z, i) => {
       const plot: Plot = { w: [36, 38, 34][i], deep: 30, h: [20, 21, 19.5][i], rise: 0, storeys: 2, place: 'alone', body: STONE, roof: CLAY };
-      village(b.from(-60, 0, z, -Math.PI / 2), plot, { plot: false, sound: i === 1 });
+      const from = b.parts.length, at = b.from(-60, 0, z, -Math.PI / 2);
+      village(at, plot, { plot: false, sound: i === 1 });
+      const whole = b.parts.slice(from);
+      for (const p of whole) p.when = 'star-juggler-houses';
+      for (let k = 0; k < 9; k++) at.put('rubble', STONE, ((k % 3) - 1) * plot.w * 0.32, -0.3, (Math.floor(k / 3) - 1) * 9, { size: [15, 2.6 + 2 * b.rng(), 12], turn: k * 1.7 + i, seen: 0, shade: 0.34 });
+      for (const p of b.parts.slice(from + whole.length)) p.when = 'star-juggler-rubble';
     });
   },
 };

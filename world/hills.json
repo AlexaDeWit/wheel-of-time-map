@@ -12,5 +12,91 @@
       {"at": [9000, 13500], "rise": [[400, 75], [4200, 0]]},
       {"at": [-9500, 14500], "rise": [[400, 55], [3300, 0]]}
     ]
+  },
+  "blight-border-towers": {
+    "why": "Every tower stands on a hilltop, half a mile from the next (EotW 48). How high the hills are is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [0, 0], "rise": [[90, 110], [320, 79], [1150, 0]]},
+      {"at": [-3000, -257], "rise": [[90, 85], [320, 61], [1150, 0]]},
+      {"at": [3000, 257], "rise": [[90, 95], [320, 68], [1150, 0]]},
+      {"at": [-6000, -73], "rise": [[90, 120], [320, 86], [1150, 0]]},
+      {"at": [6000, 73], "rise": [[90, 80], [320, 58], [1150, 0]]}
+    ]
+  },
+  "tellaens-manor": {
+    "why": "The house is on a low hill (TGS 1). How low is ours.",
+    "level": [300, 1500],
+    "hills": [
+      {"at": [0, 0], "rise": [[270, 32], [900, 0]]}
+    ]
+  },
+  "amadician-manor": {
+    "why": "The house crowns a hill and can be seen from the road, miles off (TFoH 13). How high the hill is, is ours.",
+    "level": [200, 1600],
+    "hills": [
+      {"at": [0, 0], "rise": [[180, 95], [1100, 0]]}
+    ]
+  },
+  "erinin-hamlet": {
+    "why": "The houses huddle on a hilltop over the river (TGH 10). How high it is, is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [0, 0], "rise": [[200, 60], [850, 0]]}
+    ]
+  },
+  "star-juggler-village": {
+    "why": "The village covers a hill, with its square at the top (TGH 41). How high it is, is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [0, 0], "rise": [[160, 75], [1300, 0]]}
+    ]
+  },
+  "tremonsien": {
+    "why": "The village is on a hill cut into terraces, and its inn is at the top (TGH 20). How high it is, is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [0, 0], "rise": [[130, 90], [1500, 0]]}
+    ]
+  },
+  "amadician-royal-lodge": {
+    "why": "A lodge as large as a palace needs level ground. The hill of stone under it is part of the model.",
+    "level": [360, 1500],
+    "hills": []
+  },
+  "jumai-estate": {
+    "why": "A great house and its barns need level ground. The hill of stone under it is part of the model.",
+    "level": [300, 1300],
+    "hills": []
+  },
+  "osanas-hunting-lodge": {
+    "why": "A house as large as this needs level ground.",
+    "level": [230, 1100],
+    "hills": []
+  },
+  "algarins-manor": {
+    "why": "A house as large as this needs level ground.",
+    "level": [230, 1100],
+    "hills": []
+  },
+  "saldaea-farm": {
+    "why": "The house, the stables and the paddock share one level yard.",
+    "level": [220, 1000],
+    "hills": []
+  },
+  "shienar-farm": {
+    "why": "The farms share one level yard behind their wall.",
+    "level": [190, 900],
+    "hills": []
+  },
+  "tar-valon-farm": {
+    "why": "The house and its barns share one level yard.",
+    "level": [240, 1000],
+    "hills": []
+  },
+  "grinwell-farm": {
+    "why": "The house and its barn share one level yard.",
+    "level": [160, 800],
+    "hills": []
   }
 }

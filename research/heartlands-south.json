@@ -4,6 +4,241 @@
  "coverage_note": "Checked against the full text of the novels, the Companion and the 1997 guide on 2026-12-31. A source without 'via' was read directly. 'Companion' and 'World' mark facts that come from those books; the novels win where they differ. 'Map' means the maps printed in the books, used for relative position only. Sources with 'via' are still second-hand. Positions of the main cities are in distances.json, not here. The TV series was not used.",
  "features": [
   {
+   "id": "tellaens-manor",
+   "name": "Lord Tellaen’s manor",
+   "kind": "place",
+   "type": "other",
+   "region": "arad-doman",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "arad-doman",
+     "how": "in"
+    }
+   ],
+   "terrain": "Pine-forested hills close it in on all sides. The house has a low one to itself, and a small stream goes twisting past below.",
+   "look": "From far off it could be a simple home in the woods, and that is the joke of it. Thick logs of pine and cedar wall a large and lavish house, because rich Domani like to play at plain living.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 1
+    },
+    {
+     "book": "TGS",
+     "ch": 11
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "osanas-hunting-lodge",
+   "name": "Lady Osana’s hunting lodge",
+   "kind": "place",
+   "type": "other",
+   "region": "arad-doman",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "arad-doman",
+     "how": "in"
+    }
+   ],
+   "terrain": "The forest stands back from the walls and then closes again for miles.",
+   "look": "Slender towers and pointed domes crowd up out of the trees, and they would hardly look out of place among the palaces of Bandar Eban. Men and power were the game that Lady Osana hunted here.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "amadician-royal-lodge",
+   "name": "The king’s old lodge",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "amadicia",
+     "how": "in"
+    }
+   ],
+   "terrain": "It lies in a wide clearing by an old trade road that few still use. A few miles to the south the mountains begin.",
+   "look": "Kings of Amadicia used to come here to be far from everything. Their wooden palace is blue above and red along its balconies, and it sits on a stone base as big as a low hill, with a ramp up to the court.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": "prologue"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "jumai-estate",
+   "name": "The green manor in the forest",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "amadicia",
+     "how": "in"
+    }
+   ],
+   "terrain": "It has a huge clearing in the forest to itself. North of it there are low hills.",
+   "look": "A pale green house with yellow trim looks down from a stone hill that men piled up for it. Barns, stables and a great forge gather round its foot, painted red and blue, so that a stranger might take it all for a village.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 11
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "amadician-manor",
+   "name": "A lord’s manor near Sienda",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "sienda",
+     "how": "near"
+    }
+   ],
+   "terrain": "It has a hilltop above the forest, some miles from the road.",
+   "look": "Fifty feet of old stone carry an elaborate house of wood, all balconies under red tiles. The whole of it was stone once, before the lords of Amadicia stopped needing fortresses.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 13
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "marriage-knife",
+   "name": "The Marriage Knife",
+   "kind": "place",
+   "type": "inn",
+   "region": "altara",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "salidar",
+     "how": "direction",
+     "dir": "S"
+    }
+   ],
+   "terrain": "The road runs south here between hills under forest.",
+   "look": "Salidar lies three days behind a traveller who stops here, and this is the first inn on the way. It is a little place with a few rooms upstairs, though the stable has a tiled roof and merchants’ trains stop for the night.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 47
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "almoth-plain-village",
+   "name": "A village on Almoth Plain",
+   "kind": "place",
+   "type": "village",
+   "region": "almoth-plain",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "almoth-plain",
+     "how": "in"
+    }
+   ],
+   "terrain": "Almoth Plain, toward Toman Head.",
+   "look": "White plaster covers the stone of its houses, as it does nearly everywhere on the plain. There is an inn by the green, and a well. No book gives the village a name.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 29
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "star-juggler-village",
+   "name": "Village of the star juggler",
+   "kind": "place",
+   "type": "village",
+   "region": "toman-head",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "falme",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "terrain": "The whole village is built on one hill.",
+   "look": "Flat-roofed houses of stone climb the sides of a hill to a paved square on its top. The woman on the sign of the inn is juggling stars. What the village is called, no book says.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 41
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "two-rivers-sickhouse",
+   "name": "The old sickhouse",
+   "kind": "place",
+   "type": "ruin",
+   "region": "westwood",
+   "importance": 5,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "near"
+    }
+   ],
+   "terrain": "The Westwood has closed in on every side.",
+   "look": "A windstorm all but destroyed it when Perrin was small, and nobody mended it, for there is a new one east of the village. Vines and briars may be all that holds up what is left. Out of one room grows a sourgum forty feet high.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 30
+    },
+    {
+     "book": "TSR",
+     "ch": 31
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
    "id": "algarins-manor",
    "name": "Algarin's manor",
    "kind": "place",

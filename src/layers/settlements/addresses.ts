@@ -56,7 +56,7 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
-  'stands among fields across the river, where its town has none': ['tar-valon-farm'],
+  'stands in a world that might have been': ['portal-stone-hollow'],
   'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm'],
   'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
 };

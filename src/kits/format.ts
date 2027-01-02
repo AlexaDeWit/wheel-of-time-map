@@ -41,7 +41,7 @@ export type Placed = Part & {
   as?: 'walls' | 'roof';
   /** Where the thing it belongs to meets the ground, in feet, if it stands apart from the rest: see `Raise.apart`. */
   foot?: { x: number; z: number };
-  /** There only for a while in the books: as the subject of this name in src/story/changes.ts says. The gallery always shows it. */
+  /** There only for a while in the books: as the subject of this name in src/story/changes.ts says. The gallery shows what is there as the story opens. */
   when?: string;
 };
 export interface How {

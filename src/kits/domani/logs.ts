@@ -1,6 +1,7 @@
 // Lord Tellaen's log manor in the pine hills, and how log walls go up.
 import { GROUND, WORN } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
+import { DARK } from '../../layers/settlements/kits';
 import { book, lamp } from './build';
 
 /** Logs on all four walls of a box, and their crossed ends at its corners. */
@@ -24,7 +25,7 @@ function trees(b: Raise, x: number, z: number, i: number) {
 }
 
 export const tellaen: Building = {
-  id: 'tellaens-manor', name: 'Lord Tellaen’s log manor', place: null, ground: [330, 400],
+  id: 'tellaens-manor', name: 'Lord Tellaen’s log manor', place: 'tellaens-manor', ground: [330, 400],
   sign: null,
   says: [
     { what: 'The log house is alone among pine-forested hills in the east of Arad Doman.', basis: 'book', src: book(['TGS', 1]) },
@@ -32,7 +33,7 @@ export const tellaen: Building = {
     { what: 'It has two floors, and from an upper window one looks down on the green.', basis: 'book', src: book(['TGS', 1]) },
     { what: 'The green before it is wide, and more brown than green this spring, with rows of fir and pine along its edges.', basis: 'book', src: book(['TGS', 1]) },
     { what: 'It stands on a low hill. A small stream runs past below, to the left of the green. That is for the land to show, and is not built here.', basis: 'book', src: book(['TGS', 1], ['TGS', 11]) },
-    { what: 'It is drawn whole. Fire later tears a hole fifteen feet wide where the front door is.', basis: 'book', src: book(['TGS', 11], ['TGS', 22]) },
+    { what: 'Later a fire opens a hole fifteen feet wide where the front door was.', basis: 'book', src: book(['TGS', 11], ['TGS', 22]) },
     { what: 'Two wings that stand forward, a porch between them, shingles, and hearths of river stone.', basis: 'guess', why: 'The plan is never told. A fireplace is mentioned in one room.' },
     { what: 'The stable and the woodshed.', basis: 'guess', why: 'A lord’s retreat far from any town needs both.' },
   ],
@@ -51,7 +52,14 @@ export const tellaen: Building = {
     }
     // Between the wings: the porch, and a walk above it.
     const f = main.front, wide = 56, out = 11;
-    f.put('block', 'stone', 0, 0, out / 2, { size: [wide, 1.3, out], seen: 0 }).put('door', 'wood', 0, 1.3, 0.7, { size: [7.2, 9, undefined], shade: 1.5 }).put('steps', 'stone', 0, -0.2, out, { size: [6.7, 1.4, 2.8] });
+    f.put('block', 'stone', 0, 0, out / 2, { size: [wide, 1.3, out], seen: 0 }).put('steps', 'stone', 0, -0.2, out, { size: [6.7, 1.4, 2.8] });
+    f.put('door', 'wood', 0, 1.3, 0.7, { size: [7.2, 9, undefined], shade: 1.5 }).parts.at(-1)!.when = 'tellaens-door';
+    // What the fire leaves of the front: a hole fifteen feet wide, burned ends round it, and soot up the wall.
+    const from = b.parts.length;
+    f.put('box', DARK, 0, 1.3, 0.35, { size: [15, 12.5, 1.6], seen: 0, shade: 0.3 }).put('box', DARK, 0, 13.6, 0.3, { size: [22, 7.6, 1.3], seen: 0, shade: 0.5 });
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) f.put('box', DARK, s * (8.2 + 1.6 * ((i * 5) % 3)), 1.3 + i * 2.1, 0.5, { size: [3.4, 1.9, 1.7], seen: 2, shade: 0.42 });
+    for (const [i, x] of [-9, -4, 3, 8].entries()) f.put('box', DARK, x, 1.2, 4 + 2 * (i % 2), { size: [7, 0.9, 0.9], turn: i * 1.1, seen: 2, shade: 0.5 });
+    for (const q of b.parts.slice(from)) q.when = 'tellaens-burn';
     for (const x of [-20, -11, 11, 20]) light(f, x, 3.2, 6.2);
     for (const x of [-20, -10, 0, 10, 20]) light(f, x, 14, 5.8);
     f.bays('porch-roof', 'wood', wide, 9.6, { seen: 0, shade: 1.4, size: [undefined, 3.6, 12.4] });
