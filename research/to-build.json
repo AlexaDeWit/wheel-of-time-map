@@ -7,7 +7,7 @@
   "It holds up from a few steps away, and where the story goes in, so can a visitor.",
   "It is lived in: people, goods, light, seasons, and the changes the story brings."
  ],
- "elsewhere": {"heraldry":"Samples for the gallery. Flags fly from the buildings.","streets":"Samples for the gallery. Town streets are paved from the same parts.","ships":"Harbours and traffic draw the same ships under other names.","ogier":"Every stedding is laid out from these models."},
+ "elsewhere": {"heraldry":"Samples for the gallery. Flags fly from the buildings.","streets":"Samples for the gallery. Town streets are paved from the same parts.","yards":"Samples for the gallery. Every town’s yards, workshops and market halls are made from the same parts.","ships":"Harbours and traffic draw the same ships under other names.","ogier":"Every stedding is laid out from these models."},
  "jobs": [
   {"id":"rhuidean","name":"Raise Rhuidean in its valley of fog","size":"L","why":"The most important city of the books that the map leaves empty: size.ts skips it. Its palaces and columns wait in the gallery.","touches":["src/layers/settlements/rhuidean.ts","src/kits/aiel"],"items":[
    {"id":"rhuidean-fog","what":"The bank of fog that hides the city, with tower tops out of it, and a blue light inside","kind":"weather","size":"M","at":["rhuidean"],"from":["rhuidean-streets"],"when":"until TSR 58","state":"missing","level":0},

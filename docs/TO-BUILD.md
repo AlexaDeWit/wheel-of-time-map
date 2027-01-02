@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 359 to make, 35 that stand only in the gallery, and 34 that stand on the map, 34 of them with a next step written down. Of 408 finished models, 327 are on the map.
+80 jobs hold 428 things: 359 to make, 35 that stand only in the gallery, and 34 that stand on the map, 34 of them with a next step written down. Of 408 finished models, 337 are on the map.
 
 ## Levels
 
@@ -163,4 +163,4 @@ Almoth Plain 2, Malkier 2, Maerone 3, Shienar 3, The Two Rivers 3, The Black Tow
 
 ## Models on no list
 
-They are in the gallery, not on the map, and no job has them: `access-keys`, `eye-chamber`, `eye-chamber-empty`, `gray-rings`, `red-crystal-chair`, `redstone-doorway`, `tremalking-statue`, `yards-altara`, `yards-andor`, `yards-cairhien`, `yards-fire`, `yards-halls`, `yards-shienar`, `yards-smith`, `yards-tear`, `yards-two-rivers`, `yards-water`.
+They are in the gallery, not on the map, and no job has them: `access-keys`, `eye-chamber`, `eye-chamber-empty`, `gray-rings`, `red-crystal-chair`, `redstone-doorway`, `tremalking-statue`.
