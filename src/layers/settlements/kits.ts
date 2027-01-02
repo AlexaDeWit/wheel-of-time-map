@@ -25,6 +25,7 @@ export const CROPS: Mix<Mat> = [dyed('leaf', Biome.Farmland), dyed('leaf', Biome
 export type Mark =
   | 'palace' | 'sun-palace' | 'domes' | 'keep' | 'bells' | 'spires' | 'square-towers' | 'banners' | 'arena' | 'black-towers' | 'inn';
 
+/** In plain colours. A people with finished houses takes these from them instead: see lookOf() in dress.ts. */
 export interface Look { body: Mix<Mat>; roof: Mix<Mat> }
 export interface Kit extends Look {
   /** The houses it takes from the building kits, if it does. */
