@@ -336,6 +336,10 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TPoD', 5), is: 'as-drawn', what: 'On the hilltop over the Kin’s farm a circle of women is using the Bowl of the Winds to mend the weather.', basis: 'book', src: book('TPoD', 5) },
     { from: at('TPoD', 6), is: 'gone', basis: 'book', src: book('TPoD', 6) },
   ] },
+  'cairhien-granaries': { place: 'cairhien-city', turns: [
+    { from: at('TGH', 34), is: 'burnt', what: 'Fires have broken out in Cairhien, and the granaries over the river are burning.', basis: 'book', why: 'The book tells of it here. What is left of them is from a later book.', src: book('TGH', 34) },
+    { from: at('LoC', 54), is: 'mending', what: 'Scaffolds stand round the burned granaries of Cairhien. They are being built up again, though hardly anyone seems to be at work.', basis: 'book', why: 'Which of them come first is a guess.', src: book('LoC', 54) },
+  ] },
 
   // ---------- Falme: how it was held, the day that ended it, and a meeting there much later
   'falme-held': { place: 'falme', first: 'gone', turns: [
@@ -373,11 +377,12 @@ export const SUBJECTS: Record<string, Subject> = {
 
   foregate: { place: 'cairhien-city', turns: [
     { from: at('TFoH', 30), is: 'burnt', what: 'The Foregate of Cairhien has burned.', basis: 'book', why: 'The book tells of the fire here, and later shows the ash around the walls.', src: book('TFoH', 30, 41, 46) },
+    { from: at('ACoS', 4), is: 'huts', what: 'People have come back to the ashes of Cairhien’s Foregate. Huts of brush and ragged tents crowd up against the city walls.', basis: 'book', why: 'How many there are, and when the first of them went up, is a guess.', src: book('ACoS', 4) },
   ] },
 };
 SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ from: at('LoC', 24), is: 'burnt', what: 'Outside Cairhien the chapter house of the Illuminators has burned as well.', basis: 'book', src: book('LoC', 24) }] };
 // Three named buildings that stand in the Foregate, and the village round Sidon's inn.
-for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.map(({ what: _, ...t }) => t) };
+for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.filter((t) => t.is === 'burnt').map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
 // A ball is there when it isn't shining, until it breaks.
