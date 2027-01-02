@@ -2,7 +2,7 @@
 import type { Dye } from '../../people/dyes';
 
 /** The wagons of the Tuatha'an, each in paints of its own. The Mahdi's is the first. */
-export const HOMES = ['home-a', 'home-b', 'home-c', 'home-d', 'home-e'] as const;
+export const HOMES = ['home-a', 'home-b', 'home-c', 'home-d', 'home-e', 'home-f', 'home-g'] as const;
 export const TEAMS = ['wagon', 'cart', 'rider', ...HOMES] as const;
 export type Team = (typeof TEAMS)[number];
 /** Feet: from end to end, and where the lantern hangs. */

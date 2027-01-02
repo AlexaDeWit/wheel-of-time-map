@@ -69,7 +69,12 @@ const made = (mesh: Instances) => warm(mesh, ctx, () => !!mesh.parent);
 function add(mesh: Instances) { mesh.frustumCulled = false; mesh.visible = false; ctx.scene.add(mesh); return mesh; }
 /** Colours everything anew: for another style, or once its cloth is there. */
 function redye() { for (const { meshes, forms } of crowds.values()) meshes.forEach((mesh, i) => mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(forms[i], ctx.style, paint), 3))); }
-function dress() { const { id } = ctx.style, mine = lamps; void clothOf(id).then((c) => { if (ctx.style.id === id && lamps === mine) { cloth = c; redye(); } }); }
+/** Until the cloth of this style is there, painted wagons stay out of sight. */
+function dress(tries = 0) {
+  const { id } = ctx.style, mine = lamps, wanted = () => ctx.style.id === id && lamps === mine;
+  cloth = undefined;
+  clothOf(id).then((c) => { if (wanted()) { cloth = c; redye(); } }, () => { if (tries < 4) setTimeout(() => { if (wanted()) dress(tries + 1); }, 2000 * 2 ** tries); });
+}
 function launch({ kind, forms }: { kind: Team; forms: Forms }) {
   const meshes = forms.map((cut) => {
     const g = new BufferGeometry().setAttribute('position', new BufferAttribute(cut.at, 3)).setAttribute('normal', new BufferAttribute(cut.normal, 3)).setAttribute('aBand', new BufferAttribute(cut.shade, 1)), mesh = new Instances(g, mat, MOST, { aOwn: 4 });
@@ -160,7 +165,7 @@ const layer: Layer = {
     const reachOf = (team: Team) => (LONG[team] * pixels * FT) / SEEN, most = Math.max(reachOf('wagon'), night > 0 ? LIGHT.far : 0);
     const draw = (round: Pick<Way, 'middle' | 'at' | 'onBoards'>, team: Team, seed: number, s: number, aside: number, rolled: number, come: number) => {
       const crowd = crowds.get(team);
-      if (!crowd?.ready) return;
+      if (!crowd?.ready || (!cloth && team.startsWith('home'))) return;
       const p = round.at(s, aside, a), at0: XY = [p.x, p.y];
       // Over a bridge all go by what lies under the middle of the road, so that nobody hangs over its edge.
       const mid = round.middle(s, m), boards = round.onBoards?.(s), aboard = boards?.much ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
@@ -172,7 +177,7 @@ const layer: Layer = {
       const fore = feet ? feet(half) : terrain.elevFt([f.x, f.y]), rear = feet ? feet(-half) : terrain.elevFt([r.x, r.y]), pitch = (fore - rear) / (2 * half), sit = ((fore + rear) / 2 + ft) / 2 - ft; // half way between the middle and both ends, so neither floats much
       const roll = far < LEAN && !over && !aboard ? (terrain.elevFt([p.x - cy * 3 * FT, p.y + cx * 3 * FT]) - terrain.elevFt([p.x + cy * 3 * FT, p.y - cx * 3 * FT])) / 6 : 0;
       const ahead = [cx, pitch, -cy], up = [-pitch * cx + roll * cy, 1, pitch * cy + roll * cx], side = [cy, -roll, cx], Y = y + sit * FT;
-      const turn = ((rolled * FEET_PER_MILE) / WHEEL + seed * 40) % (6 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
+      const turn = ((rolled * FEET_PER_MILE) / WHEEL + seed * 40) % (12 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
       const above = Math.max(over, high, aboard), near = 1 - PULL * above, rise = LIFT * above * far;
       const put = (size: number, [X, H]: readonly [number, number] = [0, 0]) => { const k = size * near; return [...ahead.map((v) => v * k), 0, ...up.map((v) => v * k), 0, ...side.map((v) => v * k), 0, (x + (ahead[0] * X + up[0] * H) * FT) * near, (Y + rise + (ahead[1] * X + up[1] * H) * FT) * near, (z + (ahead[2] * X + up[2] * H) * FT) * near, 1]; };
       if (grown > 0.01) write(crowd.meshes[far > FINE * (0.75 + seed / 2) * pixels * FT ? 1 : 0], put(FT * grown), extra);
@@ -191,7 +196,7 @@ const layer: Layer = {
         among(g, from, to, (party) => {
           const { round, members, long } = party, d = gone(party, now), mid = round.at(d - (long / 2) * FT, 0, a);
           if (Math.hypot(off(mid.x), mid.y - ey) > most + long * FT) return;
-          if (party.foot && Math.hypot(off(mid.x), mid.y - ey) < walk + long * FT) afoot!.follow(party, d, (x, y) => Math.hypot(off(x), y - ey) < walk);
+          if (party.foot && Math.hypot(off(mid.x), mid.y - ey) < walk + long * FT) afoot!.follow(party, d, PULL, LIFT, (x, y) => Math.hypot(off(x), y - ey) < walk);
           for (const { team, behind, aside, seed } of members) { const s = d - behind * FT; draw(round, team, seed, s, aside, round.walked ? round.walked(d - (long / 2) * FT) + (long / 2 - behind) * FT : s, g.come); }
         });
       }
@@ -228,8 +233,8 @@ const layer: Layer = {
     const old = [mat, lamps!.material as Material];
     mat = material(); lamps!.material = style.material('glow', { place: lampAt });
     for (const { meshes } of crowds.values()) for (const mesh of meshes) mesh.material = mat;
-    redye();
     dress();
+    redye();
     for (const mesh of [lamps!, ...[...crowds.values()].flatMap((o) => o.meshes)]) void made(mesh);
     for (const m of old) m.dispose();
   },

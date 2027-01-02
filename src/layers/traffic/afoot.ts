@@ -98,7 +98,7 @@ export class Afoot {
   }
   private readonly people = new Map<Party, number>();
   /** Those who walk with a caravan of the Tuatha'an, `d` miles into its round. */
-  follow(party: Party, d: number, near: (x: number, y: number) => boolean): void {
+  follow(party: Party, d: number, pull: number, lift: number, near: (x: number, y: number) => boolean): void {
     const { crowd, kit, spot, ahead } = this;
     let n = this.people.get(party);
     if (n === undefined) this.people.set(party, (n = this.people.size));
@@ -118,21 +118,24 @@ export class Afoot {
       if (!g) {
         const s = at(f);
         if (!near(s.x, s.y) || performance.now() > this.until) return;
-        this.groups.set(key, (g = { folk: [this.walker(folk, f.seed, f.behind, f.aside, pace, i % 4 !== 3)], seen: 0, late: -1 }));
+        this.groups.set(key, (g = { folk: [this.walker(folk, f.seed, f.behind, f.aside, pace, i % 4 !== 3)], seen: 0, late: chance(f.seed % 9973, 0.77) }));
       } else { const s = at(f); if (!near(s.x, s.y)) return; }
-      this.place(g, true, at);
+      // At night most are in their beds on wheels.
+      this.place(g, g.late < this.out, at, pull, lift);
     });
   }
-  private place(g: Group, out: boolean, stand: (w: Walker) => Spot) {
+  private place(g: Group, out: boolean, stand: (w: Walker) => Spot, pull = 0, lift = 0) {
     const { at, ctx: { space, terrain, camera } } = this;
     g.seen = this.frame;
     // By night most are at home. Carters have their lanterns.
     for (const w of g.folk) {
-      const s = stand(w);
-      space.toScene([s.x, s.y], standingFt(terrain, [s.x, s.y]), at);
+      const s = stand(w), deck = standingFt(terrain, [s.x, s.y]);
+      space.toScene([s.x, s.y], deck, at);
+      // On a bridge they come nearer to the eye, as the bridge and the wagons do.
+      const over = pull ? Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([s.x, s.y]))) / 8)) : 0, near = 1 - pull * over, x = at.x - camera.position.x, y = at.y - camera.position.y, z = at.z - camera.position.z;
       const p = w.who;
       w.here = Math.min(1, Math.max(0, w.here + (out ? this.dt : -this.dt) / COME)); p.here = w.here;
-      p.x = (at.x - camera.position.x) * FEET_PER_MILE; p.y = (at.y - camera.position.y) * FEET_PER_MILE + w.lift; p.z = (at.z - camera.position.z) * FEET_PER_MILE;
+      p.x = x * near * FEET_PER_MILE; p.y = (y + (over ? lift * over * Math.hypot(x, y, z) : 0)) * near * FEET_PER_MILE + w.lift; p.z = z * near * FEET_PER_MILE;
       p.yaw = Math.atan2(s.dx, -s.dy);
       p.move = s.resting ? w.stand : w.walk; p.pace = s.resting ? 0.15 : w.pace;
     }

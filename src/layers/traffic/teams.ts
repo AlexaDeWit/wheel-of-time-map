@@ -124,12 +124,14 @@ function rider(p: Put) {
 const COATS_OF: Record<(typeof HOMES)[number], readonly [Ink, Ink, Ink, Ink, Ink, Ink]> = {
   'home-a': ['red', 'yellow', 'red', 'green', 'yellow', 'green'], 'home-b': ['yellow', 'red', 'yellow', 'red', 'red', 'yellow'],
   'home-c': ['blue', 'rust', 'green', 'yellow', 'rose', 'yellow'], 'home-d': ['green', 'purple', 'sky', 'rust', 'sky', 'rust'], 'home-e': ['purple', 'yellow', 'rust', 'teal', 'yellow', 'teal'],
+  'home-f': ['teal', 'rose', 'yellow', 'red', 'sky', 'red'], 'home-g': ['rust', 'sky', 'purple', 'green', 'yellow', 'green'],
 };
 const mastiff = still('mastiff', [4.6, 3.4, 1.4]);
 /** A house on wheels, as the kit of the Tuatha'an has it, behind a pair. */
+// Its wheels roll as if a hair larger or smaller than they are, so that their turns fit into `turn` of wayfarers.ts.
 const home = (kind: (typeof HOMES)[number]) => (p: Put) => {
   const X = -4.9, [box, trim, roof, rims, spokes, other] = COATS_OF[kind], n = HOMES.indexOf(kind), all = { ...houseWagon, ...wheels };
-  const rolls = ([x, y, z]: V): Move => { const [at, r] = WHEELS.find(([at, r]) => Math.hypot(x - at, y - r) < r + 0.1)!; return Math.abs(z) > 3.4 ? [2, at + X, r] : STILL; };
+  const rolls = ([x, y, z]: V): Move => { const [at, r] = WHEELS.find(([at, r]) => Math.hypot(x - at, y - r) < r + 0.1)!; return Math.abs(z) > 3.4 ? [2, at + X, r > WHEEL ? WHEEL * 1.2 : WHEEL] : STILL; };
   const lay = (part: keyof typeof all, dye: Biome | Ink, tone = 1, move: (p: V) => Move = () => STILL) => { const f = all[part]; p.add(dye, (m) => { if (p.rich) f.fine(m); else if (f.plain !== 'bare') f.plain(m); }, [X, 0, 0], move, tone); };
   lay('wagon-box', box); lay('wagon-trim', trim); lay('wagon-roof', roof, 1.05); lay('wagon-gear', Biome.Hills, 0.8);
   lay('wagon-rims', rims, 1, rolls); lay('wagon-spokes', spokes, 1, rolls); lay('wagon-spokes-b', other, 1, rolls);

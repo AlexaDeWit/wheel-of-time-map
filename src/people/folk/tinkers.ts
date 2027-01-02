@@ -6,7 +6,7 @@ const folk: Folk = {
   says: [
     book('Bright clothes in colors that clash, as if chosen at random.', 'EotW 25', 'TDR 1'),
     guess('Their skin and hair.', 'The books describe few of them.'),
-    guess('They are only in this gallery.', 'Their wagons have no fixed place on the map.'),
+    guess('On the map they walk beside their wagons on the great roads.', 'The books tell of their caravans, but seldom where one is on a given day.'),
   ],
   looks: [
     {

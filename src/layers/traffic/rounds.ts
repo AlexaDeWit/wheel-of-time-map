@@ -102,9 +102,9 @@ export function train(wagons: number, guards: number, seed: number): { members: 
 }
 /** Feet from the front of one home of the Tuatha'an to the front of the next: there is room between them for those who walk. */
 const HOME = 62;
-/** A caravan of the Tuatha'an. The Mahdi drives first. Who wants to stretch their legs walks between the wagons. */
+/** A caravan of the Tuatha'an. The Mahdi, or Seeker, drives first, in one of the two wagons that are told. Who wants to stretch their legs walks between the wagons. */
 export function caravan(wagons: number, seed: number): { members: Member[]; long: number; foot: Foot[] } {
-  const members = Array.from({ length: wagons }, (_, i): Member => ({ team: HOMES[i ? 1 + Math.floor(chance(i, seed) * (HOMES.length - 1)) : 0], behind: 30 + i * HOME, aside: 0.5, seed: chance(i, seed + 0.5) }));
+  const members = Array.from({ length: wagons }, (_, i): Member => ({ team: HOMES[i ? 2 + Math.floor(chance(i, seed) * (HOMES.length - 2)) : +(chance(0, seed + 0.63) < 0.5)], behind: 30 + i * HOME, aside: 0.5, seed: chance(i, seed + 0.5) }));
   const foot = members.flatMap(({ behind }, i) => Array.from({ length: Math.floor(chance(i, seed + 0.21) * 4.4) }, (_, k): Foot => ({ behind: behind + 22 + 5.5 * (k >> 1) + 2 * chance(k, seed + i), aside: (k % 2 ? -1 : 1) * (1 + 1.6 * chance(k, seed + i + 0.5)), seed: Math.floor(chance(i * 7 + k, seed + 0.77) * 1e6) })));
   return { members, long: 30 + wagons * HOME, foot };
 }

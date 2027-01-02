@@ -42,7 +42,7 @@ describe('a round', () => {
   it('lets the Tuatha\'an walk between their wagons, never through one, and as fast as they roll', () => {
     for (let k = 0; k < 60; k++) {
       const { members, foot, long } = caravan(7 + (k % 16), k / 60);
-      expect(members[0].team).toBe('home-a');
+      expect(members.every(({ team }, i) => (i === 0) === (team === 'home-a' || team === 'home-b'))).toBe(true);
       for (const f of foot) { expect(f.behind).toBeLessThan(long); expect(Math.abs(f.aside)).toBeLessThan(4); for (const m of members) expect(Math.abs(f.behind - m.behind)).toBeGreaterThan(LONG[m.team] / 2 + 2); }
       for (let i = 0; i < foot.length; i++) for (let j = 0; j < i; j++) expect(Math.hypot(foot[i].behind - foot[j].behind, foot[i].aside - foot[j].aside)).toBeGreaterThan(1.9);
     }
@@ -67,7 +67,7 @@ describe('the shapes', () => {
       expect(span(xs)[1] - span(xs)[0]).toBeGreaterThan(LONG[team] * 0.75);
       expect(span(xs)[1] - span(xs)[0]).toBeLessThan(LONG[team] * 1.25);
       expect(move.length).toBe(at.length); expect(dye.length).toBe(at.length / 3);
-      for (let i = 0; i < move.length; i += 3) if (move[i] === 2) expect(move[i + 2]).toBeGreaterThanOrEqual((team.startsWith('home') ? 2.15 : WHEEL) - 1e-5);
+      for (let i = 0; i < move.length; i += 3) if (move[i] === 2) expect(move[i + 2]).toBeGreaterThanOrEqual(WHEEL - 1e-5);
     }
     expect(plain.at.length).toBeLessThan(rich.at.length / 2.5);
   });
