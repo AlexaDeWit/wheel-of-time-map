@@ -5,6 +5,7 @@ import type { Look } from '../../people/format';
 import { stateOf } from '../../story/changes';
 import { START, type When } from '../../story/when';
 import { cultureOf, type Culture } from '../settlements/kits';
+import { CAMPS } from '../settlements/camps';
 
 /** The dress of each people: the file in src/people/folk. Where nobody is dressed yet, the streets stay empty. */
 const DRESS: Partial<Record<Culture, string>> = {
@@ -13,8 +14,8 @@ const DRESS: Partial<Record<Culture, string>> = {
 };
 /** Cities whose dress is their own, also where the map doesn't say whether they are inhabited. */
 const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding' };
-/** Nobody walks where a whole place has burned. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => stateOf(p.id, now) === 'burnt' ? undefined : OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+/** Nobody walks where a whole place has burned, or where a camp has moved on. */
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -25,6 +26,8 @@ export const meets = (look: Look, size: Size): boolean => look.weight !== 0 && (
 export const CROWD: Record<Size, { main: number; lane: number; door: number }> = {
   city: { main: 0.085, lane: 0.02, door: 0 }, town: { main: 0.05, lane: 0.017, door: 0 }, village: { main: 0.03, lane: 0.016, door: 0.4 },
 };
+/** The same round the fires of the Tuatha'an, whose whole life is out of doors. */
+export const CAMPED = 0.06;
 /** Feet across from which a street is a main one. Wider ones hold more: see cellsOf() in index.ts. */
 export const MAIN = 30;
 /** The share of them still out in the dark. */
