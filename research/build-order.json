@@ -1,6 +1,6 @@
 {
   "kits": [
-    {"people": "altaran", "value": 418,
+    {"people": "altaran", "value": 436,
      "new_parts": ["plaster", "brick", "rubble", "ashlar", "timber", "flat-roof", "tiles", "thatch", "slates", "arch", "door", "double-door", "window-arched", "shutters", "screen", "balcony", "steps", "column", "well", "awning", "canal-steps", "lantern", "stone-wall"],
      "have": [],
      "buildings": [
@@ -22,6 +22,9 @@
        {"id": "ebou-dar-palace", "value": 8, "unique": 0},
        {"id": "golden-barge-inn", "value": 8, "unique": 0},
        {"id": "jurador-salt-house", "value": 8, "unique": 0},
+       {"id": "ebou-dar-columned-palace", "value": 6, "unique": 0},
+       {"id": "ebou-dar-great-house", "value": 6, "unique": 0},
+       {"id": "ebou-dar-spired-palace", "value": 6, "unique": 0},
        {"id": "golden-crown-of-heaven", "value": 6, "unique": 0},
        {"id": "golden-swans-inn", "value": 6, "unique": 0},
        {"id": "malden-house", "value": 6, "unique": 0},
