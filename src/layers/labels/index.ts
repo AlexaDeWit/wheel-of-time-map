@@ -3,7 +3,7 @@
 import { Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { isWater, lapDelta, reachOf, sureOfPosition, type Feature } from '../ui/feature';
-import { openFeature } from '../ui/open';
+import { openFeature, openScene } from '../ui/open';
 import { bent, globe } from '../../core/globe';
 import { standingFt } from '../../core/ground';
 import { floorFt } from '../../core/hollows';
@@ -11,6 +11,7 @@ import { choose, footReach, rankOf, reachMiles, readable, spotsAlong, type Candi
 import { CLOSE, isHere, type Close } from './close';
 import { isNamed } from '../../story/changes';
 import { story } from '../../story/date';
+import { isTold, onMap, SCENES, type Scene } from '../../story/scenes';
 import './labels.css';
 
 interface Item {
@@ -21,6 +22,8 @@ interface Item {
   toward?: XY;
   /** Something within a place, named only from near by and from low down. */
   close?: Close;
+  /** The mark of a scene, shown once the story has come to it. */
+  scene?: Scene;
   text: string; cls: string; fontPx: number; spacing: number;
   width: number;                       // of the text at fontPx, 0 until measured
   el?: HTMLElement; label?: HTMLElement; raised?: number;
@@ -62,6 +65,7 @@ function build(): Item[] {
       `place i${p.importance}${sureOfPosition(p) ? '' : ' unsure'}`, [0, 18, 16, 15, 14, 13][p.importance])),
     ...places.flatMap((p) => (CLOSE[p.id] ?? []).map((c) => make({ kind: 'place', data: p },
       [p.pos[0] + c.x / FEET_PER_MILE, p.pos[1] - c.z / FEET_PER_MILE], 'place close', 14, { close: c, text: c.name }))),
+    ...places.flatMap((p) => SCENES.filter((s) => s.place === p.id).map((s) => make({ kind: 'place', data: p }, onMap(p.pos, s.spot), 'place scene', 13, { close: { name: s.name, x: s.spot[0], z: s.spot[1], up: s.up, reach: s.reach }, scene: s, text: s.name }))),
     ...regions.map((r) => {
       const a = (r.labelAngleDeg * Math.PI) / 180, reach = reachOf(r, lap), water = isWater(r.type);
       return make({ kind: 'region', data: r }, r.labelAt, `region ${water ? 'water' : 'land'}`, 16, {
@@ -83,7 +87,7 @@ function build(): Item[] {
 const groundFt = (p: XY) => floorFt(p, ctx.terrain.elevFt(p) || 0);
 
 /** The height of what a name belongs to. Over a hole deeper than the sea it stays level with the rim. */
-const nameFt = (it: Item) => { const ft = groundFt(it.pos); return ft > 0 || it.of.kind !== 'place' ? ft : Math.max(0, it.of.data.elevFt); };
+const nameFt = (it: Item) => { const ft = groundFt(it.pos) + (it.scene?.on ?? 0); return ft > 0 || it.of.kind !== 'place' ? ft : Math.max(0, it.of.data.elevFt); };
 
 /** Works out where an item is on screen. False if it is behind the camera or well off the edge. */
 function project(it: Item): boolean {
@@ -144,7 +148,7 @@ function solve(altitude: number) {
   const ground = ((standingFt(ctx.terrain, ctx.flight.pos) || 0) / FEET_PER_MILE) * ctx.space.exaggeration, nearby = footReach(altitude - ground);
   const found: Candidate<Item>[] = [], [cx, cy] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   for (const it of items) {
-    if (it.of.kind === 'place' && (!isNamed(it.of.data.id, story.now) || (it.close && !isHere(it.close, story.now)))) continue;
+    if (it.of.kind === 'place' && (!isNamed(it.of.data.id, story.now) || (it.close && !isHere(it.close, story.now)) || (it.scene && !isTold(it.scene, story.now)))) continue;
     const mine = isPicked(it);
     let rank: number;
     // The flat distance is cheap and rules most items out before anything asks for the ground height.
@@ -232,7 +236,7 @@ function listenForTaps() {
     down = null;
     if (!d || d.id !== e.pointerId || e.timeStamp - d.t > 350 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
     const it = hit(e.clientX, e.clientY);
-    if (it) openFeature(ctx, it.of);
+    if (it?.scene) openScene(ctx, it.scene); else if (it) openFeature(ctx, it.of);
   }, { signal });
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse' && !e.buttons) canvas.style.cursor = hit(e.clientX, e.clientY) ? 'pointer' : '';

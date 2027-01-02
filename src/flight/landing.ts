@@ -47,11 +47,12 @@ export class Landing {
   /** Where somebody will be set down who is on the way there or waits for it. */
   get goal(): XY | null { return this.wait && this.goalAt(this.wait.asked).p; }
 
-  /** Without a point: the chief town near the middle of the screen, else the ground there. */
-  land(p?: XY): Promise<void> {
+  /** Without a point: the chief town near the middle of the screen, else the ground there. With a heading: right there, in no street. */
+  land(p?: XY, heading?: number): Promise<void> {
     const { rig } = this;
     this.cancel();
     if (rig.clear > 0.05) this.from = clamp(rig.clear, 0.3, 3);
+    if (p && heading !== undefined) return rig.flyTo(p, { land: heading });
     const asked = p ?? this.aim(), goal = this.goalAt(asked), town = goal.town ?? this.townRound(goal.p);
     if (!town || !isTown(town) || isBuilt(town.id) || planned.ids?.has(town.id) === false) return this.down(goal, this.spotFor(goal));
     // It is built once it is near. Go there if need be, and look at it meanwhile.

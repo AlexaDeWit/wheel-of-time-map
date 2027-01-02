@@ -152,7 +152,7 @@
    {"id":"lion-throne-hall","what":"The Grand Hall with the Lion Throne on its dais","kind":"room","size":"M","from":["grand-hall-caemlyn"],"when":"Dragon Throne in LoC","state":"map","level":3},
    {"id":"palace-rooms","what":"Elayne’s rooms, the sitting rooms, the small library and the cells","kind":"room","size":"L","from":["royal-palace-caemlyn","sunrise-garden"],"state":"map","level":3},
    {"id":"queens-blessing-library","what":"The Queen’s Blessing: common room and the library where Loial sat","kind":"room","size":"M","from":["queens-blessing"],"state":"map","level":3},
-   {"id":"caemlyn-garden","what":"The garden wall where Rand fell and the fish pool court","kind":"garden","size":"S","from":["caemlyn-palace-garden"],"state":"map","level":2,"next":"Plant it closely, as most visitors will look for it."},
+   {"id":"caemlyn-garden","what":"The garden wall where Rand fell and the fish pool court","kind":"garden","size":"S","from":["caemlyn-palace-garden"],"state":"map","level":3},
    {"id":"caemlyn-siege","what":"The siege: eight camps before the gates and banners changing hands","kind":"dated change","size":"L","from":["caemlyn-siege-camps","caemlyn-siege-street","far-madding-gate"],"when":"CoT prologue to KoD 33","state":"map","level":2,"next":"The fights on the northern wall and before the Far Madding Gate (KoD 13, 32 and 33), and a Caemlyn that is short of food."},
    {"id":"caemlyn-other-rooms","what":"The Crown of Roses, the Culain’s Hound, the house on Full Moon Street and Lady Shiaine’s house, inside","kind":"room","size":"L","from":["crown-of-roses","culains-hound","full-moon-street-house","lady-shiaines-house"],"state":"map","level":3}
   ]},

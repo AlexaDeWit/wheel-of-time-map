@@ -147,7 +147,7 @@ export const palace: Building = {
     { what: 'The Queen’s Stableyard lies on the east side, the main stableyard at the back, and the Plum Gate is the way in from the southeast.', basis: 'book', src: book('CoT', 11, ['WH', 7], ['ToM', 22]) },
     { what: 'A gong on the tallest tower tolls the hours.', basis: 'book', src: book('WH', 10) },
     { what: 'The gates face north.', basis: 'inferred', src: book('WH', 7, ['TFoH', 19], ['LoC', 10]), why: 'The main stables are at the back, and elsewhere they are called the south stables.' },
-    { what: 'The plan: which court lies beside which, where Elayne’s garden is, and how the ranges join.', basis: 'guess', why: 'The books tell of the rooms and courts one at a time and never how they fit together. We put the garden close to the plaza, since Rand could see the gates from its wall.' },
+    { what: 'The plan: which court lies beside which, where Elayne’s garden is, and how the ranges join. So are the grapes on the arbour, where the books have only vines.', basis: 'guess', why: 'The books tell of the rooms and courts one at a time and never how they fit together. We put the garden close to the plaza, since Rand could see the gates from its wall.' },
     { what: 'Eight ribs climb each dome to a small lantern on its crown.', basis: 'history', read: [FLORENCE], why: 'The books say golden and leave the shape to us. The ribbed, slightly pointed dome of Florence was a proud city’s answer to the same wish.' },
     { what: 'How many domes, towers and storeys there are, and all sizes but the columns, the steps of the throne and the height of the garden wall.', basis: 'guess', why: 'The books give no numbers for them.' },
   ],

@@ -261,12 +261,12 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 9), is: 'burnt', basis: 'guess', why: 'No book says when the fire went out.', src: [] },
   ] },
   // The throne in the Grand Hall: src/kits/andor/palace-rooms.ts.
-  'lion-throne': { place: 'caemlyn', turns: [
+  'lion-throne': { place: 'caemlyn', aloft: true, turns: [
     { from: at('LoC', 0), is: 'trophy', what: 'Rand holds audience in Caemlyn from a throne made of gilded Dragons. The Lion Throne stands on a pedestal behind him.', basis: 'book', why: 'We hear of it at the start of this book, and not on which day it was done.', src: book('LoC', 'prologue', 7, 16) },
-    { from: at('TPoD', 28), is: 'as-drawn', what: 'The Lion Throne is back in its place in Caemlyn, and the throne of Dragons is gone.', basis: 'book', src: book('TPoD', 28) },
+    { from: at('TPoD', 28), is: 'as-drawn', what: 'The Lion Throne is back in its place in Caemlyn, and the throne of Dragons is gone.', basis: 'book', why: 'This is the day when Elayne finds it so. Nobody tells when it was moved.', src: book('TPoD', 28) },
   ] },
   // Who stands at Elayne's door: src/kits/andor/palace-people.ts.
-  guardswomen: { place: 'caemlyn', first: 'gone', turns: [
+  guardswomen: { place: 'caemlyn', first: 'gone', aloft: true, turns: [
     { from: at('WH', 12), is: 'as-drawn', what: 'The Daughter-Heir has a guard of her own, all of them women. They wear red silk and lace, and a white plume on a wide hat.', basis: 'book', src: book('WH', 12) },
   ] },
   caemlyn: { place: 'caemlyn', turns: [

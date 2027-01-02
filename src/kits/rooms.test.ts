@@ -14,7 +14,7 @@ import { START } from '../story/when';
 import { seeded } from '../layers/settlements/random';
 
 /** Great buildings draw only the rooms near somebody, and their tests take longer steps. */
-const isGreat = (id: string) => ['white-tower', 'heart-of-the-stone', 'stone-river-gate', 'fal-dara-keep', 'royal-palace-caemlyn'].includes(id);
+const isGreat = (id: string) => ['white-tower', 'heart-of-the-stone', 'stone-river-gate', 'royal-palace-caemlyn', 'fal-dara-keep'].includes(id);
 const all = allKits.flatMap((kit) => kit.buildings.filter((b) => b.inside).map((building) => ({ kit, building, inside: building.inside! }))), drawn = new Map<string, RoomsDrawn>();
 const draw = (i: (typeof all)[number]) => { let d = drawn.get(i.building.id); if (!d) { const steps = drawRooms(i.kit, { name: i.building.name, inside: i.inside }); for (;;) { const s = steps.next(); if (s.done) { d = s.value; break; } } drawn.set(i.building.id, d); } return d; };
 

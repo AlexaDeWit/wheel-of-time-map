@@ -65,6 +65,7 @@
 .map-ui .basis.guess > p:not(.quiet), .map-ui .basis.guess li, .map-ui .basis.history li { font-style: italic; }
 .map-ui .basis li > .quiet { font-style: normal; }
 .map-ui .body ul { display: flex; flex-direction: column; gap: 10px; }
+.map-ui .body .scene { padding: 0; color: var(--ui-accent); text-align: left; }
 .map-ui .via { display: block; font-size: 13px; font-style: normal; color: var(--ui-muted); overflow-wrap: anywhere; }
 .map-ui .via a { display: inline-block; padding: 4px 0; }
 /* How a people lives: a line above, so that it reads as theirs and not as this one place's. */

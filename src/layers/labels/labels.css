@@ -20,5 +20,8 @@
 .map-label.region.on { opacity: 0.85; }
 .map-label.water { color: var(--label-water, var(--label-text)); }
 .map-label.water > span, .map-label.line > span { font-style: italic; font-weight: 500; }
+/* The mark of a scene: smaller and lighter than the name of anything that stands there. */
+.map-label.scene > span { font-style: italic; font-weight: 500; }
+.map-label.scene.on { opacity: 0.85; }
 .map-label.picked > span { text-decoration: underline 2px; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .map-label, .map-label::before { transition: none; } }
