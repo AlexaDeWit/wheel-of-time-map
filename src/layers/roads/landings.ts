@@ -10,7 +10,7 @@ import { WIDEST } from './span';
 
 const FT = 1 / FEET_PER_MILE;
 /** Feet from the water's edge: how far a jetty goes out over wide water, and how far in over the land. */
-const HEAD = 190, FOOT = 50;
+const HEAD = 190, FOOT = 50, /** The same for a landing out of the kits: see src/layers/settlements/works.ts. */ KIT_HEAD = 62;
 /** Feet of water below which a boat has no way to go. */
 const NARROW = 250;
 /** Feet of its boards above the water. */
@@ -22,6 +22,13 @@ export const RAMP = 34;
 export const isKeptOpen = (c: Crossing) => trade.unbridged.some((u) => u.river === c.river.line.id && u.road === c.road.line.id);
 /** What the books tell of a ferry there, in world/trade.json. */
 export const toldOf = (c: Crossing) => trade.ferries.find((f) => 'road' in f && f.river === c.river.line.id && f.road === c.road.line.id);
+/** The landing of the kits that stands at one end, on the side of the place the ferry is named for. */
+export const kitAt = (c: Crossing) => { const told = toldOf(c); return told && 'kit' in told ? told.kit as string : undefined; };
+/** Which end of a ferry's way a place lies by. */
+export const kitSide = ({ ends }: Pick<Landing, 'ends'>, [x, y]: XY, lap: number): 0 | 1 => {
+  const [a, b] = ends.map(([u, v]) => Math.hypot(u - x - Math.round((u - x) / lap) * lap, v - y));
+  return a <= b ? 0 : 1;
+};
 /** Crossings that need a boat: where the books have one, or the water is too wide for a plain bridge or kept open for masts, with no great bridge of its own. */
 export function ferriesAt({ world }: { world: World }, all: readonly Crossing[]): Crossing[] {
   const lap = world.meta.xMax - world.meta.xMin, pads = [...padsOf(world).values()], spans = world.places.filter((p) => p.landmark?.includes('bridge'));
@@ -60,7 +67,7 @@ export interface Landing {
 }
 export function landingOf(c: Crossing, lap: number): Landing {
   const banks = banksOf(c, lap), [a, b] = banks.map((s) => c.road.place(s)), long = Math.hypot(b.x - a.x, b.y - a.y) || FT;
-  const head = Math.min(HEAD, 0.13 * long * FEET_PER_MILE);
+  const head = Math.min(kitAt(c) ? KIT_HEAD : HEAD, 0.13 * long * FEET_PER_MILE);
   return { c, banks, ends: [[a.x, a.y], [b.x, b.y]], dir: [(b.x - a.x) / long, (b.y - a.y) / long], long, head, foot: FOOT };
 }
 /** All there are, a little at a time. */

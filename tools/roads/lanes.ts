@@ -1,6 +1,7 @@
 // Finds the ways of ships over the open sea, from the coasts of a baked world: npm run roads -- --lanes. See docs/WORLD.md, "Sea lanes".
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { World, XY } from '../../src/contracts';
+import { FEET_PER_MILE, type World, type XY } from '../../src/contracts';
+import { WORKS } from '../../src/layers/settlements/works';
 import { sea } from '../../world/trade.json';
 import { SORTS, fields } from '../../src/layers/traffic/rounds';
 import { wayfarers } from '../../src/layers/traffic/stretches';
@@ -127,13 +128,17 @@ export function lanes(world: World, log: (s: string) => void = () => {}): NonNul
   return out;
 }
 
-/** Where wagons and riders turn round, or give those a wide berth, so that no tree or house stands there. */
+/** Where wagons and riders turn round, or give those a wide berth, and where a fort of the harbour's stands, so that no tree or house stands there. */
 export function clearings(world: World): NonNullable<World['clearings']> {
   const seen = new Set<object>(), ends = new Set<string>(), out: NonNullable<World['clearings']> = [], short = (v: number) => Math.round(v * 1e5) / 1e5;
   const put = (list: [number, number, number][]) => { for (const [x, y, r] of list) out.push([short(x), short(y), short(r)]); };
   for (const some of wayfarers(world, { elevFt: () => 0 })) {
     if (some instanceof Timetable) { const { road, skirts } = some.office; for (const s of skirts) { const id = `${road.line.id} ${s.toFixed(3)}`; if (!ends.has(id)) { ends.add(id); put(wide(road, s)); } } continue; }
     for (const { round, sort } of some ?? []) { if (!seen.has(round)) { seen.add(round); put(fields(round, SORTS[sort])); } }
+  }
+  for (const { place, works = [] } of world.harbours ?? []) for (const [id, x, z] of works) {
+    const { land } = WORKS[id], pos = world.places.find((p) => p.id === place)?.pos;
+    if (land && pos) put([[pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE, land / FEET_PER_MILE]]);
   }
   return out;
 }
