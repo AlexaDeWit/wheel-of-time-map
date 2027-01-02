@@ -10,5 +10,5 @@ common:banner-rod common:banner-staff common:charge-altara common:charge-andor c
 common:charge-kandor common:charge-mayene common:charge-seanchan common:lamplight common:lantern illianer:stocks-great-tops kandori:banner
 kandori:dome-foot-lights kandori:figure-facets kandori:figure-zigzag kandori:roof-lozenge kandori:stag power:crystal-clump power:crystal-hung
 ships:rope-ladder tar-valon:cat-lines tar-valon:cliff-hollows tar-valon:marble-bird tar-valon:window-small taraboner:spike tear:lost-tiles
-tear:stocks-great-tops toman-head:net-rail two-rivers:peddler-wreck
+tear:stocks-great-tops two-rivers:peddler-wreck
 `.trim().split(/\s+/));
