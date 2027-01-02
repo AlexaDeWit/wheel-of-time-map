@@ -15,7 +15,7 @@ function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
   let refine = (_x0: number, _y0: number, _x1: number, _y1: number) => {};
   const cover = { a: biome, b: biome, mix: 0, trees: 1, shore: 5 };
   vegetation.init({
-    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async (m: Mesh) => { warmed.add(m.material); }, compute: () => {}, getArrayBufferAsync: async () => new ArrayBuffer(44) }, style: { material: () => new MeshBasicMaterial(), trees: neutral.trees, herbs: neutral.herbs },
+    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async (m: Mesh) => { warmed.add(m.material); }, compute: () => {}, getArrayBufferAsync: async () => new ArrayBuffer(44) }, style: { material: () => new MeshBasicMaterial(), trees: neutral.trees, herbs: neutral.herbs, stock: neutral.stock },
     terrain: { elevFt, cover: () => cover, onRefine: (f: typeof refine) => { refine = f; return () => {}; } },
     world: { places: [], lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx);
