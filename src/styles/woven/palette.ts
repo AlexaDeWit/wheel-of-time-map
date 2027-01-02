@@ -61,6 +61,8 @@ export const nightSky = ['#6a5a8c', '#54487c', '#40366a', '#302756', '#231c47', 
 export const hours = { night: '#8a93c8', low: '#ffb78c' } as const;
 /** The moon: the white Flame and the black Fang. */
 export const moon = { flame: '#f6ecd6', fang: '#120d1f', rim: '#a79bb8' } as const;
+/** The fog over Rhuidean: gray billows outside, and a pale, sharp blue within that is the only light there. `light` is what it does to every dye. */
+export const fog = { billows: ['#bdb8ba', '#b1adb3', '#c8c2bf', '#a7a4ad'], under: '#9b98a4', edge: '#dcd4c8', shade: '#b4b0c0', glow: ['#a6cbee', '#b6d8f4', '#96bfe8', '#c6e2f8'], over: '#86b0e2', rim: '#e4f3fb', light: '#b9d0f2', gray: '#a5a2ab' } as const;
 export const thread = {
   gold: '#e6b354', linen: '#e2cfa6', haze: '#cc7a4f', star: '#f2dba6',
   shade: '#75618f', // what shadow does to a dye: a multiplier, not a colour to see

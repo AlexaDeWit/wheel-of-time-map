@@ -1,22 +1,9 @@
 // Rhuidean, the city the Jenn Aiel raised in the Waste and never finished: one of its palaces, and the one the Maidens
 // took for their roof.
-import type { Mat } from '../../layers/settlements/kits';
 import type { Building, Raise, Say } from '../format';
-import { BLUE, BRONZE, CRYSTAL, DUST, GOLD, IRON, LINEN, MARBLE, NIGHT, PALE, RED, ROSE, SEA, SKIN, SKY } from './mats';
+import { BRONZE, CRYSTAL, DUST, IRON, MARBLE, RED, SEA } from './mats';
+import { great } from './windows';
 
-const BLACK = NIGHT;
-/** What a great window shows, from its ground forward. */
-const SCENES = {
-  blue: [['glass-ground', SKY, 1.15], ['glass-robe', BLUE, 1.35], ['glass-skin', LINEN, 1], ['glass-hair', BLACK, 0.7]],
-  red: [['glass-ground', GOLD, 1], ['glass-robe', ROSE, 1.3], ['glass-skin', SKIN, 1.15], ['glass-hair', BLACK, 0.9]],
-  dawn: [['glass-ground', ROSE, 1.5], ['glass-sun', GOLD, 1.25], ['glass-hills', PALE, 0.8]],
-  night: [['glass-ground', BLUE, 0.9], ['glass-stars', LINEN, 1.15], ['glass-hills', NIGHT, 1]],
-} as const satisfies Record<string, readonly (readonly [string, Mat, number])[]>;
-/** `k` is its size against one 20 wide and 24 high. The middle of its sill is at (x, y). */
-function great(wall: Raise, x: number, y: number, k: number, scene: keyof typeof SCENES, z = 0.3, figure = k) {
-  for (const [part, mat, shade] of SCENES[scene]) { const own = /robe|skin|hair/.test(part) ? figure : k; wall.put(part, mat, x, y + 2 * (k - own), z, { size: [20 * own, 25 * own, undefined], shade, seen: 6 }); }
-  wall.put('window-great', MARBLE, x, y, z, { size: [20 * k, 25 * k, Math.min(3, 1.5 * k)], seen: 0 });
-}
 export function paved(b: Raise, w: number, d: number, z = 0, x = 0) {
   const n = Math.ceil(w / 60), m = Math.ceil(d / 60);
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) b.put('paving', MARBLE, x + ((i + 0.5) / n - 0.5) * w, 0, z + ((j + 0.5) / m - 0.5) * d, { size: [w / n, undefined, d / m], seen: 0, shade: 0.9 });
