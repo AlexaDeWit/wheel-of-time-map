@@ -360,6 +360,12 @@ export const SUBJECTS: Record<string, Subject> = {
   'rhuidean-fountains': { place: 'rhuidean', first: 'dry', turns: [
     { from: at('TFoH', 7), is: 'as-drawn', what: 'Water leaps in the fountains of Rhuidean, in the middle of the Waste.', basis: 'book', src: book('TFoH', 7) },
   ] },
+  'alcair-dal-fair': { place: 'alcair-dal', first: 'gone', turns: [
+    { from: at('TSR', 49), is: 'gathering', what: 'The Goshien and the Shaarad have come to Alcair Dal before all the others. They have a blood feud, and only the peace that every clan owes this place stands between them.', basis: 'book', src: book('TSR', 49) },
+    { from: at('TSR', 57), is: 'as-drawn', what: 'Five camps look down on the fair in the hollow, yet hardly anybody is trading. Most of those who came are in the bowl, thousands of them, sitting on its slopes to hear the chiefs. Outside the gap the Taardad stand singing on both sides of the Shaido.', basis: 'book', src: book('TSR', 57) },
+    { from: at('TSR', 58), is: 'broken', what: 'Rain has fallen on Alcair Dal and turned its floor to mud. The Shaido are gone, and so are many from the other clans. Some of those threw down their spears and ran.', basis: 'book', src: book('TSR', 57, 58) },
+    { from: at('TFoH', 2), is: 'gone', basis: 'inferred', why: 'By then the clans are camped round Rhuidean.', src: book('TFoH', 2) },
+  ] },
   avendesora: { place: 'rhuidean', turns: [
     { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: book('TSR', 58) },
     { from: at('ToM', 48), is: 'as-drawn', what: 'Avendesora spreads its branches over the plaza as if it had never burned.', basis: 'book', why: 'The book shows it whole. When it healed is not told.', src: book('ToM', 48, 49) },
