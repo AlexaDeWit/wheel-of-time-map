@@ -8,7 +8,7 @@ import { boxes, keepers, laySteps, paves, reached, stonesOfDistrict, thingsIn, t
 import { countrySteps, type Spot } from './country';
 import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
-import { districtFt, planSteps, THICK, Use, type Home, type Part, type Town } from './plan';
+import { districtFt, planSteps, Use, type Home, type Part, type Town } from './plan';
 import { portPlan } from './port';
 import { settingOf, type Site } from './site';
 import { Walkable, walkSteps, type Walk } from './spot';
@@ -122,7 +122,7 @@ export class Draughtsman {
       const rest = part.filter((p) => p.use === Use.House && !p.home).map((p): Part => ({ ...p, use: Use.Wall, order: 0 }));
       rest.push(...details);
       const count = (use: Use) => part.reduce((k, p) => k + (p.use === use ? 1 : 0), 0), houses = distant ? 0 : count(Use.House), fields = count(Use.Field), ground = count(Use.Ground);
-      const more = yield* blocks([...homes, ...loose(part)], square.x - square.half, square.z - square.half, square.half * 2, THICK, plan.blocked);
+      const more = yield* blocks([...homes, ...loose(part)], square.x - square.half, square.z - square.half, square.half * 2, plan.blocked);
       const amount = [Use.Quarter, Use.Ward].map((u) => (distant && u === Use.Quarter ? 0 : more.filter((p) => p.use === u).length)) as [number, number];
       const others = part.length - count(Use.House) - fields - ground;
       districts.push({ ...square, homes, rest });

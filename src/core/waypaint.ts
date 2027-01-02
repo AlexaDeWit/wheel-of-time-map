@@ -5,10 +5,10 @@
 // lies in each: a near one with everything, and a far one with only what is wide enough to see from there. Beyond
 // those, country roads are the lines of water/ribbons.ts.
 import { Vector2, StorageBufferAttribute } from 'three/webgpu';
-import { Discard, If, Loop, abs, dFdx, dFdy, dot, float, floor, int, length, max, min, mix, renderGroup, select, sin, smoothstep, sqrt, storage, uniform, vec2, vec4 } from 'three/tsl';
+import { Discard, If, Loop, abs, clamp, cos, dFdx, dFdy, dot, float, floor, int, length, max, min, mix, mod, renderGroup, select, sin, smoothstep, sqrt, storage, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type XY } from '../contracts';
 import { worldAt, type F, type V2, type V3, type V4 } from './shader';
-import { emptied, fill, GONE, HOLE, laid, LISTS, MADE, N, sheets, Way, WINDOWS, type Filled } from './ways';
+import { BARE, emptied, fill, GONE, Grows, HOLE, laid, LAWN, LISTS, MADE, N, sheets, Way, WINDOWS, type Filled } from './ways';
 
 const FT = 1 / FEET_PER_MILE, TAU = Math.PI * 2;
 /** Time to spend on new windows in a frame. */
@@ -53,11 +53,21 @@ export function updateWays({ camera, space, world: { meta } }: Pick<Ctx, 'camera
 }
 
 // ---------- The shader ----------
+const grows = (v: F, dice: F): F => select(v.lessThan(LAWN), Grows.Grass, select(v.lessThan(BARE), mod(dice, 4).add(Grows.Crops), Grows.Bare)) as unknown as F;
+/** Feet across a bed: a whole number of them to a mile. */
+const BED = 30;
+/** Feet from a street to the nearest bed. */
+const VERGE = 12;
+/** Miles over which the green of a town gives out from above, where its blocks are all one sees. */
+const PALE = [10, 15.5] as const;
+
 /** What lies on the ground at a point of the scene: how much grass, trodden earth, dirt road and paving, how much water,
- *  and how much stone of a known lightness, and how light all of it is together. The land itself is the rest. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
-export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4; wet: F; stone: V2 } {
+ *  and how much stone of a known lightness, and how light all of it is together. `garden` is how much garden, what grows there (Grows) and how light it is. The land itself is the rest. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
+export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4; wet: F; stone: V2; garden: V3 } {
   return (offset, rough) => {
-    const at = scene.xz.add(vec2(offset.x, offset.y.negate())).toVar(), out = vec4(0).toVar(), wet = float(0).toVar(), stone = vec2(0).toVar();
+    const at = scene.xz.add(vec2(offset.x, offset.y.negate())).toVar(), out = vec4(0).toVar(), wet = float(0).toVar(), stone = vec2(0).toVar(), garden = vec3(0).toVar();
+    /** How much of a town's own ground shows with beds near by, and how much of it is green from afar. */
+    const open = vec2(0).toVar(), street = float(-1).toVar();
     const pixel = sqrt(length(dFdx(scene.xz)).mul(length(dFdy(scene.xz)))).toVar(), soft = max(pixel.mul(0.7), 1.3 * FT).toVar();
     // People don't walk along a ruler: edges wander. The waves fit a whole mile, so that the pattern never jumps.
     const turn = worldAt(scene).fract().mul(TAU).toVar(), wave = (x: number, y: number) => sin(turn.x.mul(x).add(turn.y.mul(y)));
@@ -77,17 +87,36 @@ export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4
             const bent = within.add(wander.mul(min(s.x.mul(0.16), 3 * FT))).add(rough.mul(FT));
             const cover = smoothstep(soft.negate(), soft, bent).mul(min(1, s.x.div(soft))).mul(mix(narrow, 1, s.w));
             const is = (way: Way) => select(abs(s.y.sub(way)).lessThan(0.5), 1, 0);
-            const light = s.y.fract().mul(2).toVar(), known = select(light.greaterThan(0.005), 1, 0);
-            out.assign(mix(out, vec4(is(Way.Grass), is(Way.Trodden), is(Way.Dirt), is(Way.Paved).mul(float(1).sub(known))), cover));
-            stone.assign(mix(stone, vec2(known, light), cover));
-            wet.assign(mix(wet, is(Way.Water), cover));
+            const more = s.y.fract().toVar(), paved = is(Way.Paved).toVar(), light = more.mul(2).mul(paved).toVar(), known = select(light.greaterThan(0.005), 1, 0), trodden = is(Way.Trodden).toVar();
+            const green = is(Way.Green).toVar(), plots = is(Way.Plots).toVar(), over = cover.mul(float(1).sub(green)).toVar();
+            out.assign(mix(out, vec4(is(Way.Grass), trodden, is(Way.Dirt), paved.mul(float(1).sub(known))), over));
+            stone.assign(mix(stone, vec2(known, light), over));
+            wet.assign(mix(wet, is(Way.Water), over));
+            // Green only says how much of what lies under it is garden.
+            open.assign(mix(open, vec2(select(trodden.mul(more).greaterThan(0.1), 1, 0), 0), over));
+            open.y.assign(mix(open.y, more.mul(2), cover.mul(green)));
+            street.assign(max(street, select(trodden.add(green).add(plots).greaterThan(0.5), -1, within)));
+            garden.x.assign(mix(garden.x, plots, over));
+            If(plots.mul(cover).greaterThan(0.5), () => {
+              const told = floor(more.mul(16384).add(0.5)).toVar(), count = floor(told.div(256)).toVar(), nth = clamp(floor(t.div(len).mul(count)), 0, max(count.sub(1), 0)).toVar();
+              const dice = mod(mod(told, 256).mul(37).add(nth.mul(101)).add(nth.mul(nth).mul(29)), 251).toVar();
+              garden.yz.assign(vec2(select(count.lessThan(0.5), Grows.Ash, grows(dice.div(251), dice)), mod(dice.mul(7), 17).div(16)));
+            });
           });
         });
       });
     };
     const [near, far] = all();
     If(miles.lessThan(GONE[1]), () => { look(near); }).ElseIf(miles.lessThan(N * FAR.cell * FT * 0.38), () => { look(far); });
-    return { lie: out, wet, stone };
+    // Between the yards and the streets of a town nothing is waste: beds near by, and from afar its share of green.
+    const pale = open.y.mul(float(1).sub(narrow)).mul(float(1).sub(smoothstep(PALE[0], PALE[1], miles))).toVar(), beds = open.x.mul(narrow).mul(smoothstep(0, soft, street.add(VERGE * FT).negate())).toVar();
+    If(beds.add(pale).greaterThan(0.002), () => {
+      const bed = floor(worldAt(vec3(at.x, 0, at.y)).fract().mul(6000 / BED)).toVar(), swell = sin(bed.x.mul(0.9).add(sin(bed.y.mul(0.5)).mul(1.7))).add(cos(bed.y.mul(0.7))).toVar(), dice = mod(bed.x.mul(7).add(bed.y.mul(3)), 251).toVar();
+      If(garden.x.lessThan(beds.add(pale)), () => { garden.yz.assign(vec2(select(pale.greaterThan(beds).or(swell.lessThan(0.5)), Grows.Grass, mod(dice, 4).add(Grows.Crops)), mod(dice.mul(7), 17).div(16))); });
+      const much = beds.add(pale).min(1).toVar();
+      out.assign(out.mul(float(1).sub(much))); garden.x.assign(mix(garden.x, 1, much));
+    });
+    return { lie: out, wet, stone, garden };
   };
 }
 

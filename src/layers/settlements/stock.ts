@@ -6,16 +6,12 @@ import { seedAt } from './random';
 import type { Shape } from './shapes';
 
 const FT = 1 / 6000;
-/** Stands for Use.Ground in a part's use for ground laid close by. Its heights hold other things: the height of the ground
- *  under it, twice, and how the land leans along the part's width and depth. */
-export const LAYERED = 7;
-/** And for what comes up out of the ground: see `rises` in plan.ts. */
+/** Stands in a part's use for what comes up out of the ground: see `rises` in plan.ts. */
 export const RISES = 8;
-const layered = (p: Part) => p.use === Use.Ground && !!p.far;
 
 /** Numbers in a part, of which some are named here. In groups of four, as the card reads them:
  *  its axis along its width, and its height; its axis along its depth, and how high it stands;
- *  x and z from the town's centre in miles, its kind, its order; the ground under it, that under what it takes the place of, and two more numbers for LAYERED;
+ *  x and z from the town's centre in miles, its kind, its order; the ground under it, that under what it takes the place of, and two that are free;
  *  its colour, and its colour from afar packed into one; then the size it is seen at (below 0 for panes), height
  *  from afar over its own, base from afar in miles, and use and seed packed into one. */
 export const PART = 24, AT = { wide: 0, tall: 3, deep: 4, up: 7, x: 8, z: 9, kind: 10, order: 11, ground: 12, tint: 16, far: 19, seen: 20, use: 23 } as const;
@@ -41,8 +37,8 @@ export interface Numbers {
   n: number; data: Float32Array<ArrayBuffer>;
   /** First part after each use. */
   ends: Uint32Array<ArrayBuffer>;
-  /** Does each part lean with the ground, and is it ground laid close by? */
-  leans: Uint8Array<ArrayBuffer>; layered: Uint8Array<ArrayBuffer>;
+  /** Does each part lean with the ground? */
+  leans: Uint8Array<ArrayBuffer>;
   /** Two for each part: its paint, and its paint as it is seen from afar. See `paintOf`. */
   paint: Float32Array<ArrayBuffer>;
   /** Points that whole buildings stand on, two numbers each, in feet. For each part, the one it stands on and the one that
@@ -65,7 +61,7 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<
   // Near parts come in by size, so what is seen from furthest off goes first.
   for (const p of part) if (p.seen) p.order = 1 / p.seen;
   part.sort((a, b) => a.use - b.use || a.order - b.order);
-  const n = part.length, leans = new Uint8Array(n), laid = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Uint32Array(USES), paint = new Float32Array(n * PAINT);
+  const n = part.length, leans = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Uint32Array(USES), paint = new Float32Array(n * PAINT);
   const root = new Int32Array(n * 2), roots: number[] = [], rooted = new Map<Root, number>(), uses = new Set<number>();
   const rootOf = (r: Root | undefined) => { if (!r) return -1; let k = rooted.get(r); if (k === undefined) { rooted.set(r, (k = roots.length / 2)); roots.push(r.x, r.z); } return k; };
   for (let i = 0; i < n; i++) {
@@ -76,15 +72,15 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<
     data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.kind] = keys.of(keyOf(p)); data[o + AT.order] = p.order;
     data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
     data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
-    data[o + AT.use] = (layered(p) ? LAYERED : p.rises ? RISES : p.use) + Math.min(0.998, Math.max(0.002, seedAt(p)));
+    data[o + AT.use] = (p.rises ? RISES : p.use) + Math.min(0.998, Math.max(0.002, seedAt(p)));
     for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
     uses.add(data[o + AT.kind]);
     root[i * 2] = rootOf(p.root); root[i * 2 + 1] = p.from ? rootOf(p.from) : root[i * 2];
-    leans[i] = +(LEANS.has(p.shape) || !!p.rises); laid[i] = +layered(p);
+    leans[i] = +(LEANS.has(p.shape) || !!p.rises);
     const far = p.far ?? p;
     paint[i * PAINT] = paintOf(mats.of(p.mat), p.shade); paint[i * PAINT + 1] = paintOf(mats.of(far.mat), far.shade);
   }
-  return { n, data, ends, leans, layered: laid, paint, root, roots: new Float32Array(roots), uses: Uint16Array.from(uses) };
+  return { n, data, ends, leans, paint, root, roots: new Float32Array(roots), uses: Uint16Array.from(uses) };
 }
 
 /** How many parts have an order below `share`, within one use. */

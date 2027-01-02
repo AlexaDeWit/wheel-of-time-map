@@ -3,11 +3,13 @@
 // them, and shining-walls.ts puts the wall, the bridges and the harbors round it.
 // From the books: a city of white stone and slender towers, laid out by Ogier, with broad avenues and crowded
 // side streets, busy with trade from the harbours. That the lanes follow the shore, and every house here, is ours.
-import { east, GROUNDS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, TOWERS, west } from '../../landmarks/white-tower/plan';
+import { east, GROUNDS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, STREETS, TOWERS, west } from '../../landmarks/white-tower/plan';
+import { Way } from '../../core/ways';
 import { type Kit } from './kits';
 import { house, type Builder, type P2, type Street } from './plan';
 import { addressed } from './addresses';
 import { clear as cut, seatOnStreets, type Plot } from './plots';
+import { Plotted, type Box } from './plotted';
 import { shiningWalls } from './shining-walls';
 
 const MILE = 6000;
@@ -53,25 +55,31 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
   const taken = plots.map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
   const near = (x: number, z: number, w: number) => taken.some((p) => Math.hypot(x - p.x, z - p.z) < (w + DEEP + Math.hypot(p.w, p.d)) / 2 + 3);
   const open = (x: number, z: number) => taken.every((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) > p.w / 2 + 3 || Math.abs((z - p.z) * p.c - (x - p.x) * p.s) > p.d / 2 + 3);
+  const stands = new Plotted<Box>();
   for (const { side, line, mid } of lanes) {
     for (const row of [-1, 1]) {
       yield;
       for (let z = from + 60; z < to;) {
         // Ends at the crossing lane if that is near, and the next one starts right behind it.
-        const w = b.between(150, 260), cross = from + Math.ceil((z - from) / CROSS) * CROSS, slant = (line(z + 160) - line(z + 40)) / 120, s = 1 / Math.hypot(1, slant), stop = cross - LANE / 2 - 4;
+        const w = b.between(150, 260), cross = from + Math.ceil((z - from) / CROSS) * CROSS, slant = (line(z + 160) - line(z + 40)) / 120, s = 1 / Math.hypot(1, slant), deep = Math.min(DEEP, (step * s - LANE - 8) / 2), stop = cross - LANE / 2 - 4;
         const left = (stop - z) / s, last = left < w + 90, wide = last ? left : w, at = z + (wide * s) / 2;
         z = last ? cross + LANE / 2 + 4 : z + w * s + b.between(0, 12);
         if (wide < 40) continue;
-        const along: P2 = [slant * s, s], x = line(at) + row * (LANE / 2 + DEEP / 2 + 3) * s, y = at - row * (LANE / 2 + DEEP / 2 + 3) * slant * s;
+        // Lanes that run slantwise lie closer together, and the plots between them are less deep.
+        const along: P2 = [slant * s, s], x = line(at) + row * (LANE / 2 + deep / 2 + 3) * s, y = at - row * (LANE / 2 + deep / 2 + 3) * slant * s;
         if (side * (x - mid(y)) < DEEP * 0.52) continue;
         for (const [part, u] of fits(x, y, along, wide, near(x, y, wide) ? open : undefined)) {
           const hx = x + along[0] * u, hz = y + along[1] * u, middle = Math.hypot(hx, hz - GROUNDS.z * MILE) / MILE, tall = Math.max(2, Math.min(4, Math.round(4.4 - middle * 0.7 + b.between(-0.9, 0.7))));
-          // The front looks at the lane.
-          house(b, kit, kit, hx, hz, Math.atan2(along[1], along[0]) + (row > 0 ? 0 : Math.PI), part, DEEP, tall);
+          // The front looks at the lane. Where lanes bend or meet, a row stops short of the one that was there first.
+          const turn = Math.atan2(along[1], along[0]) + (row > 0 ? 0 : Math.PI), plot = [1, 0.85, 0.7, 0.5].map((k): Box => ({ x: hx, z: hz, turn, w: part * k, d: deep })).find((p) => p.w >= 40 && !stands.under(p).size);
+          if (!plot) continue;
+          stands.add(plot);
+          house(b, kit, kit, hx, hz, turn, plot.w, deep, tall);
         }
       }
     }
   }
+  for (const [ax, az, bx, bz] of STREETS) b.lane([[ax * MILE, az * MILE], [bx * MILE, bz * MILE]], AVENUE * 2.6, Way.Trodden, false, true);
   yield* shiningWalls(b);
   return { streets: yield* cut(streets, plots), floored: built, solid: GREAT };
 }

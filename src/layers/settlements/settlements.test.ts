@@ -5,11 +5,12 @@ import { SHAPE, Way } from '../../core/ways';
 import { walk, type P2 } from './basics';
 import { hillsOf, riseFt } from '../../core/hills';
 import { isGround, paintSteps } from './paint';
+import { overlaps } from './plotted';
 import { streamAt } from './stream';
-import { BED_FT, closeUp, floorOf } from './close';
+import { closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
-import { CROPS, cultureOf, kits, own } from './kits';
+import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
 import { AT, Names, numberSteps, PART, upTo } from './stock';
 import { roadsOut } from './site';
@@ -48,6 +49,9 @@ describe('town plans', () => {
     expect(near(5e6, 0)).toEqual([0]);
     expect(near(-5e6, 5e6)).toHaveLength(2);
     expect(near(5e6, 2000)).toHaveLength(0);
+  });
+  it('lay no plot of Tar Valon over another', () => {
+    expect(overlaps(planTown(place({ id: 'tar-valon', type: 'city', culture: 'tar-valon', importance: 1 }), open).homes, 1.5).map(({ a, feet }) => `${feet.toFixed(1)} ft at ${a.x.toFixed()}, ${a.z.toFixed()}`)).toEqual([]);
   });
   it('leave blocked ground clear', () => {
     const s: Setting = { ...open, blocked: (x) => x > 300 };
@@ -241,7 +245,7 @@ describe('streets', () => {
   it('are part of the land, and no surface lies over them', () => {
     for (const [id, culture, type] of [['caemlyn', 'andoran', 'city'], ['baerlon', 'andoran', 'town'], ['emonds-field', 'two-rivers', 'village']]) {
       const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, -500, -500);
-      expect(parts.filter((p) => isGround(p) && !CROPS.includes(p.mat) && p.h !== BED_FT + 0.2).map((p) => `${p.mat} ${p.w} ${p.d}`)).toEqual([]); // garden beds stay things on the land
+      expect(parts.filter((p) => isGround(p)).map((p) => `${p.mat} ${p.w} ${p.d}`)).toEqual([]);
       const paint = paintNow(town), ways = town.streets.length ? town.streets.filter((s) => !s.canal) : town.lanes.slice(0, 3);
       const green = town.lanes.some((l) => l.over && l.way === Way.Grass);
       expect(ways.length).toBeGreaterThan(0);
