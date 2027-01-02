@@ -85,8 +85,8 @@ const walls = (m: Model, rich: boolean) => { // the door is in the middle of the
 };
 const frame = (m: Model, rich: boolean) => {
   const w = HOUSE.w / 2, d = HOUSE.d / 2; m.at(0.85).box(-w - 1.6, -1.5, -d - 1.6, w + 1.6, 0.6, d + 3.4);
-  for (const s of [-1, 1]) for (let i = 0; i <= 6; i += rich ? 1 : 2) { const x = -w + (HOUSE.w * i) / 6; m.at(1).slab(x - 0.35, 0.6, s * d - 0.35, x + 0.35, HOUSE.h, s * d + 0.35); }
-  for (const s of [-1, 1]) for (let i = rich ? 1 : 2; i < 4; i += rich ? 1 : 2) { const z = -d + (HOUSE.d * i) / 4; m.at(1).slab(s * w - 0.35, 0.6, z - 0.35, s * w + 0.35, HOUSE.h, z + 0.35); }
+  for (const s of [-1, 1]) for (let i = 0; i <= 6; i += rich ? 1 : 2) { const x = -w + (HOUSE.w * i) / 6; m.at(1).box(x - 0.35, 0.6, s * d - 0.35, x + 0.35, HOUSE.h, s * d + 0.35); }
+  for (const s of [-1, 1]) for (let i = rich ? 1 : 2; i < 4; i += rich ? 1 : 2) { const z = -d + (HOUSE.d * i) / 4; m.at(1).box(s * w - 0.35, 0.6, z - 0.35, s * w + 0.35, HOUSE.h, z + 0.35); }
   if (!rich) return;
   for (const y of [3.4, 6.2, 9]) { for (const s of [-1, 1]) { if (s < 0) m.at(0.95).box(-w, y, -d - 0.14, w, y + 0.2, -d + 0.14); else { m.at(0.95).box(-w, y, d - 0.14, -4, y + 0.2, d + 0.14).box(4, y, d - 0.14, w, y + 0.2, d + 0.14); } m.at(0.95).box(s * w - 0.14, y, -d, s * w + 0.14, y + 0.2, d); } }
   for (let i = 0; i < 24; i++) { const x = -w + (HOUSE.w * (i + 0.5)) / 24; if (Math.abs(x) > 4) m.at(0.95).box(x - 0.1, 0.6, d - 0.12, x + 0.1, HOUSE.h, d + 0.12); m.box(x - 0.1, 0.6, -d - 0.12, x + 0.1, HOUSE.h, -d + 0.12); }
