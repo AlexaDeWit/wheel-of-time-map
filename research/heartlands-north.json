@@ -7284,7 +7284,10 @@
      "to": "caemlyn",
      "how": "direction",
      "dir": "SSW",
-     "miles_range": [30, 50],
+     "miles_range": [
+      30,
+      50
+     ],
      "src": [
       {
        "book": "TPoD",
@@ -9606,6 +9609,72 @@
     }
    ],
    "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "rebel-siege-camp",
+   "name": "The sisters’ camp before Tar Valon",
+   "kind": "place",
+   "type": "other",
+   "region": "tar-valon",
+   "importance": 3,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": [
+      "tar-valon",
+      "dragonmount"
+     ],
+     "how": "between",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 17
+      }
+     ]
+    }
+   ],
+   "look": "Halfway between the city and the mountain, the tents of the sisters who broke with the Tower fill a wide pasture. Hardly two are alike, and the streets are mud, so people keep to walkways of rough planks. In the middle the Hall of the Tower meets in a patched pavilion with empty ground all about it.",
+   "terrain": "A broad pasture with a narrow belt of trees, and wells half a mile to the west.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 30
+    },
+    {
+     "book": "CoT",
+     "ch": 17
+    },
+    {
+     "book": "CoT",
+     "ch": 18
+    },
+    {
+     "book": "CoT",
+     "ch": 19
+    },
+    {
+     "book": "CoT",
+     "ch": 20
+    },
+    {
+     "book": "KoD",
+     "ch": 1
+    },
+    {
+     "book": "KoD",
+     "ch": 23
+    },
+    {
+     "book": "TGS",
+     "ch": 8
+    },
+    {
+     "book": "TGS",
+     "ch": 24
+    }
+   ],
+   "confidence": "high",
    "stated": true
   }
  ],

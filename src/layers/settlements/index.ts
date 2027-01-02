@@ -89,14 +89,14 @@ const at = new Vector3(), frustum = new Frustum(), ball = new Sphere();
 
 const models = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
 /** The ground each landmark's model keeps to itself. `whole`: it may be all there is of its place. */
-async function clearCircles({ places, lines, meta }: World): Promise<Map<string, { sizeFt: number; whole: boolean; circles: { pos: XY; r: number }[] }>> {
+async function clearCircles({ places, lines, meta }: World): Promise<Map<string, { sizeFt: number; whole: boolean; /** A mountain, and no building. */ land?: boolean; circles: { pos: XY; r: number }[] }>> {
   const out: Awaited<ReturnType<typeof clearCircles>> = new Map(), rivers = lines.filter((l) => l.type === 'river');
   await Promise.all(places.map(async (p) => {
     const load = p.landmark && models[`../../landmarks/${p.landmark}/index.ts`];
     if (!load) return;
     try {
       const model = (await load()).default as PlacedLandmark, { sizeFt } = model;
-      if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
+      if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, land: model.isGround, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
       // A bridge: a line across the river, with room for a square at either end.
       const { pos, turn, grow } = standAt(model, p.pos, rivers, meta.xMax - meta.xMin), half = (sizeFt / 2) * grow, n = Math.ceil(half / 250);
       out.set(p.id, { sizeFt, whole: false, circles: Array.from({ length: 2 * n + 1 }, (_, k) => {
@@ -551,6 +551,7 @@ const settlements: Layer = {
       for (const o of places) {
         // A landmark with a pad fills only what its ring holds, which is water and wall to a village beside it.
         if (!mine && o.id !== place.id && laid.has(o.landmark!) && place.type === 'village') continue;
+        if (place.id in LONE && sizes.get(o.id)?.land) continue; // a camp at the foot of Dragonmount has its paths all the same
         for (const { pos, r } of sizes.get(o.id)?.circles ?? []) {
           const dx = pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - pos[1]) * FEET_PER_MILE;
           if (Math.hypot(x, z) < R * 2 + r * 2) clear.push({ x, z, r });

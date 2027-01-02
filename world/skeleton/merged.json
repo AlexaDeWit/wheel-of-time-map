@@ -22206,6 +22206,134 @@
    ]
   },
   {
+   "id": "rebel-lake",
+   "name": "The lake near the border",
+   "kind": "place",
+   "type": "other",
+   "region": "murandy",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "In the great snow nobody would take it for a lake. It looks like a wide white meadow, and only the brown reeds and cattails round its edge give it away.",
+   "terrain": "Flat and roughly oval, with a broad rim of reeds. On the far side the trees are perhaps a mile off.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "rebel-siege-camp",
+   "name": "The sisters’ camp before Tar Valon",
+   "kind": "place",
+   "type": "other",
+   "region": "tar-valon",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "Halfway between the city and the mountain, the tents of the sisters who broke with the Tower fill a wide pasture. Hardly two are alike, and the streets are mud, so people keep to walkways of rough planks. In the middle the Hall of the Tower meets in a patched pavilion with empty ground all about it.",
+   "terrain": "A broad pasture with a narrow belt of trees, and wells half a mile to the west.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 30
+    },
+    {
+     "book": "CoT",
+     "ch": 17
+    },
+    {
+     "book": "CoT",
+     "ch": 18
+    },
+    {
+     "book": "CoT",
+     "ch": 19
+    },
+    {
+     "book": "CoT",
+     "ch": 20
+    },
+    {
+     "book": "KoD",
+     "ch": 1
+    },
+    {
+     "book": "KoD",
+     "ch": 23
+    },
+    {
+     "book": "TGS",
+     "ch": 8
+    },
+    {
+     "book": "TGS",
+     "ch": 24
+    }
+   ],
+   "rel": [
+    {
+     "to": [
+      "tar-valon",
+      "dragonmount"
+     ],
+     "how": "between",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 17
+      }
+     ],
+     "stated": true,
+     "confidence": "high",
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "rebel-snow-camp",
+   "name": "The sisters’ camp in the snow",
+   "kind": "place",
+   "type": "other",
+   "region": "murandy",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Wagons on wooden runners stand where they were unloaded, among tents that are more patch than canvas. The paths are only furrows that feet have trodden in the snow. All round, past a bare white strip, an army has settled under the trees. It never had tents enough. Most of its men sleep under low roofs of brush, and wherever one looks a fire is burning.",
+   "terrain": "Thin woods, deep in snow. Pine and leatherleaf grow there, and oak and sourgum.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 15
+    },
+    {
+     "book": "TPoD",
+     "ch": 16
+    },
+    {
+     "book": "TPoD",
+     "ch": 17
+    },
+    {
+     "book": "TPoD",
+     "ch": 19
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "red-springs-hold",
    "name": "Red Springs Hold",
    "kind": "place",
@@ -24551,6 +24679,60 @@
    "files": [
     "heartlands-south",
     "distances"
+   ]
+  },
+  {
+   "id": "salidar-camp",
+   "name": "The soldiers’ camps near Salidar",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Hammers ring in the woods near Salidar. An army is growing here, in several camps. Few of the men have a tent, and most lie down by their fires under the open sky. It doesn’t rain in any case. It hasn’t for months.",
+   "terrain": "Clearings in woods where pine and leatherleaf grow among oak and ash.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": "prologue"
+    },
+    {
+     "book": "LoC",
+     "ch": 7
+    },
+    {
+     "book": "LoC",
+     "ch": 8
+    },
+    {
+     "book": "LoC",
+     "ch": 15
+    },
+    {
+     "book": "LoC",
+     "ch": 38
+    }
+   ],
+   "rel": [
+    {
+     "to": "salidar",
+     "how": "near",
+     "dir": "N",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 38
+      }
+     ],
+     "stated": true,
+     "confidence": "medium",
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {

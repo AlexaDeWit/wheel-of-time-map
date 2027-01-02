@@ -77,6 +77,10 @@ MOVE = {
     "two-rivers-camp": ([-1216.5, -612], "South of Emond's Field, where Perrin rides for some hours and comes back northward (TSR 40 to 42). The exact spot is ours.", 15),
     "almizar-camps": ([-1363, -1380.6], "In the fields round Almizar. They are all about the town, and only the north is known to hold something else, a field for raken.", 2),
     "ebou-dar-camps": ([-1055, -1701.6], "Outside Ebou Dar, we think to the north, where travelers arrive.", 6),
+    "salidar-camp": ([-1040.1, -1327], "In the woods round Salidar, most of it north of the village and back from the river. How far off is ours.", 2),
+    "rebel-snow-camp": ([-545, -915], "In the north of Murandy, a long morning's slow ride south of a lake where the nobles of Andor and Murandy came to talk. The exact spot is ours.", 40),
+    "rebel-lake": ([-546, -903], "A long morning's slow ride north of the sisters' camp, and near enough to Andor for nobles of both lands to come. The exact spot is ours.", 40),
+    "rebel-siege-camp": ([-7.7, -4.2], "Halfway between Tar Valon and Dragonmount, where the plain is still level. We measure from the walls to the foot of the mountain.", 2),
     "sidon": ([-1110.5, -969], "On the west bank of the Boern, where the road crosses."), "amahnrukane-hand": ([-1085, -978], "By the Jehannah Road."), "jarra": ([-1262, -1085], "At the foot of the Mountains of Mist, near the Amadician border."),
     # Amadicia and Tarabon
     "mardecin": ([-1369.7, -1262.5], "A few miles inside Amadicia, the first village on the road to Amador. A coach that leaves it in the daytime and drives till midnight passes Amador the next day.", 30), "nassad": ([-1440, -1318], "In Tarabon, just across the Amadician border, on an old trade road well south of the one in use now.", 40), "serana": ([-1490, -1195], "Between Elmora and the Amadician border.", 60),
@@ -491,6 +495,9 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("dumai-plain", "Grassland", .08, 20, [[52, -25], [135, -40], [205, -140], [190, -215], [120, -235], [48, -160]]),
     # Open for miles round the wells, with no more than clumps of trees (LoC 55). How far that goes is ours.
     ("dumais-field", "Grassland", .02, 3, [[128.8, -149.4], [127.9, -143.2], [122.0, -141.0], [116.6, -141.0], [110.7, -143.2], [109.8, -149.4], [112.5, -154.3], [116.2, -159.1], [122.4, -159.1], [126.1, -154.3]]),
+    # A broad pasture (CoT 17), with trees about its edge that we put in by hand. And the bare ground round a lake (TPoD 17). How far they reach is ours.
+    ("sisters-pasture", "Grassland", .02, .6, [[-6.4, -4.2], [-6.61, -3.41], [-7.32, -3.04], [-8.13, -2.87], [-8.67, -3.5], [-9.08, -4.2], [-8.71, -4.94], [-8.1, -5.44], [-7.29, -5.47], [-6.71, -4.92]]),
+    ("lake-meadow", "Grassland", .02, .5, [[-544.9, -903.0], [-545.08, -902.33], [-545.68, -902.02], [-546.37, -901.87], [-546.82, -902.4], [-547.17, -903.0], [-546.86, -903.62], [-546.34, -904.05], [-545.65, -904.08], [-545.16, -903.61]]),
     ("andor-farms", "Farmland", .15, 50, [[-771, -626], [-543, -650], [-143, -682], [-3, -638], [14, -772], [-166, -884], [-500, -827], [-717, -816]]),
     ("andor-west", "Grassland", .3, 40, [[-1214, -394], [-796, -580], [-728, -834], [-1243, -513]]),
     # Trees grow right up to the walls of Shadar Logoth and line the river below it (EotW 18, 20, 21). Two days east of the
@@ -649,7 +656,7 @@ CULTURE = {  # region -> building kit
     "tear": "tairen", "toman-head": "toman-head", "aiel-waste": "aiel", "shara": "sharan", "seanchan": "seanchan", "seanchan-north": "seanchan", "seanchan-south": "seanchan",
     "sea-folk-islands": "seafolk", "aile-somera": "seafolk", "aile-jafar": "seafolk", "aile-dashar": "seafolk", "great-blight": "shadow", "blasted-lands": "shadow",
 }
-CULTURE_OF = {"raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
+CULTURE_OF = {"rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
 LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount": "dragonmount", "stone-of-tear": "stone-of-tear", "whitebridge": "white-bridge", "shayol-ghul": "shayol-ghul",
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
@@ -752,6 +759,20 @@ FILLS = {
     ],
     "londaren-cor": [
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
+    ],
+    "rebel-siege-camp": [
+        ("Where each tent, walkway and wagon is, how far the camp reaches, and how many tents the army has.", "The books tell of tents of every kind round the Hall's pavilion, of each Ajah keeping together, and of horses and wagons in rings about them. They draw no plan.", None),
+        ("That those who follow the army live only to the east of it, and that the sisters' tents are of many colors to the end.", "One chapter puts the followers on the eastern side and another all round the army. One has tents of every kind, and a later one calls them white. We chose the first of each.", None),
+    ],
+    "rebel-snow-camp": [
+        ("How many tents, wagons and shelters there are, and where each one is.", "The books give thirty thousand soldiers and forty or fifty paces between them and the sisters. We show some of the shelters, for there would be thousands.", None),
+    ],
+    "rebel-lake": [
+        ("How long and wide the lake is.", "The book calls it roughly oval and has trees about a mile off.", None),
+        ("That it is open water before the great snow and after it.", "The book sees it only under ice.", None),
+    ],
+    "salidar-camp": [
+        ("The number of clearings and where they lie, and that eight men share a fire. We show a few thousand of the soldiers, and there were more.", "The books speak of several camps in the woods, and put most of the men north of the village.", None),
     ],
     "dumais-wells": [
         ("Which trees grow in the copse, how the wells lie among them, and the heights of the hills round about.", "The books give three wells with low stone copings in a small copse, and ridges that are long and low.", None),

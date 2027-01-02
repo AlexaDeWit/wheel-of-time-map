@@ -1,0 +1,323 @@
+{
+ "title": "The camps of the sisters who left the White Tower",
+ "structures": [
+  {
+   "id": "rebel-hall",
+   "name": "The pavilion of the Hall",
+   "kind": "camp",
+   "place": "rebel-siege-camp",
+   "people": "tar-valon",
+   "where": "In the middle of the camp, by itself.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A square pavilion of patched, pale brown canvas with curtains at its sides, and a walkway round it three times the width of the rest.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 19
+      },
+      {
+       "book": "KoD",
+       "ch": 23
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Inside are two slanting rows of benches on boxes covered in the colors of six Ajahs, a box with seven stripes at the head, and braziers and stand-lamps round the edge.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 19
+      },
+      {
+       "book": "KoD",
+       "ch": 23
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Sixty-four feet across.",
+     "basis": "guess",
+     "src": [],
+     "why": "No size is given."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the square pavilion",
+     "the colored boxes"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "rebel-study",
+   "name": "The Amyrlin’s study in the camp",
+   "kind": "camp",
+   "place": "rebel-siege-camp",
+   "people": "tar-valon",
+   "where": "In a small clearing of its own, not far from the Hall’s pavilion.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A plain peaked tent with brown walls that have been patched. The tent the Amyrlin sleeps in is under four paces to a side.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 18
+      },
+      {
+       "book": "CoT",
+       "ch": 20
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How far apart the two are.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books don’t say."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "none beyond patches"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "rebel-quarter",
+   "name": "A walkway in the sisters’ camp",
+   "kind": "camp",
+   "place": "rebel-siege-camp",
+   "people": "tar-valon",
+   "where": "Anywhere between the Hall’s pavilion and the trees.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Hardly two tents match, and streets of half-frozen mud run between them with walkways of rough planks beside.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 17
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Each Ajah keeps its tents together. Novices belong to families of six or seven.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 17
+      },
+      {
+       "book": "TGS",
+       "ch": 8
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Which tent is where.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books draw no plan."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "plank walkways on logs"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "rebel-stockade",
+   "name": "The officers’ stockade",
+   "kind": "camp",
+   "place": "rebel-siege-camp",
+   "people": "tar-valon",
+   "where": "Just inside the edge of the army’s ring, near the followers’ camp.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A ring of eight-foot stakes perhaps fifty yards across, with command tents and officers’ tents inside, the Flame of Tar Valon by the gateway and Bryne’s banner within.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TGS",
+       "ch": 8
+      },
+      {
+       "book": "TGS",
+       "ch": 24
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The color of Bryne’s banner behind its three stars.",
+     "basis": "guess",
+     "src": [],
+     "why": "Only the stars are told of."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the wall of stakes"
+    ]
+   },
+   "worth": 4
+  },
+  {
+   "id": "rebel-snow-tents",
+   "name": "Tents and runners in the snow",
+   "kind": "camp",
+   "place": "rebel-snow-camp",
+   "people": "tar-valon",
+   "where": "In the north of Murandy.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Wagons on long wooden runners among patched tents, trampled furrows for paths, and low shelters of brush for the soldiers.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 15
+      },
+      {
+       "book": "TPoD",
+       "ch": 16
+      },
+      {
+       "book": "TPoD",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The shape of the shelters.",
+     "basis": "guess",
+     "src": [],
+     "why": "They are only called low."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "runners",
+     "brush shelters"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "frozen-lake-pavilion",
+   "name": "The canopy on the frozen lake",
+   "kind": "camp",
+   "place": "rebel-lake",
+   "people": "tar-valon",
+   "where": "Some way out on the ice, north of the sisters’ camp.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A wide canopy of blue cloth on high poles, with carpets and braziers under it, chairs for eight nobles, and a row of benches on boxes in the Ajahs’ colors with a seven-striped box in front. The nobles’ horses and banners are behind them.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 17
+      }
+     ]
+    },
+    {
+     "about": "worked out",
+     "what": "The lion of Andor and the bull of Murandy among the banners.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 17
+      }
+     ],
+     "why": "The nobles come from these two lands."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the blue canopy"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "salidar-army",
+   "name": "Soldiers’ fires near Salidar",
+   "kind": "camp",
+   "place": "salidar-camp",
+   "people": "tar-valon",
+   "where": "In the woods, most of them north of the village.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Most of the soldiers sleep on the ground. Forges work in the open and horses stand in picket lines.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": "prologue"
+      },
+      {
+       "book": "LoC",
+       "ch": 7
+      },
+      {
+       "book": "LoC",
+       "ch": 8
+      },
+      {
+       "book": "LoC",
+       "ch": 15
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Eight men to a fire.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books don’t say."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "none"
+    ]
+   },
+   "worth": 3
+  }
+ ]
+}
