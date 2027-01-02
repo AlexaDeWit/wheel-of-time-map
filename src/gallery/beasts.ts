@@ -29,7 +29,7 @@ export const animals: Shown[] = (Object.keys(GROUPS) as (keyof typeof GROUPS)[])
       for (const [i, [pose]] of beast.poses.entries()) {
         const sizes = ['', ...Object.keys(beast.also ?? {})].map((p) => b.sizeOf(named(beast, pose, p))), w = Math.max(...sizes.map((q) => q[0])), lift = pose === 'fly' || pose === 'glide' ? beast.high * 1.3 : 0;
         x += w / 2; place(b, beast, x, 0, { pose, coat: i % beast.coats.length, turn: 0, y: lift }); x += w / 2 + beast.high * 0.5;
-        edge = Math.max(i ? edge : 0, w * 0.25, beast.high * 0.6);
+        edge = Math.max(i ? edge : 0, w * 0.35, beast.high * 0.6);
       }
     }) };
   }),
