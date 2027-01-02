@@ -12,8 +12,9 @@
 
 ## Two ways to use one
 
-1. **Standing still, today.** `index.ts` is a building kit whose parts are poses: `beast-<id>` and `beast-<id>-<pose>`, with pieces such as a saddle or mail as parts of their own. `place` puts one into a recipe, and `herd` scatters many. Each part has a fine form and a plain one, at most an eighth of it. `beast-*` parts vanish in ruins.
-2. **Moving, later.** `flesh(beast, rich)` gives the skin with one bone to each corner, and a gait gives the pose at any moment, so a shader can move a whole herd from baked matrices.
+1. **Standing still.** `index.ts` is a building kit whose parts are poses: `beast-<id>` and `beast-<id>-<pose>`, with pieces such as a saddle or mail as parts of their own. `place` puts one into a recipe, and `herd` scatters many. Each part has a fine form and a plain one, at most an eighth of it. `beast-*` parts vanish in ruins.
+   A kit that only wants "a horse" in a dye of its own takes `still('bela', size)` among its parts instead, as the towns and camps do.
+2. **Alive, on the map.** `living(beast, gaits)` in `living.ts` bakes the gaits into a table, and `Crowd` (`src/people/crowd.ts`) bends the skin with it on the graphics card, one draw for each kind of animal and degree of detail. The table also holds the way from standing into each gait and back, so an animal never jumps from one pose to another. Coats become cloth of the style through `dyeOf`. `src/layers/animals` draws the herds: see "Animals" in [ENGINE.md](ENGINE.md).
 
 ## Rules
 
