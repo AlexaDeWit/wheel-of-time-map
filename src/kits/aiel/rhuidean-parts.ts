@@ -153,7 +153,7 @@ export const rhuidean: Forms = {
 
   'glass-column': { size: [1.2, 90, 1.2], stretch: [1.8, 1.4, 1.8], keep: 0.6, fine: (m) => needle(m, 18, 6), plain: (m) => needle(m, 1, 4) },
   'great-bole': { size: [80, 90, 80], stretch: 1.3, fine: (m) => bole(m, 36, true), plain: (m) => bole(m, 6, false) },
-  'trefoil-leaves': { size: [30, 15, 30], stretch: 1.7, fine: leaves, plain: (m) => m.at(0.98).lathe([[5, 0.6], [13, 4], [14, 8], [9, 12.4], [0, 13.6]], 8, [0.78, 0.9, 1.03, 1.12]) },
+  'trefoil-leaves': { size: [30, 15, 30], stretch: 1.7, fine: leaves, plain: (m) => m.at(0.98).lathe([[0, 1.5], [5, 0.6], [13, 4], [14, 8], [9, 12.4], [0, 13.6]], 8, [0.7, 0.78, 0.9, 1.03, 1.12]) },
   /** A doorway of red stone whose straight sides the eye cannot follow. */
   'twisted-doorway': { size: [7, 11, 3], stretch: 1.3, fine: (m) => { const n = 7; for (const s of [-1, 1]) for (let k = 0; k < n; k++) { const f = (t: number): V => [s * (2.6 + 0.3 * Math.sin(t * 3)), t * 10, s * 0.9 * (t - 0.5) * 1.8]; m.at(0.95 + 0.06 * (k % 2)).beam(f(k / n), f((k + 1) / n), 1, 1.1); } m.at(1.05).beam([-3.2, 10.4, -0.9], [3.2, 10.1, 0.9], 1.1, 1.1).at(0.9).beam([-3.2, 0.5, 0.9], [3.2, 0.5, -0.9], 1, 1.1); }, plain: (m) => { for (const s of [-1, 1]) m.at(0.98).beam([s * 2.6, 0, -s * 0.8], [s * 2.7, 10, s * 0.8], 1, 1.1); m.at(1).beam([-3.2, 10.4, -0.9], [3.2, 10.1, 0.9], 1.1, 1.1).at(0.9).beam([-3.2, 0.5, 0.9], [3.2, 0.5, -0.9], 1, 1.1); } },
   /** A flat silvery ring ten feet across, thin as a blade. */
