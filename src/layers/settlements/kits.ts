@@ -155,7 +155,7 @@ const KANDOR_STONE = { mat: dyed('stone', Biome.Ice), shade: 0.62 };
 export const own: Record<string, Own> = {
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
-  caemlyn: { wall: { height: 50, thick: 16, shade: 1.28 }, inner: { radius: 0.25, high: 38, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], dome: 'lantern', markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
+  caemlyn: { wall: { height: 50, thick: 16, shade: 1.28 }, inner: { radius: 0.25, high: 38, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { storeys: [2, 5], marks: ['palace', 'domes', 'spires'], dome: 'lantern', markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
   // High gray walls in an exact square round a strict grid; the timber Foregate crowds
   // round the three sides away from the river. The Sun Palace stands where the two avenues cross.
   'cairhien-city': { bare: Math.PI, wall: { height: 30, thick: 16 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
@@ -176,7 +176,7 @@ export const own: Record<string, Own> = {
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
   baerlon: { wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
   // Tall brick and stone houses round a paved square at the bridge foot.
-  whitebridge: { heart: 260, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
+  whitebridge: { heart: 260, kit: { body: [BRICK, 'stone'], storeys: [3, 4] } },
   'four-kings': { kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
   // Close-set houses on tall redstone footings, above the floods.
   'taren-ferry': { kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },

@@ -56,7 +56,7 @@ export function village(b: Raise, p: Plot, { stair = false, sound = false, plot 
   if (b.rng() < 0.5) sides.back.put('firewood', WOOD, xs[door], 0, 0.5, { size: [6.5, 3.4, undefined] });
 }
 
-const SHARED = { pitch: [0.56, 0.62], roofs: [SLATE], bodies: [STONE] } as const;
+export const SHARED = { pitch: [0.56, 0.62], roofs: [SLATE], bodies: [STONE] } as const;
 const INLAND: Say[] = [SAYS.flat, SAYS.beams, SAYS.same, SAYS.clay, { what: 'Stairs outside to some of the roofs, and what lies about.', basis: 'guess', why: 'A flat roof is used if one can get up to it. None is described so closely.' }];
 export const houses: House[] = [
   { id: 'harbour-house', name: 'Low wide house', weight: 6, quarter: ['outer', 'city'], ...SHARED, w: [40, 60], deep: [22, 27], storeys: [1, 1], says: [SAYS.stone, SAYS.squat, SAYS.shutters, SAYS.gables, SAYS.small], build(b, p) { falme(b, p, { sea: true }); } },

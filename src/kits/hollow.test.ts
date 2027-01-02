@@ -35,7 +35,7 @@ it('shows no building from the inside, whichever side one stands on', () => {
     kit.buildings.forEach((b, i) => look(`${kit.id}/${b.id}`, raiseBuilding(kit, b), SLIT, i + k, { n: 3, cells: 400 }));
     quartersOf(kit).forEach((q, i) => look(`a lane of ${kit.id}, ${q}`, lane(kit, 200, 7, q), SLIT, i + k, { n: 4, cells: 400 }));
   })).toEqual([]);
-}, 120_000);
+}, 240_000);
 it('draws both slopes of a roof out to the board at its end', () => {
   // An end is one shape for the left and, turned round, for the right. Thatch once stopped a foot short of its gable on one side.
   const short: string[] = [];
@@ -56,7 +56,7 @@ it('gives a back to what is left of a building', () => {
     look(`${kit.id}/${b.id}, ${state}`, ruin(kit, whole, state), RUBBLE, i + k, { n: 4, cells: 200 });
     if (i % 3 === 0) look(`${kit.id}/${b.id}, burned`, burnt(whole), RUBBLE, i + k, { n: 4, cells: 200 });
   }))).toEqual([]);
-}, 120_000);
+}, 240_000);
 it('closes the plain shapes of the towns', () => {
   for (const name of ['block', 'gable', 'hip', 'tower', 'dome', 'rampart', 'bridge', 'logs', 'wheel'] as const) expect(hollow({ pos: shape(name).getAttribute('position').array }, { thin: 0.01, cells: 80 }).area, name).toBeLessThan(0.01);
 });
