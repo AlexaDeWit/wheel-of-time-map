@@ -7,6 +7,7 @@ import { HIDE, settle } from '../travelers/stuffs';
 import { BOOK, FILL, GRAY, TOPKAPI, bays, courtWall, lamp, lay, plumes, screen, skirt, spread, walk } from './build';
 import { ground, hall, moonGate, openHall, pool, range, terrace, tree } from './halls';
 import { BLACK, BLUE_GLOW, BLUE_ROOF, CRYSTAL, GILT, GOLD, GREEN, GREEN_ROOF, INDIGO, OAK, PAPER, PAVING, RED, RED_ROOF, ROSE, SILK, SILVER, STONE, TEAL_ROOF, WHITE, type Paint } from './stuffs';
+import { carve, fly } from '../heraldry/banner';
 
 const X = 700, FRONT = 1250, BACK = -1250, IN = 290;
 /** Where the nine gates stand, and how large each is. They come closer together and grow. */
@@ -15,8 +16,7 @@ const HALL = -680, B = BLUE_ROOF, T = TEAL_ROOF;
 
 /** The Imperial banner on a tall staff: a golden hawk, with a blue border. */
 function colours(b: Raise, x: number, z: number, high = 62) {
-  lay(b, 'lacquer-column', BLACK, x, 0, z, { size: [2.6, high, 2.6], seen: 0 }); const at = b.from(x, high - 15, z, 0.5), how = { size: [14.5, 10, undefined] as const, seen: 0 };
-  lay(at, 'flag-cloth', SILK, 0.9, 0, 0, how); lay(at, 'flag-hem', INDIGO, 0.9, 0, 0, how); lay(at, 'flag-hawk', GILT, 0.9, 0, 0, how);
+  lay(b, 'lacquer-column', BLACK, x, 0, z, { size: [2.6, high, 2.6], seen: 0 }); const at = b.from(x, high - 15, z, 0.5); fly(at, 'seanchan', 0.9, 0, 0, 11.5);
 }
 /** Four ranges round a yard, w by d over all. */
 function quad(b: Raise, x: number, z: number, w: number, d: number, roof: Mat, { floors = 1, deep = 34, paint = RED as Paint, green = false } = {}) {
@@ -76,7 +76,7 @@ function innerCourts(b: Raise) {
   // 5. Trees in flower. 6. Lanterns. 7. Four screens of stone. 8. Nothing at all.
   for (const s of [-1, 1]) for (const x of [80, 150, 220]) for (const z of [90, 14]) tree(b, s * x, z, 32 + ((x + z) % 7), (x / 10) % 2 ? WHITE : ROSE);
   for (const s of [-1, 1]) for (const x of [44, 104, 164, 224]) for (const z of [-82, -118, -154]) lamp(b, s * x, z, BLUE_GLOW, 1.6);
-  for (const s of [-1, 1]) for (const x of [110, 200]) { const at = b.from(s * x, 0, -262); lay(at, 'block', WHITE, 0, 0, 0, { size: [62, 22, 4], seen: 0 }); at.bays('wall-cap', B, 62, 21.9, { size: [undefined, 4, 8], shade: 1.5, seen: 0 }); for (const t of [0, Math.PI]) { const f = at.from(0, 0, 0, t); lay(f, 'box', x === 110 ? INDIGO : GREEN, 0, 3, 2.1, { size: [52, 15, 0.3], seen: 2 }); lay(f, 'flag-hawk', GILT, -9, 5, 2.9, { size: [14.5, 10, undefined], seen: 1 }); } }
+  for (const s of [-1, 1]) for (const x of [110, 200]) { const at = b.from(s * x, 0, -262); lay(at, 'block', WHITE, 0, 0, 0, { size: [62, 22, 4], seen: 0 }); at.bays('wall-cap', B, 62, 21.9, { size: [undefined, 4, 8], shade: 1.5, seen: 0 }); for (const t of [0, Math.PI]) { const f = at.from(0, 0, 0, t); lay(f, 'box', x === 110 ? INDIGO : GREEN, 0, 3, 2.1, { size: [52, 15, 0.3], seen: 2 }); carve(f, 'seanchan', GILT[0], 0, 5, 2.5, 11, { seen: 0, shade: GILT[1] }); } }
 }
 function build(b: Raise) {
   ground(b, [WORN, 0.95], 0, 0, 2 * X, FRONT - BACK, 0.08);

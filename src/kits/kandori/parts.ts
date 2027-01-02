@@ -187,7 +187,7 @@ export const parts: Forms = {
   ...some(andor, ['brick', 'brick-high', 'ashlar', 'ashlar-high', 'footing', 'door', 'barn-door', 'window', 'window-small', 'window-tall', 'quoins', 'band', 'cornice', 'surround', 'casement', 'portal', 'door-arched', 'dormer', 'dormer-roof', 'shopfront', 'awning', 'chimney-stack', 'chimney-brick', 'balcony', 'coach-arch', 'coach-doors', 'stall', 'stall-cloth', 'goose', 'goose-gold', 'hoist']),
   ...some(murandy, ['ladder', 'wagon', 'wagon-canvas', 'pig']),
   ...some(borderland, ['window-shuttered', 'door-strapped', 'lamp-post', 'cone-roof', 'brazier']),
-  ...some(shienar, ['pole', 'pennant', 'banner', 'moat-wall']),
+  ...some(shienar, ['pole', 'banner', 'moat-wall']),
   ...some(amadicia, ['scaffold', 'fieldstone']),
   ...some(altara, ['dome', 'dome-rings', 'dome-broken', 'cupola-drum']),
   ...emblems, ...aesdaishar,

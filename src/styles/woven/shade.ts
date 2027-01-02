@@ -118,7 +118,7 @@ function weave({ world, part: near0, viewMiles: miles }: Surface) {
   const mid = <N extends F | V3>(v: N): N => (v as any).add(dFdx(v as any).mul(px.x)).add(dFdy(v as any).mul(px.y)).toVar();
   /** How fast v changes, per mile. */
   const steep = (v: F): F => length(inv0.mul(dFdx(v)).add(inv1.mul(dFdy(v)))).toVar();
-  return { size, ideal, next, bright, dye: own, hatch, row, whole, at, id, small, mid, steep, to: d };
+  return { size, ideal, next, bright, dye: own, hatch, row, whole, at, id, small, mid, steep, seen, to: d };
 }
 const TAU = Math.PI * 2;
 type Weave = ReturnType<typeof weave>;
@@ -341,13 +341,21 @@ function unfinished({ much, round, lap }: NonNullable<Surface['bare']>, w: Weave
 function water(s: Surface, depthFt: F, flow: F): V4 {
   const w = weave(s), off = max(0, w.mid(s.shore).negate()).toVar(), run = w.mid(flow), steep = w.steep(s.shore), flows = flow.greaterThan(0).toVar();
   const up = light(s.biomeA).toVar(), down = dark(s.biomeA).toVar(), c = vec3(0).toVar();
+  /** Sheets laid over each other, two dyes by turns. r counts them. */
+  const laid = (r: F): V3 => {
+    const f = fract(r).toVar(), sheet = select(mod(floor(r), 2).lessThan(0.5), 0.1, 0.72) as unknown as F;
+    return mix(down, up, sheet).mul(float(1).sub(smoothstep(0.8, 1, f).mul(0.16)).add(float(1).sub(smoothstep(0, 0.14, f)).mul(0.1))); // a lit crest, and the shade of the next sheet
+  };
   If(flows, () => {
-    /** Lines along the banks, a few threads across. */
+    /** Lines along the banks, a few threads across, that the current bends. */
     const stream = (wide: F): V3 => {
-      const f = fract(off.div(wide).add(sin(run.div(wide).mul(1.1).sub(uTime.mul(0.9))).mul(0.3))).toVar();
+      const bend = sin(run.div(max(wide, 0.001)).mul(1.1).sub(uTime.mul(0.9))); // miles from the source are only known to a foot
+      const f = fract(off.div(wide).add(bend.mul(0.3))).toVar();
       return select(f.lessThan(0.45), down, select(f.lessThan(0.88), up, mix(up, foam, 0.6))) as unknown as V3;
     };
-    c.assign(mix(stream(w.size.mul(4)), stream(w.size.mul(8)), w.next));
+    // Seen edge-on such lines clash with the screen's own rows, in great wavy bands. There the water lies in broad sheets.
+    const clear = mix(w.seen(w.size.mul(0.8)), w.seen(w.size.mul(1.6)), w.next);
+    c.assign(mix(laid(swell(w, 32, uTime.mul(0.006)).mul(4)), mix(stream(w.size.mul(4)), stream(w.size.mul(8)), w.next), clear));
   }).Else(() => {
     // Broad sheets, as on land. Along a coast they follow it. A few sheets out they no longer count the miles to it: the
     // ground knows those only roughly, and a slip would show as fringes. World-sized views would show the pattern space
@@ -355,8 +363,7 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
     const out = clamp(off.div(w.ideal.mul(9)), 0, 1).toVar(), calm = smoothstep(250, 1100, s.viewMiles).toVar();
     const r = float(1).sub(out).mul(float(1).sub(out)).mul(-1.6).add(swell(w, 32, uTime.mul(0.006)).sub(0.5).mul(float(1).sub(calm)).mul(out.mul(3).add(1))).add(8.5).toVar();
     const rows = (y: F) => select(mod(y, 8).lessThan(1), 1, hash(vec2(mod(y, 512), 7)).mul(0.25)) as unknown as F;
-    const f = fract(r).toVar(), sheet = select(mod(floor(r), 2).lessThan(0.5), 0.1, 0.72) as unknown as F;
-    c.assign(mix(down, up, sheet).mul(float(1).sub(smoothstep(0.8, 1, f).mul(0.16)).add(float(1).sub(smoothstep(0, 0.14, f)).mul(0.1)))); // a lit crest, and the shade of the next sheet
+    c.assign(laid(r));
     c.assign(mix(c, mix(down, up, mix(rows(w.id.y), rows(floor(w.id.y.div(2))), w.next)), calm.mul(out)));
   });
   shine.assign(0);

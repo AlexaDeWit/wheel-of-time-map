@@ -186,6 +186,15 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - On a slope, `apart` gives each thing along the street its own ground. Paving has none yet: whoever lays it on the map seats every piece on `terrain.elevFt` and tilts it as the towns tilt their lanes.
 - A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
 
+## Banners
+
+- **One drawing of each emblem.** `src/kits/heraldry/arms.ts` holds the banners of the nations and of the people in the story: what the books say of each, and where and when it flies. Never draw a second lion. A new bearer is an entry there, built from `beasts.ts`, `birds.ts` and `things.ts`.
+- **Put one up** with `heraldry/banner.ts`: `fly()` for a flag from a staff, `hang()` for one down a wall, `carve()` for the emblem alone in stone or metal, `board()` for a sign. They choose the parts and the dyes, and every kit has the parts.
+- **Dyes** are the style's `dyes`, as in the material `sail|red`. The names are in `contracts.ts`.
+- **Drawn for the eye far off:** a strong outline, limbs clear of the body, few dyes. Look at `heraldry/banner-all` in the gallery from 100 and from 600 feet.
+- **They are gone from any ruin.** Cloth does not outlast people.
+- A place that flew another banner at another time has both in `flies`. Each place now shows one of them.
+
 ## Houses under the grass
 
 The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall. They have no streets, so the kit has no ordinary houses: `ogier-house` is the one a stedding repeats, and `house()` in `build.ts` puts it up in any size.

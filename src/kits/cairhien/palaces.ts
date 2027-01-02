@@ -1,6 +1,7 @@
 // The Sun Palace, one of the Topless Towers, and the great houses of the city's nobles.
 import { DARK, GRASS, GROUND, PAVING } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
+import { carve } from '../heraldry/banner';
 import { SIDES, beds, lay, mansion, pile, raised, say, stepped, tree, type Side } from './masonry';
 
 /** Two leaves of bronze standing open, for a way `w` wide. */
@@ -40,7 +41,7 @@ export const sunPalace: Building = {
     }
     pile(up.from(0, 0, -(D - T) / 2, Math.PI), W, H, T, ['front']);
     const gate = up.from(0, 0, D / 2 - 19);
-    gate.put('square-arch', DARK, 0, 0, 0, { size: [45, 48, 39], seen: 0 }).put('box', DARK, 0, 48, -10, { size: [46, 9, 59], seen: 0, shade: 0.95 }).put('rising-sun', 'metal', 0, 48.4, 20, { size: [15, 8, undefined], seen: 0 });
+    gate.put('square-arch', DARK, 0, 0, 0, { size: [45, 48, 39], seen: 0 }).put('box', DARK, 0, 48, -10, { size: [46, 9, 59], seen: 0, shade: 0.95 }); carve(gate, 'cairhien', 'metal', 0, 48.4, 19.7, 7.7, { seen: 0 });
     for (const s of [-1, 1]) gate.put('box', DARK, s * 17.6, 0, -30, { size: [11, 48, 21], seen: 0, shade: 0.9 });
     bronze(gate, 24, 34, -8);
     // The great court, between two low wings with balconies.
@@ -65,7 +66,7 @@ export const sunPalace: Building = {
       const range = mid.from(side[0], 0, side[1], turn), w = pile(range, turn === 0 || turn === Math.PI ? m2 : m2 - 2 * t2, h2, t2, ['front']);
       if (turn === 0) { // the door of the palace
         for (const s of [-1, 1]) w.front.put('bronze-gate', 'metal', s * 7, 0, 3.6, { size: [13.8, 27, undefined], seen: 0, shade: 0.6 }).put('pier', DARK, s * 16.5, 0, 2.4, { size: [4.8, 31, 4.8], seen: 0 });
-        w.front.put('box', DARK, 0, 31, 3, { size: [44, 4, 8], seen: 0, shade: 1.05 }).put('box', DARK, 0, 35, 2.5, { size: [32, 3, 6], seen: 0 }).put('box', DARK, 0, 38, 2, { size: [20, 3, 5], seen: 0, shade: 1.05 }).put('rising-sun', 'metal', 0, 42, 3.4, { size: [30, 16.5, undefined], seen: 0 });
+        w.front.put('box', DARK, 0, 31, 3, { size: [44, 4, 8], seen: 0, shade: 1.05 }).put('box', DARK, 0, 35, 2.5, { size: [32, 3, 6], seen: 0 }).put('box', DARK, 0, 38, 2, { size: [20, 3, 5], seen: 0, shade: 1.05 }); carve(w.front, 'cairhien', 'metal', 0, 41, 3.1, 15, { seen: 0 });
       }
       if (turn === 0) { // a walk of pillars along its roof
         const walk = range.from(0, h2 * 0.95, -6), long = 290;

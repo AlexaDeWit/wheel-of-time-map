@@ -3,7 +3,9 @@
 // paces above the river, the river at its foot, and a broad street or plaza round the other sides. A pace is
 // taken as three feet. Its area, a square mile or more, is Rand's own guess. Ours: how the masses, towers and
 // docks are arranged.
-import { at, block, cone, drum, Kit, mix, random, turned, type PlacedLandmark } from '../kit';
+import { BufferAttribute, BufferGeometry } from 'three/webgpu';
+import { cloths } from '../../kits/heraldry/banner';
+import { at, block, cone, drum, flat, Kit, mix, random, turned, type PlacedLandmark } from '../kit';
 
 const HALF = 2_900; // of the fortress itself; the river lies towards -x
 
@@ -38,7 +40,9 @@ const stoneOfTear: PlacedLandmark = {
       }
       kit.add('stone', turned([[340, 740], [335, 770], [295, 812], [200, 850], [80, 868], [0, 872]], sides * 2), at(-240, 0, 0));
     }
-    kit.add('wood', drum(9, 6, 1_130, 6), at(-240, 0, 0)).add('sail', block(330, 150, 4), at(-70, 970, 0)); // the banner
+    kit.add('wood', drum(9, 6, 1_130, 6), at(-240, 0, 0));
+    // The banner: Tear's own, as before the Dragon took the Stone and again by KoD 21.
+    for (const c of cloths('tear', 185, level === 0)) kit.cloth(c.dye, flat(new BufferGeometry().setAttribute('position', new BufferAttribute(c.at, 3))), at(-234, 940, 0));
     kit.add('stone', drum(120, 80, 930, sides), at(-240, 0, 0)).add('stone', drum(98, 98, 24, sides), at(-240, 910, 0)); // its tower, highest and at the centre
     // The plaza on the three landward sides, and the docks on the river.
     kit.add('road', block(3_300, 304, 6_600, 0.995), at(1_650, -300, 0));

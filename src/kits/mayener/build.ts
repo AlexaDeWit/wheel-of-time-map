@@ -1,7 +1,8 @@
 // Ways to put Mayene's parts together, and the facts that its buildings share.
 import type { Mat } from '../../layers/settlements/kits';
 import type { Plot, Raise, Say } from '../format';
-import { BLUE, BLUE_CLOTH, DARK, GLASS, GLOW, GOLD, GOLD_CLOTH, GREEN, PAINTS, PINK, PLASTER, SAND, STONE, TEAL, WHITE_PAINT, WOOD, tone } from './stuffs';
+import { BLUE, DARK, GLASS, GLOW, GOLD, GREEN, PAINTS, PINK, PLASTER, SAND, STONE, TEAL, WHITE_PAINT, WOOD, tone } from './stuffs';
+import { fly } from '../heraldry/banner';
 
 export const SIDES = ['front', 'back', 'left', 'right'] as const;
 export type Side = (typeof SIDES)[number];
@@ -27,11 +28,7 @@ export function watch(b: Raise, x: number, z: number, up: number, body: Mat, k =
 }
 /** The golden hawk on blue. It has a fringe of gold when the First is at home. */
 export function colours(b: Raise, x: number, y: number, z: number, { k = 1, pole = 34, turn = 0.35, home = true } = {}) {
-  const at = b.from(x, y, z, turn);
-  at.put('pole', GOLD, 0, 0, 0, { size: [0.9, pole, 0.9], seen: 3 });
-  const s = (w: number, h: number, d: number) => ({ size: [w * k, h * k, d * k] as const }), up = pole - 11.6 * k;
-  at.put('flag', BLUE_CLOTH, 0.4, up, 0, { ...s(18, 11, 1.2), seen: 0, shade: tone(BLUE_CLOTH) }).put('flag-hawk', GOLD, 0.4, up, 0, { ...s(18, 11, 1.4), seen: 3, shade: 1.15 });
-  if (home) at.put('flag-fringe', GOLD_CLOTH, 0.4, up, 0, { ...s(19, 12, 1.3), seen: 3 });
+  fly(b, home ? 'mayene-first' : 'mayene', x, y, z, 12 * k, { turn, staff: pole, of: GOLD });
 }
 export function tree(b: Raise, x: number, z: number, high: number, kind: 'fig' | 'olive' = 'fig') {
   b.tree(x, z, high, { kind: kind === 'fig' ? 'fruit' : 'olive' });

@@ -1,12 +1,12 @@
 // How each culture builds. Facts follow the `look` and `architecture` records in research/. What those
 // leave open follows real towns that match on climate and materials, and is a guess for this map.
 // No colours here: a tint names a ground colour from the style pack.
-import { Biome, type Role } from '../../contracts';
+import { Biome, type Dye, type Role } from '../../contracts';
 import type { Dress } from './dress';
 
 /** A material: a role, or a role dyed with one of the pack's ground colours. */
-/** A style's material, one dyed like a kind of land, or that of the trees in trees.ts, which bring their own colours. */
-export type Mat = Role | `${Role}|${number}` | 'tree';
+/** A style's material, one dyed like a kind of land, the cloth of a banner, or that of the trees in trees.ts, which bring their own colours. */
+export type Mat = Role | `${Role}|${number}` | `sail|${Dye}` | 'tree';
 const dyed = (role: Role, b: Biome): Mat => `${role}|${b}`;
 /** Things to choose from, repeated to weight them. */
 type Mix<T> = readonly T[];
