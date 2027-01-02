@@ -81,6 +81,14 @@ export const gardenParts: Forms = {
   /** Ten feet of hoops over a walk. Leaves and flowers go over them: vines on the arbours, red roses on the Rose March. */
   hoops: both([15, 13, 10], 1.3, (m, rich) => { const n = rich ? 14 : 5; for (const z of rich ? [-3.75, -1.25, 1.25, 3.75] : [-2.5, 2.5]) for (let i = 0; i < n; i++) m.at(0.95).beam(hoop(i / n, z).at, hoop((i + 1) / n, z).at, 0.24, 0.24, false); for (const t of rich ? [0.14, 0.3, 0.5, 0.7, 0.86] : [0.5]) m.at(1.05).beam(hoop(t, -5).at, hoop(t, 5).at, 0.18, 0.18, false); }, 0.3),
   'hoop-leaves': both([17, 14, 10], 1.3, bower, 0.8),
+  /** Ripe grapes that hang through the leaves, in bunches. */
+  'hoop-grapes': both([15, 13, 10], 1.3, (m, rich) => {
+    const n = rich ? 30 : 8, k = rich ? 6 : 3;
+    for (let i = 0; i < n; i++) {
+      const [x, y, z] = hoop(0.14 + 0.72 * ((i + 0.5) / n), -4.5 + 9 * ((i * 0.618) % 1), -0.25).at, r = (rich ? 0.27 : 0.5) * (0.85 + 0.3 * chance(i, 51)), on = (a: number, h: number, w: number): V => [x + w * Math.cos((a / k) * TAU), y - h, z + w * Math.sin((a / k) * TAU)];
+      for (let a = 0; a < k; a++) { m.at(0.85 + 0.3 * chance(i, a + 52)).tri([x, y, z], on(a + 1, r, r), on(a, r, r)).tri([x, y - 3.6 * r, z], on(a, r, r), on(a + 1, r, r)); }
+    }
+  }, 0.3),
   'hoop-roses': both([17.4, 14.2, 10], 1.3, (m, rich) => { const n = rich ? 130 : 22; for (let i = 0; i < n; i++) { const h = hoop(0.05 + 0.9 * ((i + 0.5) / n), -4.7 + 9.4 * ((i * 0.618) % 1), 1.15); blossom(m, h.at, h.n, rich ? 0.42 : 0.9, rich ? 7 : 4, 0.92 + 0.16 * chance(i, 23)); if (i % 3 === 0) { const q = hoop(0.05 + 0.9 * ((i + 0.5) / n), -4.7 + 9.4 * ((i * 0.618) % 1), 0.1); blossom(m, q.at, q.n.map((v) => -v) as unknown as V, rich ? 0.42 : 0.9, rich ? 7 : 4, 0.85); } } }, 0.5),
 
   /** A walk of flags, each of its own shape, with grass in the joints. */
