@@ -64,7 +64,7 @@ interface Laid { key: number; /** If it came from a file of the bake: what the d
 interface TownState extends Settled {
   pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number;
   /** The new layout while it is being drawn up. The old one stays on screen until it is ready. */
-  draft: Generator<boolean, void> | null; /** What it is waiting for, and the number it was asked for under. */ job: Job<TownNumbers> | null; asked: number;
+  draft: Generator<boolean, void> | null; /** What it is waiting for, and the number it was asked for under. */ job: Job<TownNumbers> | Job<QuietNumbers> | null; asked: number;
   laid: Laid | null; /** Its far fields, and the districts that hold them. */ fields: number; quilts: number; districts: District[];
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
   known: boolean; stale: boolean; unseated: boolean; seated: number; part: number; ready: boolean; inView: boolean; /** Share of the ground that is water: when it was laid out, and now. */
@@ -147,9 +147,13 @@ function* layOut(t: TownState): Generator<boolean, void> {
     const opening: Opening = files.get(t.place.id, t.look, far);
     while (!opening.done && !opening.failed) yield true;
     if (opening.done && filed(t)) {
-      const { site, shift, town, gist } = opening.done, shapes = desk.shapes(town.keys.map((k) => k.split('/')[0]));
+      const { site, shift, town, gist } = opening.done, shapes = desk.shapes(town.keys.map((k) => k.split('/')[0])), from = { site, now, gist }, plan = !far && isClose(t) ? (t.job = planOf(t, key, from)) : null;
+      if (plan) t.asked = key;
       while (!shapes.done) yield desk.waits(shapes);
-      yield* stand(t, { key, distant: far, filed: { site, now, gist }, drowned: site.drowned }, town, shift);
+      yield* stand(t, { key, distant: far, filed: from, drowned: site.drowned }, town, shift);
+      t.laid!.backing = plan;
+      t.job = null;
+      t.asked = 0;
       return;
     }
     ready = opening.done ?? undefined;
@@ -234,18 +238,18 @@ function letIn(t: TownState, { walk, insides }: Pick<QuietNumbers, 'walk' | 'ins
 /** Feet from the last house within which a town from a file gets what the file lacks: streets to walk, rooms, and a plan for its
  *  districts. Farther off nobody would notice, and a city's plan keeps a worker busy for seconds and takes 65 MB. */
 const BACKED = 4 * FEET_PER_MILE;
+const isClose = (t: TownState) => Math.min(t.away, t.soon) - t.reach < BACKED;
+const planOf = (t: TownState, key: number, { site, now }: NonNullable<Laid['filed']>) => desk.town({ key, place: t.place, site, now, quiet: 'check', soon: atOnce(t) });
 function back(until: number) {
   for (const t of towns) {
     const { laid } = t;
-    if (!laid?.filed || laid.distant || laid.planned || !t.ready) continue;
-    const { site, now, gist } = laid.filed;
-    if (!laid.backing && Math.min(t.away, t.soon) - t.reach < BACKED) laid.backing = desk.town({ key: laid.key, place: t.place, site, now, quiet: 'check', soon: atOnce(t) });
-    const job = laid.backing;
+    if (!laid?.filed || laid.distant || laid.planned) continue;
+    const job = (laid.backing ??= isClose(t) ? planOf(t, laid.key, laid.filed) : null);
     if (!job) continue;
     while (!job.done && !desk.waits(job) && performance.now() < until);
     if (!job.done) continue;
     laid.backing = null;
-    if (job.done.gist === gist) letIn(t, job.done);
+    if (job.done.gist === laid.filed.gist) letIn(t, job.done);
     else { t.refuted = t.look; t.stale = true; laid.filed = null; } // what stands there stays until the new one is ready
   }
 }
