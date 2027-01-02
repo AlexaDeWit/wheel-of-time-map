@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Clock, forget, wake } from './motion';
+import { Clock, deadline, forget, took, wake } from './motion';
 
 describe('the clock', () => {
   const run = (gaps: number[]) => { const c = new Clock(); return gaps.map((g) => c.step(g)); };
@@ -19,6 +19,20 @@ describe('the clock', () => {
     expect(Math.min(...after)).toBeGreaterThan(0);
     for (const s of after.slice(41)) expect(s).toBeCloseTo(1 / 60, 3); // no lurch afterwards
     expect(after.at(-1)).toBeCloseTo(1 / 60, 2);
+  });
+});
+
+describe('time to build in a frame', () => {
+  it('shrinks while the layers together take too long, never to nothing, and comes back', () => {
+    const given = () => deadline(100) - performance.now();
+    expect(given()).toBeGreaterThan(95);
+    took(60);
+    expect(given()).toBeGreaterThan(85); // one stall hardly counts
+    for (let i = 0; i < 60; i++) took(25);
+    expect(given()).toBeGreaterThan(30);
+    expect(given()).toBeLessThan(40);
+    for (let i = 0; i < 60; i++) took(4);
+    expect(given()).toBeGreaterThan(95);
   });
 });
 

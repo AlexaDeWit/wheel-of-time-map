@@ -9,6 +9,7 @@ import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePac
 import { globe } from '../../core/globe';
 import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
+import { hillsIn, hillsNear, type Raised } from '../../core/hills';
 import { padsOf } from '../../core/pads';
 import { updateWays } from '../../core/waypaint';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
@@ -53,7 +54,7 @@ let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}
 let hurried = false, last = { x: 0, y: 0, up: 0 };
 /** Miles a second, smoothed, in the scene's axes. */
 const pace = { x: 0, z: 0, up: 0 };
-let pads: Pad[] = [];
+let pads: Pad[] = [], hills: Raised[] = [];
 let channels: Channels, relief: ReliefMap, beds: Beds;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
@@ -72,7 +73,7 @@ const service: Terrain = {
     const c = Math.round((tree.wrappedX - n.id.tx * size) / step) + 1, r = Math.round(((n.id.ty + 1) * size - p[1]) / step) + 1;
     const i = r * N + c;
     const wood = sample(d.trees, i), much = d.tilled ? sample(d.tilled, i) : 0, trees = wood / 255, tilled = isFarmed(wood, much) ? much / 255 : 0;
-    return { biome: sample(d.biome, i), trees: isWorked(tree.wrappedX, p[1], tilled) ? 0 : trees, tilled, shore: ((sample(d.shore, i) - 128) / 16) * step };
+    return { biome: sample(d.biome, i), trees: trees && isWorked(tree.wrappedX, p[1], tilled) ? 0 : trees, tilled, shore: ((sample(d.shore, i) - 128) / 16) * step };
   },
   onRefine(cb) { watchers.add(cb); return () => { watchers.delete(cb); }; },
 };
@@ -159,7 +160,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id), relief: relief.near(n.id), roads: beds.near(n.id) });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, hills: hillsNear(hills, n.id), channels: channels.near(n.id), relief: relief.near(n.id), roads: beds.near(n.id) });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -298,6 +299,7 @@ const terrain: ServiceLayer<Terrain> = {
     ctx = c;
     renderer = c.renderer;
     pads = [...padsOf(c.world).values()];
+    hills = hillsIn(c.world);
     channels = new Channels(c.world);
     relief = new ReliefMap(c.world);
     beds = new Beds(c.world);

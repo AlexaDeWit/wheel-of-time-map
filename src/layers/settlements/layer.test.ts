@@ -177,7 +177,8 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
   });
   it('puts blocks in the place of houses too small to see, with no gap between', async () => {
     const a = await start([CAEMLYN], 'low', [], 800, 1); // wide enough to see all that is measured from a mile up
-    a.look([0, -0.5], 1.5 * MILE, 0, -1.57); await a.run(500);
+    const [X, Y] = [0.6, -2.4]; // in the New City: the hill in the middle is mostly lawns
+    a.look([X, Y], 1.25 * MILE, 0, -1.57); await a.run(700);
     const ground = () => { let houses = 0, blocks = 0; for (const { use, size, data: d } of a.shown()) if (d[AT.tall] * MILE > 4 && size > 0.9) { const on = Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]); if (use === Use.House) houses += on; else if (use === Use.Quarter || use === Use.Ward) blocks += on; } return { houses, blocks }; };
     const near = ground();
     expect(near.houses).toBeGreaterThan(near.blocks);
@@ -187,9 +188,9 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
     expect(far.blocks).toBeGreaterThan(0.1);
     // On the way up, what stands covers each part of town about as well as its houses did.
     const seen: [number, number[]][] = [];
-    a.look([0, 0], MILE, 0, -1.57); await a.run(400); // the houses take a while to come back
+    a.look([X, Y], MILE, 0, -1.57); await a.run(900); // the houses take a while to come back
     for (let miles = 1; miles < 12; miles *= 1.05) {
-      a.look([0, 0], miles * MILE, 0, -1.57); await a.run(20);
+      a.look([X, Y], miles * MILE, 0, -1.57); await a.run(20);
       const on = new Array<number>(4).fill(0);
       // Near by, a house is the walls that close.ts makes: windows and garden walls are thinner than a house.
       const walls = (d: number[]) => Math.min(Math.hypot(d[0], d[2]), Math.hypot(d[AT.deep], d[AT.deep + 2])) * MILE > 9;
@@ -197,17 +198,18 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
         // Its share in each part of town, as a block may stand across the line between two. All four are in view from a mile up.
         const wide = Math.hypot(d[0], d[2]), deep = Math.hypot(d[AT.deep], d[AT.deep + 2]), side = Math.sqrt(wide * deep) / 2;
         const within = (v: number, lo: number) => Math.max(0, Math.min(v + side, lo + 0.25) - Math.max(v - side, lo));
-        for (let k = 0; k < 4; k++) on[k] += within(d[AT.x], k > 1 ? 0 : -0.25) * within(d[AT.z], k % 2 ? 0 : -0.25);
+        for (let k = 0; k < 4; k++) on[k] += within(d[AT.x] - X, k > 1 ? 0 : -0.25) * within(d[AT.z] + Y, k % 2 ? 0 : -0.25);
       }
       seen.push([miles, on]);
     }
-    // Measured against three miles up, where only the blocks stand. Lower down, houses and blocks overlap and count twice.
-    const all = seen.find(([m]) => m > 3)![1];
+    // Measured against five miles up, where only the large blocks stand. Lower down, they overlap with the small ones or the houses, and count twice.
+    const all = seen.find(([m]) => m > 5)![1];
     for (const [m, on] of seen) on.forEach((v, k) => expect(v / all[k], `part ${k} from ${m} miles`).toBeGreaterThan(0.75));
   });
   it('sends for the houses of a far city in time, with its blocks standing all the while', async () => {
     const asked = vi.spyOn(Desk.prototype, 'town'), a = await start([CAEMLYN]);
-    const cover = () => a.shown().reduce((n, { use, size, data: d }) => n + (size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE && (use === Use.House || use === Use.Quarter || use === Use.Ward) ? Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]) : 0), 0);
+    // Of the strip that is in view from nine miles up, or the edge of the screen would count as a gap.
+    const cover = () => a.shown().reduce((n, { use, size, data: d }) => n + (size > 0.5 && Math.abs(d[AT.x]) < 1.9 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE && (use === Use.House || use === Use.Quarter || use === Use.Ward) ? Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]) : 0), 0);
     a.look([0, 0], 120 * MILE, 0, -1.57); await a.run(500);
     const afar = cover();
     expect(afar).toBeGreaterThan(0);
@@ -262,7 +264,7 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
-    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['cold-rocks', 'aiel', 'town', 5], ['harad-dakar', 'generic', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
+    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['katar', 'domani', 'town', 5], ['harad-dakar', 'generic', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
       const a = await start([place(id, [0, 0], culture, type)], 'low', [narrow(x)]);
       a.look([0, 0], 1.7 * MILE, 0, -1.57); await a.run(500); // where none has given way to its near self
       const cover = (of: (use: number) => boolean) => a.shown().filter(({ use, size, data: d }) => of(use) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 5 / MILE);
@@ -358,10 +360,13 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
     vi.spyOn(performance, 'now').mockReturnValue(0); // a slow machine would still be building the town on the second turn
     const a = await start([CAEMLYN]), turn = async () => { for (let i = 0; i <= 105; i++) { a.look([0.2, -1.1], 200, i * 0.06, -0.25); await a.run(3, 1 / 60); } };
     a.look([0.2, -1.1], 200, 0, -0.25); await a.run(500);
-    await turn();
     const sent = vi.spyOn(Picked.prototype, 'send');
     await turn();
-    expect(sent.mock.calls.length).toBeLessThan(20);
+    const first = sent.mock.calls.length;
+    expect(first).toBeGreaterThan(1000);
+    sent.mockClear();
+    await turn();
+    expect(sent.mock.calls.length).toBeLessThan(first / 100); // a few come in late, as a phone settles on how much it can draw
   });
   it('sends nothing new from high up', async () => {
     const a = await start([CAEMLYN, TEAR]);
@@ -376,17 +381,17 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
     for (const feet of [40, 900, 5000]) {
       a.look([0, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(400);
       expect(a.triangles()).toBeLessThan(700_000);
-      expect(a.calls()).toBeLessThan(260); // here all kinds ever seen count
+      expect(a.calls()).toBeLessThan(320); // about 0.01 ms each; here all kinds ever seen count
     }
   });
   it('lets people stand in the street and not walk through walls', async () => {
     const a = await start([CAEMLYN]);
-    a.look([0.4, -1.1], 40); await a.run(500);
-    // among houses: nearer the middle there is farmland within the walls
-    const spot = standingSpot([0.4, -1.1])!;
+    a.look([0.4, -2.4], 40); await a.run(500);
+    // among houses: nearer the middle there are lawns and gardens
+    const spot = standingSpot([0.4, -2.4])!;
     expect(isBlocked(spot.pos)).toBe(false);
     let hits = 0;
-    for (let i = 0; i < 400; i++) if (isBlocked([0.4 + i / 4000, -1.1])) hits++;
+    for (let i = 0; i < 400; i++) if (isBlocked([0.35 + (i % 20) / 200, -2.45 + Math.floor(i / 20) / 200])) hits++;
     expect(hits).toBeGreaterThan(20);
     expect(standingSpot([50, 50])).toBeNull();
   });

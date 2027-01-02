@@ -1,4 +1,4 @@
-// The Tuatha'an, whom others call Tinkers: they have no houses, only wagons. What they share with showfolk and soldiers
+// The Tuatha'an, or Traveling People: they have no houses, only wagons. What they share with showfolk and soldiers
 // is in ../travelers.
 import type { CultureKit } from '../format';
 import { beasts } from '../travelers/beasts';

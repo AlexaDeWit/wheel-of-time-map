@@ -162,7 +162,7 @@ describe('streets', () => {
       [285.6, 250, [[3.5, -1.6, 1.5708, 64.4, 32], [99.5, 28.5, -1.5708, 64.4, 32], [-71.8, -18.8, -1.5708, 56.8, 56.8], [-71.8, -107.8, -1.5708, 56.8, 56.8]]],
     ];
     for (const [heading, feet, houses] of corners) { // most starts nearby get past
-      const town = new Walkable({ homes: [], parts: [], streets: [], radius: 1000, solid: houses.map(([x, z, turn, w, d]) => ({ x, z, turn, w, d })) } as unknown as Town);
+      const town = new Walkable({ homes: [], parts: [], streets: [], lanes: [], radius: 1000, solid: houses.map(([x, z, turn, w, d]) => ({ x, z, turn, w, d })) } as unknown as Town);
       const past = Array.from({ length: 9 }, (_, k) => stroll(town, (k % 3) - 1, Math.floor(k / 3) - 1, heading).feet > feet);
       expect(past.filter(Boolean).length).toBeGreaterThan(5);
     }

@@ -1,6 +1,6 @@
 # People
 
-Small, true-size people in each land's dress, for the map's streets. They stand in a gallery of their own, `people.html`, and not yet on the map. Code in `src/people/`, colors in `src/styles/<id>/cloth.ts`. Nobody is a named character or a likeness, and dress comes from the novels, never from the TV series.
+Small, true-size people in each land's dress, for the map's streets, where `src/layers/townsfolk/` puts them. They also stand in a gallery of their own, `people.html`. Code in `src/people/`, colors in `src/styles/<id>/cloth.ts`. Nobody is a named character or a likeness, and dress comes from the novels, never from the TV series.
 
 ## Look at them
 
@@ -13,7 +13,7 @@ Write `src/people/folk/<id>.ts`, one file for each people. It is found by itself
 - `people` is the id of its record in `research/peoples/`.
 - `skin` and `hair` list dyes. One that is named twice is twice as common.
 - Each look has a `build`, a height, the `moves` that suit it (the first is its pose for pictures), dyes for its slots `a` to `f`, and `wear`, which dresses it from the skin out.
-- A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street.
+- A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street, and `where` keeps it to towns or to cities. Somebody must walk and somebody stand in a village too. Then name the people in `DRESS` in `src/layers/townsfolk/who.ts`, or its streets stay empty. A city that dresses unlike its land, as Ebou Dar does, goes in `OWN` there.
 - `says` tells readers where each detail comes from: `book('…', 'TDR 48')`, `inferred('…', 'why', 'TDR 48')` or `guess('…', 'why')`, in your own words. Say what one person wears as one person's, not as the whole people's. Have somebody who didn't write it check every line against the novels. The first ten peoples had 38 lines or garments wrong or too strong.
 
 The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
@@ -26,16 +26,28 @@ The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
 
 `moves.ts` has thirteen: stand, talk, listen, walk, carry, shoulder, staff, guard, sit, squat, hoe, hammer, ride. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat.
 
-## Put them somewhere
+## On the map
+
+`src/layers/townsfolk/` fills the streets within about half a mile of a camera near the ground.
+
+- `who.ts` says who lives where, how many are out for each foot of a street, and how few at night. The books never count them, so these numbers are ours.
+- `rounds.ts` cuts the streets and paths of a town into stretches. Walkers go round in lanes, each lane at one pace, so nobody walks through the one in front. Others stand along the walls in ones, twos and threes, and in the country somebody may be about before a house. Streets come from `Walk.ways` and houses from `Walk.doors` in `settlements/spot.ts`.
+- Where somebody is follows from the clock, and who they are from the town. Streets out of reach keep nothing. People come and go only behind the camera, when a street comes within reach, or as specks.
+- Shapes are sewn in a worker (`src/people/dress.worker.ts`) when the first street of their people comes near.
+- More in view than `MOST` in `index.ts`, and everybody shows only from nearer by, which changes slowly.
+
+## Put them somewhere else
 
 ```ts
 const crowd = new Crowd(ctx, style, await clothOf(style.id), humanBones());
 crowd.at.set(x, y, z);                       // miles
-crowd.model(modelOf(folk, look));            // once for each look
+await crowd.model(modelOf(folk, look));      // once for each look, and done when it can be drawn without a stall
 const who = crowd.add({ ...somebody(folk, look, seed, 'walk'), x, z, yaw });   // feet from crowd.at; keep its own y, which stands it on its clogs
 who.z += speedOf(look, who, 'walk') * dt;    // feet don't slide at this speed
 crowd.update(camera, dt);                    // each frame
 ```
+
+On the live map, `dressed(folk)` in `src/people/dresser.ts` has the shapes and the bones sewn away from the page, once for all layers that ask. A layer makes a `Crowd` of its own, with its own limit. See `src/layers/townsfolk/index.ts`.
 
 `Crowd` knows nothing of human bones. It takes any table that `bake` in `rig.ts` makes, so animals can use it. Don't export anything named `then` from a module: it can't be imported lazily then.
 
@@ -55,3 +67,5 @@ These were measured at 1280 by 800 without a graphics card, so they say nothing 
 - Seanchan *damane* and *da'covale*, whom the Seanchan hold as property.
 - Faces that differ by people: Saldaean eyes and noses, for one.
 - Horses, which are made with the animals. Riders sit on a trestle until then.
+- Sharans, the Amayar and the last Malkieri, of whose dress the novels say too little.
+- The Tuatha’an stand only in the gallery, as their camps have no fixed place on the map.

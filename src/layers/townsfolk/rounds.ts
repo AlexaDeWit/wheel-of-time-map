@@ -1,0 +1,149 @@
+// Where people are in a street. It is cut into stretches, and in each stretch they walk in lanes: out on one side, round,
+// and back on the other. Everybody in a lane keeps one pace, so nobody walks through the one in front. Others stand about
+// along the walls, alone or in talk. Pure, in feet from the middle of the town, x east and z south.
+import { seeded, type Rng } from '../settlements/random';
+
+/** Streets in pieces. Each is a line of points, `pts` holding x and z in turn. */
+export interface Stretch { pts: number[]; width: number; x: number; z: number; long: number; seed: number }
+/** Feet of a stretch, from a short one to a long one, and the least in which it is worth walking to and fro. */
+const LONG = [260, 640] as const, LEAST = 60;
+
+/** Cuts the ways of a town (see Walk in settlements/spot.ts) into stretches. */
+export function stretches(ways: Float32Array, seed: number): Stretch[] {
+  const out: Stretch[] = [], rng = seeded(seed);
+  let pts: number[] = [], long = 0, goal = 0, width = 0;
+  const end = () => {
+    if (pts.length > 2) { const m = Math.floor(pts.length / 4) * 2; out.push({ pts, width, x: (pts[0] + pts.at(-2)! + pts[m]) / 3, z: (pts[1] + pts.at(-1)! + pts[m + 1]) / 3, long, seed: Math.floor(rng() * 1e9) }); }
+    pts = []; long = 0; goal = LONG[0] + (LONG[1] - LONG[0]) * rng();
+  };
+  end();
+  for (let i = 0; i < ways.length; i += 5) {
+    let ax = ways[i], az = ways[i + 1];
+    const bx = ways[i + 2], bz = ways[i + 3];
+    if (pts.length && (pts.at(-2) !== ax || pts.at(-1) !== az || width !== ways[i + 4])) end();
+    width = ways[i + 4];
+    if (!pts.length) pts.push(ax, az);
+    for (let left = Math.hypot(bx - ax, bz - az); left > 0;) {
+      const go = Math.min(left, goal - long), k = go / left;
+      ax += (bx - ax) * k; az += (bz - az) * k; left -= go; long += go;
+      pts.push(ax, az);
+      if (long >= goal - 0.01) { end(); if (left > 0.01) pts.push(ax, az); else left = 0; }
+    }
+  }
+  end();
+  return out;
+}
+
+/** A way that closes on itself, with a point every `step` feet. One point only for somebody who stays there. */
+export class Loop {
+  /** Feet above the sea at each point, and the `grounds` (see index.ts) for which that was read. */
+  readonly feet: Float32Array; readonly read: Int32Array;
+  readonly n: number; readonly long: number;
+  constructor(readonly at: Float32Array, readonly step: number) { this.n = at.length / 2; this.long = this.n * step; this.feet = new Float32Array(this.n); this.read = new Int32Array(this.n).fill(-1); }
+}
+/** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
+export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number }
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work';
+
+/** Feet between two lanes, from the middle to the first, and from the walls to the last. */
+const APART = 2.7, FIRST = 2, EDGE = 3.4;
+/** The paces of people who are not in a hurry. */
+const PACE = [2.3, 3.5] as const, STEP = 3;
+
+/** The points of a line every few feet, each with its heading. */
+function along(pts: readonly number[], step: number): [x: number, z: number, dx: number, dz: number][] {
+  const out: [number, number, number, number][] = [];
+  let next = 0, gone = 0;
+  for (let i = 2; i < pts.length; i += 2) {
+    const ax = pts[i - 2], az = pts[i - 1], dx = pts[i] - ax, dz = pts[i + 1] - az, len = Math.hypot(dx, dz);
+    if (len < 1e-6) continue;
+    for (; next <= gone + len; next += step) { const k = (next - gone) / len; out.push([ax + dx * k, az + dz * k, dx / len, dz / len]); }
+    gone += len;
+  }
+  return out;
+}
+/** Evenly spaced points on a closed line. */
+function even(ring: readonly [number, number][]): Loop {
+  let long = 0;
+  const ends = ring.map(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length]; return (long += Math.hypot(u - x, v - z)); }), n = Math.max(3, Math.round(long / STEP)), step = long / n, at = new Float32Array(n * 2);
+  for (let k = 0, i = 0; k < n; k++) {
+    while (ends[i] < k * step) i++;
+    const [x, z] = ring[i], [u, v] = ring[(i + 1) % ring.length], from = i ? ends[i - 1] : 0, t = (k * step - from) / (ends[i] - from || 1);
+    at[k * 2] = x + (u - x) * t; at[k * 2 + 1] = z + (v - z) * t;
+  }
+  return new Loop(at, step);
+}
+const spot = (x: number, z: number): Loop => new Loop(new Float32Array([x, z]), 1);
+
+/** Everybody in one stretch: `much` people to a foot. `solid` says if something stands within so many feet. */
+export function peopled({ pts, width, long, seed }: Stretch, much: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {
+  const rng = seeded(seed), out: Walker[] = [], half = width / 2, line = along(pts, STEP), want = much * long, n = Math.floor(want + rng());
+  if (!n) return out;
+  const sides: number[] = [];
+  for (let o = FIRST; o <= Math.max(FIRST, half - EDGE); o += APART) sides.push(o);
+  const walking = Math.round(n * (0.6 + 0.2 * rng())), rings: Loop[] = [];
+  for (const off of sides) {
+    // The longest part of it that is free on both sides.
+    const free = line.map(([x, z, dx, dz]) => !solid(x - dz * off, z + dx * off, 1.2) && !solid(x + dz * off, z - dx * off, 1.2));
+    let a = 0, b = 0;
+    for (let i = 0, from = 0; i <= free.length; i++) if (!free[i]) { if (i - from > b - a) { a = from; b = i; } from = i + 1; }
+    const round = Math.ceil((off + 1) / STEP); // room to turn in
+    a += round; b -= round;
+    if ((b - a) * STEP < LEAST) continue;
+    const ring: [number, number][] = [], way = line.slice(a, b);
+    for (const [x, z, dx, dz] of way) ring.push([x - dz * off, z + dx * off]);
+    const turn = ([x, z, dx, dz]: typeof way[number], s: 1 | -1) => { for (let i = 1; i < 6; i++) { const t = (i / 6) * Math.PI, c = Math.cos(t) * off * s, k = Math.sin(t) * off * s; ring.push([x - dz * c + dx * k, z + dx * c + dz * k]); } };
+    turn(way.at(-1)!, 1);
+    for (const [x, z, dx, dz] of [...way].reverse()) ring.push([x + dz * off, z - dx * off]);
+    turn(way[0], -1);
+    const loop = even(ring);
+    let clear = true;
+    for (let i = 0; i < loop.n && clear; i++) clear = !solid(loop.at[i * 2], loop.at[i * 2 + 1], 0.6);
+    if (clear) rings.push(loop);
+  }
+  // Everybody finds a place in the lanes that are free, so a street with things along its sides keeps its people.
+  const rows = rings.map(() => 0);
+  if (rings.length) for (let i = 0; i < walking; i++) rows[Math.floor(rng() * rows.length)]++;
+  rings.forEach((loop, row) => {
+    const count = rows[row], go = PACE[0] + (PACE[1] - PACE[0]) * rng(), fit = Math.min(count, Math.floor(loop.long / 5)), slack = loop.long / fit;
+    for (let i = 0; i < fit; i++) out.push({ loop, from: (i + 0.7 * rng() * Math.max(0, 1 - 5 / slack)) * slack, go, yaw: 0, does: 'walk', order: rng(), seed: Math.floor(rng() * 1e6) });
+  });
+  for (let left = n - walking, tries = 0; left > 0 && tries < n * 3 + 6; tries++) {
+    const [x, z, dx, dz] = line[Math.floor(rng() * line.length)], side = rng() < 0.5 ? -1 : 1, off = side * Math.max(0.5, half - 1.3), got = gathered(rng, x - dz * off, z + dx * off, Math.atan2(dz * side, -dx * side), left, solid, out);
+    left -= got;
+  }
+  return out;
+}
+/** One, two or three who stand together. `yaw` is where somebody alone looks. Gives how many found room. */
+function gathered(rng: Rng, x: number, z: number, yaw: number, most: number, solid: (x: number, z: number, room: number) => boolean, out: Walker[]): number {
+  const dice = rng(), n = Math.min(most, dice < 0.4 ? 1 : dice < 0.78 ? 2 : 3);
+  if (solid(x, z, n > 1 ? 2.6 : 1) || out.some((o) => o.loop.n === 1 && Math.hypot(o.loop.at[0] - x, o.loop.at[1] - z) < 6)) return 0;
+  const turn = rng() * 6.28, order = rng();
+  for (let i = 0; i < n; i++) {
+    const a = turn + (i / n) * 2 * Math.PI, r = n > 1 ? 1.5 + n * 0.15 : 0;
+    out.push({ loop: spot(x + Math.sin(a) * r, z + Math.cos(a) * r), from: 0, go: 0, yaw: n > 1 ? a + Math.PI + (rng() - 0.5) * 0.4 : yaw + (rng() - 0.5) * 1.6, does: n === 1 ? 'stand' : i === 0 ? 'talk' : 'listen', order, seed: Math.floor(rng() * 1e6) });
+  }
+  return n;
+}
+/** Who is about at a house in the country: at work or in talk before it, if anybody. `turn` is how its front lies. */
+export function atDoor(x: number, z: number, turn: number, seed: number, much: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {
+  const rng = seeded(seed), out: Walker[] = [];
+  if (rng() > much) return out;
+  const far = 7 + 20 * rng(), u = (rng() - 0.5) * 40, px = x + u * Math.cos(turn) - far * Math.sin(turn), pz = z + u * Math.sin(turn) + far * Math.cos(turn);
+  if (rng() < 0.45 && !solid(px, pz, 3)) out.push({ loop: spot(px, pz), from: 0, go: 0, yaw: rng() * 6.28, does: 'work', order: rng(), seed: Math.floor(rng() * 1e6) });
+  else gathered(rng, px, pz, -turn + (rng() - 0.5), 3, solid, out);
+  return out;
+}
+
+/** Where somebody is at a moment, in seconds. `y` is how far between two points of the loop, for the ground there. */
+export interface Stand { x: number; z: number; yaw: number; /** The point before, the one after, and how far between them. */ a: number; b: number; k: number }
+export function standOf({ loop, from, go, yaw }: Walker, time: number, out: Stand): Stand {
+  const { at, n, step, long } = loop;
+  if (n === 1) { out.x = at[0]; out.z = at[1]; out.yaw = yaw; out.a = out.b = out.k = 0; return out; }
+  const d = ((from + go * time) % long) / step, a = Math.floor(d) % n, b = (a + 1) % n, c = (a + 2) % n, k = d - Math.floor(d);
+  const x0 = at[a * 2], z0 = at[a * 2 + 1], x1 = at[b * 2], z1 = at[b * 2 + 1];
+  out.x = x0 + (x1 - x0) * k; out.z = z0 + (z1 - z0) * k; out.a = a; out.b = b; out.k = k;
+  const turn = Math.atan2(x1 - x0, z1 - z0), next = Math.atan2(at[c * 2] - x1, at[c * 2 + 1] - z1) - turn;
+  out.yaw = turn + Math.atan2(Math.sin(next), Math.cos(next)) * k;
+  return out;
+}

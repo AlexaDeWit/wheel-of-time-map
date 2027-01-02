@@ -11,7 +11,7 @@ import { hashText } from './random';
 const RADII: Record<string, number> = {
   'tar-valon': 26_000, 'fal-dara': 1900, baerlon: 1900, whitebridge: 1900, aringill: 1500, 'four-kings': 1000,
   'emonds-field': 1100, 'watch-hill': 560, 'taren-ferry': 480, tremonsien: 620, jurador: 1700, maderin: 2000,
-  malden: 1300, 'cold-rocks-hold': 1700, 'towers-of-midnight': 2500, 'shadar-logoth': 5200, 'black-tower': 7600,
+  malden: 1300, 'cold-rocks-hold': 1700, 'smoke-springs-hold': 1250, 'kins-farm': 560, 'towers-of-midnight': 2500, 'shadar-logoth': 5200, 'black-tower': 7600,
 };
 /** Never drawn here: a landmark's own model fills them or, for Rhuidean, fog hides it. */
 const absent = new Set(['stone-of-tear', 'rhuidean']);
@@ -34,10 +34,10 @@ export function sizeOf(id: string, hash: number): Stedding {
 }
 /** Hawkwing's statue lies in one that was empty long before him. */
 export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur-hawkwing-statue-ruin';
-export const isTown = (p: Place) => p.id in LONE || SETTLED.has(p.type) && !absent.has(p.id);
+export const isTown = (p: Place) => p.id in LONE || (SETTLED.has(p.type) || p.id === 'kins-farm') && !absent.has(p.id);
 export const radiusFt = (p: Place): number => LONE[p.id]?.radius ?? (isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? RADII[p.id] ?? RADIUS[p.type]?.[p.importance - 1] ?? 500);
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
-const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'shadar-logoth']);
+const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'kins-farm', 'shadar-logoth']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id) || p.id in LONE;
 /** How far a harbour's docks and ships reach, in feet. */
 export const portFt = ({ piers, ships }: Harbour) => Math.max(600, ...piers.map(([x, z, , long]) => Math.hypot(x, z) + long), ...ships.map(([, x, z]) => Math.hypot(x, z) + 200));

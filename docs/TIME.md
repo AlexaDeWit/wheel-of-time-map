@@ -22,13 +22,13 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 - **A named building of a kit**: use its id. `gone` and `burnt` work by themselves (`src/kits/burnt.ts`), and the streets stay as they are.
 - **A part of one**: `when: '<subject>'` on the part. The gallery always shows it.
 - **A share of a town's houses** that burns: set `b.burning` while they are added, as in `emonds-field.ts`.
-- **A whole village that burns**: use the place's id.
+- **A whole village that burns**: use the place's id. Nobody walks its streets then.
 - **Anything else in a town**: ask `stateOf('<subject>', b.set.now)` in its plan. Draw on every chance number as before, so that nothing else moves.
 - **Another layer**: ask `stateOf('<subject>', story.now)` and listen with `story.on()`.
 
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
 
-People, ships and animals need it too: who walks in a town can depend on the date, such as the Seanchan in Falme. What is true at the opening needs no date.
+People, ships and animals need it too: who walks in a town can depend on the date, such as the Seanchan in Falme. Every town shows its own people at all dates so far (`folkOf` in `src/layers/townsfolk/who.ts`). What is true at the opening needs no date.
 
 ## What still needs a date
 

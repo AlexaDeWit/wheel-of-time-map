@@ -7,6 +7,10 @@ import { FEET_PER_MILE, type XY } from '../contracts';
 export const enum Way { Grass, Trodden, Water, Dirt, Paved }
 /** Numbers in a shape: both ends of its middle line, in feet east and south of the sheet's place; half its width; its code. */
 export const SHAPE = 6;
+/** A hole in the ground, such as a moat: nothing of the land is drawn there, and whoever digs it builds what is inside. It lies over everything. */
+export const PIT = 6 * 16;
+/** What `Filled.shapes` calls one, in place of its way. */
+export const HOLE = 7;
 /** `square` ends stop at the line's ends, others are round. What is `over` lies over every road. */
 export const codeOf = (way: Way, { square = false, over = false } = {}) => (over ? 5 : way) * 16 + (square ? 8 : 0) + way;
 
@@ -46,7 +50,7 @@ export function layWays(sheet: Sheet): () => void {
 export interface Filled { lists: Uint32Array; shapes: Float32Array; /** Shapes, and what the lists hold together. */ n: number; refs: number; /** The most in one cell, before any were left out. */ most: number }
 /** Sorts shapes into the cells of a window whose north-west corner is `corner`. Pure, in small steps. */
 export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number], from: Iterable<Sheet>, lap: number): Generator<void, void> {
-  const { cell, least, fringe, room, refs } = window, side = N * cell, found: number[][] = [[], [], [], [], [], []];
+  const { cell, least, fringe, room, refs } = window, side = N * cell, found: number[][] = [[], [], [], [], [], [], []];
   let seen = 0;
   for (const s of from) {
     let east = s.pos[0] - corner[0];
@@ -60,7 +64,7 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
       if (half * 2 < least) continue;
       const ax = x0 + list[i], az = z0 + list[i + 1], bx = x0 + list[i + 2], bz = z0 + list[i + 3];
       if (Math.max(ax, bx) < -r || Math.max(az, bz) < -r || Math.min(ax, bx) > side + r || Math.min(az, bz) > side + r) continue;
-      found[list[i + 5] >> 4].push(ax, az, bx, bz, half, list[i + 5] & 15);
+      found[list[i + 5] >> 4].push(ax, az, bx, bz, half, list[i + 5]);
     }
   }
   // Should there ever be too many, the lowest go.
@@ -101,7 +105,7 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
   for (let i = 0, o = 0; i < all.length; i += SHAPE, o += MADE) {
     if (o % (4000 * MADE) === 0) yield;
     for (let k = 0; k < 5; k++) out.shapes[o + k] = all[i + k] * FT;
-    out.shapes[o + 5] = all[i + 5] & 7; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least);
+    out.shapes[o + 5] = all[i + 5] >= PIT ? HOLE : all[i + 5] & 7; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least);
   }
 }
 /** Room for what `fill` makes. */

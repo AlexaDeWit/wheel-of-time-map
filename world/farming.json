@@ -1,5 +1,5 @@
 {
-  "about": "What each land grows, and how much. `crops` gives each crop its share of the worked ground; the kinds are in src/farmland/crops.ts. `edges` are the shares of what stands round a field: hedge, stone wall, rail fence, or nothing but a grass balk. `beasts` graze the pasture. `basis` and `src` say what the crops rest on: 'book' means a book names the chief ones there, and only the shares are ours; 'inferred' follows from what a book says; 'guess' means no book names any. Keys are ids of regions, and the smallest region round a field wins. Aiel, Ogier and Tinkers are not here: they farm as their own notes say, or not at all.",
+  "about": "What each land grows, and how much. `crops` gives each crop its share of the worked ground; the kinds are in src/farmland/crops.ts. `edges` are the shares of what stands round a field: hedge, stone wall, rail fence, or nothing but a grass balk. `beasts` graze the pasture. `basis` and `src` say what the crops rest on: 'book' means a book names the chief ones there, and only the shares are ours; 'inferred' follows from what a book says; 'guess' means no book names any. Keys are ids of regions, and the smallest region round a field wins. Aiel, Ogier and Tuatha'an are not here: they farm as their own notes say, or not at all.",
   "need": {
     "acresPerHead": 3.5,
     "basis": "history",

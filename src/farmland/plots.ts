@@ -26,8 +26,22 @@ export const seedOf = (i: number, j: number): number => Math.imul(mod(i, 1024) +
 export const lot = (seed: number, node: number, salt: number): number => hash((seed + Math.imul(node, 0xc2b2ae3d) + Math.imul(salt, 0x27d4eb2f)) | 0);
 const mod = (v: number, n: number) => ((v % n) + n) % n;
 
-const wave = (v: number) => WAVES.reduce((sum, [long, far]) => sum + far * Math.sin(mod(v / long, 1) * TAU), 0);
-const steep = (v: number) => WAVES.reduce((sum, [long, far]) => sum + (far * TAU / long) * Math.cos(mod(v / long, 1) * TAU), 0);
+// Every plant and every sample of the ground asks for these, so the page reads them from a table: how far the waves shift a
+// place and how steeply, at STEPS points a mile over the longest wave, with a cubic between. That is right to a thousandth of an inch.
+const LAP = WAVES[0][0], STEPS = 64, POINTS = LAP * STEPS;
+const table = new Float64Array((POINTS + 1) * 2); // at each point: the shift, and its steepness over one step
+for (let n = 0; n <= POINTS; n++) for (const [long, far] of WAVES) {
+  const a = (mod(n / STEPS, long) / long) * TAU;
+  table[n * 2] += far * Math.sin(a); table[n * 2 + 1] += ((far * TAU) / long / STEPS) * Math.cos(a);
+}
+function wave(v: number): number {
+  const a = (v - Math.floor(v / LAP) * LAP) * STEPS, n = Math.min(POINTS - 1, Math.floor(a)), t = a - n, k = n * 2, rise = table[k + 2] - table[k], m = table[k + 1];
+  return table[k] + t * (m + t * (3 * rise - 2 * m - table[k + 3] + t * (m + table[k + 3] - 2 * rise)));
+}
+function steep(v: number): number {
+  const a = (v - Math.floor(v / LAP) * LAP) * STEPS, n = Math.min(POINTS - 1, Math.floor(a)), t = a - n, k = n * 2, rise = table[k + 2] - table[k], m = table[k + 1];
+  return (m + t * (2 * (3 * rise - 2 * m - table[k + 3]) + 3 * t * (m + table[k + 3] - 2 * rise))) * STEPS;
+}
 /** From a place on the ground to the place in the straight pattern, and back. */
 export const bend = (x: number, y: number): [number, number] => [x + wave(y), y + wave(x)];
 export function unbend(u: number, v: number): [number, number] {
@@ -55,12 +69,26 @@ export function plotsOf(i: number, j: number): Plot[] {
   for (let k = 0; k < FIELD; k++) all = all.flatMap(cut);
   return all;
 }
+/** What walkTo() found last. One for all, as it is asked for thousands of times a frame. */
+const found = { i: 0, j: 0, u: 0, v: 0, ...WHOLE, seed: 0 };
+/** Finds the field at a place by the same cuts as cut(), and makes nothing new on the way. */
+function walkTo(x: number, y: number): typeof found {
+  const bx = x + wave(y), by = y + wave(x), i = Math.floor(bx), j = Math.floor(by), u = bx - i, v = by - j, seed = seedOf(i, j);
+  let node = 1, parcel = 1, x0 = 0, y0 = 0, w = 1, h = 1, west = 0, east = 0, south = 0, north = 0;
+  for (let k = 0; k < FIELD; k++) {
+    const at = 0.36 + 0.28 * lot(seed, node, 0), by = node;
+    node *= 2;
+    if (w >= h) { const mid = x0 + w * at; if (u < mid) { w *= at; east = by; } else { x0 = mid; w *= 1 - at; west = by; node++; } } else { const mid = y0 + h * at; if (v < mid) { h *= at; north = by; } else { y0 = mid; h *= 1 - at; south = by; node++; } }
+    if (k < PARCEL) parcel = node;
+  }
+  found.i = i; found.j = j; found.u = u; found.v = v; found.seed = seed; found.node = node; found.parcel = parcel; found.x0 = x0; found.y0 = y0; found.w = w; found.h = h;
+  found.west = west; found.east = east; found.south = south; found.north = north;
+  return found;
+}
 /** The field at a place, and its square mile. */
 export function plotAt(x: number, y: number): { i: number; j: number; plot: Plot; u: number; v: number } {
-  const [bx, by] = bend(x, y), i = Math.floor(bx), j = Math.floor(by), u = bx - i, v = by - j;
-  let plot: Plot = { seed: seedOf(i, j), ...WHOLE };
-  for (let k = 0; k < FIELD; k++) { const [low, high] = cut(plot); plot = plot.w >= plot.h ? (u < high.x0 ? low : high) : v < high.y0 ? low : high; }
-  return { i, j, plot, u, v };
+  const { i, j, u, v, seed, node, parcel, x0, y0, w, h, west, east, south, north } = walkTo(x, y);
+  return { i, j, plot: { seed, node, parcel, x0, y0, w, h, west, east, south, north }, u, v };
 }
 /** Is a line between fields a lane? */
 export const isLane = (by: number) => by < 1 << PARCEL;
@@ -77,7 +105,7 @@ export const fenced = (seed: number, by: number) => (by ? lot(seed, by, 4) : 0.0
 export const stray = (seed: number): [number, number] => [(lot(seed, 1, 5) - 0.5) * 24, (lot(seed, 1, 6) - 0.5) * 24];
 
 /** Is the field at a place worked, where so much of the ground round there is? */
-export const isWorked = (x: number, y: number, tilled: number): boolean => tilled > 0.03 && (tilled > 0.97 || tilled > threshold(plotAt(x, y).plot));
+export const isWorked = (x: number, y: number, tilled: number): boolean => tilled > 0.03 && (tilled > 0.97 || tilled > threshold(walkTo(x, y)));
 /** The middle of the field, or of the parcel, at a place, in the bent pattern. As plotAt, but quick enough for every sample of a tile. */
 export function middleAt(x: number, y: number, out: { u: number; v: number }, cuts = FIELD) {
   const bx = x + wave(y), by = y + wave(x), i = Math.floor(bx), j = Math.floor(by), u = bx - i, v = by - j, seed = seedOf(i, j);
