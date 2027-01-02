@@ -33,6 +33,18 @@ it('clouds over before the Last Battle, but for the sky over Caemlyn and the gra
   expect(over('caemlyn', at('AMoL', 10)).dead).toBe(1);
   expect(over('tar-valon', at('AMoL', 49))).toMatchObject({ gloom: 0, dead: 1 });
 });
+it('thunders where the books have storms, and with the last clouds even where no rain falls', () => {
+  const winter = at('WH', 15);
+  for (const id of ['ebou-dar', 'illian-city', 'tear-city']) expect(over(id, winter), id).toMatchObject({ gale: 1, thunder: 1 });
+  for (const id of ['caemlyn', 'tar-valon']) expect(over(id, winter), id).toMatchObject({ gale: 0, thunder: 0 });
+  expect(over('tear-city', at('KoD', 2)).gale).toBe(0);
+  expect(over('caemlyn', at('KoD', 35)).thunder).toBeGreaterThan(0.3);
+  expect(over('tar-valon', at('ToM', 10))).toMatchObject({ fall: 0, thunder: 0.55 });
+  expect(over('caemlyn', at('ToM', 40)).thunder).toBe(0);
+  for (const [id, when, away] of [['four-kings', at('EotW', 32), 'tar-valon'], ['illian-city', at('TDR', 43), 'tear-city'], ['tear-city', at('TDR', 49), 'illian-city'], ['emonds-field', at('TSR', 40), 'caemlyn']] as const) {
+    expect(over(id, when), id).toMatchObject({ fall: 1, thunder: 1 }); expect(over(away, when).thunder, away).toBe(0);
+  }
+});
 it('leaves the fields idle where people go hungry', () => {
   expect(over('cairhien-city', at('TSR', 10)).fields).toBe(1);
   expect(over('caemlyn', at('TSR', 10)).fields).toBe(0);

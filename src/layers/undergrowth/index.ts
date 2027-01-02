@@ -18,6 +18,7 @@ import { roomOf, type Room } from '../../trees/clear';
 import { dyeTrees, grownTree, herbShapes, levelAt, LUSH, wind } from '../../trees/grow';
 import { HERBS, sizeOfHerb } from '../../trees/herbs';
 import { meadowOf, type Ground, type Meadow } from '../../trees/meadow';
+import { gardenWood } from '../../trees/woods';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { isWorked } from '../../farmland/plots';
 import { fieldsOf, inwards, tuftAt, type Fields } from '../../farmland/standing';
@@ -64,7 +65,7 @@ function pick(t: Thing) {
 const rooted = (pool: Picked): Placing => (p) => {
   const t = pool.thing(), { root, stay, size, away } = standing(t), [, b, slope] = t.own, c = cos(b.x), s = sin(b.x);
   const axes: [V3, V3, V3] = [vec3(c.mul(size.x), 0, s.mul(size.x)), vec3(0, size.y, 0), vec3(s.negate().mul(size.x), 0, c.mul(size.x))];
-  const { at, tint } = grownTree(p, away, uDetail.y, uDetail.x, b.w), blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, away))).mul(vec3(9, 3, 9));
+  const { at, tint } = grownTree(p, away, uDetail.y, uDetail.x, b.w), blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, away)), axes, vec3(9, 3, 9));
   const flat = turned(axes, at.add(blown)).toVar() as V3; // it rises straight up, and lies with the slope
   return { fromEye: root.add(vec3(flat.x, flat.y.mul(stay).add(flat.x.mul(slope.x).add(flat.z.mul(slope.y)).mul(sceneUniforms.uExaggeration)), flat.z)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
@@ -111,7 +112,7 @@ function grow(c: Patch) {
     room(p, near);
     if (near.road < VERGE || near.water < 0) continue;
     const bank = near.water < BANK || (cover.biome !== Biome.Beach && cover.shore * FEET_PER_MILE < BANK && cover.shore > 0);
-    if (towns.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
+    if (towns.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy, true) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const ground: Ground = bank ? 'Bank' : cover.biome === Biome.Conifer || cover.biome === Biome.Jungle ? cover.biome : cover.trees >= WOOD ? 'Wood' : cover.trees >= EDGE && cover.biome !== Biome.Farmland ? 'Edge' : cover.biome === Biome.Forest ? 'Edge' : cover.biome;
     const kind = crop ? HERBS.indexOf(crop.herb) : meadow(p, ground, dice(i, j, 23), dice(i, j, 24));
     if (kind < 0) continue;
@@ -150,7 +151,7 @@ const undergrowth: Layer = {
     ctx = c;
     const { tier } = c.quality;
     pads = [...padsOf(c.world).values()];
-    meadow = meadowOf(c.world.regions);
+    meadow = meadowOf([...c.world.regions, ...gardenWood(c.world.places)]);
     room = roomOf(c.world);
     fields = fieldsOf(c.world);
     shapes = HERBS.flatMap((h) => herbShapes(h, LUSH[tier]));

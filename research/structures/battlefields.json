@@ -107,6 +107,38 @@
     ]
    },
    "worth": 5
+  },
+  {
+    "id": "whitecloak-camp-watch-hill",
+    "name": "The Whitecloaks’ camp",
+    "kind": "camp",
+    "place": "watch-hill",
+    "people": "westlands",
+    "where": "At the foot of Watch Hill.",
+    "looks": [
+      {
+        "about": "as told",
+        "what": "White tents in long straight rows for seven or eight hundred men, horses tied to lines five deep on the east and the west, guards on the edge, and a prisoners’ tent near the middle. Ordeith’s own small camp off to one side is untidy.",
+        "basis": "book",
+        "src": [
+          {
+            "book": "TSR",
+            "ch": 31
+          },
+          {
+            "book": "TSR",
+            "ch": 33
+          }
+        ]
+      }
+    ],
+    "make": {
+      "how": "one-off",
+      "unique": [
+        "the rows of white tents"
+      ]
+    },
+    "worth": 4
   }
- ]
+]
 }
