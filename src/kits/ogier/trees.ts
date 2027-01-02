@@ -31,10 +31,10 @@ function limbs(m: Model, rich: boolean, forks = false) {
     const a = (i / n) * TAU + 0.3 * chance(i, 20), far = 92 + 26 * chance(i, 21), high = 34 + 34 * chance(i, 22);
     const at = (t: number, b = a): V => [far * t * Math.cos(b + 0.15 * t), -42 + (42 + high) * t ** 0.72, far * t * Math.sin(b + 0.15 * t)];
     if (!rich) { tube(m, [at(0.1), at(1)], (t) => 8 - 5.4 * t, 3, 0.95); continue; }
-    if (!forks) tube(m, [0.06, 0.2, 0.36, 0.55, 0.78, 1].map((t) => at(t)), (t) => 8.6 - 6.4 * t, 7, 0.95);
+    if (!forks) tube(m, [0.06, 0.2, 0.36, 0.55, 0.78, 1].map((t) => at(t)), (t) => 8.6 - 6.4 * t, 7, 0.95, true);
     else for (const s of [-1, 1]) { const o = at(0.5), e = at(1.05, a + s * 0.3); tube(m, [o, [(o[0] + e[0]) / 2, (o[1] + e[1]) / 2 + 9, (o[2] + e[2]) / 2], [e[0], e[1] + 12, e[2]]], (t) => 3.9 - 2.8 * t, 5, 0.95); }
   }
-  if (!forks) tube(m, rich ? [[0, -6, 0], [4, 50, -3], [-2, 110, 2], [0, 165, 0]] : [[0, -6, 0], [0, 165, 0]], (t) => 19 - 15 * t, rich ? 9 : 4, 0.95);
+  if (!forks) tube(m, rich ? [[0, -6, 0], [4, 50, -3], [-2, 110, 2], [0, 165, 0]] : [[0, -6, 0], [0, 165, 0]], (t) => 19 - 15 * t, rich ? 9 : 4, 0.95, rich);
 }
 /** A level spread of leaves, domed above and dark beneath. With `sprays`, only those: twigs of leaves that lap over each other on top of it. */
 function pad(m: Model, n: number, rows: number, sprays: number, soft: number) {
