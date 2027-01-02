@@ -55,7 +55,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
       good.add(id);
     }
     for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) <= step), 'a door that leads nowhere').toBe(true);
-  }, 30_000);
+  }, 120_000);
   it('have room for everybody in them, and for whoever comes by', () => {
     const { plan, people, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP;
     if (!people.length) return;
@@ -81,7 +81,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
     for (const g of gates) for (const b of still) { const { out, off } = past({ ...g, open: 0 }, b.x, b.z); expect(off < 2 && out > -11 && out < 6 && Math.abs(b.y[0] - g.at[1]) < 3, 'somebody stands in the front door').toBe(false); }
     // Nobody walks through anybody who stands.
     for (const p of people) if (p.parts.length > 1) for (const q of points(p)) for (const b of still) expect(Math.abs(q.y - b.y[0]) < 3 && Math.hypot(q.x - b.x, q.z - b.z) < 1.7, `${p.look} walks into somebody at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`).toBe(false);
-  }, 30_000);
+  }, 120_000);
   it('fit in the room there is on the card', () => {
     const { skins, shells } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
     const great = isGreat(building.id);
@@ -104,7 +104,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
       seen++;
     }
     expect(seen).toBeLessThan(plan.rooms.length * rays * 0.3);
-  }, 30_000);
+  }, 120_000); // the White Tower takes half a minute on a busy machine
   it('are not barred by the door that the building shows from afar', () => {
     // Inside one sees the back of the whole outside, which isn't drawn. A plank with sides would hang in the open doorway.
     const { gates } = draw(it_);

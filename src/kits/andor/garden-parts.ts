@@ -83,9 +83,9 @@ export const gardenParts: Forms = {
   'hoop-leaves': both([17, 14, 10], 1.3, bower, 0.8),
   /** Ripe grapes that hang through the leaves, in bunches. */
   'hoop-grapes': both([15, 13, 10], 1.3, (m, rich) => {
-    const n = rich ? 30 : 8, k = rich ? 6 : 3;
+    const n = rich ? 30 : 20, k = rich ? 6 : 3;
     for (let i = 0; i < n; i++) {
-      const [x, y, z] = hoop(0.14 + 0.72 * ((i + 0.5) / n), -4.5 + 9 * ((i * 0.618) % 1), -0.25).at, r = (rich ? 0.27 : 0.5) * (0.85 + 0.3 * chance(i, 51)), on = (a: number, h: number, w: number): V => [x + w * Math.cos((a / k) * TAU), y - h, z + w * Math.sin((a / k) * TAU)];
+      const [x, y, z] = hoop(0.14 + 0.72 * ((i + 0.5) / n), -4.5 + 9 * ((i * 0.618) % 1), -0.25).at, r = (rich ? 0.27 : 0.33) * (0.85 + 0.3 * chance(i, 51)), on = (a: number, h: number, w: number): V => [x + w * Math.cos((a / k) * TAU), y - h, z + w * Math.sin((a / k) * TAU)];
       for (let a = 0; a < k; a++) { m.at(0.85 + 0.3 * chance(i, a + 52)).tri([x, y, z], on(a + 1, r, r), on(a, r, r)).tri([x, y - 3.6 * r, z], on(a, r, r), on(a + 1, r, r)); }
     }
   }, 0.3),

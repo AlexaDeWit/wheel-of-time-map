@@ -53,7 +53,7 @@ export const palaceRoomParts: Forms = {
       for (const y of [1, 4.3]) m.at(0.35).box(-1.5, y, 0.3, 1.4, y + 0.3, 0.38, 'k'); m.at(0.3).box(1, 3, 0.3, 1.4, 3.6, 0.48, 'k');
     }),
     /** A tub of copper, high at one end, with a rolled rim. */
-    'bath-tub': one([5.6, 2.9, 2.9], (m) => {
+    'slipper-bath': one([5.6, 2.9, 2.9], (m) => {
       const n = 22, ring = (k: number, y: number, rise: number) => (i: number): V => { const a = (i / n) * TAU; return [2.7 * k * Math.cos(a), y + rise * Math.max(0, -Math.cos(a)) ** 2, 1.38 * k * Math.sin(a)]; };
       const bands = [ring(0.62, 0, 0), ring(0.72, 0.15, 0), ring(0.9, 1, 0.2), ring(0.97, 1.9, 0.8), ring(1.03, 2, 0.85), ring(0.92, 1.9, 0.8), ring(0.86, 1, 0.2)];
       for (let b = 0; b + 1 < bands.length; b++) for (let i = 0; i < n; i++) m.at([0.7, 0.85, 0.95, 1.2, 1.1, 0.7][b]).quad(bands[b](i + 1), bands[b](i), bands[b + 1](i), bands[b + 1](i + 1));
