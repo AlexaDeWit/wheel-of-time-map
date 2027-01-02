@@ -87,9 +87,9 @@ export function* seatOnStreets(b: Builder, all: readonly Addressed[], round: Aro
 }
 
 /** The runs of a street that are outside every plot. */
-export function* clear(streets: readonly Street[], plots: readonly Plot[]): Generator<void, Street[]> {
+export function* clear<S extends Street>(streets: readonly S[], plots: readonly Plot[]): Generator<void, S[]> {
   if (!plots.length) return [...streets];
-  const out: Street[] = [], sides = plots.map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn), far: Math.hypot(p.w, p.d) / 2 }));
+  const out: S[] = [], sides = plots.map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn), far: Math.hypot(p.w, p.d) / 2 }));
   for (const [i, st] of streets.entries()) {
     if (i % 60 === 0) yield;
     const near = sides.filter((p) => st.pts.some((b, k) => k > 0 && Math.hypot((b[0] + st.pts[k - 1][0]) / 2 - p.x, (b[1] + st.pts[k - 1][1]) / 2 - p.z) < p.far + st.width + Math.hypot(b[0] - st.pts[k - 1][0], b[1] - st.pts[k - 1][1]) / 2));

@@ -5,6 +5,7 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { levelled, padsIn, type Pad } from '../../core/pad';
+import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
 import { bed } from './beds';
 import { carve, type Water } from './channels';
 import { reliefAt, type Relief } from './relief';
@@ -34,7 +35,7 @@ export interface Prepared {
   data: Grown;
   /** R16F: height above `baseFt`. */
   height: Uint16Array;
-  /** RGBA8: slope east and south (see packSlope), shore, trees. */
+  /** RGBA8: slope east and south (see packSlope), shore, trees or fields (see packGrowth). */
   ground: Uint8Array;
   /** RG8: biome, plus 128 where the samples all round are the same biome; guess. */
   cover: Uint8Array;
@@ -46,7 +47,7 @@ export interface Prepared {
 }
 
 /** `rawFt` is the height before any ground was made level or cut for a river. Finer tiles grow from it, so that depths agree. */
-export type Grown = TileData & { rawFt?: Float32Array };
+export type Grown = TileData & { rawFt?: Float32Array; /** How much of the ground is worked, 0 to 255. Never grown from a parent. */ tilled?: Uint8Array };
 
 export const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
 
@@ -221,6 +222,27 @@ export function toHalf(v: number): number {
 export const SLOPE_BEND = 0.25;
 export const packSlope = (s: number) => 128 + Math.round((127 * s) / (Math.abs(s) + SLOPE_BEND));
 
+/** Are there fields here, or only trees? Bytes both. */
+export const isFarmed = (trees: number, tilled: number) => tilled > 30 || tilled * 2 > trees;
+/** Trees and fields keep off each other, so they share a byte: 128 is neither, 255 all trees and 1 all fields. Where anybody farms, the trees in between are left to the vegetation. */
+export const packGrowth = (trees: number, tilled: number) => (isFarmed(trees, tilled) ? 128 - Math.round((tilled * 127) / 255) : 128 + Math.round((trees * 127) / 255));
+
+let tilth: Tilth | null = null;
+/** Takes what there is to know about who farms where. Without it nothing is tilled. */
+export const settle = (farmed: Farmed) => { tilth = new Tilth(farmed); };
+function till({ z, tx, ty }: TileId, biome: Uint8Array, h: Float32Array): Uint8Array {
+  const out = new Uint8Array(N * N), s = tileSize(z) / CELLS, run = 2 * s * FEET_PER_MILE;
+  if (!tilth || !biome.some(canPlough)) return out;
+  const much = tilth.raster(tx * tileSize(z) - s, (ty + 1) * tileSize(z) + s, s, N);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const n = r * N + c;
+    if (!much[n] || !canPlough(biome[n])) continue;
+    const x = Math.min(N - 2, Math.max(1, c)), y = Math.min(N - 2, Math.max(1, r)) * N;
+    out[n] = byte(255 * much[n] * levelEnough(Math.hypot(h[y + x + 1] - h[y + x - 1], h[y + N + x] - h[y - N + x]) / run));
+  }
+  return out;
+}
+
 export function prepare(job: Job): Prepared {
   const { id, png, parent, open, plain } = job;
   let d: Grown;
@@ -251,7 +273,7 @@ export function prepare(job: Job): Prepared {
     d.heightFt = carve(id, job.channels, d.biome, d.heightFt, pads);
   }
 
-  const h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
+  const tilled = d.tilled = till(id, d.biome, d.heightFt), h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
   let land = 0;
   for (let q = 0; q < 4; q++) {
     let lo = Infinity, hi = -Infinity, any = false;
@@ -274,7 +296,7 @@ export function prepare(job: Job): Prepared {
     height[n] = toHalf(h[n] - baseFt);
     ground[n * 4] = packSlope((h[n + e] - h[n - w]) / ((e + w) * run));
     ground[n * 4 + 1] = packSlope((h[n + s * N] - h[n - u * N]) / ((u + s) * run));
-    ground[n * 4 + 2] = d.shore[n]; ground[n * 4 + 3] = d.trees[n];
+    ground[n * 4 + 2] = d.shore[n]; ground[n * 4 + 3] = packGrowth(d.trees[n], tilled[n]);
     cover[n * 2] = d.biome[n]; cover[n * 2 + 1] = d.guess[n];
     if (w && e && u && s) cover[n * 2] += AROUND.every((o) => d.biome[n + o] === d.biome[n]) ? 128 : 0;
   }

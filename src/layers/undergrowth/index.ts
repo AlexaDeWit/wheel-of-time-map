@@ -17,6 +17,7 @@ import { dyeTrees, grownTree, herbShapes, levelAt, LUSH, wind } from '../../tree
 import { HERBS, sizeOfHerb } from '../../trees/herbs';
 import { meadowOf, type Ground, type Meadow } from '../../trees/meadow';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
+import { isWorked } from '../../farmland/plots';
 import { coverAt } from '../settlements/site';
 import { dice } from '../vegetation';
 
@@ -96,7 +97,7 @@ function grow(c: Patch) {
     const i = u * 2 ** c.rank, j = v * 2 ** c.rank;
     p[0] = u * step + (dice(i, j, 21) - 0.5) * step * 0.9; p[1] = v * step + (dice(i, j, 22) - 0.5) * step * 0.9;
     const cover = coverAt(ctx.terrain, p);
-    if (!cover || cover.shore < 0 || cover.biome === Biome.City || isFilled(pads, wrapNear(p[0]), p[1])) continue;
+    if (!cover || cover.shore < 0 || cover.biome === Biome.City || isFilled(pads, wrapNear(p[0]), p[1]) || isWorked(p[0], p[1], cover.tilled)) continue;
     room(p, near);
     if (near.road < VERGE || near.water < 0) continue;
     const bank = near.water < BANK || (cover.biome !== Biome.Beach && cover.shore * FEET_PER_MILE < BANK && cover.shore > 0);

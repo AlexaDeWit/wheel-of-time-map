@@ -3,7 +3,7 @@ import { Color, type Material } from 'three/webgpu';
 import type { Biome, Role, StylePack } from '../../contracts';
 import { solidMaterial } from '../../core/shader';
 import fontUrl from './almendra.woff2?url';
-import { banners, blight, ground, herbs, roles, trees } from './palette';
+import { banners, blight, crops, ground, herbs, roles, trees } from './palette';
 import { lightFrom, shades, solid, uniforms } from './shade';
 import { sun } from './sun';
 
@@ -21,7 +21,7 @@ const woven: StylePack = {
   id: 'woven', name: 'Woven', sun, uniforms, shade: shades, material,
   biomeColor: Object.fromEntries(Object.entries(ground).map(([b, d]) =>
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,
-  trees, herbs, blight, dyes: banners,
+  trees, crops, herbs, blight, dyes: banners,
   roads: { color: roles.road.dyes[0] },
   css: {
     '--ui-bg': '#26101e', '--ui-text': '#f7e6c6', '--ui-muted': '#cdb194', '--ui-accent': '#e6b354', '--ui-border': '#6b4550',

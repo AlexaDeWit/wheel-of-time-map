@@ -19,9 +19,11 @@ const SEEN = 2;
 /** The simple form stands in once about this many feet are less than a pixel. */
 const FINE = 0.45;
 const MOST = 140, ALL = 420;
-/** Bridges and roads are drawn a little above the ground and nearer the eye (roads/bridges.ts, water/ribbons.ts).
- *  These do slightly more, to stay above them. Shares of the distance. */
+/** Bridges, and the road lines seen from high up, are drawn a little above the ground and nearer the eye (roads/bridges.ts,
+ *  water/ribbons.ts). On those, these do slightly more, to stay above them. Shares of the distance. */
 const PULL = 0.022, LIFT = 0.003;
+/** Miles above the ground between which that comes in for all, just before the road lines do: see roads/index.ts. */
+const HIGH = [0.9, 1.3] as const;
 /** Nearer than this, in miles, they lean with the ground to both sides too. */
 const LEAN = 0.3;
 /** Seconds for what arrives late to come in. */
@@ -104,6 +106,7 @@ const layer: Layer = {
     const { camera, renderer, space, terrain } = ctx, eye = camera.position, pixels = (camera.projectionMatrix.elements[5] * renderer.getDrawingBufferSize(size).y) / 2;
     const [ex, ey] = space.toWorld(eye.x, eye.z), look = camera.getWorldDirection(ahead3), lap = ctx.world.meta.xMax - ctx.world.meta.xMin, night = nightNow(ctx.style), dot = dotFt(size.y, pixels), off = (x: number) => x - ex - Math.round((x - ex) / lap) * lap;
     for (const o of crowds.values()) if (o.ready) o.come = Math.min(1, o.come + dt / COME);
+    const high = ease((altitudeMiles - HIGH[0]) / (HIGH[1] - HIGH[0]));
     const reachOf = (team: Team) => (LONG[team] * pixels * FT) / SEEN, most = Math.max(reachOf('wagon'), night > 0 ? LIGHT.far : 0);
     if (altitudeMiles < most + 4) for (const g of groups) {
       if (Math.abs(off(g.x)) > g.w + most || Math.abs(ey - g.y) > g.h + most) continue;
@@ -126,7 +129,7 @@ const layer: Layer = {
           const roll = far < LEAN && !over ? (terrain.elevFt([p.x - cy * 3 * FT, p.y + cx * 3 * FT]) - terrain.elevFt([p.x + cy * 3 * FT, p.y - cx * 3 * FT])) / 6 : 0;
           const ahead = [cx, pitch, -cy], up = [-pitch * cx + roll * cy, 1, pitch * cy + roll * cx], side = [cy, -roll, cx], Y = y + sit * FT;
           const turn = ((s * FEET_PER_MILE) / WHEEL + seed * 40) % (6 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
-          const near = 1 - PULL, rise = LIFT * far;
+          const above = Math.max(over, high), near = 1 - PULL * above, rise = LIFT * above * far;
           const put = (size: number, [X, H]: readonly [number, number] = [0, 0]) => { const k = size * near; return [...ahead.map((v) => v * k), 0, ...up.map((v) => v * k), 0, ...side.map((v) => v * k), 0, (x + (ahead[0] * X + up[0] * H) * FT) * near, (Y + rise + (ahead[1] * X + up[1] * H) * FT) * near, (z + (ahead[2] * X + up[2] * H) * FT) * near, 1]; };
           if (grown > 0.01) write(crowd.meshes[far > FINE * (0.75 + seed / 2) * pixels * FT ? 1 : 0], put(FT * grown), extra);
           const light = Math.max(grown * 0.6 * Math.min(1, night * 3), spread);

@@ -1,7 +1,6 @@
 // The copy of a tile that stays in the page, for elevFt() and for growing finer tiles from. About 200 are held
 // at once, so heights are 16-bit steps between the tile's lowest and highest foot, and what is the same all over a
 // tile, as the distance to the shore is for most, is kept once.
-import type { TileData } from '../../core/tiles';
 import { prepare, type Grown, type Job, type Prepared } from './prepare';
 
 interface Steps { steps: Uint16Array; zeroFt: number; stepFt: number }
@@ -28,7 +27,7 @@ const toFeet = ({ steps, zeroFt, stepFt }: Steps) => Float32Array.from(steps, (s
 
 export function pack({ heightFt, rawFt, ...rest }: Grown): Kept {
   const scale = scaleOf(heightFt, ...(rawFt ? [rawFt] : [])), steps = toSteps(heightFt, scale);
-  const kept: Kept = { ...rest, biome: once(rest.biome), trees: once(rest.trees), shore: once(rest.shore), guess: once(rest.guess), steps, ...scale };
+  const kept: Kept = { ...rest, biome: once(rest.biome), trees: once(rest.trees), tilled: rest.tilled && once(rest.tilled), shore: once(rest.shore), guess: once(rest.guess), steps, ...scale };
   if (rawFt) {
     const raw = toSteps(rawFt, scale), differs = new Uint8Array(Math.ceil(raw.length / 8));
     raw.forEach((v, i) => { if (v !== steps[i]) differs[i >> 3] |= 1 << (i & 7); });
@@ -40,7 +39,7 @@ export function unpack({ steps, zeroFt, stepFt, raw, ...rest }: Kept): Grown {
   const n = steps.length, feet = (of: Uint16Array) => toFeet({ steps: of, zeroFt, stepFt });
   let k = 0;
   const before = raw && steps.map((v, i) => (raw.differs[i >> 3] & (1 << (i & 7)) ? raw.steps[k++] : v));
-  return { ...rest, biome: all(rest.biome, n), trees: all(rest.trees, n), shore: all(rest.shore, n), guess: all(rest.guess, n), heightFt: feet(steps), ...(before && { rawFt: feet(before) }) } satisfies TileData;
+  return { ...rest, biome: all(rest.biome, n), trees: all(rest.trees, n), tilled: rest.tilled && all(rest.tilled, n), shore: all(rest.shore, n), guess: all(rest.guess, n), heightFt: feet(steps), ...(before && { rawFt: feet(before) }) } satisfies Grown;
 }
 
 /** prepare(), from and to tiles as they are kept. */
@@ -49,6 +48,6 @@ export function work(job: KeptJob): KeptTile {
   return { ...p, data: pack(p.data) };
 }
 export const buffersOfKept = (t: KeptTile): ArrayBuffer[] => {
-  const { height, ground, cover, range, data: { steps, biome, trees, shore, guess, raw } } = t;
-  return [height, ground, cover, range, steps, biome, trees, shore, guess, ...(raw ? [raw.differs, raw.steps] : [])].map((a) => a.buffer as ArrayBuffer);
+  const { height, ground, cover, range, data: { steps, biome, trees, tilled, shore, guess, raw } } = t;
+  return [height, ground, cover, range, steps, biome, trees, shore, guess, ...(tilled ? [tilled] : []), ...(raw ? [raw.differs, raw.steps] : [])].map((a) => a.buffer as ArrayBuffer);
 };

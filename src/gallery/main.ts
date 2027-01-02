@@ -78,7 +78,7 @@ async function start() {
     const of = item.kit.id === 'beasts' ? item.group : item.kit.id; // the animals alone have more kinds of part than fit
     if (filled && filled !== of) { pool.dispose(); pool = fill(); }
     filled = of;
-    const parts = standing(item), keys = new Names(), mats = new Names(), work = numberSteps(parts, keys, mats, new Map());
+    const parts = standing(item), keys = new Names(), mats = new Names(), work = numberSteps(parts, keys, mats);
     let s = work.next();
     while (!s.done) s = work.next();
     stock = stockedNow(s.value, keys.list.map(pool.kind), mats.list, style);

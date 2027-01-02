@@ -8,6 +8,7 @@ import {
 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Dye, type Landmark, type Role, type StylePack } from '../contracts';
 import { mix, random } from './numbers';
+import { waysAt } from '../core/waypaint';
 import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, toView, unview } from '../core/shader';
 
 /** What the landmarks layer understands beyond the shared contract. All of it is optional. */
@@ -247,7 +248,7 @@ const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): Nod
     color: () => {
       const { miles, dir } = sight(at), wet = vInfo.z.greaterThan(0.5).toVar(), g = select(wet, vec2(0), vGrad).toVar();
       const s = surface(vScene, miles, {
-        normal: tilted(g.x, g.y), slope: float(1).sub(float(1).div(sqrt(dot(g, g).add(1)))), elevFt: vInfo.w, trees: vInfo.y, shore: select(wet, -3, 40), biomeA: vBiome, baseColor: vBase,
+        normal: tilted(g.x, g.y), slope: float(1).sub(float(1).div(sqrt(dot(g, g).add(1)))), elevFt: vInfo.w, trees: vInfo.y, shore: select(wet, -3, 40), biomeA: vBiome, baseColor: vBase, ways: waysAt(vScene, miles),
       });
       if (layers) {
         // Every second pair runs backwards, so that the mix has no jump for the style's derivatives to trip on.
