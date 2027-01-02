@@ -11,7 +11,7 @@ const place = { id: 'whitebridge', name: 'Whitebridge', type: 'town', region: nu
 const site: Site = { roads: [0, 2, 4], drowned: false, rivers: [], clear: [], half: 9000, n: 40, ground: new Uint8Array(1600), trees: Uint8Array.of(0, 1, 2, 0) };
 function laid(): Filed {
   const steps = new Draughtsman().town({ key: 1, place, site });
-  for (;;) { const s = steps.next(); if (s.done) { const { walk: _, insides: __, ...town } = s.value; return { site, shift: [12, -7.5], town, gist: gistOf(town.keys, town.districts) }; } }
+  for (;;) { const s = steps.next(); if (s.done) { const { walk: _, insides: __, ...town } = s.value; return { site, shift: [12, -7.5], town: { ...town, spots: [{ x: 71.375, z: -434.125, r: 165 }, { x: -3000, z: 2, r: 9.5, grassy: true }] }, gist: gistOf(town.keys, town.districts) }; } }
 }
 const was = laid(), bytes = write(was);
 
@@ -20,6 +20,7 @@ it('a town comes out of its file as it went in, to an inch', () => {
   expect(now.site).toEqual(site);
   expect([now.shift, now.gist]).toEqual([was.shift, was.gist]);
   expect(now.town.districts.map(({ far: { n, ends, uses }, ...d }) => [d, n, ends, [...uses].sort()])).toEqual(was.town.districts.map(({ far: { n, ends, uses }, ...d }) => [d, n, ends, [...uses].sort()]));
+  expect(now.town.spots).toEqual(was.town.spots);
   let parts = 0;
   const off = new Map<number, number>();
   now.town.districts.forEach(({ far }, i) => {

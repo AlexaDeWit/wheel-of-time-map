@@ -61,7 +61,7 @@ describe('the public site', () => {
   const world = (look: string) => ({ 'world/world.json': Buffer.from(JSON.stringify({ places: [{ look }] })) });
   it('lets the map through', () => {
     const text = 'White walls. Called "the City of a Thousand Lamps" by some. The Queen\'s men, the soldiers\' boots, and Perrin\'s and Mat\'s farms all stand close by here for a while.';
-    expect(findPrivate({ ...world(text), 'index.html': Buffer.from('<p>'), 'assets/a-1.js': Buffer.from('1'), 'world/packs/0.ab.png': Buffer.from('x') })).toEqual([]);
+    expect(findPrivate({ ...world(text), 'index.html': Buffer.from('<p>'), 'assets/a-1.js': Buffer.from('1'), 'world/packs/0.ab.png': Buffer.from('x'), 'world/towns/harbour_tear-city.0ab12.bin': Buffer.from('x') })).toEqual([]);
   });
   it('stops book text, private traces and stray files', () => {
     const long = `it's ${'word '.repeat(11)}end`;

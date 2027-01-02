@@ -9,6 +9,7 @@
 | `npm run bake -- --tidy` | Afterwards throws out what this world has no use for from `out/kept` |
 | `python3 tools/bake/preview.py out/p.png --box X0 Y0 X1 Y1 --names` | A shaded picture of any box, without baking |
 | `npm run harbours` | Lays out the docks and ships of the baked world again |
+| `npm run towns` | Lays out every town ahead of time, for a release: see Towns laid out ahead |
 | `npm run roads` | Lays the roads of the baked world again. About 4 minutes if all of them have changed |
 | `python3 tools/check/world.py` | Checks what is baked, again |
 | `python3 tools/check/world.py --against OLD/world.json --target ID` | Also checks that no place outside that area or place moved |
@@ -147,6 +148,16 @@ After the roads, `tools/harbours` lays out the docks and ships of every port, fr
 - It warns if a port of the file has no water, or no room for a dock or one of its works, and goes on without it. Look for `Warning:` in the log after moving a place.
 - `basis` and `src` are about what lies there. `why` says what of it is ours. Falme aside, numbers are far below the hundreds that the books tell of in the great harbours, so say so.
 - The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, for one. What is there for part of the story goes under `dated`, by its subject in `src/story/changes.ts`: Falme has the Seanchan fleet that way, all 210 ships of it. Ships of different dates may lie in the same water.
+
+## Towns laid out ahead
+
+Laying out a great city takes seconds, and the page can only begin once the ground there has arrived. So `npm run towns` does it beforehand. It lays out every town and harbour of the baked world with the map's own code, on the finest ground there is, and keeps each in a file. Somebody who comes near only has to open it. `npm run release` runs it, so every published map has the files. Your own copy works without them, and then lays out each town as you get there.
+
+- The files go into `public/world/towns`, and `meta.towns` in `world.json` names them: for each place, one for every look that the story gives it, as `lookAt()` in `src/story/towns.ts` tells them apart. Tar Valon has one with the Tower whole and another with holes torn in it. A large file has a smaller one beside it, without houses, for a city seen from far off.
+- `src/layers/settlements/file.ts` writes and reads them. Houses are kept to a thirty-second of a foot, and walls and great buildings to a 256th. Raise `FORM` there when you change how a file is put together.
+- A file holds what can be seen from a distance. Streets to walk, rooms and everything close up still come from the worker, which draws up the same town again once somebody is within a few miles. Both have to get the same answer, or a house would jump as you came up to it. So the file carries a number that stands for the whole town (`gist.ts`), and where the worker finds another, the page drops the file and lays that town out afresh.
+- The tool stops with an error if any town can't be laid out at some date. The map would have failed there too.
+- After a change to the code of the towns, run it again or delete the folder, or you will be looking at the old ones. `npm run towns -- --only tar-valon,whitebridge` does a few.
 
 ## A city on an island
 

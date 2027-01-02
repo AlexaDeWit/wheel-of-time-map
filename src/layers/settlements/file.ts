@@ -15,13 +15,14 @@ export interface Filed {
   site: Site; /** Feet from the town's place to its middle. */ shift: [number, number];
   town: Shown; /** See gist.ts. */ gist: number;
 }
+type Spot = NonNullable<Shown['spots']>[number];
 /** Goes up when a file is put together differently. */
 const FORM = 1;
 const FT = 1 / 6000;
 /** Steps in a foot: for what stands for houses from afar, and for walls and great buildings, which one comes close to. */
 const ROUGH = 32, FINE = 256;
 const stepsOf = (use: number) => (use === Use.House || use === Use.Quarter || use === Use.Ward || use === Use.Field || use === Use.Ground ? ROUGH : FINE);
-const SHADES = 128, LATE = 200, ORDERS = 2 ** 20, WAYS = 32, TURN = 32768 / Math.PI;
+const SHADES = 128, LATE = 200, ORDERS = 2 ** 20, WAYS = 32, SPOTS = 8, TURN = 32768 / Math.PI;
 /** By how much two seeds move a part forward: firstOf() in stock.ts. */
 const jitter = (seed: number) => ((seed * 7.31) % 1) * 0.04;
 
@@ -78,7 +79,7 @@ const ordered = (use: number) => use !== Use.House && use !== Use.Quarter && use
 const big = (v: number, of: string) => { if (!(Math.abs(v) < 2 ** 30)) throw new Error(`${of} is ${v}, too large for a file`); return v; };
 
 export function write({ site, shift, town, gist }: Filed): Uint8Array<ArrayBuffer> {
-  const { districts, paint, ...rest } = town, out = new Writer(), all = districts.reduce((n, d) => n + d.far.n, 0), c = Object.fromEntries(COLUMNS.map((k) => [k, new Int32Array(all)])) as Columns;
+  const { districts, paint, spots, ...rest } = town, out = new Writer(), all = districts.reduce((n, d) => n + d.far.n, 0), c = Object.fromEntries(COLUMNS.map((k) => [k, new Int32Array(all)])) as Columns;
   const roots: number[] = [], ends: number[] = [];
   let i = 0, rooted = 0;
   for (const { x, z, far } of districts) {
@@ -110,16 +111,19 @@ export function write({ site, shift, town, gist }: Filed): Uint8Array<ArrayBuffe
   const n = paint.length / 6, whole = Int32Array.from({ length: n * 5 }, (_, i) => big(Math.round(paint[Math.floor(i / 5) * 6 + (i % 5)] * WAYS), 'a way'));
   for (let j = 0; j < 5; j++) out.ints(Int32Array.from({ length: n }, (_, k) => whole[k * 5 + j] - (j < 2 ? (k && whole[k * 5 - 3 + j]) : j < 4 ? whole[k * 5 + j - 2] : 0)));
   out.floats(Float32Array.from({ length: n }, (_, k) => paint[k * 6 + 5]));
+  // A stedding keeps sixteen thousand of them clear for its trees.
+  if (spots) for (const of of [(p: Spot) => p.x, (p: Spot) => p.z, (p: Spot) => p.r]) out.ints(Int32Array.from(spots, (p) => big(Math.round(of(p) * SPOTS), 'a spot')));
+  if (spots) out.bytes(Uint8Array.from(spots, (p) => +!!p.grassy));
   const { ground, trees, ...land } = site;
   out.bytes(ground); out.bytes(trees);
-  return out.done({ form: FORM, shift, gist, land, trees: trees.length, rooted, n, town: rest, districts: districts.map(({ far, ...d }) => ({ ...d, n: far.n, roots: far.roots.length })) });
+  return out.done({ form: FORM, shift, gist, land, trees: trees.length, rooted, n, spots: spots?.length, town: rest, districts: districts.map(({ far, ...d }) => ({ ...d, n: far.n, roots: far.roots.length })) });
 }
 
 /** `distant`: without its houses and the smaller of their blocks, as draft.ts leaves them out for a town far off, and without the streets that nobody can see from there. */
 export function read(bytes: Uint8Array, distant = false): Filed {
   const from = new Reader(bytes);
   if (from.head.form !== FORM) throw new Error(`A town's file has form ${from.head.form}, not ${FORM}`);
-  const { shift, gist, land, trees, rooted, n: stretches, town, districts } = from.head as { shift: [number, number]; gist: number; land: Omit<Site, 'ground' | 'trees'>; trees: number; rooted: number; n: number; town: Omit<Shown, 'paint' | 'districts'>; districts: (Omit<DistrictNumbers, 'far'> & { n: number; roots: number })[] };
+  const { shift, gist, land, trees, rooted, n: stretches, spots: kept, town, districts } = from.head as { spots?: number; shift: [number, number]; gist: number; land: Omit<Site, 'ground' | 'trees'>; trees: number; rooted: number; n: number; town: Omit<Shown, 'paint' | 'spots' | 'districts'>; districts: (Omit<DistrictNumbers, 'far'> & { n: number; roots: number })[] };
   const all = districts.reduce((sum, d) => sum + d.n, 0), c = Object.fromEntries(COLUMNS.map((k) => [k, from.ints(all)])) as Columns, roots = from.ints(rooted), ends = from.ints(districts.length * USES);
   for (const k of SHARED) for (let j = 1; j < all; j++) c[k][j] += c[k][j - 1];
   const line = Array.from({ length: 5 }, () => from.ints(stretches)), codes = from.floats(stretches), paint = new Float32Array(stretches * 6);
@@ -128,6 +132,7 @@ export function read(bytes: Uint8Array, distant = false): Filed {
     x = ax + line[2][k]; z = az + line[3][k];
     paint[k * 6] = ax / WAYS; paint[k * 6 + 1] = az / WAYS; paint[k * 6 + 2] = x / WAYS; paint[k * 6 + 3] = z / WAYS; paint[k * 6 + 4] = line[4][k] / WAYS; paint[k * 6 + 5] = codes[k];
   }
+  const spots = kept === undefined ? undefined : spotsOf(from.ints(kept), from.ints(kept), from.ints(kept), from.bytes(kept));
   const site = { ...land, ground: from.bytes(land.n ** 2), trees: from.bytes(trees) } as Site;
   let first = 0, firstRoot = 0;
   const out = districts.map(({ n, roots: holds, ...d }, at): DistrictNumbers => {
@@ -135,8 +140,9 @@ export function read(bytes: Uint8Array, distant = false): Filed {
     first += n; firstRoot += holds;
     return distant ? { ...d, houses: 0, amount: [0, d.amount[1]], far } : { ...d, far };
   });
-  return { site, shift, gist, town: { ...town, paint: distant ? paint.filter((_, i) => paint[i - (i % 6) + 4] * 2 >= WINDOWS[1].least) : paint, districts: out } };
+  return { site, shift, gist, town: { ...town, spots, paint: distant ? paint.filter((_, i) => paint[i - (i % 6) + 4] * 2 >= WINDOWS[1].least) : paint, districts: out } };
 }
+const spotsOf = (x: Int32Array, z: Int32Array, r: Int32Array, grassy: Uint8Array) => Array.from(x, (_, i): Spot => ({ x: x[i] / SPOTS, z: z[i] / SPOTS, r: r[i] / SPOTS, ...(grassy[i] && { grassy: true }) }));
 /** The same from a file as it comes over the net. */
 export async function open(body: ArrayBuffer, distant: boolean): Promise<Filed> {
   return read(new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), distant);
