@@ -33,7 +33,7 @@ const uEyeY = uniform(0).setGroup(renderGroup);
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
 /** Kinds there can be at once: a shape and its material each. One that has a plain form takes two. A street of houses from a
  *  kit takes some 60, Emond's Field 234, and a palace up to 250. Each takes a few numbers on the card. */
-const KINDS = 1_024;
+const KINDS = 1_536;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
  *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all, 3 the next three, which are a tree from farther and farther off. */
 export const forms = Array.from({ length: KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
