@@ -3,17 +3,24 @@ import { expect, it } from 'vitest';
 
 const read = (name) => readFileSync(`.github/workflows/${name}.yml`, 'utf8');
 const check = read('check'), publish = read('publish');
-/** The commands of a workflow that build or test the map, without what differs between the two. */
-const commands = (text) => [...text.matchAll(/^(?:\s*- |\s*)(?:run: )?((?:npm (?:run \S+|test)|python3 |node tools\/)[^#\n]*)/gm)]
-  .map((m) => m[1].replace(/ --release .*| -- --screen \w+/, '').trim()).filter((c) => !c.includes('/next.mjs'));
+const job = (text, name) => text.slice(text.indexOf(`\n  ${name}:\n`)).split(/\n {2}(?=\S)/)[1];
 
-it('checks on a pull request all that a publish runs before the map goes out', () => {
-  const build = publish.slice(publish.indexOf('\n  build:'), publish.indexOf('\n  deploy:'));
-  expect(commands(build).length).toBeGreaterThan(6);
-  expect(commands(check)).toEqual(expect.arrayContaining(commands(build)));
+it('runs on main all that stands between a merge and the live map', () => {
+  for (const c of ['npm run typecheck', 'npm test', 'tools/check/run.py --skip world']) expect(job(check, 'tests')).toContain(c);
+  for (const c of ['npm run bake', 'npm run release --', '--dir out/release/site --published', 'tools/release/download.mjs', 'name: staged']) expect(job(check, 'site')).toContain(c);
 });
-it('leaves the phone out, here and in the publish: it holds nothing up', () => expect(check + publish).not.toContain('--screen'));
-it('keeps the baked world for the publish', () => {
-  const key = (text) => /key: (world-.*)/.exec(text)[1];
-  expect(key(check)).toBe(key(publish));
+it('searches every pull request for what must not go public, and opens the map', () => {
+  const pull = job(check, 'check');
+  expect(pull).toContain('- run: npm run release --'); // no condition on it
+  expect(pull).toContain('--published');
+  expect(pull).not.toContain('npm run bake');
+});
+it('only opens the map on machines without a graphics card, and holds nothing up for a phone', () => {
+  for (const [line] of (check + publish).matchAll(/.*tools\/flight.*|.*npm run flight.*/g)) expect(line).toMatch(/--published|--url/); // see OPENS_ONLY in tools/flight/run.mjs
+  expect(check + publish).not.toMatch(/--screen|npm run (smoothness|popping|drift|steady)/);
+});
+it('sends out only what was staged and passed on main, or an earlier release', () => {
+  expect(publish).toContain('gh run download "$RUN" -R "$REPO" -n staged');
+  expect(readFileSync('tools/release/pick.mjs', 'utf8')).toContain('workflows/check.yml/runs?branch=main&event=push&status=success');
+  expect(publish).not.toContain('actions/cache');
 });
