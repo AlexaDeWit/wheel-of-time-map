@@ -78,6 +78,24 @@ describe('the desk', () => {
     for (const w of Slow.all) while (w.open.length) w.answer();
     expect([!!a.done, !!b.done, d.shapes(['andor:door']).done]).toEqual([true, true, true]);
   });
+  it('keeps a shape while an answer that names it waits to be claimed, and has one that went made again', () => {
+    const d = desk(1), w = () => Slow.all[0], done = () => { while (w().open.length) w().answer(); }, asked = () => w().open.flatMap((o) => o.order.shapes ?? []);
+    KEYS = { 1: ['andor:door/wood'], 2: ['andor:door/wood', 'andor:roof/thatch'] };
+    const a = d.town(order(1));
+    done();
+    expect(d.forget(['andor:door'])).toEqual([]);
+    d.taken(a);
+    const b = d.town(order(2));
+    w().answer((o) => o.town);
+    expect(asked()).toEqual(['andor:roof']);
+    expect(d.forget(['andor:door'])).toEqual([]); // the town that waits for its roofs counts on the door
+    done();
+    d.cancel(b);
+    expect(d.forget(['andor:door'])).toEqual(['andor:door']);
+    d.town(order(1));
+    w().answer((o) => o.town);
+    expect(asked()).toEqual(['andor:door']);
+  });
   it('tells every worker to forget a town, and stops copies of it', () => {
     const d = desk(2);
     d.town(order(1)); Slow.all[0].answer();
