@@ -27,7 +27,9 @@ describe.each([['bay', bay], ['river', river]] as const)('in a %s', (_, water) =
     const boxes = harbour.ships.map(([name, x, z, turn]): Box => { const [long, wide] = halves(name as Name); return { x, z, long, wide, turn }; });
     for (const { x, z, long, wide, turn } of boxes) for (const u of [-1, 0, 1]) for (const v of [-1, 1]) expect(water.wet(x + u * long * Math.cos(turn) - v * wide * Math.sin(turn), z + u * long * Math.sin(turn) + v * wide * Math.cos(turn))).toBe(true);
     const piers = harbour.piers.map(([x, z, turn, long, wide]): Box => ({ x: x + (Math.cos(turn) * long) / 2, z: z + (Math.sin(turn) * long) / 2, long: long / 2, wide: wide / 2, turn }));
-    boxes.forEach((b, i) => { for (const o of [...boxes.slice(i + 1), ...piers]) expect(meet(b, o, 0), `${harbour.ships[i]}`).toBe(false); });
+    // Ships of different dates may take the same water.
+    const when = (i: number) => harbour.ships[i]?.[5];
+    boxes.forEach((b, i) => { for (const [j, o] of [...boxes, ...piers].entries()) if (j > i && (!when(i) || !when(j) || when(i) === when(j))) expect(meet(b, o, 0), `${harbour.ships[i]}`).toBe(false); });
     expect(harbour.piers.length).toBeGreaterThan(0);
     if (!water.river) expect(Object.values(left).reduce((a, n) => a + n, 0)).toBeLessThanOrEqual(harbour.ships.length * 0.2);
   });
@@ -35,7 +37,7 @@ describe.each([['bay', bay], ['river', river]] as const)('in a %s', (_, water) =
 
 test('every port says where it is from, and only names ships that there are', () => {
   for (const [id, p] of told) {
-    for (const many of [p.tied, p.anchor, p.sailing, p.boats]) for (const name of Object.keys(many ?? {})) expect(name in SHIPS, `${id}: ${name}`).toBe(true);
+    for (const many of [p.tied, p.anchor, p.sailing, p.boats, ...Object.values(p.dated ?? {}).flatMap((d) => [d.anchor, d.leaving, d.burning])]) for (const name of Object.keys(many ?? {})) expect(name in SHIPS, `${id}: ${name}`).toBe(true);
     expect(['told', 'inferred', 'guess']).toContain(p.basis);
     if (p.basis !== 'guess') expect(p.src.length, id).toBeGreaterThan(0);
     if (p.basis !== 'told') expect(p.why, id).toBeTruthy();

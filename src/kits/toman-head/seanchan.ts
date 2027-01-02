@@ -46,7 +46,9 @@ export const turak: Building = {
     // The banner on its pole, over the middle of the roof.
     const top = at.from(0, box.h + box.rise - 1, 0);
     top.put('pole', WOOD, 0, 0, 0, { size: [undefined, 25, undefined], seen: 0 });
+    const before = b.parts.length;
     fly(top, 'seanchan', 0.3, 13.8, 0, 10.5);
+    for (const p of b.parts.slice(before)) p.when = 'falme-held';
     paved(b, 86, 10, 0, 78);
     wallTo(b, [-42, 31], [-42, -79]); wallTo(b, [42, 31], [42, -79]); wallTo(b, [-42, -79], [42, -79]); wallTo(b, [-42, 31], [-33, 31]); wallTo(b, [33, 31], [42, 31]);
     garden(b.from(0, 0, -25), 80, 104);
@@ -75,9 +77,14 @@ export const damane: Building = {
     wallTo(b, [-gap, Z + 10], [gap, Z + 10]);
     for (const s of [-1, 1]) { wallTo(b, [s * side, back], [s * side, -back]); wallTo(b, [s * (box.w / 2), -Z], [s * gap, -Z]); }
     for (const s of [-1, 1]) garden(b.from(s * 45, 0, 0), 84, 84);
-    // What is left of the wall between them.
+    // The wall between them, and what is left of it once it is torn down.
+    const own = b.parts.length, when = 'falme-changed';
+    wallTo(b, [0, -back], [0, back]);
+    for (const p of b.parts.slice(own)) p.when = `!${when}`;
+    const torn = b.parts.length;
     wallTo(b, [0, -back], [0, -back + 9]);
     b.put('broken-wall', STONE, 0, 0, -back + 14, { size: [9, 4.6, undefined], turn: Math.PI / 2, seen: 0, shade: WALL * 1.1 }).put('broken-wall', STONE, 0, 0, back - 8, { size: [9, 3.4, undefined], turn: Math.PI / 2, seen: 0, shade: WALL * 1.1 });
     for (const z of [-back + 23, back - 17]) b.put('rubble', STONE, 2, 0, z, { size: [8, 1.6, 7], seen: 2, shade: WALL * 1.1 });
+    for (const p of b.parts.slice(torn)) p.when = when;
   },
 };

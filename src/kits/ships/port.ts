@@ -20,6 +20,13 @@ function look(b: Raise, name: Name): Look {
   const dark = LARGE.has(name) || b.rng() < 0.3;
   return { wood: dark ? TARRED : b.pick([BROWN, OAK, GRAY]), shade: dark ? b.between(1.5, 2.1) : b.between(0.82, 1.15), band: b.rng() < 0.85 && `${name}-band` in kit.parts ? b.pick([PAINT.white, PAINT.green, PAINT.blue, PAINT.teal, PAINT.red]) : undefined, bandShade: b.between(0.85, 1.1), cloth: SEA_FOLK.has(name) ? CANVAS : FLAX, spars: PINE };
 }
+/** Fire along her decks, highest on the towers at her two ends. */
+function burn(b: Raise, long: number) {
+  for (const [at, high] of [[-0.4, 1.35], [-0.24, 0.9], [-0.06, 0.6], [0.14, 0.75], [0.36, 1.1]]) {
+    const k = (long / 226) * high * b.between(0.85, 1.2);
+    b.put('blaze', 'glow', at * long, (high > 1 ? 21 : 9) * (long / 226), b.between(-7, 7), { size: [34 * k, 44 * k, 30 * k], turn: b.between(0, 3), seen: 0, shade: b.between(0.9, 1.15) });
+  }
+}
 export function raisePort({ place, docks, piers, ships }: Harbour): Placed[] {
   let seed = 7;
   for (const c of place) seed = (seed * 31 + c.charCodeAt(0)) % 1_000_003;
@@ -35,7 +42,8 @@ export function raisePort({ place, docks, piers, ships }: Harbour): Placed[] {
     if (name === 'bumboat') bumboat(at, 0, 0, 0);
     else if (name === 'fisher') fishing(at, 0, 0, 0, b.pick([BROWN, GRAY, OAK]));
     else {
-      const ship = afloat(at, name, 0, 0, 0, { ...look(b, name), sails: way === 'set' ? 'set' : 'furled', oars: way === 'oars' });
+      const fire = way === 'burning', ship = afloat(at, name, 0, 0, 0, { ...look(b, name), ...(fire && { shade: 0.5 }), sails: way === 'set' ? 'set' : fire ? 'down' : 'furled', oars: way === 'oars' });
+      if (fire) burn(ship, SHIPS[name].hull.long);
       if (name === 'soarer') ship.put('soarer-shutters', PAINT.red, 0, 0, 0, { seen: 1.5, shade: 1.2 });
     }
   }

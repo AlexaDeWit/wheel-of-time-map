@@ -23,9 +23,9 @@ Nobody keeps a list of what depends on what, because sooner or later somebody wo
 
 - **Tiles.** `tools/bake/near.py` cuts out the part of the world that can reach a tile, and the tile is drawn from that part and nothing else. Its name is a hash of the part, the code, the packages and the way the machine rounds. If you give `Field` something new to draw from, add it to `_field` in `near.py`. Until you do, the bake stops with an error.
 - **Mountains and low country.** These go by the lines, or the relief and the rivers, that their streams start out from.
-- **Roads and harbours.** While one is laid, `tools/roads/kept.ts` writes down every piece of ground that was looked at. It's used again only if all of those are still the same.
+- **Roads, harbours and fishing grounds.** While one is laid, `tools/roads/kept.ts` writes down every piece of ground that was looked at. It's used again only if all of those are still the same.
 
-A change to the code in `tools/bake` draws every tile again, though one to its comments doesn't. Roads and harbours follow their own code.
+A change to the code in `tools/bake` draws every tile again, though one to its comments doesn't. Roads, harbours and fishing grounds follow the code that they run: `tools/roads/run.mjs` bundles it the way a page is bundled, which leaves out whatever isn't used, and takes a hash of the rest. So a new tower on a landmark lays no road again, and a wider ground under it does.
 
 As a safeguard, one piece in 25 is made again all the same and compared with the one that was kept. If they differ, or if `tools/check/world.py` finds a fault in a world with old pieces in it, those pieces are thrown out and the work is done over.
 
@@ -129,7 +129,7 @@ Which places a road joins comes from the books, or from `ROADS` in `tools/solve/
 
 ### Sea lanes
 
-`tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that and the fields where wagons turn round, in some seconds. Those come from the traffic layer's own code (`clearings`), and no tree or house stands there. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
+`tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that and the fields where wagons turn round, in under a minute once the boats are kept. Those come from the traffic layer's own code (`clearings`), and no tree or house stands there. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
 
 ### Fishing grounds
 
@@ -143,8 +143,8 @@ After the roads, `tools/harbours` lays out the docks and ships of every port, fr
 - It uses the map's own ground. A river town's docks stand on its bank, and a coast town's on the nearest shore with open water before it. Docks grow shorter where the water is narrow.
 - A ship lies along a dock or across its end, swings at anchor with all the others, or is under sail. All of her is in the water, clear of docks, other ships and bridges. What finds no room is left out, and the log says so.
 - It warns if a port of the file has no water or no room for a dock, and goes on without it. Look for `Warning:` in the log after moving a place.
-- `basis` and `src` are about what lies there. `why` says what of it is ours. Numbers are far below the hundreds that the books tell of in the great harbours, so say so.
-- The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, and Falme under them.
+- `basis` and `src` are about what lies there. `why` says what of it is ours. Falme aside, numbers are far below the hundreds that the books tell of in the great harbours, so say so.
+- The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, for one. What is there for part of the story goes under `dated`, by its subject in `src/story/changes.ts`: Falme has the Seanchan fleet that way, all 210 ships of it. Ships of different dates may lie in the same water.
 
 ## Rules for changing `tools/bake`
 
