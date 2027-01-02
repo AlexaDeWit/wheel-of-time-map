@@ -43,7 +43,8 @@ export function flesh(beast: Beast, rich: boolean, piece = '', gone?: readonly s
 export const gaitOf = (beast: Beast, id: string): Gait => { const g = beast.gaits.find((q) => q.id === id); if (!g) throw new Error(`${beast.id} can't ${id}`); return g; };
 /** One pose of one piece, as a part. Its plain form takes the same pose. */
 export function formOf(beast: Beast, gait: string, t: number, piece = ''): Form {
-  const pose = gaitOf(beast, gait).at(t), m = bend(beast.bones, pose), shape = (rich: boolean) => { const f = flesh(beast, rich, piece, pose.gone ?? []); return { pos: posed(f, m), shade: f.shade }; };
+  // Posed when first drawn: the map loads every kit as it starts, and may never draw one of these.
+  const shape = (rich: boolean) => { const pose = gaitOf(beast, gait).at(t), f = flesh(beast, rich, piece, pose.gone ?? []); return { pos: posed(f, bend(beast.bones, pose)), shade: f.shade }; };
   let size: Form['size'] | undefined;
   const lay = (rich: boolean) => (into: { pos: number[]; shade: number[] }) => { const { pos, shade } = shape(rich); for (const v of pos) into.pos.push(v); for (const v of shade) into.shade.push(v); };
   return {

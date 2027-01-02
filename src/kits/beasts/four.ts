@@ -153,8 +153,10 @@ export function resting(q: Four, bones: readonly Bone[], id: string, { down = [0
 /** How far to bend the neck so that the end of the head comes to `high` feet above the ground. */
 export function bow(q: Four, bones: readonly Bone[], high: number, shares: readonly [number, number, number] = [0.5, 0.5, -0.72]): [number, number, number] {
   const tip = q.head[q.head.length - 1], head = bones.findIndex((b) => b.name === 'head');
-  let best = 0, least = Infinity;
-  for (let k = 0; k < 3.2; k += 0.02) { const m = bend(bones, { turns: { neck: [shares[0] * k, 0, 0], neck2: [shares[1] * k, 0, 0], head: [shares[2] * k, 0, 0] } }), y = carried(m[head], [0, tip[1], tip[0]])[1] - tip[3]; if (y < least) { least = y; best = k; } if (y <= high) break; }
+  const above = (k: number) => { const m = bend(bones, { turns: { neck: [shares[0] * k, 0, 0], neck2: [shares[1] * k, 0, 0], head: [shares[2] * k, 0, 0] } }); return carried(m[head], [0, tip[1], tip[0]])[1] - tip[3]; };
+  let best = 0, least = Infinity; // in long steps down, and then back over the last one in short ones
+  const seek = (from: number, to: number, step: number) => { for (let k = from; k < to; k += step) { const y = above(k); if (y < least) { least = y; best = k; } if (y <= high) break; } };
+  seek(0, 3.2, 0.2); const far = best; least = Infinity; seek(Math.max(0, far - 0.2), far + 0.2, 0.02);
   return shares.map((s) => s * best) as [number, number, number];
 }
 /** Down on its belly with its legs folded, or stretched before it as a dog's and a cat's are. */
