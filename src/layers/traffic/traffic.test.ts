@@ -10,7 +10,7 @@ import { Fishing } from './fishing';
 import { fleets } from './index';
 import { KINDS, SIZE, type Kind } from './kinds';
 import { Track, atOnce, legsOf } from './track';
-import { Trips, type Pose } from './trips';
+import { putsOut, Trips, type Pose } from './trips';
 
 const LAP = 21900, flat = { elevFt: () => 0 }, pose = {} as Pose;
 const river = (id: string, points: Line['points']): Line => ({ id, name: id, type: 'river', importance: 1, confidence: 'high', points });
@@ -163,4 +163,10 @@ describe.runIf(root && existsSync(`${root}/world.json`))('on the real rivers', (
     }
     expect(met).toEqual([]);
   });
+});
+it('keeps most ships in harbour in the winter storms, and none in fair weather', () => {
+  const seeds = Array.from({ length: 200 }, (_, i) => i / 200), out = (gale: number) => seeds.reduce((n, s) => n + putsOut(s, gale), 0) / seeds.length;
+  for (const s of seeds) expect(putsOut(s, 0)).toBe(1);
+  expect(out(1)).toBeGreaterThan(0.2); expect(out(1)).toBeLessThan(0.35);
+  expect(out(0.5)).toBeGreaterThan(out(1));
 });

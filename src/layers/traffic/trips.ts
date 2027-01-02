@@ -68,6 +68,10 @@ export interface Mover {
 }
 
 const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
+/** Share of the ships at sea that the winter storms of the south keep in harbour. Ours. */
+const KEPT = 0.7;
+/** Whether a ship is out in such a gale, 0 to 1. Each has its own number, and as the wind rises they turn back one by one. */
+export const putsOut = (seed: number, gale: number) => ease((1.08 - (KEPT + 0.08) * gale - seed) / 0.08);
 const chance = (i: number, seed: number) => { const v = Math.sin(i * 127.1 + seed * 311.7 + 7.3) * 43758.5453; return v - Math.floor(v); };
 const angle = (v: number) => v - Math.round(v / (2 * Math.PI)) * 2 * Math.PI;
 /** Seconds for so many miles, from rest to rest. */

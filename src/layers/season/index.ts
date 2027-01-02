@@ -40,8 +40,8 @@ const layer: Layer = {
     if (u.uFall) u.uFall.value = falls * (1 - ease(0.35, 2, up));
     // Snow falls wherever snow lies, and rain where it doesn't.
     falling?.update(dt, calm?.matches ? 0 : falls, ease(0.25, 0.5, here.snow), up, here.gale);
-    // Between two showers it only mutters.
-    thunder?.update(time, here.thunder * (here.fall > 0.01 ? 0.35 + 0.65 * shower(raining) : 1), falls, up);
+    // Between two showers it only mutters, and the sky is lighter.
+    thunder?.update(time, here.thunder * (here.fall > 0.01 ? 0.3 + 0.7 * shower(raining) : 1), falls, up);
   },
   restyle(style) { falling?.restyle(style); thunder?.restyle(style); },
   dispose() { falling?.dispose(); thunder?.dispose(); falling = thunder = undefined; setWeather(SUMMER, [0, 0], [0, 0]); },

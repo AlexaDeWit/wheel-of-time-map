@@ -20,7 +20,7 @@ import type { Cuts } from './hulls';
 import { FERRY, MPH, SIZE, type Kind } from './kinds';
 import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
 import { Track, legsOf, nearest } from './track';
-import { Trips, type Mover, type Pose } from './trips';
+import { putsOut, Trips, type Mover, type Pose } from './trips';
 import HullWorker from './worker?worker&inline';
 
 const FT = 1 / FEET_PER_MILE;
@@ -35,8 +35,6 @@ const MOST = 160, ALL = 400;
 const PULL = 0.016, WAKE_PULL = 0.014, LIFT = 0.003;
 /** Miles that a route ends short of a town, past its docks. */
 const CLEAR = 0.45;
-/** Share of the ships at sea that the winter storms of the south keep in harbour. Ours. */
-const KEPT = 0.7;
 /** Miles across a lane at sea. */
 const LANE = 1.2;
 
@@ -279,7 +277,7 @@ const traffic: Layer = {
         const ft = fleet.water ? fleet.water.course.waterFt(fleet.water.s) : pose.course.waterFt(pose.s);
         space.toScene([pose.x, pose.y], ft, at);
         at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
-        const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, gale = fleet.sea ? galeAt([pose.x, pose.y]) : 0, out = ease((1.08 - (KEPT + 0.08) * gale - seed) / 0.08), grown = come * out * ease(t);
+        const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, gale = fleet.sea ? galeAt([pose.x, pose.y]) : 0, out = putsOut(seed, gale), grown = come * out * ease(t);
         const spread = come * out * night * spreadOf(far, dot);
         if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, Math.max(grown, spread), gale);
       }

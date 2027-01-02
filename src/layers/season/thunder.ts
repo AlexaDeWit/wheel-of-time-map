@@ -11,10 +11,12 @@ import { bolt, dice, type Bolt } from '../blight/storm';
 
 /** Seconds from one chance of lightning to the next, and how long one shows. */
 const EVERY = 7, LAST = 0.75;
-/** Feet above the ground where the clouds begin, and the half width of a bolt at its foot, as a share of what storm.ts cuts. */
+/** Feet above the ground where the clouds begin, and how wide a bolt is for each mile to it, as a share of what storm.ts cuts: one dazzles as much from afar. */
 const CLOUDS = 5200, WIDE = 0.4;
+/** How dark the clouds are that lightning comes from, as a share of those over Shayol Ghul. */
+const DARK = { rain: 0.85, dry: 0.45 };
 /** Miles from the eye that a bolt may be. */
-const NEAR = 1.1, FAR = 7;
+const NEAR = 0.9, FAR = 5;
 const ease = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export type Sort = 'down' | 'across' | 'within';
@@ -32,22 +34,25 @@ export function makeThunder(ctx: Ctx): Thunder {
   const shapes: Bolt[] = [11, 12, 13, 14].map((seed) => bolt(seed)), mesh = new Mesh<BufferGeometry, Material>(shapes[0].shape), still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let ready = false, last = -1, much = 0, foot = 0;
   const at: [number, number] = [0, 0];
+  /** The storm over Shayol Ghul sets the flash anew in every frame. Without it nothing else would. */
+  const alone = !ctx.world.places.some((p) => (p.landmark ?? p.id) === 'shayol-ghul');
   mesh.frustumCulled = false; mesh.visible = false;
   ctx.scene.add(mesh);
   const restyle = (style: StylePack) => {
     ready = false;
-    const old = mesh.material, mine = (mesh.material = style.material('glow', { tint: style.blight.blue }));
-    if (last >= 0) old.dispose();
+    const old = mesh.material, mine = (mesh.material = style.material('glow', { tint: style.dyes.silver }));
+    old.dispose();
     void warm(mesh, ctx, () => mesh.material === mine).then(() => { ready = mesh.material === mine; });
-    last = Math.max(last, 0);
   };
   restyle(ctx.style);
   return {
     restyle,
     update(time, thunder, rain, up) {
       const u = ctx.style.uniforms as Partial<Record<string, { value: any }>>;
+      if (alone) u.uFlash?.value.set(0, 0, 0);
       // Over Shayol Ghul hangs a storm of its own.
-      const seen = fromBelow(up) * (1 - (u.uStorm?.value ?? 0)), { n, light, sort, miles, way } = lightningAt(time, thunder, rain);
+      const other = alone ? 0 : u.uStorm?.value ?? 0, below = fromBelow(up), seen = below * (1 - other), { n, light, sort, miles, way } = lightningAt(time, thunder, rain);
+      if (u.uStorm) u.uStorm.value = Math.max(other, below * Math.min(1, thunder * 1.3) * (DARK.dry + (DARK.rain - DARK.dry) * rain));
       if (!light || !seen) { mesh.visible = false; return; }
       if (n !== last) { // it stays where it began, and as strong, though the eye flies on
         last = n; much = seen;
@@ -60,7 +65,7 @@ export function makeThunder(ctx: Ctx): Thunder {
       mesh.visible = ready && sort !== 'within';
       if (!mesh.visible) return;
       const { shape, path, off } = shapes[Math.floor(dice(n, 17) * shapes.length)], a = shape.attributes.position, to = a.array as Float32Array, high = ctx.space.exaggeration;
-      for (let i = 0; i < to.length; i++) to[i] = path[i] + off[i] * light * much * WIDE;
+      for (let i = 0; i < to.length; i++) to[i] = path[i] + off[i] * light * much * WIDE * miles * (1 + 0.5 * rain); // rain greys it
       a.needsUpdate = true;
       mesh.geometry = shape;
       const down = sort === 'down', k = (down ? CLOUDS + 200 : CLOUDS * (1.2 + dice(n, 18))) / MILE;
