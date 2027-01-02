@@ -46,7 +46,7 @@ export function* seatLarge(b: Builder, all: readonly Addressed[], round: Around,
     search: for (let r = 0; r < round.R * 0.7; r += Math.max(60, Math.min(w, d) / 5)) for (let k = 0, n = Math.max(1, Math.round(r / 45)); k < Math.min(n, 48); k++) {
       const q = (k / Math.min(n, 48)) * Math.PI * 2, x = x0 + r * Math.cos(q), z = z0 + r * Math.sin(q);
       let turn = a.turn ?? Math.atan2(x, -z); // its front, which is z, towards the middle
-      if (square) turn = Math.round(turn / (Math.PI / 2)) * (Math.PI / 2);
+      if (square && a.turn === undefined) turn = Math.round(turn / (Math.PI / 2)) * (Math.PI / 2);
       const plot = { id: a.id, x, z, w, d, turn };
       if (!dry(b, plot) || !b.ground.free(x, z, w, d, turn)) continue;
       plots.push(plot);
