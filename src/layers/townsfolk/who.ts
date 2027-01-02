@@ -7,8 +7,11 @@ import { cultureOf, type Culture } from '../settlements/kits';
 /** The dress of each people: the file in src/people/folk. Where nobody is dressed yet, the streets stay empty. */
 const DRESS: Partial<Record<Culture, string>> = {
   'two-rivers': 'two-rivers', andoran: 'andor', cairhienin: 'cairhien', tairen: 'tear', shienaran: 'shienar', arafellin: 'arafel', kandori: 'kandor', saldaean: 'saldaea', aiel: 'aiel', seanchan: 'seanchan',
+  illianer: 'illian', altaran: 'altara', domani: 'arad-doman', taraboner: 'tarabon', amadician: 'amadicia', ghealdanin: 'ghealdan', murandian: 'murandy', mayener: 'mayene', 'tar-valon': 'tar-valon', 'toman-head': 'toman-head', seafolk: 'sea-folk', ogier: 'ogier',
 };
-export const folkOf = (p: Pick<Place, 'culture' | 'region' | 'type' | 'status'>): string | undefined => (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+/** Cities whose dress is their own, also where the map doesn't say whether they are inhabited. */
+const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding' };
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>): string | undefined => OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');

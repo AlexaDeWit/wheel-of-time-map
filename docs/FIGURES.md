@@ -13,7 +13,7 @@ Write `src/people/folk/<id>.ts`, one file for each people. It is found by itself
 - `people` is the id of its record in `research/peoples/`.
 - `skin` and `hair` list dyes. One that is named twice is twice as common.
 - Each look has a `build`, a height, the `moves` that suit it (the first is its pose for pictures), dyes for its slots `a` to `f`, and `wear`, which dresses it from the skin out.
-- A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street, and `where` keeps it to towns or to cities. Somebody must walk and somebody stand in a village too. Then name the people in `DRESS` in `src/layers/townsfolk/who.ts`, or its streets stay empty.
+- A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street, and `where` keeps it to towns or to cities. Somebody must walk and somebody stand in a village too. Then name the people in `DRESS` in `src/layers/townsfolk/who.ts`, or its streets stay empty. A city that dresses unlike its land, as Ebou Dar does, goes in `OWN` there.
 - `says` tells readers where each detail comes from: `book('…', 'TDR 48')`, `inferred('…', 'why', 'TDR 48')` or `guess('…', 'why')`, in your own words. Say what one person wears as one person's, not as the whole people's. Have somebody who didn't write it check every line against the novels. The first ten peoples had 38 lines or garments wrong or too strong.
 
 The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
@@ -65,3 +65,5 @@ These were measured at 1280 by 800 without a graphics card, so they say nothing 
 - Seanchan *damane* and *da'covale*, whom the Seanchan hold as property.
 - Faces that differ by people: Saldaean eyes and noses, for one.
 - Horses, which are made with the animals. Riders sit on a trestle until then.
+- Sharans, the Amayar and the last Malkieri, of whose dress the novels say too little.
+- The Traveling People stand only in the gallery, as their camps have no fixed place on the map.

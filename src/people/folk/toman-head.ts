@@ -1,0 +1,55 @@
+import { book, guess, inferred, type Folk } from '../format';
+
+const folk: Folk = {
+  id: 'toman-head', name: 'Toman Head', people: 'toman-head',
+  skin: ['skin2', 'skin2', 'skin3', 'skin1'], hair: ['hairbrown', 'hairdark', 'hairlight', 'hairsandy'],
+  says: [
+    book('Almost everything they wear is embroidered: a line or two on the clothes of the poor, and dense patterns on those of the rich.', 'TGH 29'),
+    guess('Their skin and hair.', 'The books describe few of them.'),
+  ],
+  looks: [
+    {
+      id: 'dockman', name: 'A man of the docks', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6], weight: 2, where: 'town', moves: ['shoulder', 'walk'],
+      dyes: { a: ['brown', 'gray', 'russet', 'navy'], c: ['graybrown', 'gray'], d: ['red', 'yellow', 'sky'] },
+      wear: (t) => t.flesh().shirt('undyed', { sleeves: { loose: 0.1 } }).breeches('c', { baggy: 0.05, to: 0.62 }).boots('leather').vest('a', { hem: 0.29, open: 8 }).scrolls('d', { off: 0.1, n: 1, low: 0.72, high: 0.8 }).hair('short').sack('undyed'),
+      says: [book('Dockmen and sailors wear roughly embroidered shirts and long vests down to the knee.', 'TGH 29'), guess('The needlework is drawn on the vest.', 'The vest hides the shirt.')],
+    },
+    {
+      id: 'townsman', name: 'A well-to-do townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 1.5, where: 'town', moves: ['stand', 'walk', 'talk'],
+      dyes: { a: ['navy', 'crimson', 'darkgreen', 'brown'], c: ['charcoal', 'graybrown'], d: ['gold', 'cream', 'sky'] },
+      wear: (t) => t.flesh().shirt('cream', { sleeves: { loose: 0.12, cuff: 'd' } }).breeches('c', { to: 0.62 }).boots('black').vest('a', { hem: 0.29, open: 6, trim: 'd' }).scrolls('d', { off: 0.1, n: 3, low: 0.62, high: 0.8, wide: 44 }).hair('back'),
+      says: [book('Full sleeves, and intricate patterns from the shoulder to the waist.', 'TGH 29')],
+    },
+    {
+      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 2, where: 'town', moves: ['walk', 'stand', 'listen'],
+      dyes: { a: ['blue', 'green', 'rust', 'gray'], d: ['red', 'yellow', 'cream'], e: ['navy', 'russet', 'darkgreen'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.36 }).scrolls('d', { off: 0.05, n: 3, low: 0.62, high: 0.8 }).cloak('e', { trim: 'd', open: 46 }).hair('back').bun(),
+      says: [book('Dresses are embroidered from the shoulder to the waist, and the people of Falme wear embroidered cloaks.', 'TGH 29', 'TGH 43')],
+    },
+    {
+      id: 'farmer', name: 'A farmer', build: { frame: 'man' }, tall: [5.5, 6], weight: 2.5, moves: ['walk', 'stand', 'talk'],
+      dyes: { c: ['graybrown', 'brown', 'gray'], e: ['brown', 'charcoal'] },
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.05, to: 0.62 }).boots('leather').coat({ hem: 0.3, ink: 'tan', flare: 0.12, trim: 'cream', loose: 0.09 }).scrolls('red', { off: 0.165, n: 1, low: 0.69, high: 0.79, wide: 46 }).furCollar('cream').hair('short').hat('leather', 'e'),
+      says: [book('A long sheepskin coat with the fleece turned in, and bright red spirals stitched across the breast.', 'TGH 42'), guess('The cap.', 'The books don\'t say.')],
+    },
+    {
+      id: 'farmwife', name: 'A farmwife', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 2.5, moves: ['stand', 'walk', 'talk'],
+      dyes: { a: ['gray', 'brown', 'blue'], d: ['undyed', 'red', 'mustard'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.3 }).coat({ hem: 0.3, ink: 'tan', flare: 0.34, trim: 'cream', loose: 0.08 }).scrolls('red', { off: 0.155, n: 1, low: 0.69, high: 0.79, wide: 46 }).furCollar('cream').hair('back').kerchief('d', { cover: true }),
+      says: [book('The same sheepskin coat on a country woman.', 'TGH 42', 'TGH 43'), guess('The scarf.', 'The books don\'t say.')],
+    },
+    {
+      id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['stand', 'sit'],
+      dyes: { a: ['brown', 'gray', 'navy'], d: ['yellow', 'sky'] },
+      wear: (t) => t.flesh().shirt('undyed', { sleeves: { loose: 0.1 } }).breeches('graybrown', { baggy: 0.05 }).shoes('leather').vest('a', { hem: 0.29, open: 8 }).scrolls('d', { off: 0.1, n: 1, low: 0.72, high: 0.8 }).hair('thin').beard('full'),
+      says: [inferred('A long vest with a little needlework.', 'As the dockmen wear.', 'TGH 29')],
+    },
+    {
+      id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.3, moves: ['walk', 'stand'],
+      dyes: { c: ['graybrown', 'gray'] },
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.05 }).shoes('leather').coat({ hem: 0.34, ink: 'tan', flare: 0.1, trim: 'cream', loose: 0.07 }).furCollar('cream').hair('bowl'),
+      says: [inferred('A coat of fleece.', 'Whole farm families go in such coats.', 'TGH 43')],
+    },
+  ],
+};
+export default folk;
