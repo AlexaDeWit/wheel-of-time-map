@@ -11,6 +11,7 @@ import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { columnOf, modelAt, sceneUniforms, still, toClip, warm, warmth, type F, type V2, type V3 } from '../../core/shader';
 import type { RoomsDrawn, Skin } from '../../kits/rooms-drawn';
+import { Household } from './people';
 import { tint } from '../settlements/pool';
 
 /** Feet from a building's middle, or from its walls if it is large, at which its rooms are drawn up and let go of. */
@@ -67,10 +68,11 @@ class Inside {
   private part = '';
   private readonly leaves: Group[] = [];
   private readonly turning: { group: Group; seconds: number }[] = [];
+  private readonly people: Household | null;
   ready = false; gone = false;
   constructor(public house: House, private readonly drawn: RoomsDrawn, private readonly ctx: Ctx) {
     const { xMin, xMax } = ctx.world.meta;
-    this.open = { name: drawn.name, house, plan: drawn.plan, lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h, stands, part }) => ({ at, turn, w, h, open: 0, stands, part })) };
+    this.open = { name: drawn.name, house, plan: drawn.plan, people: [], lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h, stands, part }) => ({ at, turn, w, h, open: 0, stands, part })) };
     const veil = mask(true), add = (mesh: Solid, to: Group, order: number) => { mesh.renderOrder = order; mesh.frustumCulled = false; to.add(mesh); return mesh; };
     const skin = (s: Skin, to: Group, pane = false) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); this.parts.push({ mesh, veil: over, part: s.part, pane, when: s.when }); };
     const about = new Map<string, Group>();
@@ -83,6 +85,7 @@ class Inside {
     this.group.scale.setScalar(1 / MILE);
     this.group.rotation.y = -house.turn;
     this.group.visible = false;
+    this.people = drawn.people.length ? new Household(drawn.people, house.turn, ctx, this.open) : null;
     this.dress(ctx.style);
     this.stand();
     ctx.scene.add(this.group);
@@ -100,6 +103,7 @@ class Inside {
     }
     for (const m of this.worn) m.dispose();
     this.worn = [...made.values()];
+    this.people?.dress(style);
   }
   private worn: NodeMaterial[] = [];
   private stand() { this.ctx.space.toScene(this.house.pos, this.house.elevFt(), this.group.position); }
@@ -132,13 +136,14 @@ class Inside {
     });
     open.now = this.ready ? this.open : null;
     this.group.visible = inside || seen >= 0;
-    if (!this.group.visible) return;
+    if (!this.group.visible) { this.people?.hide(); return; }
     // What lies more than two doors away can't be seen from here.
     if (inside) this.part = roomAt(this.open.plan, x, z, y)?.part ?? this.part; else this.part = gates[seen].part;
     for (const { group, seconds } of this.turning) group.rotation.y = calm ? 0 : (performance.now() / 1000 / seconds) * 2 * Math.PI;
     const near = this.open.plan.sees[this.part] ?? Object.keys(this.open.plan.sees); // everything, while somebody is in no room yet
     for (const p of this.parts) { p.mesh.visible = near.includes(p.part) && !(p.pane && inside) && isThere(p.when, story.now); p.veil.visible = p.mesh.visible && !inside; }
     for (const w of this.walls) w.mesh.visible = inside && near.includes(w.part);
+    this.people?.update(dt, this.group.position, near, inside ? [x, y, z] : null);
     if (inside) return;
     const { at, turn, w, h } = gates[seen];
     const c = Math.cos(this.house.turn), s = Math.sin(this.house.turn), lie = (v: Vector3, x: number, y: number, z: number) => v.set(x * c - z * s, y, x * s + z * c);
@@ -147,6 +152,7 @@ class Inside {
   dispose() {
     this.gone = true;
     this.ctx.scene.remove(this.group);
+    this.people?.dispose();
     for (const { mesh } of this.skins) mesh.geometry.dispose();
     for (const m of this.worn) m.dispose();
     for (const { veil } of this.parts) veil.geometry.dispose();

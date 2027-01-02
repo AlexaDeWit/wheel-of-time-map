@@ -5,6 +5,7 @@
 import type { Mat } from '../layers/settlements/kits';
 import type { Raise, Say } from './format';
 import type { When } from '../story/when';
+import type { MoveName } from '../people/moves';
 import { groinAt, type Groins } from './groins';
 
 export type Span = readonly [from: number, to: number];
@@ -67,6 +68,24 @@ export interface Stairs { x: Span; z: Span; y: Span; /** The way one goes up. */
 /** A hole from a ceiling to the floor above it. */
 export interface Well { x: Span; z: Span; y: Span; mat: Mat; shade?: number }
 export interface Light { at: readonly [x: number, y: number, z: number]; /** 1 is a good lamp, 4 a great fire. */ strength: number }
+/** Somebody in a room. Who they are and what they do comes from src/people: docs/FIGURES.md. */
+export interface Figure {
+  /** A people and how they are dressed, such as `tear/defender`. */
+  look: string; does: MoveName;
+  /** Where they stand, in the building's x and z. Those who walk have more than one point, and may rest at each for some seconds. */
+  way: readonly (readonly [x: number, z: number, rest?: number])[];
+  /** The floor they are on, or start from. */
+  y: number;
+  /** Which way they face, as for Raise.from: of those who stay where they are. */
+  turn: number;
+  /** Feet from the floor to what they sit on. */
+  seat?: number;
+  /** They go round from the last point to the first, and not there and back. */
+  round?: boolean;
+  /** The change in story/changes.ts that they are there for, if not always, and whether only by day or by night. */
+  when?: string; hours?: 'day' | 'night';
+}
+export type FigureMore = Partial<Pick<Figure, 'seat' | 'when' | 'hours' | 'round'>>;
 
 /** What a building is like within. What is in there may depend on the story's date: then `turns` has each date at which something changes, in order. */
 export interface Inside { says: readonly Say[]; turns?: readonly When[]; build(r: Rooms, now: When): void }
@@ -78,7 +97,7 @@ export function spell({ turns = [] }: Pick<Inside, 'turns'>, now: When): [from: 
 
 export class Rooms {
   readonly rooms: Room[] = []; readonly doors: Door[] = []; readonly windows: Window[] = [];
-  readonly stairs: Stairs[] = []; readonly wells: Well[] = []; readonly lights: Light[] = [];
+  readonly stairs: Stairs[] = []; readonly wells: Well[] = []; readonly lights: Light[] = []; readonly figures: Figure[] = [];
   /** `b` places furniture, as in any recipe, with y = 0 where the building has it. */
   constructor(readonly b: Raise) {}
   room(r: Room): this { this.rooms.push(r); return this; }
@@ -87,8 +106,13 @@ export class Rooms {
   climb(s: Stairs): this { this.stairs.push(s); return this; }
   well(w: Well): this { this.wells.push(w); return this; }
   light(x: number, y: number, z: number, strength = 1): this { this.lights.push({ at: [x, y, z], strength }); return this; }
+  /** Somebody who stays where they are: on a room's floor at x and z, facing `turn`, or at the middle of a `seat` so many feet high. */
+  who(room: string, look: string, does: MoveName, x: number, z: number, turn: number, more: FigureMore = {}): this { this.figures.push({ look, does, way: [[x, z]], y: this.floorOf(room), turn, ...more }); return this; }
+  /** Somebody who goes about, from one point to the next and back again. The way may lead through doors and up stairs. */
+  goes(room: string, look: string, does: MoveName, way: Figure['way'], more: FigureMore = {}): this { this.figures.push({ look, does, way, y: this.floorOf(room), turn: 0, ...more }); return this; }
+  private floorOf(id: string): number { const r = this.rooms.find((o) => o.id === id); if (!r) throw new Error(`No room ${id}`); return r.y[0]; }
   /** Places furniture on a room's floor, in the building's x and z. */
-  on(id: string): Raise { const r = this.rooms.find((o) => o.id === id); if (!r) throw new Error(`No room ${id}`); return this.b.from(0, r.y[0], 0); }
+  on(id: string): Raise { return this.b.from(0, this.floorOf(id), 0); }
 }
 
 // ---------- What a walker needs to know ----------

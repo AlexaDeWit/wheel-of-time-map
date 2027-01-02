@@ -3,7 +3,11 @@ import { allKits } from './found';
 import { common } from './common';
 import { Raise } from './format';
 import { raiseBuilding } from './plots';
-import { EYE, footing, inBox, roomAt, Rooms, type Plan } from './rooms';
+import { GIRTH, past } from '../core/rooms';
+import { allFolk } from '../people/folk';
+import { walks, type MoveName } from '../people/moves';
+import { POINT, type Somebody } from './rooms-people';
+import { EYE, footing, inBox, roomAt, Rooms, type Box, type Plan } from './rooms';
 import { drawRooms, type RoomsDrawn } from './rooms-drawn';
 import { formOf, modelled } from './shapes';
 import { START } from '../story/when';
@@ -14,6 +18,8 @@ const isGreat = (id: string) => ['white-tower', 'heart-of-the-stone', 'stone-riv
 const all = allKits.flatMap((kit) => kit.buildings.filter((b) => b.inside).map((building) => ({ kit, building, inside: building.inside! }))), drawn = new Map<string, RoomsDrawn>();
 const draw = (i: (typeof all)[number]) => { let d = drawn.get(i.building.id); if (!d) { const steps = drawRooms(i.kit, { name: i.building.name, inside: i.inside }); for (;;) { const s = steps.next(); if (s.done) { d = s.value; break; } } drawn.set(i.building.id, d); } return d; };
 
+/** What nobody does with empty hands. */
+const LADEN: readonly MoveName[] = ['guard', 'staff', 'carry', 'hold', 'shoulder', 'hoe', 'hammer'];
 const STEP = 0.5;
 type Spot = { x: number; z: number; floor: number };
 /** Every spot that somebody can walk to from a point, in steps of half a foot if not told otherwise. */
@@ -49,6 +55,32 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
       good.add(id);
     }
     for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) <= step), 'a door that leads nowhere').toBe(true);
+  }, 30_000);
+  it('have room for everybody in them, and for whoever comes by', () => {
+    const { plan, people, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP;
+    if (!people.length) return;
+    const points = (p: Somebody) => Array.from({ length: p.at.length / POINT }, (_, i) => ({ x: p.at[i * POINT], y: p.at[i * POINT + 1], z: p.at[i * POINT + 2], lit: p.at[i * POINT + 3] + p.at[i * POINT + 4] }));
+    for (const p of people) {
+      const [id, name] = p.look.split('/'), look = allFolk.find((f) => f.id === id)?.looks.find((l) => l.id === name), all = points(p), [{ x, y, z }] = all, who = `${p.look} at ${x.toFixed(1)}, ${z.toFixed(1)}`;
+      expect(look, p.look).toBeTruthy();
+      if (LADEN.includes(p.does)) expect(look!.moves, `${p.look} has nothing in hand to ${p.does}`).toContain(p.does);
+      expect(walks(p.does), `${who}: only those who go about walk`).toBe(all.length > 1);
+      for (const q of all) expect(q.lit, `${who} stands in the dark`).toBeGreaterThan(0.06);
+      if (p.seat !== undefined) { // on something, and not over it or in it
+        const under = plan.solid.filter((s) => { const [u, v] = inBox(s, x, z); return Math.abs(u) <= s.w / 2 && Math.abs(v) <= s.d / 2 && Math.abs(s.y[0] - y) < 1; });
+        expect(under.length, `${who} sits on nothing`).toBeGreaterThan(0);
+        continue;
+      }
+      for (const [i, q] of all.entries()) for (const [u, v] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) expect(footing(plan, q.x + u, q.z + v, q.y + EYE)?.free, `${who}: something is in the way at ${q.x.toFixed(1)}, ${q.z.toFixed(1)}, point ${i}`).toBe(true);
+    }
+    // Those who stay where they are leave a way to every room, with the arm's length that the camera keeps from them. Those at one place at
+    // different dates are never there together, but it must hold with all of them.
+    const still = people.filter((p) => p.parts.length === 1).map((p): Box => { const [q] = points(p), d = 2 * (GIRTH + 0.5); return { x: q.x, z: q.z, turn: 0, w: d, d, y: [q.y, q.y + 6] }; });
+    const full: Plan = { ...plan, solid: [...plan.solid, ...still] }, seen = new Set(walked(full, before(gates[0], 2), undefined, step).map((s) => roomAt(plan, s.x, s.z, s.floor)?.id));
+    for (const r of plan.rooms) expect(seen.has(r.id), `somebody stands in the way to ${r.id}`).toBe(true);
+    for (const g of gates) for (const b of still) { const { out, off } = past({ ...g, open: 0 }, b.x, b.z); expect(off < 2 && out > -11 && out < 6 && Math.abs(b.y[0] - g.at[1]) < 3, 'somebody stands in the front door').toBe(false); }
+    // Nobody walks through anybody who stands.
+    for (const p of people) if (p.parts.length > 1) for (const q of points(p)) for (const b of still) expect(Math.abs(q.y - b.y[0]) < 3 && Math.hypot(q.x - b.x, q.z - b.z) < 1.7, `${p.look} walks into somebody at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`).toBe(false);
   }, 30_000);
   it('fit in the room there is on the card', () => {
     const { skins, shells } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
