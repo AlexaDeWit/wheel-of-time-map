@@ -73,7 +73,7 @@ const canopy = (odd: number) => (m: Model, rich: boolean) => {
   for (let i = odd; i < PAV.panels; i += 2) {
     const k = (u: number) => (i + 1 - u) / PAV.panels, n = rich ? 2 : 1;
     cloth(m, n, rich ? 6 : 1, (u, v) => round(k(u), v), (_, v) => 0.95 + 0.1 * (1 - v));
-    for (let j = 0; j < n; j++) { const a = round(k(j / n), 1), b = round(k((j + 1) / n), 1), y = PAV.eave - 1.3, o = 1.01; m.at(1.04); const q: V[] = [[a[0] * o, y, a[2] * o], [b[0] * o, y, b[2] * o], b, a]; m.quad(q[0], q[1], q[2], q[3]); if (rich) { m.at(0.8).quad(q[2], q[1], q[0], q[3]); const d: V = [(q[0][0] + q[1][0]) / 2, y - 0.8, (q[0][2] + q[1][2]) / 2]; m.at(1.04).tri(q[0], d, q[1]).tri(q[1], d, q[0]); } }
+    for (let j = 0; j < n; j++) { const a = round(k(j / n), 1), b = round(k((j + 1) / n), 1), y = PAV.eave - 1.3, o = 1.01; m.at(1.04); const q: V[] = [[a[0] * o, y, a[2] * o], [b[0] * o, y, b[2] * o], b, a]; m.quad(q[0], q[1], q[2], q[3]); m.at(0.8).quad(q[2], q[1], q[0], q[3]); if (rich) { const d: V = [(q[0][0] + q[1][0]) / 2, y - 0.8, (q[0][2] + q[1][2]) / 2]; m.at(1.04).tri(q[0], d, q[1]).tri(q[1], d, q[0]); } }
   }
 };
 const pavilion = (draw: (m: Model, rich: boolean) => void, keep?: number): Form => ({ size: [PAV.w, PAV.h, PAV.d], stretch: 1.3, keep, fine: (m) => draw(m, true), plain: (m) => draw(m, false) });

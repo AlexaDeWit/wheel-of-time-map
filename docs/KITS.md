@@ -244,6 +244,10 @@ Ruins and wonders that belong to no one people's towns stand in `src/kits/old-st
 
 Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `crystal|7`). It is drawn solid, and the style paints a bent world into it, so it costs no more than stone and needs no sorting. What lies inside or behind it can't be seen: let it come up to the skin. From a shade of about 1.2 it starts to shine by itself, and at 3 it blazes. A dark dye needs more. Facets look best flat, and balls round: `ball()` in `model.ts` gives a smooth one.
 
+## Fields of battle
+
+`src/kits/war` has what a battle leaves behind: burnt wagons and flames, banks of torn earth, arrows, dropped spears, graves. `scenes.ts` puts them together, and `settlements/fields-of-battle.ts` lays out Dumai's Wells with them, a different field at each date. For the next field, add its parts and scenes to the kit and its ground to `world/hills.json`. Nothing of a battle may show before its chapter, not even a word on the card (`docs/TIME.md`). The dead are never drawn, only their graves. Smoke that should be seen from miles off goes in `src/layers/sky/fires.ts`.
+
 ## Limits the tests hold
 
 | What | At most |

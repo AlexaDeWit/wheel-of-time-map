@@ -138,7 +138,7 @@ const lumps = (seed: number, many: number, big: number) => (m: Model) => { for (
 const spill = (seed: number, stones: number) => (m: Model, rich: boolean) => {
   const n = rich ? 14 : 5, rows = rich ? 5 : 2, p = (i: number, k: number): V => { const u = (i / n) * 2 - 1, t = k / rows, e = Math.sqrt(Math.max(0, 1 - u * u)); return [16 * u, k === rows ? -0.3 : 8.5 * e * (1 - t) ** 1.5 + (rich && k && i && i < n ? 0.7 * (chance(i, k + seed) - 0.5) : 0), 21 * t * (0.3 + 0.7 * e)]; };
   for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) m.at(rich ? 0.82 + 0.2 * chance(i, k + seed) : 0.95).quad(p(i + 1, k + 1), p(i + 1, k), p(i, k), p(i, k + 1));
-  for (let i = 0; i < n; i++) { const a = p(i, 0), b = p(i + 1, 0); m.at(0.8).quad([b[0], -0.3, 0], [a[0], -0.3, 0], a, b); } // its back, for where the wall is gone
+  for (let i = 0; i < n; i++) { const a = p(i, 0), b = p(i + 1, 0), c = p(i, rows), d = p(i + 1, rows); m.at(0.8).quad([b[0], -0.3, 0], [a[0], -0.3, 0], a, b).at(0.6).quad([a[0], -0.3, 0], [b[0], -0.3, 0], d, c); } // its back, for where the wall is gone, and its underside, for where it hangs on an upper floor
   if (rich) for (let i = 0; i < stones; i++) { const u = (chance(i, seed + 1) * 2 - 1) * 0.92, t = chance(i, seed + 2), e = Math.sqrt(1 - u * u), x = 16 * u, y = 8.5 * e * (1 - t) ** 1.5, z = 21 * t * (0.3 + 0.7 * e), k = 0.5 + 1.3 * chance(i, seed + 3) ** 2, b = chance(i, seed + 4) * 3; m.at(0.9 + 0.28 * chance(i, seed + 5)).beam([x - k * Math.cos(b), y + 0.2, z - k * Math.sin(b)], [x + k * Math.cos(b), y + k * (0.3 + 0.8 * chance(i, seed + 6)), z + k * Math.sin(b)], k * 0.9, k * 1.1); }
 };
 /** Paving whose stones have cracked, tipped and sunk. */
