@@ -15,6 +15,7 @@ import { dumaisWells } from './fields-of-battle';
 import { greenMansGarden } from './green-mans-garden';
 import { LONE } from './lone-places';
 import { merrilor } from './merrilor';
+import { PITCHES, lucasShow } from './show';
 import { sistersCamp } from './sisters-camps';
 import type { Builder, P2, Street } from './plan';
 import { hashText } from './random';
@@ -58,7 +59,7 @@ function roadBy(b: Builder): P2 | undefined {
 const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
 
 /** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
-export interface Found { stand: P2; clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[]; /** Where people walk. */ streets?: Street[] }
+export interface Found { stand: P2; clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[]; /** Where people walk. */ streets?: Street[]; /** Who has a place of their own there: see Walk in spot.ts. */ posts?: Float32Array<ArrayBuffer> }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
@@ -71,6 +72,7 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   if (place === 'blood-springs') return yield* bloodSprings(b);
   if (place === 'kandor-ford') return yield* fordOfKandor(b);
   if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
+  if (place in PITCHES) return yield* lucasShow(b, place, roadBy(b));
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;
     let [x, z, turn] = spot;

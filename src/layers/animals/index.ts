@@ -16,7 +16,7 @@ import { homes, onWatch, type Kept } from './homes';
 import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { allStreets, type Streets } from '../settlements/footprint';
-import { Guard } from '../settlements/spot';
+import { BEASTS, Guard } from '../settlements/acts';
 import { gather, live, rowOf, type Herd } from './mind';
 
 const FT = 1 / FEET_PER_MILE;
@@ -47,10 +47,10 @@ function hire() {
 }
 /** Sets one herd in its place, or gets on with making its kind of animal and gives null. */
 function settle({ home, pos, seed }: Lair): Group | null {
-  const { beastOf, livingSteps, dyeOf } = kinds!, { patch, gap, habits, night, bare = [] } = home, beast = beastOf(home.beast), key = [beast.id, ...bare].join('-'), rng = seeded(seed);
+  const { beastOf, livingSteps, dyeOf } = kinds!, { patch, gap, habits, night, bare = [] } = home, beast = beastOf(home.beast), rears = 'rear' in habits, key = [beast.id, ...bare, ...(rears ? ['rears'] : [])].join('-'), rng = seeded(seed);
   let life = lives.get(key), crowd = crowds.get(key);
   if (!life) {
-    const gaits = ['graze', 'peck', 'walk', 'lie'].filter((g) => beast.gaits.some((q) => q.id === g));
+    const gaits = ['graze', 'peck', 'walk', 'lie', ...(rears ? ['rear'] : [])].filter((g) => beast.gaits.some((q) => q.id === g));
     let steps = making.get(key);
     if (worker) { if (!sent.has(key)) { sent.add(key); worker.postMessage({ key, beast: beast.id, gaits, bare }); } return null; }
     if (!steps) making.set(key, (steps = livingSteps(beast, gaits, bare)));
@@ -81,7 +81,7 @@ function follow() {
   const guarded = new Set<Streets>(), has = new Set(lairs.map((l) => l.town));
   for (const on of allStreets()) if (on.walkable.walk.posts) guarded.add(on);
   lairs = lairs.filter((l) => { if (!l.town || guarded.has(l.town)) return true; leave(l); return false; });
-  for (const on of guarded) if (!has.has(on)) { const { posts } = on.walkable.walk; for (let i = 0; i < posts!.length; i += 4) if (posts![i] === Guard.Grolm) lairs.push({ pos: [on.pos[0] + posts![i + 1] * FT, on.pos[1] - posts![i + 2] * FT], home: onWatch('grolm', posts![i + 3]), seed: 5 + i, group: null, town: on }); }
+  for (const on of guarded) if (!has.has(on)) { const { posts } = on.walkable.walk; for (let i = 0; i < posts!.length; i += 4) { const kind = BEASTS[posts![i] - Guard.Beast]; if (kind) lairs.push({ pos: [on.pos[0] + posts![i + 1] * FT, on.pos[1] - posts![i + 2] * FT], home: onWatch(kind.beast, posts![i + 3], kind.habits), seed: 5 + i, group: null, town: on }); } }
 }
 function clear() { for (const l of lairs) l.group = null; for (const c of crowds.values()) c.dispose(); crowds.clear(); cloth = null; asked = false; }
 

@@ -2,7 +2,9 @@
 // this goes by what real craftsmen had to reckon with. Smiths and stables wait where travellers come in. Potters keep their
 // fires, and tanners their stink, out at the edge, beside water if there is any, and dyers settle near them for the same
 // water. Bakers are everywhere, because everybody eats. Grain and goods are stored where carts and boats unload, and the town's
-// scales stand by its market. Pure, like plan.ts.
+// scales stand by its market. Those who serve the whole town come last: the guilds near the market, for in Tear they have their halls among shops and bankers (KoD 21), the Watch
+// where the roads come in, as in Baerlon (EotW 17) and Cairhien (TGH 25), baths near water and schools among the houses. Pure, like
+// plan.ts.
 import { Way } from '../../core/ways';
 import type { Trade } from '../../kits/yards/work';
 import { TRADES } from '../../kits/yards/work';
@@ -19,12 +21,15 @@ interface Habit {
   deep: number; wide: number;
   /** What they like: to be at the rim, by a broad street, by the water, by the market, and beside their own. */
   rim?: number; road?: number; water?: number; market?: number; together?: number;
+  /** A taller house than its neighbours have, up to three storeys. */
+  tall?: number;
 }
 const HABITS: Record<Trade, Habit> = {
   smith: { every: 130, from: 15, deep: 22, wide: 20, rim: 0.5, road: 1 }, baker: { every: 80, from: 40, deep: 18, wide: 18, road: 0.5, market: 0.5 }, cooper: { every: 260, from: 60, deep: 24, wide: 20, road: 0.4, market: 0.3 },
   wheelwright: { every: 300, from: 40, deep: 26, wide: 21, rim: 0.7, road: 1 }, carpenter: { every: 220, from: 30, deep: 24, wide: 20, rim: 0.4 }, potter: { every: 420, from: 80, deep: 28, wide: 20, rim: 1, together: 0.4 },
   tanner: { every: 520, from: 150, deep: 28, wide: 20, rim: 1, water: 1.6, together: 1 }, dyer: { every: 480, from: 150, deep: 24, wide: 22, rim: 0.4, water: 1, together: 0.8 }, stable: { every: 190, from: 60, deep: 30, wide: 21, rim: 0.7, road: 1.4 },
   storer: { every: 260, from: 60, deep: 28, wide: 20, road: 0.9, water: 0.9, market: 0.4, together: 0.4 }, weaver: { every: 210, from: 40, deep: 24, wide: 19 }, chandler: { every: 340, from: 110, deep: 24, wide: 18, market: 0.4, road: 0.4 }, weigher: { every: 2600, from: 150, deep: 20, wide: 20, market: 2.5, road: 0.5 },
+  guild: { every: 1100, from: 250, deep: 16, wide: 24, market: 2.2, road: 0.6, tall: 1.5 }, watch: { every: 900, from: 150, deep: 16, wide: 18, rim: 1, road: 1.8 }, bath: { every: 650, from: 120, deep: 24, wide: 20, water: 1, market: 0.3 }, school: { every: 800, from: 200, deep: 22, wide: 20, market: 0.4 },
 };
 /** All that a garrison needs. */
 export const IN_A_FORT: readonly Trade[] = ['smith', 'baker', 'stable'];
@@ -43,14 +48,14 @@ export function* employ(town: Pick<Town, 'homes' | 'radius' | 'streets' | 'marke
     look.push({ h, wide: h.w / h.count, deep: h.d - h.deep, rim: Math.min(1, Math.hypot(h.x, h.z) / R), road: broad(h.x + (h.d / 2) * -Math.sin(h.turn), h.z + (h.d / 2) * Math.cos(h.turn)) ? 1 : 0, water: water ? 1 : 0, market: 1 - Math.min(1, Math.hypot(h.x - mx, h.z - mz) / (R * 0.5)) });
   }
   for (const trade of trades) {
-    const { every, from, deep, wide, rim = 0, road = 0, water = 0, market = 0, together = 0 } = HABITS[trade];
+    const { every, from, deep, wide, rim = 0, road = 0, water = 0, market = 0, together = 0, tall = 0 } = HABITS[trade];
     if (houses < from) continue;
     yield;
     let left = Math.max(1, Math.round(houses / every));
     // In a great city there are more good houses than it needs to weigh.
     const able = look.filter((l) => !l.h.trade && l.deep >= deep && l.wide >= wide), nth = Math.ceil(able.length / Math.max(2000, left * 4));
     yield;
-    const fit = able.filter((_, i) => i % nth === 0).map((l) => ({ l, score: rim * l.rim + road * l.road + water * l.water + market * l.market + rng() * 1.1 })).sort((a, b) => b.score - a.score);
+    const fit = able.filter((_, i) => i % nth === 0).map((l) => ({ l, score: rim * l.rim + road * l.road + water * l.water + market * l.market + tall * Math.min(2, l.h.storeys - 1) + rng() * 1.1 })).sort((a, b) => b.score - a.score);
     yield;
     // Those who keep together settle round the first. The others stay out of each other's way, for the custom.
     const apart = together ? 0 : Math.min(R * 0.3, 420), first = fit[0]?.l.h;

@@ -19,7 +19,7 @@ const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone', 'left'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SHOWS ? SHOWS[p.id].dress : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -58,7 +58,17 @@ const CAMPERS: Record<string, Held> = {
 };
 /** Once the army has moved up round the sisters. */
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
+const showing = (locals: number): Held => ({ folk: 'showfolk', looks: { handler: 0.4, tumbler: 0.08, ropewalker: 0.06, contortionist: 0.08, spangled: 0.22, child: 0.16 }, share: 0.3, locals });
+/** Valan Luca's show: who comes to see it, and how many do. By the road near Sienda nobody does, and the showfolk are alone (TFoH 17). Few come out of
+ *  Ebou Dar in the winter (WH 15, CoT 2), and nearly everybody does in Samara and Jurador (TFoH 38, CoT 29). */
+export const SHOWS: Readonly<Record<string, { dress: string; held: Held }>> = {
+  'show-sienda': { dress: 'showfolk', held: showing(1) }, 'show-samara': { dress: 'ghealdan', held: showing(1) }, 'show-ebou-dar': { dress: 'ebou-dar', held: showing(0.12) },
+  'show-jurador': { dress: 'altara', held: showing(1) }, 'show-runnien-crossing': { dress: 'altara', held: showing(0.5) }, 'show-maderin': { dress: 'altara', held: showing(1) },
+};
+/** People to a foot of the show's streets. */
+export const THRONG = { main: 0.06, lane: 0.03, door: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
+  if (place in SHOWS) return SHOWS[place].held;
   if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
   if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
   if (place !== 'falme') return undefined;
