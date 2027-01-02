@@ -63,7 +63,7 @@ const caemlyn = scene('caemlyn', 'A boulevard in the New City of Caemlyn', [170,
 const market = scene('caemlyn-market', 'A farmers’ market outside the gates of Caemlyn', [150, 84], [
   { what: 'Farmers sell from stalls along the road outside the gates, with calves, pigs, sheep, goats and fowl in pens and cages.', basis: 'book', src: [{ book: 'EotW', ch: 35 }, { book: 'TDR', ch: 45 }, { book: 'LoC', ch: 45 }] },
   { what: 'The ground is bare earth.', basis: 'inferred', src: [{ book: 'KoD', ch: 13 }], why: 'The streets of Low Caemlyn, all round, are dirt.' },
-  { what: 'Hurdles for pens, a board for notices, a pump.', basis: 'history', why: 'The books speak of pens and cages and not of how they are made. Woven hurdles penned sheep at real markets. The board and the pump are ours.', read: [READ.shops] }, SPOT], (b) => {
+  { what: 'Hurdles make the pens, and there are a board for notices and a pump.', basis: 'history', why: 'The books speak of pens and cages and not of how they are made. Woven hurdles penned sheep at real markets. The board and the pump are ours.', read: [READ.shops] }, SPOT], (b) => {
   ground(b, 0, 0, 148, 82);
   street(b, { people: 'andoran', quarter: 'outer', line: flat(72), width: 50, stones: null, life: 'trade', busy: 0.92 });
   for (const [x, z] of [[-48, 33], [-30, 33], [30, -33]] as const) { for (const s of [-1, 1]) { for (const k of [-4, 4]) lay(b, 'hurdle', S.ASH, x + k, 0, z + s * 5); lay(b, 'hurdle', S.ASH, x + s * 8, 0, z, { size: [9.6, undefined, undefined], turn: Math.PI / 2 }); } b.put('yard', GROUND, x, 0.02, z, { size: [15, 0.1, 9], seen: 0 }); }
