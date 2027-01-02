@@ -11,7 +11,7 @@ import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import type { Species } from '../../trees/species';
 import { grownTo, kindFor, type Sort } from './trees';
-import { CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
+import { CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
 import { EAVES, FLOOR, SEEN, THICK, Use, USES, walk, YARD, type P2 } from './basics';
 export { EAVES, FLOOR, THICK, Use, USES, walk, YARD, type P2 };
@@ -616,7 +616,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, lanes: b.lanes, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
 
-  if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
+  if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { hold(b, kit, R); return done(); }
@@ -686,11 +686,14 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   b.lanes.splice(0, Infinity, ...lanes);
   for (const st of streets) {
     yield;
+    let run: P2[] = [];
+    const end = () => { if (run.length > 1) b.lanes.push({ pts: run, width: st.width * 0.85, way: Way.Water }); run = []; };
     const step = Math.max(16, st.width) * (st.canal && R > 7000 ? 2.5 : 1);
     for (const [x, z, turn] of walk(st.pts, () => step)) {
-      if (st.canal && !paved(x, z) && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z) && (village || tiles.some((p) => Math.abs(p.x - x) < p.w / 2 && Math.abs(p.z - z) < p.d / 2))) b.add('strip', WATER, Use.Ground, x, z, turn, step * 1.15, 2, st.width * 0.72, village ? 0 : THICK, 1);
+      if (st.canal && !paved(x, z) && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z) && (village || tiles.some((p) => Math.abs(p.x - x) < p.w / 2 && Math.abs(p.z - z) < p.d / 2))) run.push([x, z]); else end();
       b.ground.take(x, z, step, st.width * 0.8, turn);
     }
+    end();
   }
   yield;
   if (!chart) b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);

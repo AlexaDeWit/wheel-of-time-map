@@ -5,9 +5,9 @@
 // replace (`far`) and ease into their own shape, and every detail (`seen`) grows in by its own size on screen.
 // Streets and trodden ground are the land's own: see paint.ts. Same rules as plan.ts: pure and repeatable.
 import { grownTo, kindFor } from './trees';
-import { BRICK, CROPS, DARK, GRASS, GROUND, THATCH, WATER } from './kits';
+import { BRICK, CROPS, DARK, GRASS, GROUND, THATCH } from './kits';
 import { choose, houseOf, raised } from './dress';
-import { EAVES, SEEN, THICK, Use, walk, YARD } from './basics';
+import { EAVES, SEEN, THICK, Use, YARD } from './basics';
 export { SEEN };
 import type { Home, Part, Town } from './plan';
 import { hashText, seeded } from './random';
@@ -16,7 +16,7 @@ import type { Shape } from './shapes';
 /** Feet from the town's centre. */
 export interface Cell { x0: number; z0: number; x1: number; z1: number }
 /** Height of beds and of the water above the land, in feet. */
-export const BED_FT = 0.9, WATER_FT = 1.1;
+export const BED_FT = 0.9;
 
 /** Is a point on a town's floor? */
 export type Floored = (x: number, z: number) => boolean;
@@ -41,17 +41,6 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
   const add = (shape: Shape, mat: Part['mat'], use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = between(0.9, 1.08), more: Pick<Part, 'seen' | 'far' | 'seed'> = {}) => out.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...more });
   const inside = (x: number, z: number) => x >= x0 && x < x1 && z >= z0 && z < z1;
 
-  if (town.urban) {
-    let seen = 0;
-    for (const st of town.streets) {
-      if (!st.canal) continue;
-      if (++seen % 12 === 0) yield;
-      if (!st.pts.some(([x, z]) => x > x0 - 700 && x < x1 + 700 && z > z0 - 700 && z < z1 + 700)) continue;
-      for (const [x, z, turn] of walk(st.pts, () => 48)) if (inside(x, z) && !town.blocked(x, z)) {
-        if (floored(x, z)) add('strip', WATER, Use.Ground, x, z, turn, 53, WATER_FT, st.width * 0.72, 0, 1, { far: { h: THICK + 2, up: 0, mat: WATER, shade: 1 } });
-      }
-    }
-  }
   yield;
 
   let n = 0;

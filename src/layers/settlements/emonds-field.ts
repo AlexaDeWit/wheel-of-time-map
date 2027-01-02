@@ -13,6 +13,7 @@
 // garden behind; common grazing on the green; a track round it past the doors; a weir, pond and race at the mill; willows lopped above the
 // reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
+import { Way } from '../../core/ways';
 import { EARTH, GRASS, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
 import { choose, standing } from './dress';
 import { armOf, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
@@ -101,8 +102,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   // The stream and its banks.
   for (let i = 1; i < stream.length; i++) {
     const [ax, az, aw] = stream[i - 1], [bx, bz, bw] = stream[i], x = (ax + bx) / 2, z = (az + bz) / 2, wide = (aw + bw) / 2, len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
-    b.add('strip', x < -60 ? GRASS : REEDS, Use.Ground, x, z, turn, len * 1.2, 2.2, wide + 12, 0, 0.8);
-    b.add('strip', WATER, Use.Ground, x, z, turn, len + 1 + wide * 0.14, 3.6, wide, 0, b.between(0.94, 1.1));
+    for (const [way, width] of [[Way.Trodden, wide + 5], [Way.Water, wide]] as const) b.lanes.push({ pts: [[ax, az], [bx, bz]], width, way }); // mud along the water's edge
     ground.take(x, z, len * 1.2, wide + 16, turn);
   }
   // The Winespring, from its low outcrop.

@@ -8,7 +8,7 @@ import { Vector2, StorageBufferAttribute } from 'three/webgpu';
 import { If, Loop, abs, dFdx, dFdy, dot, float, floor, int, length, max, min, mix, renderGroup, select, sin, smoothstep, sqrt, storage, uniform, vec2, vec4 } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type XY } from '../contracts';
 import { worldAt, type F, type V2, type V3, type V4 } from './shader';
-import { emptied, fill, GONE, laid, LISTS, MADE, N, sheets, WINDOWS, type Filled } from './ways';
+import { emptied, fill, GONE, laid, LISTS, MADE, N, sheets, Way, WINDOWS, type Filled } from './ways';
 
 const FT = 1 / FEET_PER_MILE, TAU = Math.PI * 2;
 /** Time to spend on new windows in a frame. */
@@ -53,11 +53,11 @@ export function updateWays({ camera, space, world: { meta } }: Pick<Ctx, 'camera
 }
 
 // ---------- The shader ----------
-/** What lies on the ground at a point of the scene: how much grass, trodden earth, dirt road and paving, with the land
- *  itself as the rest. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
-export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => V4 {
+/** What lies on the ground at a point of the scene: how much grass, trodden earth, dirt road and paving, and how much water,
+ *  with the land itself as the rest. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
+export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4; wet: F } {
   return (offset, rough) => {
-    const at = scene.xz.add(vec2(offset.x, offset.y.negate())).toVar(), out = vec4(0).toVar();
+    const at = scene.xz.add(vec2(offset.x, offset.y.negate())).toVar(), out = vec4(0).toVar(), wet = float(0).toVar();
     const pixel = sqrt(length(dFdx(scene.xz)).mul(length(dFdy(scene.xz)))).toVar(), soft = max(pixel.mul(0.7), 1.3 * FT).toVar();
     // People don't walk along a ruler: edges wander. The waves fit a whole mile, so that the pattern never jumps.
     const turn = worldAt(scene).fract().mul(TAU).toVar(), wave = (x: number, y: number) => sin(turn.x.mul(x).add(turn.y.mul(y)));
@@ -75,13 +75,15 @@ export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => V4 {
           const within = s.x.sub(select(s.z.greaterThan(0.5), max(side, beyond.add(s.x)), length(vec2(side, max(beyond, 0))))).toVar(); // miles in from the edge
           const bent = within.add(wander.mul(min(s.x.mul(0.16), 3 * FT))).add(rough.mul(FT));
           const cover = smoothstep(soft.negate(), soft, bent).mul(min(1, s.x.div(soft))).mul(mix(narrow, 1, s.w));
-          out.assign(mix(out, select(s.y.lessThan(0.5), vec4(1, 0, 0, 0), select(s.y.lessThan(1.5), vec4(0, 1, 0, 0), select(s.y.lessThan(2.5), vec4(0, 0, 1, 0), vec4(0, 0, 0, 1)))), cover));
+          const is = (way: Way) => select(abs(s.y.sub(way)).lessThan(0.5), 1, 0);
+          out.assign(mix(out, vec4(is(Way.Grass), is(Way.Trodden), is(Way.Dirt), is(Way.Paved)), cover));
+          wet.assign(mix(wet, is(Way.Water), cover));
         });
       });
     };
     const [near, far] = all();
     If(miles.lessThan(GONE[1]), () => { look(near); }).ElseIf(miles.lessThan(N * FAR.cell * FT * 0.38), () => { look(far); });
-    return out;
+    return { lie: out, wet };
   };
 }
 
