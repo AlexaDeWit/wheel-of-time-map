@@ -73,7 +73,7 @@ export function placeWorks(id: string, want: number, water: Water, free: (b: Box
     const far = row.map((p) => (p!.x - m.x) * nx + (p!.z - m.z) * nz), low = Math.min(...far), bend = Math.max(...far) - low;
     if (!off && bend > BEND) continue;
     const go = low - into - back, x = m.x + nx * go, z = m.z + nz * go, turn = Math.atan2(nz, nx) - Math.PI / 2;
-    const box = (z0: number, z1: number): Box => ({ x: x + nx * (z0 + z1) / 2, z: z + nz * (z0 + z1) / 2, long: (z1 - z0) / 2, wide: half, turn: turn + Math.PI / 2 }), all = box(back, front), moon = grip < half, wet = box(moon ? (back + front) / 2 : back + into + bend + 48 + flats, front);
+    const box = (z0: number, z1: number): Box => ({ x: x + nx * (z0 + z1) / 2, z: z + nz * (z0 + z1) / 2, long: (z1 - z0) / 2, wide: half, turn: turn + Math.PI / 2 }), all = box(back, front), moon = grip < half, wet = box(moon ? (back + front) / 2 : Math.min(back + into + bend + 48 + flats, front - 20), front);
     // A half moon's arms may lie on the bank, but not its middle.
     if (!off && moon && ![0.3, 0.6].every((u) => water.wet(x + nx * (back + u * (front - back)), z + nz * (back + u * (front - back))))) continue;
     // A cliff may end in rocks and shallows.
@@ -270,7 +270,7 @@ export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], riv
       if (walled(x + c * (d - 30), z + s * (d - 30))) return null;
       let flats = 0;
       while (flats < 500 && !walled(x + c * (d - flats), z + s * (d - flats)) && lowest(ground, world(x + c * (d - flats), z + s * (d - flats))) < 0.5) flats += 15;
-      return { x: x + c * d, z: z + s * d, out: a, flats };
+      return flats < 500 ? { x: x + c * d, z: z + s * d, out: a, flats } : null;
     }
     return null;
   };

@@ -6,6 +6,7 @@ import { THICK, WHARF } from '../../src/kits/tar-valon/harbor-parts';
 import { WALL, WHARF_FT } from '../../src/landmarks/white-tower/plan';
 import { portPlan } from '../../src/layers/settlements/port';
 import { WORKS } from '../../src/layers/settlements/works';
+import { kitSide } from '../../src/layers/roads/landings';
 import { halves, layPort, meet, type Box, type Port, type Water } from './harbours';
 
 /** A bay south of a straight coast with a headland in it, and a river a fifth of a mile wide that runs west. */
@@ -38,7 +39,7 @@ describe.each([['bay', bay], ['river', river]] as const)('in a %s', (_, water) =
       const { half, back, front, out } = WORKS[kind], way = turn + (out ? 0 : Math.PI / 2), mid = (back + front) / 2, all: Box = { x: x + mid * Math.cos(way), z: z + mid * Math.sin(way), long: (front - back) / 2, wide: half, turn: way };
       for (const o of [...boxes, ...piers]) expect(meet(all, o, 0), kind).toBe(false);
     }
-    expect(harbour.piers.length + (harbour.works?.length ?? 0) + (lost?.length ?? 0)).toBeGreaterThan(0);
+    expect(harbour.piers.length + (harbour.works?.length ?? 0) + (water.river ? lost!.length : 0)).toBeGreaterThan(0);
     if (!water.river) expect(Object.values(left).reduce((a, n) => a + n, 0)).toBeLessThanOrEqual(harbour.ships.length * 0.2);
   });
 });
@@ -71,3 +72,9 @@ test('every kind of ship can be drawn in a harbour, whichever way she lies there
 });
 
 test('Tar Valon’s ships are moored at the wharf that its kit builds', () => expect([WALL.thick, WHARF_FT]).toEqual([THICK, WHARF]));
+
+test('a landing of the kits takes the end of the ferry that its place lies by, across the seam too', () => {
+  const ends = [[4940, 0], [4949.9, 0]] as [[number, number], [number, number]], lap = 21900;
+  expect(kitSide({ ends }, [4941, 1], lap)).toBe(0);
+  expect(kitSide({ ends }, [-16949, 0], lap)).toBe(1);
+});

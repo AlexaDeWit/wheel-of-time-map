@@ -47,7 +47,9 @@ export const towers: Building = {
     const top = b.from(-12, CLIFF, -42); top.put('yard', GRASS, 0, 0.1, 0, { size: [296, 0.3, 176], seen: 0, shade: 0.9 }); top.put('strip', DIRT, 20, 0.2, 2, { size: [150, 0.3, 8], seen: 0 });
     // The tallest stands at the edge over the ships' way, with the fire and the cage.
     watch(top, 92, 68, 62, 38, Math.PI * 0.8); top.put('brazier', DARK, 92, 69.5, 68, { size: [4.6, 6, 4.6], seen: 0 }).put('embers', 'glow', 92, 74.4, 68, { seen: 1 });
+    const hung = b.parts.length; // the Seanchan put it there
     const arm = top.from(92, 0, 68); arm.put('box', WOOD, 0, 63.4, 24, { size: [1.3, 1.5, 34], seen: 0 }); arm.from(0, 48, 20.4, 0).put('strut', WOOD, 0, 0, 0, { seen: 3 }); arm.put('cage', DARK, 0, 47.6, 38.6, { seen: 0, shade: 0.9 });
+    for (const p of b.parts.slice(hung)) p.when = 'falme-fleet';
     watch(top, -4, 56, 42, 31, Math.PI); watch(top, 108, -44, 36, 28, Math.PI * 0.4);
     const wall = (x0: number, z0: number, x1: number, z1: number) => wallTo(top, [x0, z0], [x1, z1], 10);
     wall(12, 58, 73, 66); wall(100, 48, 107, -30); wall(-20, 54, -74, 44); wall(-74, 44, -84, -52); wall(-84, -52, -18, -66); wall(4, -66, 94, -52);
