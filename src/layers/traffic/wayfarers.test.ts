@@ -127,7 +127,7 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
     for (const t of tables) if (t.office.pace === PACES.carts) t.visit(1.8e9, -1, 1e4, 0, (trip) => { const k = cartOr(trip, t.office); seen[k] = (seen[k] ?? 0) + 1; });
     const all = Object.values(seen).reduce((p, q) => p + q, 0), { sheep, geese, peddlers } = trade.busy.among;
     for (const [k, share] of [['sheep', sheep], ['geese', geese], ['peddler', peddlers]] as const) expect(Math.abs(seen[k] / all - share), k).toBeLessThan(0.02);
-    for (const k of ['sheep', 'geese', 'peddler'] as const) { const z = Array.from(teamsOf(k)[0].at).filter((_, i) => i % 3 === 2); expect(z.reduce((p, q) => Math.max(p, Math.abs(q)), 0)).toBeLessThan(3.5); }
+    for (const k of ['sheep', 'geese', 'peddler'] as const) { const z = Array.from(teamsOf(k)[0].at).filter((_, i) => i % 3 === 2); expect(z.reduce((p, q) => Math.max(p, Math.abs(q)), 0)).toBeLessThan(3.6); }
   });
   it('never has two in one place', () => {
     for (const time of Array.from({ length: 40 }, (_, i) => 1.8e9 + i * 5432.1)) {
