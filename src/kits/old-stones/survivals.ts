@@ -39,6 +39,27 @@ export const steps: Building = {
     b.put('wild-portal-stone', STONE, 0, 1, 0, { seen: 0, shade: LIGHT });
   },
 };
+export const fallen: Building = {
+  id: 'portal-stone-rockfall', name: 'The Portal Stone under the rockfall', place: 'kinslayers-dagger-portal-stone', ground: [220, 200], sign: null,
+  says: [
+    { what: 'The stone lies against the side of a mountain, half buried by rocks that fell on it. Wind and water have blurred its signs.', basis: 'book', src: src(['TGH', 17]) },
+    { what: 'There are no steps round the hollow any more. Pieces of stone turn up in it that are too smooth to be wild, red ones and blue ones.', basis: 'book', src: src(['TGH', 17]) },
+    { what: 'The mountain is gray granite, with brush on it.', basis: 'book', src: src(['TGH', 17]) }, STONES, SIGNS,
+    { what: 'How high the rocks are heaped, and where each coloured piece lies.', basis: 'guess', why: 'The book gives no measure of either.' },
+  ],
+  build(b) {
+    const rise = (x: number, z: number) => Math.max(mound(x, z + 62, 210, 46, 130), mound(x + 6, z + 20, 76, 15, 64));
+    b.put('wild-hill', STONE, 0, 0, -62, { size: [210, 46, 130], seen: 0, shade: 0.5 }).put('wild-hill', STONE, -6, 0, -20, { size: [76, 15, 64], seen: 0, shade: 0.54 });
+    b.put('wild-portal-slant', STONE, 4, rise(4, 2) - 3.4, 2, { turn: 0.35, seen: 0, shade: LIGHT });
+    for (let i = 0; i < 70; i++) { // the fall, thickest over the foot of the stone
+      const a = b.between(0, 6.28), r = 46 * b.rng() ** 0.7, x = r * 1.1 * Math.cos(a) - 5, z = r * 0.8 * Math.sin(a) - 12, k = b.between(0.5, 1.5) * (r > 34 ? 0.7 : 1);
+      if (z > 2 && Math.abs(x - 4) < 7) continue; // its face is open to the hollow
+      b.put('stone-block', STONE, x, rise(x, z) - 1.2 * k, z, { size: [5 * k, 3.6 * k, 4.2 * k], turn: i * 1.3, seen: 0, shade: b.between(0.46, 0.64) });
+    }
+    for (const [i, [x, z, dye]] of ([[-26, 34, 0], [18, 40, 5], [34, 22, 0], [-8, 52, 5], [-44, 16, 5], [48, 46, 0]] as const).entries()) b.put('stone-block', COLOURS[dye], x, -0.9, z, { size: [b.between(2.4, 4.6), 1.9, b.between(1.8, 3)], turn: i * 1.9, seen: 2, shade: 0.95 });
+    for (let i = 0; i < 26; i++) { const x = b.between(-95, 95), z = b.between(-60, 85); if (Math.hypot(x - 2, z) < 30) continue; b.put('scrub', i % 3 ? BRUSH : TURF, x, rise(x, z) - 0.3, z, { size: [b.between(5, 9), b.between(3, 5), b.between(5, 9)], turn: i, seen: 0, shade: 0.95 }); }
+  },
+};
 export const end: Building = {
   id: 'portal-stone-hardan', name: 'The half-buried stone in Hardan', place: 'portal-stone-hardan', ground: [300, 300], sign: null,
   says: [

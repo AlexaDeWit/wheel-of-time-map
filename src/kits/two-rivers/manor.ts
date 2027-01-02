@@ -48,7 +48,7 @@ export const manor: Building = {
 };
 
 export const sickhouse: Building = {
-  id: 'two-rivers-sickhouse', name: 'The old sickhouse', place: null, ground: [150, 130],
+  id: 'two-rivers-sickhouse', name: 'The old sickhouse', place: 'two-rivers-sickhouse', ground: [150, 130],
   sign: null,
   says: [
     { what: 'One sprawling storey in the Westwood, where people with a catching illness were once cared for. A windstorm wrecked it when Perrin was small, and a new one was built east of the village.', basis: 'book', src: book('TSR', 30, ['TSR', 31]) },

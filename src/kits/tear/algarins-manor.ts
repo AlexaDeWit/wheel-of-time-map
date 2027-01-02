@@ -29,7 +29,7 @@ function barn(b: Raise, x: number, z: number, turn: number, w: number, deep: num
 }
 
 export const manor: Building = {
-  id: 'algarins-manor', name: 'Algarin’s manor', place: null, ground: [340, 330], sign: null,
+  id: 'algarins-manor', name: 'Algarin’s manor', place: 'algarins-manor', ground: [340, 330], sign: null,
   says: [
     { what: 'The house grew like a rambling farmhouse, a piece at a time, so that its wings differ in height and width and some meet askew.', basis: 'book', src: [{ book: 'CoT', ch: 23 }, { book: 'KoD', ch: 19 }] },
     { what: 'Windows that once looked on fields now look on bare courtyards with a few benches, and the greatest is paved with stone. One bench is painted red and another green.', basis: 'book', src: [{ book: 'CoT', ch: 23 }] },

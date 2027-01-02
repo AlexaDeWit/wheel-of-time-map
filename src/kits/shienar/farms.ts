@@ -30,7 +30,7 @@ function between(b: Raise, [x0, z0]: At, [x1, z1]: At, high = 11) {
 type At = readonly [x: number, z: number];
 
 export const farm: Building = {
-  id: 'shienar-farm', name: 'Farms behind a wall', place: null, ground: [290, 270], sign: null,
+  id: 'shienar-farm', name: 'Farms behind a wall', place: 'shienar-farm', ground: [290, 270], sign: null,
   says: [
     { what: 'One book says that nobody in the Borderlands farms alone, for a lone farm does not last. Others show farms in Shienar apart from any village, one of them by the road near Fal Dara.', basis: 'book', src: [{ book: 'NS', ch: 21 }, { book: 'EotW', ch: 46 }, { book: 'TGH', ch: 10 }] },
     { what: 'A farmhouse is tall, with a sharp roof of big wooden shingles that comes down almost to the ground. Its barn has two doors, and there is a well in the yard.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
@@ -79,7 +79,7 @@ function gateHouse(b: Raise) {
 }
 
 export const village: Building = {
-  id: 'shienar-hamlet', name: 'A hamlet on a hilltop', place: null, ground: [300, 220], sign: null,
+  id: 'shienar-hamlet', name: 'A hamlet on a hilltop', place: 'erinin-hamlet', ground: [300, 220], sign: null,
   says: [
     { what: 'Half a dozen small houses huddle on a hilltop above the river, along one street of dirt.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
     { what: 'Their shingled roofs come down almost to the ground.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
