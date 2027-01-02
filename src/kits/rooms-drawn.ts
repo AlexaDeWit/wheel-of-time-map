@@ -13,6 +13,7 @@ import { groinPieces } from './groins';
 import { ceilingAt, inBox, Rooms, spell, type Box, type Door, type Finish, type Inside, type Plan, type Room, type Span, type Stairs, type Window } from './rooms';
 import { START, type When } from '../story/when';
 import { Use } from '../layers/settlements/basics';
+import { peopled, type Somebody } from './rooms-people';
 import { scrawl } from './scrawl';
 import { formOf, modelled } from './shapes';
 
@@ -30,6 +31,8 @@ export interface RoomsDrawn {
   panes: Skin[];
   /** All walls, floors and ceilings, for the trick that keeps the world out: see layers/rooms. */
   shells: { part: string; at: Float32Array<ArrayBuffer> }[];
+  /** Everybody in there: layers/rooms/people.ts shows them. */
+  people: Somebody[];
   /** The dates in the story between which it is like this. */
   spell: [from: number, until: number];
 }
@@ -457,7 +460,8 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     }
     gates.push({ leaf: [...[...leaf.values()].map((o) => o.skin(hinge)), ...[...marks.values()].map((o) => ({ ...o.skin(hinge), when: d.leaf?.mark }))], hinge, part, ...(d.stands && { stands: d.stands }), turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
   }
-  return { name, skins: [...cloths.values()].map((c) => c.skin()), gates, plan, panes: [...panes.values()].map((c) => c.skin()), shells: [...shells].map(([p, at]) => ({ part: p, at: Float32Array.from(at) })), spell: spell(inside, now) };
+  const people = peopled(r.figures, plan, (p, n) => { const o = roomOf(p); return o ? lightAt(lits.get(o)!, p, n) : null; });
+  return { name, people, skins: [...cloths.values()].map((c) => c.skin()), gates, plan, panes: [...panes.values()].map((c) => c.skin()), shells: [...shells].map(([p, at]) => ({ part: p, at: Float32Array.from(at) })), spell: spell(inside, now) };
 }
 
 /** The building with this id that has an inside, and its kit. */

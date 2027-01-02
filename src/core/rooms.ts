@@ -30,11 +30,15 @@ export const drawer: { of: ((id: string, now: When) => Drawing) | null } = { of:
 
 /** A doorway to the open air. `at` is the middle of its sill where the outside ends, in the building's frame. */
 export interface Entrance { at: readonly [x: number, y: number, z: number]; turn: number; w: number; h: number; /** How far its door stands open, 0 to 1. Above 0 one sees in. */ open: number; /** Feet from which one sees in, if it always stands open. */ stands?: number; /** What of the building lies behind it. */ part: string }
+/** Somebody in there, as they stand now: their middle on the floor, in the building's frame. */
+export interface Body { x: number; y: number; z: number }
+/** Feet from their middle that others keep away from. */
+export const GIRTH = 0.9;
 /** A building whose rooms are there to walk into. */
 export interface Open {
   /** What visitors call it. */
   name: string;
-  house: House; plan: Plan; gates: Entrance[];
+  house: House; plan: Plan; gates: Entrance[]; people: Body[]; /** False until they have come in, if there is anybody. */ peopled?: boolean;
   /** The width of the world, as the map's east end is its west end. */
   lap: number;
 }
