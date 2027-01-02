@@ -28,6 +28,10 @@ export interface Walk {
   stony: Uint8Array<ArrayBuffer>;
   /** Outside towns, three for each house: the middle of its front wall, and the way that looks. */
   doors: Float32Array<ArrayBuffer>;
+  /** Five for each thing that somebody sells from: x, z, the way its front looks, the feet it stands above the ground, and its depth. */
+  stalls?: Float32Array<ArrayBuffer>;
+  /** Four for each bench: x, z, the way its front looks, and the feet it stands above the ground. */
+  benches?: Float32Array<ArrayBuffer>;
 }
 export function walkOf(town: Town): Walk {
   for (const steps = walkSteps(town); ;) { const s = steps.next(); if (s.done) return s.value; }

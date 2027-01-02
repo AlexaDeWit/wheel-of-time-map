@@ -12,7 +12,7 @@ import { KINDS } from '../../kits/streets/paving';
 import { parts } from '../../kits/streets/parts';
 import type { People } from '../../kits/streets/people';
 import { along, at as putAt, standing, type Beside } from '../../kits/streets/street';
-import { THINGS, type Thing } from '../../kits/streets/things';
+import { THINGS, type Thing, type ThingName } from '../../kits/streets/things';
 import { STONES_SEEN, Use, type P2 } from './basics';
 import type { Cell } from './close';
 import { PAVING } from './kits';
@@ -130,8 +130,18 @@ export function reached({ stretches, squares, things }: Laying, step: number, at
 }
 /** Is this over a moat? The gates bring their own bridges. */
 const dug = ({ pits }: Pick<Town, 'pits'>, x: number, z: number) => !!pits?.some(({ a, b, half }) => off(x, z, a, b) < half + 4);
+/** What somebody sells from, and what somebody sits on. */
+const SOLD_FROM: ReadonlySet<string> = new Set<ThingName>(['stall', 'fruit', 'bread', 'cloth', 'pots', 'blades', 'fish', 'tray', 'barrow', 'pies', 'grinder']), SAT_ON: ReadonlySet<string> = new Set<ThingName>(['bench', 'stone-bench']);
+/** Where people sell and sit, as Walk in spot.ts has it. */
+export const keepers = ({ things }: Laying) => ({
+  stalls: new Float32Array(things.filter((t) => SOLD_FROM.has(t.name)).flatMap(({ name, x, z, turn, up }) => [x, z, turn, up, (THINGS[name] as Thing).deep])),
+  benches: new Float32Array(things.filter((t) => SAT_ON.has(t.name)).flatMap(({ x, z, turn, up }) => [x, z, turn, up])),
+});
 /** The boxes of what stands by the streets, for whoever walks there. */
-export const boxes = ({ things }: Laying) => things.map(({ name, x, z, turn }) => { const { long, deep } = THINGS[name] as Thing; return { x, z, turn, w: long, d: deep }; });
+export const boxes = ({ things }: Laying) => things.map(({ name, x, z, turn }) => {
+  const { long, deep } = THINGS[name] as Thing, more = SOLD_FROM.has(name) && deep < 6 ? 1.6 : 0; // whoever buys at a barrow stands in the street
+  return { x: x - Math.sin(turn) * more / 2, z: z + Math.cos(turn) * more / 2, turn, w: long, d: deep + more };
+});
 /** Has a district any stones? */
 export const paves = ({ stretches, squares }: Laying, c: Cell) => stretches.some(({ stones, box: [x0, z0, x1, z1] }) => stones && x1 > c.x0 && x0 < c.x1 && z1 > c.z0 && z0 < c.z1) || squares.some((q) => Math.abs(q.x - (c.x0 + c.x1) / 2) < (q.w + q.d + c.x1 - c.x0) / 2 && Math.abs(q.z - (c.z0 + c.z1) / 2) < (q.w + q.d + c.z1 - c.z0) / 2);
 

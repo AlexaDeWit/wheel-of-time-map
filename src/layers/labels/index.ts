@@ -6,6 +6,7 @@ import { isWater, lapDelta, reachOf, sureOfPosition, type Feature } from '../ui/
 import { openFeature } from '../ui/open';
 import { bent, globe } from '../../core/globe';
 import { standingFt } from '../../core/ground';
+import { floorFt } from '../../core/hollows';
 import { choose, footReach, rankOf, reachMiles, readable, spotsAlong, type Candidate } from './choose';
 import { CLOSE, type Close } from './close';
 import { isNamed } from '../../story/changes';
@@ -79,12 +80,15 @@ function build(): Item[] {
 }
 
 /** Never NaN, which would leave a name stuck in the corner of the screen. */
-const groundFt = (p: XY) => { const ft = ctx.terrain.elevFt(p); return ft > 0 ? ft : 0; };
+const groundFt = (p: XY) => floorFt(p, ctx.terrain.elevFt(p) || 0);
+
+/** The height of what a name belongs to. Over a hole deeper than the sea it stays level with the rim. */
+const nameFt = (it: Item) => { const ft = groundFt(it.pos); return ft > 0 || it.of.kind !== 'place' ? ft : Math.max(0, it.of.data.elevFt); };
 
 /** Works out where an item is on screen. False if it is behind the camera or well off the edge. */
 function project(it: Item): boolean {
   const { space, camera } = ctx, placed = it.of.kind === 'place' ? it.of.data : null;
-  const feet = groundFt(it.pos) || (placed ? Math.max(0, placed.elevFt) : 0);
+  const feet = nameFt(it);
   space.toScene(it.pos, feet, at);
   bent(at);
   if (globe!.behind(at3.copy(at).sub(camera.position))) return false;
@@ -118,7 +122,7 @@ function project(it: Item): boolean {
 /** Is there high ground between the camera and the item? A few samples are enough for a name. */
 function hidden(it: Item): boolean {
   const { space, camera, flight } = ctx, e = space.exaggeration / FEET_PER_MILE, y0 = camera.position.y;
-  const y1 = (groundFt(it.pos) + (it.close?.up ?? 0)) * e + it.miles * 0.004;
+  const y1 = (nameFt(it) + (it.close?.up ?? 0)) * e + it.miles * 0.004;
   if (y0 > 8 * space.exaggeration) return false; // higher than any mountain
   space.toScene(it.pos, 0, at2);
   const dx = at2.x - camera.position.x, dy = camera.position.z - at2.z;

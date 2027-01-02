@@ -25,6 +25,8 @@ export interface Node {
   /** Frame it was last found to lie where the camera is heading. */
   ahead: number;
   distance: number; tries: number; retryAt: number;
+  /** Which date of the land it was made for (`era` in index.ts), and whether it is being made again for a later one. */
+  era: number; again: boolean;
 }
 export interface Patch { node: Node; quarter: number; x0: number; z0: number; size: number; clip0: number; clip1: number; distance: number }
 
@@ -72,7 +74,7 @@ export class TileTree {
     return {
       tree: this, id, key, size: tileSize(id.z), parent, kids: [null, null, null, null], baked, open, state: 'empty', png: null, prepared: null,
       data: null, layer: -1, readyAt: 0, range: new Float32Array([0, 0, 0, 0, 0, 0, 0, 0]), baseFt: 0, land: 0,
-      used: -1, wanted: -1, ahead: -1, distance: 0, tries: 0, retryAt: 0,
+      used: -1, wanted: -1, ahead: -1, distance: 0, tries: 0, retryAt: 0, era: 0, again: false,
     };
   }
 
