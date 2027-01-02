@@ -30,11 +30,11 @@ export const WORK: Record<Trade, Work> = {
   },
   baker: {
     sign: [['sign-loaf', THATCH, 1.1]],
-    yard: [[{ w: 7, d: 9, at: 'end' }, (b) => b.put('oven', 'whitestone', 0, 0, 0, { shade: 0.78 })], [{ w: 9, d: 3, at: 'end' }, (b) => b.put('firewood', OAK, 0, 0, -1, { shade: O * 1.1 })], one('sacks', S.SAND[0], S.SAND[1], { w: 6, d: 5, at: 'house' })],
+    yard: [[{ w: 7, d: 9, at: 'end' }, (b) => b.put('oven', 'whitestone', 0, 0, 0, { shade: 0.78 })], [{ w: 9, d: 3, at: 'end' }, (b) => b.put('firewood', OAK, 0, 0, -1, { shade: O * 1.1 })], one('sacks', S.SAND[0], S.SAND[1], { w: 8.4, d: 5, at: 'house' })],
   },
   cooper: {
     sign: [['sign-cask', OAK, O * 1.3]],
-    yard: [[SHED, (b) => { shelter(b); b.put('casks', OAK, -2.5, 0, -1.5, { shade: O * 1.1 }).put('chopping', ASH, 4, 0, 1, { shade: H }); }], one('staves', ASH, H * 1.05, { w: 6, d: 6, at: 'open' }), one('staves', ASH, H, { w: 6, d: 6, at: 'open' }), one('casks', OAK, O, { w: 8, d: 7, at: 'open' })],
+    yard: [[SHED, (b) => { shelter(b); b.put('casks', OAK, -2.5, 0, -1.5, { shade: O * 1.1 }).put('chopping', ASH, 4, 0, 1, { shade: H }); }], one('staves', ASH, H * 1.05, { w: 6, d: 6, at: 'open' }), one('staves', ASH, H, { w: 6, d: 6, at: 'open' }), one('casks', OAK, O, { w: 11.4, d: 7, at: 'open' })],
     front: [6.6, (b) => { for (const x of [-2.2, 0.1, 2.3]) b.put('barrel', OAK, x, 0, 1.3, { shade: O * b.between(0.9, 1.15) }); }],
   },
   wheelwright: {
@@ -80,6 +80,7 @@ export function atTheDoor(yards: Forms, parts: readonly Placed[], plot: Plot, tr
   };
   const y = Math.max(6, Math.min(8.6, h - 4.6)), x = parts.some((p) => /:sign$/.test(p.shape)) ? undefined : gap(on(y + 2.4, y + 4.4), 0.7) ?? (b.rng() < 0.5 ? -1 : 1) * (w / 2 - 0.8);
   if (x !== undefined) signs(wall, x, y, sign);
-  if (front) { const at = gap(on(0.3, 5), front[0]); if (at !== undefined) front[1](wall.from(at, 0, 0)); }
+  // We don't know where the door is in a plain house, so there nothing stands before the wall.
+  if (front && parts.length) { const at = gap(on(0.3, 5), front[0]); if (at !== undefined) front[1](wall.from(at, 0, 0)); }
   return b.parts;
 }

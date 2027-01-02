@@ -208,7 +208,7 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - `wing(kit, parts, plot, yard, seed)` adds a wing or a lean-to to a finished house. It knows none of the peoples. It takes the courses off the house's own back wall, one of its windows and its roof, and lays them over something smaller, at half their size at the least. So name a window part something with `window`, `sash`, `slit`, `lattice`, `shutters` or `vent` in it and a door something with `door`, or a wing can't tell them from brick.
 - A wing keeps clear of the back door, under the ridge and within the yard. `yards.test.ts` tries every house of every kit.
 - **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`.
-- **Market halls.** `onPosts()` in `hall.ts` takes one of a people's own houses, lifts it onto posts and puts a bell on the roof. Each town or city has one on its chief market, unless `plan.ts` says its people wouldn't build one.
+- **Market halls.** `onPosts()` in `hall.ts` takes one of a people's own houses, lifts it onto posts and puts a bell on the roof. A town whose streets have grown by themselves has one on its chief market, where there's room. Cities laid out by a chart or a ruler have none yet.
 - The samples show three houses of a people from behind, the trades at work and three halls. They hold whole houses out of other kits, which `borrows` in the kit's `index.ts` says, so the gallery can't ruin them.
 
 ## Banners

@@ -58,7 +58,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
     const at = (u: number, v: number): [number, number] => [h.x + u * c - v * s, h.z + u * s + v * c];
     const ways = waysOf(h.dress?.kit, h.dress?.quarter);
     for (let i = 0; i < count; i++) {
-      const u = (i + 0.5) * plot - h.w / 2, [least, most] = h.dress ? houseOf(h.dress, h.house!).storeys : [1, 4], storeys = Math.max(least, Math.min(most, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = h.hall ? h.h - LIFT : tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
+      const u = (i + 0.5) * plot - h.w / 2, [least, most] = h.dress ? houseOf(h.dress, h.house!).storeys : [1, 4], storeys = h.hall ? 1 : Math.max(least, Math.min(most, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = h.hall ? h.h - LIFT : tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
       const v = (h.d - deep) / 2, [x, z] = at(u, v);
       let taken: readonly Room[] = [];
       const wall = { seed, far: { h: h.h, up: 0, mat: h.body, shade: h.shade } };
@@ -101,17 +101,18 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         const face = (['front1', 'front2', 'front3', 'front4'] as const)[storeys - 1], [fx, fz] = at(u, v + 0.25), dark = between(0.5, 0.75);
         add(face, DARK, Use.Wall, fx, fz, h.turn, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 8, far: { h: h.h, up: 0, mat: DARK, shade: dark } });
         if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
+        if (h.trade && !i) for (const { as: _, foot: __, ...p } of atTheDoor(yards, [], { w: plot, deep, h: high, rise, storeys, place: 'alone', body: h.body, roof: h.roof }, h.trade, Math.floor(seed * 1e9))) { const [px, pz] = at(u + p.x, v + p.z); out.push({ ...p, x: px, z: pz, turn: p.turn + h.turn, root: { x, z } }); }
       }
       if (yard < YARD) continue;
       // The plot behind. The ground itself shows what grows there: see paint.ts.
       const grows = growsIn(h.yard, i), b = Raise.from('yards', yards, common, Math.floor(seed * 1e9) + i * 31);
-      const free = behind(b, { w: plot, deep: yard, ways: h.was ? { ...ways, keeps: {} } : ways, grows: h.was?.ash || grows >= BARE ? 'earth' : grows < LAWN ? 'grass' : 'beds', body: h.body, roof: h.roof, sides: { left: i === 0, right: true, back: true }, taken, trade: i || h.was ? undefined : h.trade });
+      const free = behind(b, { w: plot, deep: yard, ways: h.was || town.empty ? { ...ways, keeps: {} } : ways, grows: h.was?.ash || grows >= BARE ? 'earth' : grows < LAWN || town.empty ? 'grass' : 'beds', body: h.body, roof: h.roof, sides: { left: i === 0, right: true, back: true }, taken, trade: i || h.was ? undefined : h.trade });
       const feet = new Map<object, { x: number; z: number }>(), put = (px: number, pz: number) => at(u + px, yard - h.d / 2 + pz);
       for (const { as: __, foot, ...p } of b.parts) {
         const [px, pz] = put(p.x, p.z);
         let root = foot && feet.get(foot);
         if (foot && !root) { const [x, z] = put(foot.x, foot.z); feet.set(foot, (root = { x, z })); }
-        out.push({ ...p, x: px, z: pz, turn: p.turn + h.turn, ...(root && { root }) });
+        out.push({ ...p, x: px, z: pz, turn: p.turn + h.turn, ...(p.seen && { seen: Math.min(SEEN, p.seen) }), ...(root && { root }) });
       }
       if (free && !h.was?.ash) tree(...put(free.x, free.z), free.wide);
     }

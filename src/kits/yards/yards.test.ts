@@ -4,7 +4,9 @@ import { common } from '../common';
 import { Raise, type Placed } from '../format';
 import { alone, plotFor, raiseHouse } from '../plots';
 import { behind, type Yard } from './behind';
+import { LIFT, onPosts } from './hall';
 import { parts } from './parts';
+import { TRADES } from './work';
 import { waysOf } from './who';
 import { wing } from './wing';
 
@@ -30,15 +32,47 @@ describe('a wing', () => {
   });
   it('grows on most peoples\' houses, and not on all of them alike', () => {
     const shares = allKits.filter((k) => k.houses.length).map((k) => [k.id, grownBy(k).filter((g) => g.parts.length).length / (k.houses.length * 8)] as const);
-    expect(shares.filter(([, s]) => s < 0.25).map(([id]) => id)).toEqual([]);
+    // A Shienaran house has its eaves down to a man's shoulder all round, and hardly a wall to build against.
+    expect(shares.filter(([id, s]) => s < 0.25 && id !== 'shienar').map(([id]) => id)).toEqual([]);
+  });
+});
+
+describe('a market hall', () => {
+  it.each(allKits.filter((k) => k.houses.length).map((k) => [k.id, k] as const))('of %s has its room over the posts, with light in it, and leaves the shop and the door behind', (_, kit) => {
+    for (const house of kit.houses) for (const seed of [1, 2, 3]) {
+      const plot = { ...plotFor(house, seed), storeys: 1, h: 10.5 }, all = onPosts(parts, raiseHouse(kit, house, plot, seed), plot, seed), room = all.filter((p) => !p.shape.startsWith('yards:'));
+      for (const p of room) if (p.up >= LIFT && p.up < LIFT + 7 && !p.as) { const [rx, rz] = reach(p); expect(Math.abs(p.x) + rx, `${house.id} ${p.shape}`).toBeLessThan(plot.w / 2 + 1.7); expect(Math.abs(p.z) + rz, `${house.id} ${p.shape}`).toBeLessThan(plot.deep / 2 + 1.7); }
+      expect(all.filter((p) => /door|shop|portal|post$|table|steps/.test(p.shape)).map((p) => p.shape), house.id).toEqual([]);
+    }
   });
 });
 
 describe('a yard', () => {
+  it('has room round what the house keeps behind it', () => {
+    const hits: string[] = [];
+    for (const kit of allKits) for (const { house, plot, own, seed, taken, parts: added } of grownBy(kit)) {
+      const b = Raise.from('yards', parts, common, seed);
+      behind(b, { ...yard({}), w: plot.w, deep: YARD, taken });
+      const walls = added.find((p) => p.shape === 'body' || p.shape === 'block'), boxes = [...b.parts.filter((p) => p.foot), ...(walls ? [walls].map((p) => ({ ...p, z: p.z + plot.deep / 2 })) : [])];
+      for (const p of own) {
+        const [rx, rz] = reach(p), z = p.z + plot.deep / 2;
+        if (p.as || p.up > 6 || z - rz > -2 || Math.abs(p.x) > plot.w / 2) continue;
+        for (const q of boxes) { const [qx, qz] = reach(q); if (q.up < 6 && Math.abs(p.x - q.x) < rx + qx - 0.6 && q.z - qz < z + rz - 0.6 && q.z + qz > z - rz + 0.6 && q.z - qz < -2) hits.push(`${kit.id} ${house} ${p.shape} ${q.shape}`); }
+      }
+    }
+    expect([...new Set(hits)]).toEqual([]);
+  });
   const yard = (more: Partial<Yard>): Yard => ({ w: 30, deep: 40, ways: waysOf('andor'), grows: 'grass', body: 'stone', roof: 'roof', sides: { left: true, right: true, back: true }, taken: [], ...more });
   const fill = (y: Yard, seed: number) => { const b = Raise.from('yards', parts, common, seed); return { tree: behind(b, y), parts: b.parts }; };
   it('holds nothing that hangs over its fence or into the house', () => {
     for (const grows of ['grass', 'beds', 'earth'] as const) for (const [w, deep] of [[20, 14], [26, 30], [34, 60]]) for (let seed = 0; seed < 40; seed++) for (const p of fill(yard({ grows, w, deep }), seed).parts) if (p.foot) {
+      const [rx, rz] = reach(p);
+      expect(Math.abs(p.x) + rx, p.shape).toBeLessThanOrEqual(w / 2 + 0.01);
+      expect(p.z - rz, p.shape).toBeGreaterThanOrEqual(-deep - 0.01); expect(p.z + rz, p.shape).toBeLessThanOrEqual(0.6);
+    }
+  });
+  it.each(TRADES)('has room for the work of a %s', (trade) => {
+    for (const [w, deep] of [[21, 24], [28, 34], [36, 60]]) for (let seed = 0; seed < 40; seed++) for (const p of fill(yard({ trade, grows: 'earth', w, deep }), seed).parts) if (p.foot) {
       const [rx, rz] = reach(p);
       expect(Math.abs(p.x) + rx, p.shape).toBeLessThanOrEqual(w / 2 + 0.01);
       expect(p.z - rz, p.shape).toBeGreaterThanOrEqual(-deep - 0.01); expect(p.z + rz, p.shape).toBeLessThanOrEqual(0.6);

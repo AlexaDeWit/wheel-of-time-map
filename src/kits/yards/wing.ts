@@ -6,7 +6,7 @@ import { common } from '../common';
 import type { Room } from './behind';
 
 /** Windows, by the names that the kits give them. */
-const LIGHT = /:[a-z-]*(window|sash|arrowslit|slit|lattice|shutters|vent)[a-z-]*$/, DOOR = /:[a-z-]*door[a-z-]*$/;
+export const LIGHT = /:[a-z-]*(window|sash|arrowslit|slit|lattice|shutters|vent)[a-z-]*$/, DOOR = /:[a-z-]*door[a-z-]*$/;
 const near = (a: number, b: number) => Math.abs(a - b) < 0.05;
 
 interface Course { shape: string; mat: Placed['mat']; up: number; h: number; d: number; out: number; shade: number; seen?: number }
@@ -18,16 +18,23 @@ function coursesOf(back: readonly Placed[], plot: Plot): Course[] {
   return [...by.values()].filter((l) => Math.abs(l.reduce((s, p) => s + p.w, 0) - plot.w) < plot.w * 0.08 && beside(l)).map(([p]) => ({ shape: p.shape, mat: p.mat, up: p.up, h: p.h, d: p.d, out: -p.z - plot.deep / 2, shade: p.shade, seen: p.seen }));
 }
 
+/** What the house itself already has behind it, such as racks, a porch or a garden bed. Eaves above a man's head don't count. */
+function backOf(parts: readonly Placed[], { w, deep }: Plot): Room[] {
+  return parts.flatMap((p) => {
+    const c = Math.abs(Math.cos(p.turn)), s = Math.abs(Math.sin(p.turn)), rx = (p.w * c + p.d * s) / 2, rz = (p.w * s + p.d * c) / 2, out = -deep / 2 - (p.z - rz);
+    return out < 1.4 || p.up > 7.5 || p.as === 'walls' || Math.abs(p.x) - rx > w / 2 ? [] : [{ x0: p.x - rx, x1: p.x + rx, z0: -out - 0.5, z1: Math.min(0, p.z + rz + deep / 2 + 0.5) }];
+  });
+}
 /** `taken` is the room in the yard that is not free, with that before the back door. */
 export interface Grown { parts: Placed[]; taken: Room[] }
 /** Adds to a house with its front towards +z, in its own frame. `yard` is how deep the yard is. */
 export function wing(kit: { id: string; parts: Forms }, parts: readonly Placed[], plot: Plot, yard: number, seed: number): Grown {
   const b = Raise.from(kit.id, kit.parts, common, seed), { w, deep, h, rise, storeys } = plot, tall = h / storeys;
   const back = parts.filter((p) => !p.as && near(Math.cos(p.turn), -1) && p.z <= -deep / 2 + (p.up > h - 1.6 ? 1.6 : 0.6) && p.z > -deep / 2 - 4), doors = parts.filter((p) => DOOR.test(p.shape) && near(Math.cos(p.turn), -1) && p.up < 4 && p.z < -deep / 2 + 0.6) // also in a porch
-    , steps: Room[] = doors.map((d) => ({ x0: d.x - 2.2, x1: d.x + 2.2, z0: -6, z1: 0 })), none: Grown = { parts: [], taken: steps };
-  // The widest stretch of wall without a door in it.
+    , steps: Room[] = doors.map((d) => ({ x0: d.x - 2.2, x1: d.x + 2.2, z0: -6, z1: 0 })), own = backOf(parts, plot), none: Grown = { parts: [], taken: [...steps, ...own] };
+  // The widest stretch of wall without a door in it, or anything else before it.
   let a = -w / 2 + 0.8, z = w / 2 - 0.8;
-  for (const d of doors) { const l = d.x - d.w / 2 - 1, r = d.x + d.w / 2 + 1; if (r < a || l > z) continue; if (l - a > z - r) z = l; else a = r; }
+  for (const [l, r] of [...doors.map((d) => [d.x - d.w / 2 - 1, d.x + d.w / 2 + 1] as const), ...own.map((o) => [o.x0 - 0.6, o.x1 + 0.6] as const)]) { if (r < a || l > z) continue; if (l - a > z - r) z = l; else a = r; }
   const lean = b.rng() < 0.45 || yard < 26, free = z - a, wide = Math.min(free, lean ? b.between(10, 18) : b.between(11, 17)), out = lean ? Math.min(b.between(7, 10), yard * 0.45) : Math.min(b.between(11, 24), yard * 0.5), left = b.rng() < 0.5;
   if (wide < 8 || out < 6) return none;
   const x = left ? a + wide / 2 : z - wide / 2, roof = parts.find((p) => p.as === 'roof' && !p.shape.endsWith(':gable-wall')), name = roof?.shape.split(':')[1]?.replace(/-end$/, '');
@@ -71,5 +78,5 @@ export function wing(kit: { id: string; parts: Forms }, parts: readonly Placed[]
     if (cover in kit.parts) for (const turn of [0, Math.PI]) r.put(cover, plot.roof, 0, high, 0, { size: [long * 0.943, top, wide], turn, shade, seen }); else r.put('hip', plot.roof, 0, high, 0, { size: [long * 0.943, top, wide], shade, seen });
   }
   for (const p of b.parts) p.seed = walls.seed; // dyed like the house
-  return { parts: b.parts, taken: [...steps, { x0: x - wide / 2 - 0.5, x1: x + wide / 2 + 0.5, z0: -out - 1.2, z1: 0 }] };
+  return { parts: b.parts, taken: [...none.taken, { x0: x - wide / 2 - 0.5, x1: x + wide / 2 + 0.5, z0: -out - 1.2, z1: 0 }] };
 }

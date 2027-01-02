@@ -47,4 +47,22 @@ describe('trades', () => {
     const h = town.homes.find((x) => x.trade === 'smith')!, shapes = new Set(near(town, h).map((p) => p.shape));
     expect(shapes.has('yards:forge')).toBe(true); expect(shapes.has('yards:sign-shoe')).toBe(true);
   });
+  it('leaves an empty town its walls and fences, and no washing', () => {
+    const gone = planTown(place('eianrod', 'town', 'cairhienin', { status: 'abandoned' }), dry);
+    expect(count(gone.homes)).toEqual({});
+    const left = new Set(gone.homes.slice(0, 120).flatMap((h) => near(gone, h)).map((p) => p.shape).filter((s) => s.startsWith('yards:')));
+    expect([...left].filter((s) => !/boards|wattle/.test(s))).toEqual([]);
+  });
+  it.each([['lugard', 'murandian'], ['fal-moran', 'shienaran'], ['jeramel', 'amadician'], ['hinderstap', 'murandian'], ['tear-city', 'tairen']] as const)('keeps the hall of %s out of its great buildings', (id, culture) => {
+    for (const roads of [[0.3, 2, 4], [1, 3.5, 5], [0, 1.6, 3.1, 4.7]]) {
+      const t = planTown(place(id, id === 'hinderstap' || id === 'jeramel' ? 'town' : 'city', culture, { importance: 3 }), { roads, blocked: () => false }), h = t.homes.find((x) => x.hall);
+      if (!h) continue;
+      expect(h.house).not.toMatch(/stable/); expect(h.h).toBeLessThan(25);
+      for (const p of t.named ?? []) { const c = Math.cos(p.turn), s = Math.sin(p.turn), u = h.x - p.x, v = h.z - p.z; expect(Math.abs(u * c + v * s) < p.w / 2 + 14 && Math.abs(v * c - u * s) < p.d / 2 + 14, p.id).toBe(false); }
+    }
+  });
+  it('gives a whole town of the finest quarter its trades too, and a fort only those that it needs', () => {
+    expect(Object.keys(count(planTown(place('amador', 'city', 'amadician'), dry).homes)).length).toBe(9);
+    expect(Object.keys(count(planTown(place('fal-dara', 'fortress', 'shienaran'), dry).homes)).sort()).toEqual(['baker', 'smith', 'stable']);
+  });
 });

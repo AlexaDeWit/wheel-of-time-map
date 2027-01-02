@@ -31,7 +31,8 @@ function backs(b: Raise, kit: CultureKit, houses: readonly string[], trades: rea
 }
 const scene = (id: string, name: string, kit: CultureKit, houses: readonly string[], trades?: readonly Trade[]): Building => ({
   id: `yards-${id}`, name, place: null, ground: [190, 170], sign: null,
-  says: [{ what: 'Privies, hens, washing and kitchen beds stand behind the houses, and some houses have grown a wing into the yard.', basis: 'history', read: [READ], why: 'The books tell of streets and inns and seldom look over a garden wall. Real towns of this size kept their yards so.' }],
+  says: [trades ? { what: 'A sign hangs over the door of each, and behind the house stands what the trade needs.', basis: 'guess', why: 'The books name such people in many towns and seldom say what stood in their yards. Real workshops were furnished so.' }
+    : { what: 'Privies, hens, washing and kitchen beds stand behind the houses, and some houses have grown a wing into the yard.', basis: 'history', read: [READ], why: 'The books tell of streets and inns and seldom look over a garden wall. Real towns of this size kept their yards so.' }],
   build: (b) => backs(b, kit, houses, trades),
 });
 function halls(b: Raise) {

@@ -37,7 +37,7 @@ import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type 
 import type { House, Placed, Quarter } from '../../kits/format';
 import type { Trade } from '../../kits/yards/work';
 import { LIFT } from '../../kits/yards/hall';
-import { employ } from './trades';
+import { employ, IN_A_FORT } from './trades';
 import { hillsOf, riseFt } from '../../core/hills';
 import { SOOT } from '../../kits/burnt';
 import { stateOf } from '../../story/changes';
@@ -50,7 +50,7 @@ import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
 import { deal, grown, inRing, over, roadsOf, toRing, type Block, type Market } from './grown';
-import { lightOf, madeOf, SQUARE, stonesIn } from './paved';
+import { lightOf, madeOf, SQUARE, stonesIn, LIVES } from './paved';
 import type { Lane } from './paint';
 
 export interface Part {
@@ -119,6 +119,7 @@ export interface Town {
   stone?: number;
   /** Its market places, and the greens of villages, where no house stands. */
   markets?: readonly Market[];
+  /** Nobody lives here any more, so nobody hangs out washing. */ empty?: boolean;
   /** The kinds of tree that grow round it. */
   trees?: readonly Species[];
   /** Where its ground is a landmark's and there are no floor parts: where people could walk. */
@@ -309,9 +310,9 @@ function dressed(b: Builder, dress: Dress, x: number, z: number, turn: number, w
   for (let i = 0; i < n; i++) { const one = (w + gap) / n, u = (i + 0.5) * one - (w + gap) / 2; homeOf(b, dress, i ? choose(b.rng, dress, { storeys: tall, w: one - gap, kind: kindOf(first) }) : first, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, one - gap, d, tall, 1); }
 }
 /** One home of `count` houses from a kit, on a plot w by d. */
-export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: number, turn: number, w: number, d: number, tall: number, count: number) {
+export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: number, turn: number, w: number, d: number, tall: number, count: number, hall = false) {
   const house = houseOf(dress, id), into = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v)), bodies = keep(house.bodies, dress.bodies), roofs = keep(house.roofs, dress.roofs);
-  const deep = Math.min(d, into(d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, house.deep)), yard = d - deep, storeys = into(tall, house.storeys), body = b.pick(bodies), kind = kindOf(house), flat = kind === 'flat' || kind === 'stack';
+  const deep = Math.min(d, into(d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, house.deep)), yard = d - deep, storeys = hall ? 1 : into(tall, house.storeys), body = b.pick(bodies), kind = kindOf(house), flat = kind === 'flat' || kind === 'stack';
   const roof = b.pick(roofs), pitch = b.between(...(house.pitch ?? [0.72, 0.88])), rise = deep * pitch, h = storeys * b.between(9.3, 10.6) + (storeys === 1 ? 1 : 0), [walls, tiles] = tonesOf(dress, house, body, roof);
   const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
@@ -328,13 +329,18 @@ export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: nu
 
 /** Peoples who, as far as the books tell, sell in the open or under the earth, and the one city whose markets have no stalls. */
 const HALLS_NOT: ReadonlySet<string> = new Set(['aiel', 'ogier', 'seanchan']), BARE_MARKETS: ReadonlySet<string> = new Set(['far-madding']);
-/** A market hall: a house of one floor, lifted onto posts. */
+/** Houses that are half something else. */
+const HALF = /stable|barn|shed|loft/;
+/** A market hall: one floor of a house, lifted onto posts. */
 function hallOf(b: Builder, dress: Dress, x: number, z: number, turn: number) {
-  const first = choose(b.rng, dress, { storeys: 1, w: 46, deep: 28, row: true }), from = b.parts.length;
-  homeOf(b, dress, first, x, z, turn, Math.min(54, Math.max(34, first.w[1])), first.deep[0], 1, 1);
+  const like = (i: number) => choose(b.rng, dress, { storeys: 1 + (i % 3), w: 46 - (i % 4) * 7, deep: 28, row: true });
+  let first = like(0);
+  for (let i = 1; i < 24 && HALF.test(first.id); i++) first = like(i);
+  const from = b.parts.length;
+  homeOf(b, dress, first, x, z, turn, Math.min(54, Math.max(34, first.w[1])), first.deep[0], 1, 1, true);
   const home = b.homes.at(-1)!;
   for (const p of b.parts.slice(from)) if (p.up) p.up += LIFT; else p.h += LIFT;
-  home.h += LIFT; home.hall = true;
+  home.h += LIFT; home.storeys = 1; home.hall = true;
 }
 
 /** One house, front along `turn`. */
@@ -687,7 +693,8 @@ export function planTown(place: Place, set: Setting): Town {
 /** The plan in small steps, so that laying out a city never holds up a frame. */
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const town = yield* layOut(place, set, R);
-  if (place.type !== 'ruin' && place.status !== 'ruined' && place.status !== 'destroyed') yield* employ(town, hashText(`${place.id} trades`));
+  town.empty = place.type === 'ruin' || !LIVES.has(place.status) || place.culture === 'shadow';
+  if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : undefined);
   return town;
 }
 function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
@@ -795,7 +802,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     for (const m of markets.slice(1)) for (const [x, z] of over(m.ring, 14)) b.ground.take(x, z, 20, 20, 0);
     // A market hall stands off the road and clear of the doors, and leaves the best of the ground to the stalls.
     if (chief && kit.dress && !village && !fort && !ruined && !HALLS_NOT.has(cultureOf(place)) && !BARE_MARKETS.has(place.id)) {
-      const roads = roadways.ways.flatMap((w) => [...walk(w, () => 20)]), at = [...over(chief.ring, 12)].filter(([x, z]) => { const room = toRing(chief.ring, x, z); return room > 36 && room < 62 && !set.blocked(x, z) && roads.every(([u, v]) => Math.hypot(u - x, v - z) > main / 2 + 34); });
+      const roads = roadways.ways.flatMap((w) => [...walk(w, () => 20)]), at = [...over(chief.ring, 12)].filter(([x, z]) => { const room = toRing(chief.ring, x, z); return room > 36 && room < 62 && !set.blocked(x, z) && !plots.some((p) => { const c = Math.cos(p.turn), s = Math.sin(p.turn), u = x - p.x, v = z - p.z; return Math.abs(u * c + v * s) < p.w / 2 + 34 && Math.abs(v * c - u * s) < p.d / 2 + 34; }) && roads.every(([u, v]) => Math.hypot(u - x, v - z) > main / 2 + 34); });
       if (at.length) hallOf(b, kit.dress, ...b.pick(at), chief.turn);
     }
   }
