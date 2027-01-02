@@ -95,6 +95,8 @@ export class Raise {
     const at = this.from(x, 0, z, turn);
     return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, at.x, at.y, at.z, at.turned, this.late, { x: at.x, z: at.z });
   }
+  /** Where a point of it is in the whole building, and how it is turned there. */
+  spot(x: number, z: number, turn = 0): { x: number; z: number; turn: number } { const at = this.from(x, 0, z, turn); return { x: at.x, z: at.z, turn: at.turned }; }
   /** The four walls of a box w by d: x along each wall as one faces it, z out of it. */
   walls(w: number, d: number): Record<'front' | 'back' | 'left' | 'right', Raise> {
     return { front: this.from(0, 0, d / 2), back: this.from(0, 0, -d / 2, Math.PI), left: this.from(-w / 2, 0, 0, Math.PI / 2), right: this.from(w / 2, 0, 0, -Math.PI / 2) };

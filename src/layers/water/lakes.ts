@@ -10,13 +10,18 @@ import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } 
 
 const CELLS = 28, MOST_CELLS = 96;
 
+/** The sides of a ring that it runs along twice, there and back: the way over to an island, which is no shore. */
+export function seamsOf(ring: readonly XY[]): Set<number> {
+  const at = new Map(ring.map(([x, y], i) => [`${x},${y},${ring[(i + ring.length - 1) % ring.length]}`, i]));
+  return new Set(ring.flatMap(([x, y], i) => { const back = at.get(`${ring[(i + ring.length - 1) % ring.length]},${x},${y}`); return back === undefined ? [] : [i]; }));
+}
 /** Miles inside a ring, negative outside. */
-export function insideBy(ring: readonly XY[], x: number, y: number): number {
+export function insideBy(ring: readonly XY[], x: number, y: number, seams?: ReadonlySet<number>): number {
   let best = Infinity, inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [ax, ay] = ring[i], [bx, by] = ring[j], dx = bx - ax, dy = by - ay;
     const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-    best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+    if (!seams?.has(i)) best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
     if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
   }
   return inside ? best : -best;
@@ -69,10 +74,10 @@ export class Lakes {
       const width = (2 * Math.abs(area)) / around;
       if (!(width > 0)) continue;
       const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2), Math.ceil(side / 6))), cell = side / cells;
-      const at: number[] = [], shore: number[] = [], index: number[] = [];
+      const at: number[] = [], shore: number[] = [], index: number[] = [], seams = seamsOf(ring);
       let deepest = -Infinity, levelAt = mid;
       for (let r = 0; r <= cells; r++) for (let c = 0; c <= cells; c++) {
-        const x = (c - cells / 2) * cell, y = (cells / 2 - r) * cell, d = insideBy(ring, mid[0] + x, mid[1] + y);
+        const x = (c - cells / 2) * cell, y = (cells / 2 - r) * cell, d = insideBy(ring, mid[0] + x, mid[1] + y, seams);
         if (d > deepest) { deepest = d; levelAt = [mid[0] + x, mid[1] + y]; }
         at.push(x, 0, -y);
         shore.push(d);

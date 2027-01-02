@@ -3,6 +3,7 @@
 // Comes before the roads, which then run to where the town stands. See docs/WORLD.md, "Harbours".
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Biome, FEET_PER_MILE, type Place, type World, type XY } from '../../src/contracts';
+import { isleOf } from '../../src/core/isles';
 import { radiusFt } from '../../src/layers/settlements/size';
 import { Ground } from '../roads/ground';
 import { coursesOf, type Port, type Ports } from './harbours';
@@ -59,7 +60,7 @@ export function run(from: string, root: string) {
   const ports = JSON.parse(readFileSync(`${from}/harbours.json`, 'utf8')) as Ports, ground = new Ground(root, world), went: [Place, XY][] = [];
   for (const place of world.places) {
     const port = ports[place.id] as Port | undefined;
-    if (!port || port.ring) continue;
+    if (!port || port.ring || port.crossing || isleOf(place.id)) continue;
     const R = radiusFt(place) / FEET_PER_MILE, to = toBank(world, place, R, port.river) ?? toShore(ground, place, R);
     if (!to) console.log(`Warning: ${place.id} is a port too far from any water to move to it`);
     if (to && to !== place.pos) went.push([place, to]);

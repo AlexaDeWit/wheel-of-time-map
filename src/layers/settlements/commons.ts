@@ -2,6 +2,8 @@
 // hamlets (CoT 16), on a village green (TGH 29), down the street from an inn in Cairhien (TGH 30) and all over Eianrod (TFoH
 // 30), and never say how many there were. One parish well in Essex served nineteen houses, by the account that
 // kits/streets/people.ts names. A city's houses have yards, and some of those a well of their own, so there it is fewer.
+// The dead are buried at the edge, in graveyards like those of Ebou Dar (CoT 1). Carved boards mark old graves in the Two
+// Rivers (TSR 40). In the Borderlands the earth takes them unclothed and without a coffin (TGH 10), so nothing is set up there.
 // Pure, like plan.ts.
 import { Way } from '../../core/ways';
 import { WAYS, type People, type Ways } from '../../kits/streets/people';
@@ -70,8 +72,10 @@ class Lines {
   }
 }
 
+/** Directions that the edge of a town is measured in. */
+const WAYS_OUT = 120;
 /** Finds room for them beside the streets, and on the green of a village. `take` marks the ground, so that nothing else is put there. */
-export function* commons(town: Pick<Town, 'streets' | 'lanes' | 'homes' | 'markets' | 'parts' | 'free' | 'blocked'>, radius: number, people: People, village: boolean, seed: number, take: (c: Common, long: number, deep: number) => void): Generator<void, Common[]> {
+export function* commons(town: Pick<Town, 'streets' | 'lanes' | 'homes' | 'markets' | 'parts' | 'free' | 'blocked'>, radius: number, roads: readonly number[], people: People, village: boolean, seed: number, take: (c: Common, long: number, deep: number) => void): Generator<void, Common[]> {
   const out: Common[] = [], rng = seeded(seed), houses = town.homes.reduce((n, h) => n + h.count, 0), of: Ways = WAYS[people];
   if (houses < 8) return out;
   const built = yield* new Houses().fill(town.homes), ways = yield* new Lines(3).fill([...town.streets, ...town.lanes.filter((l) => l.width < 400)]), water = yield* new Lines(NEAR).fill(town.lanes.filter((l) => l.way === Way.Water));
@@ -125,6 +129,25 @@ export function* commons(town: Pick<Town, 'streets' | 'lanes' | 'homes' | 'marke
     if (++n % 80 === 0) yield;
     const c = at(kind());
     if (lonely(c) && fits(c)) { keep(c); left--; }
+  }
+  // The dead lie just outside the last houses and any wall, near a road out of town if there is room there, and otherwise wherever there is.
+  const yards = houses < 20 ? 0 : Math.min(5, 1 + Math.floor(houses / 3000));
+  if (!yards) return out;
+  const name: ThingName = of.bare ? 'bare-graves' : village ? 'graves' : 'stone-graves', first = Math.floor(rng() * roads.length), side = rng() < 0.5 ? -1 : 1;
+  // How far the town reaches each way, and the gate towers and other great pieces near its rim, which take no ground of their own.
+  const rim = new Array<number>(WAYS_OUT).fill(radius * 0.8), stands: Town['parts'] = [], way = (a: number) => (((Math.round((a / Math.PI / 2) * WAYS_OUT) % WAYS_OUT) + WAYS_OUT) % WAYS_OUT);
+  const reach = (x: number, z: number, half: number) => { const far = Math.hypot(x, z) + half, a = Math.atan2(z, x), wide = Math.ceil((Math.atan2(half + 60, far) / Math.PI / 2) * WAYS_OUT); for (let i = -wide; i <= wide; i++) { const k = (way(a) + i + WAYS_OUT) % WAYS_OUT; rim[k] = Math.max(rim[k], far); } };
+  for (const h of town.homes) { if (++n % 2000 === 0) yield; if (Math.hypot(h.x, h.z) > radius * 0.7) reach(h.x, h.z, Math.hypot(h.w, h.d) / 2); }
+  for (const p of town.parts) {
+    if (++n % 2000 === 0) yield;
+    const far = Math.hypot(p.x, p.z), half = Math.hypot(p.w, p.d) / 2;
+    if (p.h > 3 && far + half > radius * 0.75) { stands.push(p); if (far < radius * 1.15) reach(p.x, p.z, half); }
+  }
+  for (let k = 0; k < yards; k++) search: for (const [least, most] of [[0.1, 0.5], [0.5, Math.PI]] as const) for (let more = 50; more < 400; more += 50) for (let off = least; off < most; off += 0.1) for (const s of [side, -side]) {
+    if (++n % 80 === 0) yield;
+    const a = (roads[(first + k) % roads.length] ?? k) + s * off, far = rim[way(a)] + more, x = far * Math.cos(a), z = far * Math.sin(a), c: Common = { name, x, z, turn: Math.atan2(x, -z) };
+    if (!town.free(x, z, 100, 78, c.turn) || !fits(c) || stands.some((p) => Math.hypot(p.x - x, p.z - z) < Math.hypot(p.w, p.d) / 2 + 48)) continue;
+    keep(c); break search;
   }
   return out;
 }
