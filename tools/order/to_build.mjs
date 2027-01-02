@@ -95,6 +95,7 @@ function page({ levels, jobs }, { buildings, stands, houses }, told) {
   const lines = [
     '# Everything left to build', '',
     `Made by \`node tools/order/to_build.mjs\` from \`research/to-build.json\`, which has the details: what, where, when, and the chapters to read. Don't edit this page.`, '',
+    'This list names things from every book, so it spoils the story for anyone still reading.', '',
     `${jobs.length} jobs hold ${items.length} things: ${many('missing')} to make, ${many('gallery')} that stand only in the gallery, and ${many('map')} that stand on the map, ${raise.length} of them with a next step written down. Of ${buildings.size} finished models, ${[...buildings].filter((b) => stands.has(b)).length} are on the map.`, '',
     '## Levels', '', ...levels.map((l, i) => `- **${i}** ${l}`), '',
     'Once everything on the list stands, the work goes in rounds. Each round takes what has the lowest level and raises it by one, the best loved and most seen first.', '',
