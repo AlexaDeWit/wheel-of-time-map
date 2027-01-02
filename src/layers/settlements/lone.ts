@@ -13,7 +13,8 @@ import { digPit } from './dig';
 import { floorsOf, onFloor, standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
 import { LONE } from './lone-places';
-import type { Builder, P2 } from './plan';
+import { sistersCamp } from './sisters-camps';
+import type { Builder, P2, Street } from './plan';
 import { hashText } from './random';
 
 const HILL = /:(wild-hill|wild-rim|wild-slope|wild-cliff|terrace-)/;
@@ -54,13 +55,14 @@ function roadBy(b: Builder): P2 | undefined {
 const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
 
 /** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
-export interface Found { stand: P2; clear?: { x: number; z: number; r: number }[] }
+export interface Found { stand: P2; clear?: { x: number; z: number; r: number }[]; /** Where people walk. */ streets?: Street[] }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
   const { stands, radius, open, road, left, dig } = LONE[place], clear: Found['clear'] = [], dug = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
+  if (place.startsWith('rebel-') || place === 'salidar-camp') return yield* sistersCamp(b, place);
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;
     let [x, z, turn] = spot;

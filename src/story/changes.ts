@@ -288,6 +288,27 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('ACoS', 1), is: 'graves', what: 'The fighting at Dumai’s Wells is over, and ravens cover the field. Those who won it have camped on a hill to the south, where the Banner of Light flies, and the graves of their own dead are on the slopes to either side. The Shaido lie where they fell.', basis: 'book', why: 'Where the hills lie follows the book. How each of them looks is a guess.', src: book('ACoS', 1, 2) },
     { from: at('ACoS', 3), is: 'left', what: 'Everyone has gone from Dumai’s Wells except the dead and the birds. About a thousand Aiel are buried standing in the slope to the west, so that they can see the sun rise.', basis: 'inferred', why: 'The book shows the graves, and how everyone went away. It doesn’t come back to the place, so what stayed behind is our reading.', src: book('ACoS', 2, 3) },
   ] },
+  // ---------- The sisters who left the White Tower
+  'salidar-camp': { place: 'salidar-camp', first: 'gone', turns: [
+    { from: at('LoC', 0), is: 'as-drawn', what: 'The woods near Salidar are full of soldiers. Forges have been set up in the open, and Gareth Bryne has recruiters out looking for more men.', basis: 'book', src: book('LoC', 'prologue', 7, 8, 15, 38, 39) },
+    { from: at('LoC', 44), is: 'gone', what: 'The clearings near Salidar are empty. Gareth Bryne has marched his army off to the north.', basis: 'inferred', why: 'By then the sisters have to ride to catch up with it. Nobody in the book goes back to look at the camps.', src: book('LoC', 44, 48) },
+  ] },
+  'rebel-snow-camp': { place: 'rebel-snow-camp', first: 'gone', turns: [
+    { from: at('TPoD', 15), is: 'as-drawn', what: 'Snow has caught the sisters in the north of Murandy. Their wagons go on runners, and the army round them sleeps under brush for want of tents.', basis: 'book', src: book('TPoD', 15, 16, 19) },
+    { from: at('TPoD', 19), is: 'trial', what: 'In the one open space of the camp the great patched pavilion has been raised. The Hall is sitting in judgment tonight, and half the camp is trying to hear.', basis: 'book', why: 'When it was taken down again isn’t told. We leave it up until the camp is struck.', src: book('TPoD', 19) },
+    { from: at('TPoD', 30), is: 'gone', what: 'The camp in the snow is struck. Its people have left Murandy through a great gateway.', basis: 'book', src: book('TPoD', 30) },
+  ] },
+  'rebel-lake': { place: 'rebel-lake', turns: [
+    { from: at('TPoD', 15), is: 'ice', basis: 'inferred', src: book('TPoD', 15, 17) },
+    { from: at('TPoD', 17), is: 'met', what: 'A blue canopy has gone up on a frozen lake in Murandy, with carpets laid on the ice. Lords and ladies of Andor and Murandy have ridden here to tell an Amyrlin to take her army elsewhere.', basis: 'book', src: book('TPoD', 17, 18) },
+    { from: at('TPoD', 19), is: 'ice', basis: 'inferred', src: book('TPoD', 19) },
+    { from: at('KoD', 0), is: 'as-drawn', basis: 'inferred', src: book('KoD', 'prologue', 1, 4) },
+  ] },
+  'rebel-siege-camp': { place: 'rebel-siege-camp', first: 'gone', turns: [
+    { from: at('TPoD', 30), is: 'pitched', what: 'An army has come out of the air onto the plain below Dragonmount, in falling snow. The sisters who left the Tower pitch their tents there, and the siege of Tar Valon begins.', basis: 'inferred', why: 'The chapter ends as the first of them ride through. How the camp looks we learn from a later book, and we show it so from the first day.', src: book('TPoD', 30) },
+    { from: at('TGS', 8), is: 'ringed', what: 'Soldiers’ tents now ring the sisters’ camp before Tar Valon in straight lines. Outside them live those who follow an army, and many of the trees round about have been cut down to stumps.', basis: 'book', why: 'The book doesn’t say when the army moved up round the sisters. It was elsewhere when we last saw the camp.', src: book('TGS', 8, 24) },
+    { from: at('TGS', 47), is: 'gone', what: 'The pasture before Dragonmount is empty. The sisters have gone home to the White Tower, and the army has crossed the bridges into the city.', basis: 'inferred', why: 'The book sees most of the army cross. When the last tent came down isn’t told.', src: book('TGS', 45, 46) },
+  ] },
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
   ] },
@@ -383,7 +404,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { co
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
 /** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
 const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');

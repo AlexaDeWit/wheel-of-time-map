@@ -59,6 +59,11 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // Just off the road, on the right of whoever goes to Tar Valon (LoC 55): the map's road runs through the place itself. What
   // stands round the wells, and when, is in fields-of-battle.ts.
   'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
+  // The sisters who left the Tower, and the army that came with them: see sisters-camps.ts.
+  'rebel-siege-camp': { radius: 3050, stands: [], visit: 'Stand on the walkway' },
+  'rebel-snow-camp': { radius: 1500, stands: [], visit: 'Stand among the tents' },
+  'rebel-lake': { radius: 2700, stands: [], visit: 'Stand by the lake' },
+  'salidar-camp': { radius: 1700, stands: [], visit: 'Stand by the fires' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
   'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
   'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },

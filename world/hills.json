@@ -58,6 +58,21 @@
       ]
     }
   },
+  "rebel-siege-camp": {
+    "why": "A broad pasture (CoT 17), where an army can pitch its tents in straight lines (TGS 24).",
+    "level": [2900, 5600],
+    "hills": []
+  },
+  "rebel-snow-camp": {
+    "why": "Nothing is said of slopes in the camp (TPoD 15 to 19). Level enough for tents is ours.",
+    "level": [1000, 3600],
+    "hills": []
+  },
+  "salidar-camp": {
+    "why": "The camps are in the woods near the village (LoC 8). That they are in clearings is inferred, and that the ground is level enough to sleep on is ours.",
+    "level": [1300, 3000],
+    "hills": []
+  },
   "blight-border-towers": {
     "why": "Every tower stands on a hilltop, half a mile from the next (EotW 48). How high the hills are is ours.",
     "level": [0, 1],
