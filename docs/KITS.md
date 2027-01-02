@@ -43,6 +43,7 @@ window: {
 - **No colours.** A recipe picks a material from `settlements/kits.ts`, and the style gives it its dye.
 - **Nothing reads as loose cubes.** Close the shapes, join them, and lay them in broad layers, as the thatch does. Don't give neighbours strongly different tones: it breaks up the cloth.
 - **You can't cut a hole in a wall.** Frame the opening and put a dark pane just proud of the wall. It reads as deep.
+- **Two faces in one plane don't flicker**, so you needn't keep them apart by hundredths. The smaller part shows, of two about as large the one you put there later, and within one part what you model later: `docs/ENGINE.md`, "Depth". For a large thing to show over a small one, give it 0.05 ft of room or more.
 - Bays that stand side by side must meet: nothing may waver at their edges.
 - Faces wind anticlockwise as seen from outside. `box`, `slab`, `beam`, `lathe`, `plate` and `stone` see to that.
 
@@ -185,7 +186,7 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **A storey is a part.** Name it `tier`, or end its name with `-tier`, and stack it with `put`, each narrower than the one below. It has its own lid, cornice and windows. Let it stretch a lot (about 4 times in width, 2.5 in height), so that one shape serves a gatehouse and a great tower. Close the top with a crown.
 - **The step is the lid of the storey below.** Nothing need meet exactly, so a stack can't crack open from any side.
 - **A great block is a `block` and its faces**, long bays laid on each side that can be seen. One bay of 70 feet with piers, windows and cornice costs far less than the dozen parts it replaces. Keep faces off sides that nobody can see.
-- **Ends of bays are flush.** Let a cornice stop at the bay's edge and not wrap round it, or neighbours flicker where they overlap. Where such bays stand out from a corner, set a post on it, or the corner shows a notch.
+- **Ends of bays are flush.** Let a cornice stop at the bay's edge and not wrap round it, or neighbours run into each other. Where such bays stand out from a corner, set a post on it, or the corner shows a notch.
 - **Dark stone hides its own relief.** Give edges, sills and cornices a brightness near 1.5 and the wall near 1. The plain form needs the same, or the building changes tone as it comes near.
 - **A palace on a platform** stands on a `terrace`, in the frame `b.from(0, height, 0)`. Ruins then treat the platform's top as the ground.
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.

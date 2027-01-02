@@ -9,6 +9,7 @@
 // Plants stand on one lattice for the whole world, in squares that are made as they come near and then stay on the
 // graphics card (core/picked.ts). None changes size with the camera's height: they only sink into the ground with distance.
 import { Color, Frustum, Matrix4, Vector3, Vector4, type Material } from 'three/webgpu';
+import { sightOf } from '../../core/view';
 import { Loop, attribute, cos, float, floor, fract, int, length, normalize, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type StylePack, type XY } from '../../contracts';
 import { deadline } from '../../core/motion';
@@ -232,7 +233,7 @@ const blight: Layer = {
       some = true;
     }
     uFar.value = far;
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    sightOf(camera, frustum);
     frustum.planes.forEach(({ normal: m, constant }, i) => sides[i].set(m.x, m.y, m.z, constant + m.dot(camera.position)));
     if (some) pool.flush(renderer); else pool.rest();
   },

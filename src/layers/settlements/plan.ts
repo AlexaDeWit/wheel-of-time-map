@@ -65,6 +65,8 @@ export interface Part {
   home?: boolean;
   /** 0 to 1: which of a style's dyes it takes, and how soon it shows. Without one it comes from its place. */
   seed?: number;
+  /** Below 1, and higher the later it came to its building: of two parts of about one size in one plane that one shows. See kits/late.ts. */
+  late?: number;
   /** Close by only: how big it looks, in feet. It grows in as that comes to a few pixels. 0 is always there. */
   seen?: number;
   /** What it starts out as when the camera comes near, so that it takes the place of a far part unnoticed. */
