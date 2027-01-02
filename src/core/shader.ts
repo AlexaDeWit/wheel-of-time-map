@@ -110,7 +110,7 @@ export function sideBySide(renderer: WebGPURenderer) {
       const all = Promise.all(mine).finally(() => { making.delete(all); begun.delete(pipeline); });
       making.add(all);
       begun.set(pipeline, all);
-      if (promises && making.size > ABREAST) promises.push(all); // one object of many materials: three.js then holds back by itself
+      if (promises && making.size >= 16) promises.push(all); // for an object of many materials: three.js then holds back, as it would at 16 by itself
     }
     const on = begun.get(pipeline); // perhaps begun for another object, which doesn't make it ready for this one
     if (on) { if (promises) onCard.push(on); else warmth.missed++; }
