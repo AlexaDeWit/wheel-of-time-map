@@ -21,7 +21,7 @@ MOVE = {
     "amadician-royal-lodge": ([-1396, -1396], "By an old road that trade has left, a few miles north of a tangle of mountains. We take those for the hills at the head of the Shadow Coast.", 80),
     "jumai-estate": ([-1200, -1266], "Amador is two days away to the west. Mountains should rise a few leagues north of here, but on our map none come so near to Amador, so we kept to the days.", 100),
     "amadician-manor": ([-1239, -1286], "A few miles from the road, seen from a coach on the last stretch before Sienda.", 15),
-    "marriage-knife": ([-1078.6, -1544.9], "On the road south, a day's ride short of So Tehar.", 30),
+    "marriage-knife": ([-1078.6, -1544.9], "On the road south, a day's ride short of So Tehar. Salidar should be three days behind, but on our map it is farther than that.", 30),
     "almoth-plain-village": ([-1712, -560], "The Whitecloaks who stop here are about to ride on to Toman Head, so we put it in the west of the plain.", 80),
     "star-juggler-village": ([-1984, -572], "Past Atuan's Mill, and two days short of Falme.", 25),
     "two-rivers-sickhouse": ([-1225.3, -600.1], "In the Westwood, past the split oak that is a mile from the village. How far past isn't told.", 2),

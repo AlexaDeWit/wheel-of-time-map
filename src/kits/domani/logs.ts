@@ -1,7 +1,6 @@
 // Lord Tellaen's log manor in the pine hills, and how log walls go up.
-import { GROUND, WORN } from '../../layers/settlements/kits';
+import { DARK, GROUND, WORN } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
-import { DARK } from '../../layers/settlements/kits';
 import { book, lamp } from './build';
 
 /** Logs on all four walls of a box, and their crossed ends at its corners. */

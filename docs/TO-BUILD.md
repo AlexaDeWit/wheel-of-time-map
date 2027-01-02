@@ -137,7 +137,7 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - The garden wall where Rand fell and the fish pool court (level 2). Plant it closely, as most visitors will look for it.
 - Whitebridge and its square at the foot of the bridge (level 2). Lay the square out by hand, with the Wayfarers’ Rest open.
 - Baerlon inside its palisade (level 2). Walk from the gate to the Stag and Lion, and fill what is missing.
-- The Nine Rings at Tremonsien and the merchant’s house in Eianrod. (level 2). Terraces cut into Tremonsien’s hill, with its streets straight up it
+- The Nine Rings at Tremonsien and the merchant’s house in Eianrod (level 2). Terraces cut into Tremonsien’s hill, with its streets straight up it
 - The buried man of stone with a crystal ball twenty paces across in his hand (level 2). Give the diggers their camp, their wagons on the ramp and the king’s guards on the rim.
 - The Foregate: painted halls, lanes at all angles, puppets as tall as houses (level 2). Lay it out as its own maze with its puppeteers and open halls.
 - Ships that cast off, sail out and come in (level 2). Harbour ships are still, and traffic starts beyond them. Join the two.

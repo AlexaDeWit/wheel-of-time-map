@@ -1,6 +1,6 @@
 # Position report
 
-508 features, 2651 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 297, 297, 297).
+508 features, 2653 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
 
 ## Statements that cannot all be true
 
@@ -92,21 +92,21 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 - almoth-plain-village: 602 miles
 - star-juggler-village: 602 miles
+- jumai-estate: 601 miles
 - osanas-hunting-lodge: 601 miles
-- marriage-knife: 601 miles
-- erinin-hamlet: 601 miles
 - amadician-royal-lodge: 601 miles
+- erinin-hamlet: 601 miles
 - tellaens-manor: 600 miles
 - tar-valon-farm: 600 miles
 - wild-boar-village: 600 miles
-- jumai-estate: 600 miles
-- grinwell-farm: 600 miles
-- amadician-manor: 600 miles
 - caemlyn-road-farm: 600 miles
+- marriage-knife: 600 miles
+- amadician-manor: 600 miles
+- kinslayers-dagger-portal-stone: 600 miles
 - blight-border-towers: 600 miles
+- grinwell-farm: 600 miles
 - saldaea-farm: 600 miles
 - shienar-farm: 600 miles
-- kinslayers-dagger-portal-stone: 600 miles
 - two-rivers-sickhouse: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
