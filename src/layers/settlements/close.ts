@@ -11,7 +11,7 @@ import { added, houseOf, raised } from './dress';
 import { grownHouse, mended } from './years';
 import { burnt } from '../../kits/burnt';
 import { common } from '../../kits/common';
-import { Raise } from '../../kits/format';
+import { bigness, Raise } from '../../kits/format';
 import { behind, type Room } from '../../kits/yards/behind';
 import { cornered } from '../../kits/yards/corner';
 import { parts as yards } from '../../kits/yards/parts';
@@ -76,11 +76,11 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         if (h.trade && !i) parts.push(...atTheDoor(yards, parts, lot, h.trade, Math.floor(seed * 1e9)));
         const walls = parts.find((p) => p.as === 'walls')!, roof = parts.find((p) => p.as === 'roof' && p.mat === tiles && !p.shape.endsWith(':gable-wall')), newer = h.hall ? undefined : mended(parts, tiles, seed, i), root = { x, z }, from = { x: h.x - v * s, z: h.z + v * c }, k = h.h / whole;
         const lit = (shade / walls.shade) * (grown.lit?.[0] ?? 1), tone = roof ? (between(0.94, 1.06) * h.tone / roof.shade) * (grown.lit?.[1] ?? 1) : 1;
-        for (const [nth, { as, foot: _, ...p }] of parts.entries()) {
-          const big = [p.w, p.h, p.d].sort((a, b) => b - a), on = p.up >= whole - 0.1, roofing = as === 'roof';
-          out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * ((roofing || nth >= own) && p.mat === tiles ? tone * (newer?.at === p.x && roofing ? newer.shade : 1) : p.mat === body ? lit : 1),
-            seen: as ? 0 : Math.min(SEEN, p.seen || Math.sqrt(big[0] * big[1])),
-            far: as === 'walls' ? wall.far : roofing ? { h: p.h, up: p.up - whole + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - whole + h.h : p.up * k, mat: p.mat, shade: p.shade } });
+        for (let nth = 0; nth < parts.length; nth++) { // they were made for this house alone, and a city has too many to copy each
+          const p = parts[nth], { as, x: px, z: pz } = p, on = p.up >= whole - 0.1, roofing = as === 'roof';
+          out.push(Object.assign(p, { x: x + px * c - pz * s, z: z + px * s + pz * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * ((roofing || nth >= own) && p.mat === tiles ? tone * (newer?.at === p.x && roofing ? newer.shade : 1) : p.mat === body ? lit : 1),
+            seen: as ? 0 : Math.min(SEEN, p.seen || bigness(p.w, p.h, p.d)),
+            far: as === 'walls' ? wall.far : roofing ? { h: p.h, up: p.up - whole + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - whole + h.h : p.up * k, mat: p.mat, shade: p.shade } }));
         }
       } else {
         /** Something on the roof: it stands on the terrace's from afar. */

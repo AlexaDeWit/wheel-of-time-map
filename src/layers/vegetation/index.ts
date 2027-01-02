@@ -93,7 +93,7 @@ function pick(t: Thing) {
 const rooted = (pool: Picked): Placing => (p) => {
   const t = pool.thing(), { root, big, stay, size, far, kind } = standing(t), [, b] = t.own, c = cos(b.x), s = sin(b.x);
   const axes: [V3, V3, V3] = [vec3(c.mul(size.x), 0, s.mul(size.x)), vec3(0, size.y, 0), vec3(s.negate().mul(size.x), 0, c.mul(size.x))];
-  const { at, tint } = grownTree(p, far, uDetail.y, uDetail.x, b.w);
+  const { at, tint } = grownTree(p, far, uDetail.y, uDetail.x, b.w, t.own[0].y.mul(FEET_PER_MILE));
   // No tree grows taller with distance. The four crowns of a far one move apart until they cover the ground of four trees,
   // each still a tree wide. Farther off, where a crown is a few pixels, they spread over the ground of sixteen.
   const corner = cornerOf().toVar(), one = corner.sub(1), wide = select(corner.lessThan(0.5), 1, max(1, big.div(2))).toVar();
