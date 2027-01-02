@@ -52,13 +52,13 @@
     {"id": "ebou-dar", "river": "river-eldar", "near": "ebou-dar", "up": 14, "down": 2, "boats": 34, "basis": "inferred", "src": [{"book": "ACoS", "ch": 17, "note": "the city has a guild of fishermen"}], "why": "The guild is told. That some of them work the river is ours."}
   ],
   "busy": {
-    "why": "How many are on the roads, from how many live near them. `walkers` and `carts` leave a place in a day of twelve hours: `of` times its people to the power of `power`, so a village of 260 sends out about one in six, and a city of 300,000 about one in twenty-five. `journeys` are those who travel between two places: `of` times the people of both to the power of `power`, over the miles between them, plus `near`, to the power of `fall`. No road has fewer than `least`. `share` says how they travel. `market` is how many miles lie between the villages along a road that the map does not name, and how many people each has for a step of how settled the land is (src/layers/settlements/lived.ts). `boats` are the fishing boats of a place on the water: again `of` times its people to the power of `power`. On rivers with settled banks the villages without names have theirs too, and along the sea there is one every so many `shore.miles` where the land is at least so settled.",
+    "why": "How many are on the roads, from how many live near them. `walkers` and `carts` leave a place in a day of twelve hours: `of` times its people to the power of `power`, which counts parties, of two people or so. So about one in three leaves a village of 260, and one in thirteen a city of 300,000. `journeys` are those who travel between two places: `of` times the people of both to the power of `power`, over the miles between them, plus `near`, to the power of `fall`. No road has fewer than `least`. `share` says how they travel. `market` is how many miles lie between the villages along a road that the map does not name, and how many people each has for a step of how settled the land is (src/layers/settlements/lived.ts). `boats` are the fishing boats of a place on the water: again `of` times its people to the power of `power`. On rivers with settled banks the villages without names have theirs too, and along the sea there is one every so many `shore.miles` where the land is at least so settled.",
     "basis": "guess",
     "told": [
       {"book": "EotW", "ch": 31, "note": "a good deal goes by on the road to Caemlyn, wagons, carts, riders and people on foot, singly and in groups, and yet often there is nothing in sight"},
       {"book": "EotW", "ch": 35, "note": "near the gates of Caemlyn the road is as thick with people as a village green at a festival"},
       {"book": "CoT", "ch": 4, "note": "on the road out of Ebou Dar, a handful of farm carts and two merchants' trains in some hours"},
-      {"book": "LoC", "ch": 1, "note": "a few wagons and people on foot on the road to Tar Valon, far from any town"},
+      {"book": "ACoS", "ch": 1, "note": "a few wagons and people on foot on the road to Tar Valon, by the ruined arch"},
       {"book": "TPoD", "ch": 14, "note": "fishing villages and small towns dot the coast between Illian and Ebou Dar"},
       {"book": "ACoS", "ch": 34, "note": "a hundred fishing villages and towns from Tanchico to Bandar Eban"},
       {"book": "TGH", "ch": 29, "note": "fishing villages on Toman Head"},
@@ -106,7 +106,6 @@
     {"id": "kremer-road", "wagons": [5, 9], "guards": 8, "basis": "inferred"},
     {"id": "north-road", "wagons": [0, 0], "guards": 0, "basis": "inferred"},
     {"id": "old-road", "wagons": [0, 0], "guards": 0, "basis": "inferred"},
-    {"id": "maredo-causeway", "wagons": [0, 0], "guards": 0, "basis": "inferred"},
     {"id": "causeway-of-northern-star", "wagons": [0, 0], "guards": 0, "basis": "inferred"}
   ]
 }

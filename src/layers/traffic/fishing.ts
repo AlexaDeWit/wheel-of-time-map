@@ -25,7 +25,7 @@ export function* berths(spots: readonly { s: number; low: number; high: number; 
 
 export class Fishing implements Mover {
   /** `places` are miles along the track. */
-  constructor(readonly fleet: Fleet, private readonly places: readonly number[]) {}
+  constructor(readonly fleet: Fleet, private readonly places: readonly number[], readonly round?: Mover['round']) {}
   private phase(i: number) { return chance(i, this.fleet.seed + 0.3) * 2 * Math.PI; }
   roughly(i: number): number { return this.places[i]; }
   pose(i: number, time: number, out: Pose): Pose {

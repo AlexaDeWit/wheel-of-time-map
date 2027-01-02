@@ -70,18 +70,19 @@ export function* stopsOf(roads: readonly Course[], places: readonly Place[], lap
     }
     out.push(best.flatMap((b, i) => (b.far < BESIDE ? [{ at: b.at, people: settled[i].people, id: settled[i].p.id }] : [])));
   }
-  roads.forEach((road, i) => { for (const at of [0, road.length]) {
+  for (const [i, road] of roads.entries()) for (const at of [0, road.length]) {
     const q = road.place(at), known = out[i].find((o) => Math.abs(o.at - at) < BESIDE);
     if (known) continue;
     const id = `${road.line.id} ${at ? 'end' : 'start'}`;
     out[i].push({ at, people: 0, id });
-    roads.forEach((other, j) => {
-      if (j === i) return;
+    for (const [j, other] of roads.entries()) {
+      if (j === i) continue;
+      yield;
       let far = JOINS, s = -1;
       for (let t = 0; t <= other.length; t += 0.5) { const p = other.place(t), d = Math.abs(p.y - q.y) < far ? Math.hypot(off(p.x, q.x), p.y - q.y) : Infinity; if (d < far) { far = d; s = t; } }
       if (s >= 0) out[j].push({ at: s, people: 0, id });
-    });
-  } });
+    }
+  }
   for (const stops of out) stops.sort((a, b) => a.at - b.at);
   return out;
 }

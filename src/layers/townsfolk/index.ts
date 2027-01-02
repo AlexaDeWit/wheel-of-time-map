@@ -6,6 +6,7 @@ import { FEET_PER_MILE, type Ctx, type Layer, type StylePack } from '../../contr
 import { standingFt } from '../../core/ground';
 import { warmth } from '../../core/shader';
 import type { Crowd, Person } from '../../people/crowd';
+import { shown } from '../../people/room';
 import type { Folk, Look } from '../../people/format';
 import type { MoveName } from '../../people/moves';
 import { dressed, type Dressed } from '../../people/dresser';
@@ -189,7 +190,7 @@ const townsfolk: Layer = {
     crowd.at.copy(eye);
     crowd.update(camera, dt);
     // Slowly, so that nobody jumps in or out of sight.
-    const { people } = crowd.stats, most = MOST[quality.tier];
+    const { people } = crowd.stats, most = MOST[quality.tier] - shown.roads;
     if (people > most) crowd.sparse = Math.min(4, crowd.sparse * (1 + 0.3 * dt)); else if (people < most * 0.8) crowd.sparse = Math.max(1, crowd.sparse * (1 - 0.15 * dt));
   },
   restyle(style) {

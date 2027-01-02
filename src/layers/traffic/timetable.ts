@@ -53,28 +53,34 @@ export class Timetable {
   /** Feet a second, and the seconds to turn at the gate. */
   readonly speed: number; private readonly gateway: number;
   private readonly turn: number;
+  /** How many parties there are, once it is filled. */
+  count = 0;
   constructor(readonly office: Office) {
-    const { pace, daily, seed, room } = office, v = (this.speed = (pace.mph * FEET_PER_MILE) / 3600), tick = pace.gap / v;
+    const { pace, room } = office, v = (this.speed = (pace.mph * FEET_PER_MILE) / 3600), tick = pace.gap / v;
     // Long ways have one turn, which fits the road.
     const turn = pace.turn || (2 * room * FEET_PER_MILE) / v + 2 * tick;
     this.tick = tick; this.slots = Math.max(2, 2 * Math.floor(turn / tick / 2)); this.places = pace.turn ? this.slots / 2 : 1; this.turn = this.slots * tick;
     this.gateway = pace.bend ? (Math.PI * Math.abs(pace.out - pace.back)) / 2 / v : 0;
     this.who = new Uint8Array(this.slots);
+  }
+  /** Gives the slots to parties. A long road has a great many, so it takes its time. Before that nobody sets out. */
+  *fill(): Generator<void, this> {
+    const { office: { pace, daily, seed, room } } = this;
     const want = daily.map((n) => (n * this.turn) / 43_200);
     // Who goes too far for the road goes as far as there is.
     for (let j = want.length - 1; j > 0; j--) if (this.most(j) > room) { want[j - 1] += want[j]; want[j] = 0; }
     if (!pace.turn || this.least(0) < room) {
       const all = want.reduce((n, k) => n + k, 0), share = all / this.slots;
       for (let i = 0; i < this.slots; i++) {
+        if (i % 4000 === 3999) yield;
         if (chance(i, seed) >= Math.min(0.85, share)) continue;
         let k = chance(i, seed + 0.31) * all, j = 0;
         while (j < want.length - 1 && k >= want[j]) k -= want[j++];
-        this.who[i] = j + 1;
+        this.who[i] = j + 1; this.count += 2 ** j;
       }
     }
+    return this;
   }
-  /** How many parties there are. */
-  get count() { return this.who.reduce((n, j) => n + (j ? 2 ** (j - 1) : 0), 0); }
   /** Seconds that they need beside the way out and back. */
   private get spare() { const { out, back, rest, bend } = this.office.pace; return (bend ? Math.PI * bend : Math.abs(rest - out) + Math.abs(rest - back)) / this.speed + this.gateway; }
   private most(j: number) { return ((this.turn * 2 ** j - this.spare) * this.speed * FT) / 2; }

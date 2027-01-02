@@ -126,13 +126,20 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
       return p.halfWidth * 2 >= BOATS.wide && !isFilled(pads, p.x, p.y) && !ferries.some((f) => Math.abs(f - s) < BOATS.ferry) && !homes.some((h) => Math.hypot(h.pos[0] - p.x, h.pos[1] - p.y) < CLEAR);
     };
     yield* track.ready();
-    const at = yield* berths(list, free, (seed += 0.137) % 1);
-    yield new Fishing({ kind: 'fisher', track, count: at.length, out: 0, back: 0, slot: 0, seed }, at);
+    const all = yield* berths(list, free, (seed += 0.137) % 1);
+    // A few at a time, so that only those of waters near by are looked at.
+    for (let i = 0; i < all.length;) {
+      let n = 1;
+      while (n < BOATS.few && i + n < all.length && all[i + n] - all[i] < BOATS.long) n++;
+      const at = all.slice(i, (i += n)), { x, y } = c.place((at[0] + at[n - 1]) / 2);
+      yield;
+      yield new Fishing({ kind: 'fisher', track, count: n, out: 0, back: 0, slot: 0, seed: (seed += 0.137) % 1 }, at, { x, y, r: BOATS.long });
+    }
   }
   for (const s of world.shoals ?? []) yield new Shoal(s, (seed += 0.137) % 1);
 }
-/** Where fishers work on a river. Miles: how far it may be from a town's middle to the bank, how far they go up and down for few boats and for each more, how wide it must be, and how far they keep from a ferry. */
-const BOATS = { off: 2.5, least: 1.2, each: 0.04, wide: 180 * FT, ferry: 0.15 };
+/** Where fishers work on a river, and how many are kept in one group, within how many miles. Miles: how far it may be from a town's middle to the bank, how far they go up and down for few boats and for each more, how wide it must be, and how far they keep from a ferry. */
+const BOATS = { off: 2.5, least: 1.2, each: 0.04, wide: 180 * FT, ferry: 0.15, few: 32, long: 6 };
 const toSegment = ([x, y]: XY, [ax, ay]: readonly number[], [bx, by]: readonly number[], lap: number) => {
   const px = x - ax - Math.round((x - ax) / lap) * lap, dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, (px * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(px - t * dx, y - ay - t * dy);

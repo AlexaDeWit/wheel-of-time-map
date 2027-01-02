@@ -6,6 +6,7 @@ import type { Crowd, Person } from '../../people/crowd';
 import { dressed, type Dressed } from '../../people/dresser';
 import type { Folk, Look } from '../../people/format';
 import type { MoveName } from '../../people/moves';
+import { shown } from '../../people/room';
 import { folkOf, LATE, outAt } from '../townsfolk/who';
 import { chance } from './rounds';
 import { PACES, type Spot, type Timetable, type Trip } from './timetable';
@@ -21,7 +22,8 @@ const ALONE = 0.42, PAIR = 0.8;
 const DRIVER = { ahead: 5.5, side: 4.2 };
 type Kit = typeof import('../townsfolk/wardrobe') & { placeOf: typeof import('../../people/moves').placeOf };
 interface Walker { who: Person; behind: number; aside: number; walk: number; stand: number; pace: number; lift: number; seen: number; here: number }
-interface Group { folk: Walker[]; seen: number }
+/** `late`: they are out as long as more than this share of people are. */
+interface Group { folk: Walker[]; seen: number; late: number }
 
 export class Afoot {
   private kit: Kit | null = null; private crowd: Crowd | null = null;
@@ -83,21 +85,22 @@ export class Afoot {
       if (!this.asked.has(id)) { this.load(); this.sew(id); }
       if (!kit || !crowd || !this.ready.has(id) || performance.now() > this.until) { if (kit && !crowd) void this.open(this.ctx.style); return; }
       const folk = kit.allFolk.find((f) => f.id === id)!;
-      g = { folk: [], seen: 0 };
-      // By night most are at home. Carters have their lanterns.
+      g = { folk: [], seen: 0, late: drives ? -1 : chance(seed % 9973, 0.77) };
       if (drives) g.folk.push(this.walker(folk, seed, -DRIVER.ahead, DRIVER.side * t.office.way, t.speed, true));
-      else if (chance(seed % 9973, 0.77) < this.out) {
+      else {
         const k = chance(seed % 9973, 0.11), many = k < ALONE ? 1 : k < PAIR ? 2 : 3 + (seed % 2);
         for (let i = 0; i < many; i++) g.folk.push(this.walker(folk, seed + i * 104729, Math.floor(i / 2) * 5.5 + 2.2 * chance(i, seed % 97), many === 1 ? 0 : i % 2 ? 1.1 : -1.1, t.speed, i < 2));
       }
       this.groups.set(key, g);
     }
     g.seen = this.frame;
+    // By night most are at home. Carters have their lanterns.
+    const out = g.late < this.out;
     for (const w of g.folk) {
       const s = t.at(trip, w.behind, w.aside, spot);
       space.toScene([s.x, s.y], terrain.elevFt([s.x, s.y]), at);
       const p = w.who;
-      w.here = Math.min(1, w.here + this.dt / COME); p.here = w.here;
+      w.here = Math.min(1, Math.max(0, w.here + (out ? this.dt : -this.dt) / COME)); p.here = w.here;
       p.x = (at.x - camera.position.x) * FEET_PER_MILE; p.y = (at.y - camera.position.y) * FEET_PER_MILE + w.lift; p.z = (at.z - camera.position.z) * FEET_PER_MILE;
       p.yaw = Math.atan2(s.dx, -s.dy);
       p.move = s.resting ? w.stand : w.walk; p.pace = s.resting ? 0.15 : w.pace;
@@ -124,9 +127,10 @@ export class Afoot {
     crowd.update(camera, this.dt);
     // Slowly, so that nobody jumps in or out of sight.
     const { people } = crowd.stats, most = MOST[quality.tier];
+    shown.roads = Math.min(people, most);
     if (people > most) crowd.sparse = Math.min(4, crowd.sparse * (1 + 0.3 * this.dt)); else if (people < most * 0.8) crowd.sparse = Math.max(1, crowd.sparse * (1 - 0.15 * this.dt));
   }
   get stats() { return { people: this.crowd?.stats.people ?? 0, groups: this.groups.size }; }
   restyle(style: StylePack) { this.groups.clear(); this.crowd?.dispose(); this.crowd = null; this.ready = new Set(); void this.open(style); }
-  dispose() { this.gone = true; this.groups.clear(); this.crowd?.dispose(); this.crowd = null; }
+  dispose() { this.gone = true; shown.roads = 0; this.groups.clear(); this.crowd?.dispose(); this.crowd = null; }
 }

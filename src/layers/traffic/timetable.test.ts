@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FEET_PER_MILE } from '../../contracts';
 import { Course } from '../water/course';
 import { PACES, SWING, Timetable, type Spot, type Trip } from './timetable';
+import { atOnce } from './track';
 
 const road = new Course({ id: 'r', name: 'r', type: 'road', importance: 1, confidence: 'high', points: [[0, 0, 0, 0.008], [6, 1, 0, 0.008], [10, -2, 0, 0.008], [30, 0, 0, 0.008]] }, 21900, { elevFt: () => 0 });
 const a = {} as Spot, b = {} as Spot;
@@ -9,7 +10,7 @@ describe.each([
   ['near', 1, { gate: 2, way: 1, room: 11, daily: [900, 700, 500, 300, 100] }], ['near', 1, { gate: 20, way: -1, room: 4, daily: [90, 70, 50, 30] }],
   ['carts', 20, { gate: 2, way: 1, room: 11, daily: [120, 100, 80, 60] }], ['far', 3, { gate: 3, way: 1, room: 20, daily: [200] }],
 ] as const)('%s', (sort, long, where) => {
-  const t = new Timetable({ road, pace: PACES[sort], skirts: [5], seed: 0.37, ...where }), all: Trip[] = [], gap = sort === 'carts' ? 14 : 2.6;
+  const t = atOnce(new Timetable({ road, pace: PACES[sort], skirts: [5], seed: 0.37, ...where }).fill()), all: Trip[] = [], gap = sort === 'carts' ? 14 : 2.6;
   const now = (time: number) => { all.length = 0; t.visit(time, -1, 99, 0, (p) => all.push({ ...p })); return all; };
   it('has as many on the road as it should, each once', () => {
     for (const time of [1.8e9, 1.8e9 + 777]) { const ids = now(time).map((p) => `${p.slot} ${p.turn}`); expect(new Set(ids).size).toBe(ids.length); expect(ids.length).toBe(t.count); }

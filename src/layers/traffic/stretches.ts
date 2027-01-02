@@ -124,12 +124,12 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
       if (after.from <= before.to) { if (after.to > before.to || (after.people ?? 0) > (before.people ?? 0)) before = { from: before.from, to: Math.max(before.to, after.to), people: Math.max(before.people ?? 0, after.people ?? 0) }; continue; }
       const a = before.to, b = after.from, long = b - a, near = skirts.filter((s) => s > a - 1 && s < b + 1);
       const office = (pace: Pace, gate: number, way: 1 | -1, room: number, daily: readonly number[]): Office => ({ road, pace, gate, way, room, daily, skirts: near.filter((s) => (s - gate) * way > -1 && (s - gate) * way < room + 1), seed: (seed += 0.137) % 1 });
-      const far = new Timetable(office(PACES.far, a, 1, long, [(travel((a + b) / 2) * trade.busy.share.foot) / 2]));
+      const far = yield* new Timetable(office(PACES.far, a, 1, long, [(travel((a + b) / 2) * trade.busy.share.foot) / 2])).fill();
       yield;
       if (long > 1 && far.count) yield far;
       const home = function* (gate: number, way: 1 | -1, room: number, people: number) {
         for (const [pace, turns, all] of [[PACES.near, TURNS.near, walkersOf(people)], [PACES.carts, TURNS.carts, cartsOf(people)]] as const) {
-          const t = new Timetable(office(pace, gate, way, room, reachOf(people, turns).map((v) => v * all)));
+          const t = yield* new Timetable(office(pace, gate, way, room, reachOf(people, turns).map((v) => v * all))).fill();
           if (t.count) yield t;
         }
       };

@@ -17,7 +17,7 @@ export const SORTS = {
 } as const satisfies Record<string, Sort>;
 export type SortName = keyof typeof SORTS;
 /** Feet from the middle of a road that stay free of houses and trees: the outermost cart, and its driver beside it. */
-export const VERGE = 40;
+export const VERGE = 46;
 /** Miles over which the two sides part before they turn. */
 const PART = 0.07;
 

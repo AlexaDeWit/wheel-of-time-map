@@ -100,7 +100,10 @@ function among({ round, parties, long }: Group, from: number, to: number, each: 
   // A ferry's few riders, and short rounds, are all looked at.
   if (round.gone || (hi - lo + 2 * slack) * 2 > length * 0.9) { parties.forEach(each); return; }
   const base = gone({ ...parties[0], phase: 0 }, now), turn = length / 2 - way;
-  for (const [a, b] of [[lo - 0.1, hi + slack], [2 * way + turn - hi - 0.1, 2 * way + turn - lo + slack]]) {
+  // On the way out and on the way home. Near either end the two meet, and nobody is to be met twice.
+  const out = [lo - 0.1, hi + slack], back = [Math.max(2 * way + turn - hi - 0.1, out[1]), Math.min(2 * way + turn - lo + slack, out[0] + length)];
+  for (const [a, b] of [out, back]) {
+    if (b <= a) continue;
     const first = ((((a - base) / length) % 1) + 1) % 1, span = (b - a) / length, n = parties.length;
     let l = 0, h = n;
     while (l < h) { const m = (l + h) >> 1; if (parties[m].phase % 1 < first) l = m + 1; else h = m; }
