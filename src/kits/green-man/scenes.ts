@@ -64,14 +64,14 @@ export function meadow(b: Raise, state: 'whole' | 'bare') {
 
 const EOTW = (...chs: number[]) => chs.map((ch) => ({ book: 'EotW' as const, ch }));
 const ARCH_SAYS: Say[] = [
-  { what: 'A tall arch of plain white stone opens in the side of a hill. Its keystone bears the old sign of the Aes Sedai, a circle parted by a winding line, with one half rough and the other smooth. Behind it a passage goes gently down to the Eye of the World.', basis: 'book', src: EOTW(50) },
+  { what: 'A tall arch of plain white stone opens in a hillside. Its keystone bears the old sign of the Aes Sedai, a circle parted by a winding line, with one half rough and the other smooth. Behind it a passage goes gently down to the Eye of the World.', basis: 'book', src: EOTW(50) },
 ];
 export const garden: Building = {
   id: 'green-mans-garden', name: 'The Green Man’s garden', place: 'eye-of-the-world', ground: [350, 380], sign: null,
   says: [
     ...ARCH_SAYS,
     { what: 'The Green Man has the shape of a man and is made of vines and leaves, with grass for hair and hazelnuts for eyes. He stands as far over an Ogier as an Ogier does over people. A brown scar runs up his cheek and over his head.', basis: 'book', src: EOTW(49) },
-    { what: 'Roses climb in among the apple blossom, and there is a sweetberry bush beside the arch.', basis: 'book', src: EOTW(50) },
+    { what: 'Roses climb in among the apple blossom, and a sweetberry bush grows by the arch.', basis: 'book', src: EOTW(50) },
     { what: 'How high the arch is, and where each tree and flower stands.', basis: 'guess', why: 'The book gives no measure for the arch but that it is tall.' },
   ],
   build(b) { arch(b, 'whole'); keeper(b, KEEPER[0], KEEPER[1], -0.55); meadow(b, 'whole'); },

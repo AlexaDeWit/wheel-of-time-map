@@ -65,7 +65,7 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F): { at: 
   const due = select(wears.greaterThan(1.5), uHere.z, select(wears.greaterThan(0.5), uHere.y, uHere.x));
   // The great old oaks hold half their leaves when the woods round them are bare (EotW 53), and hardly turn.
   const old = which.equal(SPECIES.indexOf('ancient-oak') * 3).toVar();
-  const late = select(old, 0.74, fract(seed.mul(7.31))).toVar() as F, cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), due).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
+  const late = select(old, 1.07, fract(seed.mul(7.31))).toVar() as F, cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), due).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
   const grown = mix(from.xyz, p, much).toVar() as V3;
   // A bare tree has the same triangles. Of each, one corner stays where the leaves were and two draw back to the trunk, lower
   // down, so that it is a branch. From afar they draw back less, or thin branches would be lost between two pixels. Under

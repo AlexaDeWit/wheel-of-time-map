@@ -18,6 +18,6 @@
     "westwood": {"herbs": {"bramble": 0.12, "leaves": 0.32, "fern": 0.22, "bush": 0.03, "grass": 0.14}, "basis": "book", "why": "Stony ground, with outcrops covered in brambles.", "src": [{"book": "TSR", "ch": 29}, {"book": "EotW", "ch": 6}]},
     "caralain-grass": {"herbs": {"tallgrass": 0.7, "grass": 0.15, "flowers": 0.04}, "basis": "inferred", "why": "The books tell of endless rolling grass with thickets far apart. That it stands tall is inferred: hardly anyone grazes it.", "src": [{"book": "TSR", "ch": 1}, {"book": "TDR", "ch": 10}]},
     "aiel-waste": {"herbs": {"tallgrass": 0.02}, "basis": "inferred", "why": "Cracked clay and stone, with a few tough plants.", "src": [{"book": "TSR", "ch": 23}]},
-    "eye-of-the-world": {"herbs": {"grass": 0.5, "flowers": 0.34, "bush": 0.03, "fern": 0.05}, "basis": "inferred", "why": "The Green Man’s garden: soft grass, full of wildflowers. That ferns grow under its trees is ours.", "src": [{"book": "EotW", "ch": 49}]}
+    "eye-of-the-world": {"herbs": {"grass": 0.5, "flowers": 0.34, "bush": 0.03, "fern": 0.05}, "basis": "inferred", "why": "The Green Man’s garden: full of wildflowers. That ferns grow under its trees is ours.", "src": [{"book": "EotW", "ch": 49}]}
   }
 }

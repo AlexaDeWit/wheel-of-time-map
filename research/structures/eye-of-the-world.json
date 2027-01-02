@@ -11,7 +11,7 @@
    "looks": [
     {
      "about": "as told",
-     "what": "A tall arch of plain white stone opens in the side of a hill. Its keystone bears the old sign of the Aes Sedai, a circle parted by a winding line, with one half rough and the other smooth. Behind it a passage goes gently down to the Eye of the World.",
+     "what": "A tall arch of plain white stone opens in a hillside. Its keystone bears the old sign of the Aes Sedai, a circle parted by a winding line, with one half rough and the other smooth. Behind it a passage goes gently down to the Eye of the World.",
      "basis": "book",
      "src": [
       {
@@ -33,7 +33,7 @@
     },
     {
      "about": "as told",
-     "what": "Roses climb in among the apple blossom, and there is a sweetberry bush beside the arch.",
+     "what": "Roses climb in among the apple blossom, and a sweetberry bush grows by the arch.",
      "basis": "book",
      "src": [
       {
@@ -44,7 +44,7 @@
     },
     {
      "about": "as told",
-     "what": "Past the arch the land climbs through flowering bushes, ever steeper, to a hilltop that ends in a smooth drop of about a hundred feet.",
+     "what": "Where Rand runs the land climbs through flowering bushes, ever steeper, to a hilltop that ends in a smooth drop of about a hundred feet.",
      "basis": "book",
      "src": [
       {
@@ -55,7 +55,7 @@
     },
     {
      "about": "made up by us",
-     "what": "How high the arch and the hill are, how wide the garden is, and where each tree and flower grows.",
+     "what": "How high the arch and the hill are, how wide the garden is, whether that hill is the one with the arch in it, and where each tree and flower grows.",
      "basis": "guess",
      "src": [],
      "why": "The book gives no measure for them."
@@ -81,7 +81,7 @@
      ]
     },
     {
-     "what": "The trees have dropped their leaves overnight.",
+     "what": "The trees are all but bare by the next morning.",
      "src": [
       {
        "book": "EotW",

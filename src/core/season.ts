@@ -32,7 +32,7 @@ export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, parch: 0,
 /** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its leaves have fallen, its sky is open, or clouds hang over it. */
 export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'fallen' | 'open' | 'gray' }
 /** What a place looks like whose leaves have come down in a night. */
-const FALLEN = { dead: 0.55, bare: 0.66, gold: 0.8 } as const;
+const FALLEN = { dead: 0.55, bare: 0.9, gold: 0.8 } as const;
 
 /** The Westlands, from Toman Head to the Spine of the World and down to the southern coasts. For lands beyond them the novels
  *  hardly ever give the weather, so those stay as they are. */

@@ -16,10 +16,10 @@ import type { Builder } from './plan';
 const raise = (seed: number) => Raise.from(kit.id, kit.parts, common, seed);
 
 export function* greenMansGarden(b: Builder): Generator<void, Found> {
-  const is = stateOf('green-mans-garden', b.set.now), live = is === 'as-drawn' || is === 'oak', lost = is === 'lost', put = (r: Raise) => b.build(r.parts, 0, 0, 0);
+  const is = stateOf('green-mans-garden', b.set.now), live = is === 'as-drawn' || is === 'oak' || is === 'shedding', lost = is === 'lost', put = (r: Raise) => b.build(r.parts, 0, 0, 0);
   const heart = raise(7);
   arch(heart, live ? 'whole' : lost ? 'lost' : 'bare');
-  if (is === 'as-drawn') keeper(heart, KEEPER[0], KEEPER[1], -0.55); else { oak(heart, is === 'oak' ? 'new' : 'sung'); burnt(heart); }
+  if (is === 'as-drawn') keeper(heart, KEEPER[0], KEEPER[1], -0.55); else { oak(heart, live ? 'new' : 'sung'); burnt(heart); }
   put(heart);
   // The hole that the way goes down through, and the one that fire made.
   b.pits.push({ a: [0, -130], b: [4.5, -178], half: 11.5, square: true });
@@ -34,6 +34,7 @@ export function* greenMansGarden(b: Builder): Generator<void, Found> {
     yield;
     slope(b, live);
     yield;
+    if (is === 'shedding') { const r = raise(31); litter(r, 70, 190, (x, z) => !taken(x, z)); put(r); } // the first to come down (EotW 52)
     if (!live) { const r = raise(29); litter(r, 420, 430, (x, z) => !taken(x, z) && !under(x, z) && z > -210); put(r); }
   }
   // Wild trees keep off the clearing, and off the hilltop as far as the drop. Grass and flowers don't.

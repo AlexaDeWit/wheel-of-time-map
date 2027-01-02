@@ -18,7 +18,7 @@ export const ROOM = 78, NEAR = 46;
 const BIG = 0.5, TAU = Math.PI * 2; // feet from the body to the tip of a wing
 
 const now = () => stateOf('green-mans-garden', story.now);
-const living = (s = now()) => s === 'as-drawn' || s === 'oak';
+const living = (s = now()) => s === 'as-drawn' || s === 'oak' || s === 'shedding';
 /** Its place among the numbers from -ROOM to ROOM, as near to `eye` as it gets. */
 export const homeBy = (own: number, eye: number) => own + Math.round((eye - own) / (2 * ROOM)) * 2 * ROOM;
 

@@ -1,9 +1,9 @@
 // The Green Man's garden. Feet from the middle of the clearing before the arch, x east and z south.
 //
-// From the book: between one hill slope and the next the Blight is gone, and there are green leaves and soft grass (EotW 49). In the
-// heart of the wood a white arch opens in a hillside (EotW 50). Past it the land climbs through flowering bushes, ever steeper, to a
+// From the book: between one hill slope and the next the Blight is gone, and everything is green (EotW 49). In the
+// heart of the wood a white arch opens in a hillside (EotW 50). Where Rand runs the land climbs through flowering bushes, ever steeper, to a
 // hilltop that ends ten paces on, in a smooth drop of about a hundred feet (EotW 51). By the last chapter the garden is dying,
-// and only the little ground round the oak is safe for good (EotW 53). Nobody in the book walks round it: how wide it is, how
+// and only the little ground round the oak is safe for good (EotW 53). Nobody in the book walks round it: that this is the hill with the arch in it, how wide it is, how
 // high the hill, and which way the arch looks are ours, and so is that the land keeps its shape once the Blight has it back.
 import { Biome } from '../../contracts';
 import { noise } from '../noise';

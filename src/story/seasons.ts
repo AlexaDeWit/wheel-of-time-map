@@ -30,8 +30,8 @@ export function weatherOn(now: When): Weather {
 const ROUND: Record<string, { is: State | readonly State[]; kind: Patch['kind']; miles: number; /** The subject, if it isn't called the same. */ of?: string }> = {
   'hunger-cairhien': { is: 'idle', kind: 'idle', miles: 170 }, 'hunger-so-habor': { is: 'idle', kind: 'idle', miles: 26 },
   'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 }, 'falme-sky': { is: 'gray', kind: 'gray', miles: 30 },
-  // It is never winter there while the Green Man lives, nor for the day after. Then the leaves come down, in the middle of everybody else's spring.
-  'garden-green': { of: 'green-mans-garden', is: ['as-drawn', 'oak'], kind: 'green', miles: 5 }, 'garden-fallen': { of: 'green-mans-garden', is: 'fallen', kind: 'fallen', miles: 5 },
+  // It is never winter there while the Green Man lives. The leaves begin to fall on the afternoon after (EotW 52), and by the next morning they are down, in the middle of everybody else's spring.
+  'garden-green': { of: 'green-mans-garden', is: ['as-drawn', 'oak', 'shedding'], kind: 'green', miles: 5 }, 'garden-fallen': { of: 'green-mans-garden', is: 'fallen', kind: 'fallen', miles: 5 },
 };
 export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number }[] =>
   Object.entries(ROUND).filter(([id, { is, of = id }]) => [is].flat().includes(stateOf(of, now))).map(([id, { kind, miles, of = id }]) => ({ place: SUBJECTS[of].place, kind, miles }));
