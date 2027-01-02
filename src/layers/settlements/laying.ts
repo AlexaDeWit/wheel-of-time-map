@@ -158,9 +158,11 @@ export const keepers = ({ things }: Laying) => ({
   benches: new Float32Array(things.filter((t) => SAT_ON.has(t.name)).flatMap(({ x, z, turn, up }) => [x, z, turn, up])),
 });
 /** The boxes of what stands by the streets, for whoever walks there. */
-export const boxes = ({ things }: Laying) => things.map(({ name, x, z, turn }) => {
-  const { long, deep } = THINGS[name] as Thing, more = SOLD_FROM.has(name) && deep < 6 ? 1.6 : 0; // whoever buys at a barrow stands in the street
-  return { x: x - Math.sin(turn) * more / 2, z: z + Math.cos(turn) * more / 2, turn, w: long, d: deep + more };
+export const boxes = ({ things }: Laying) => things.flatMap(({ name, x, z, turn }) => {
+  const { long, deep, gate } = THINGS[name] as Thing, c = Math.cos(turn), s = Math.sin(turn), more = SOLD_FROM.has(name) && deep < 6 ? 1.6 : 0; // whoever buys at a barrow stands in the street
+  // Something with a wall round it is open inside, and so is its gate.
+  if (gate) { const end = (long - gate) / 2; return ([[0, 1 - deep / 2, long, 2], [1 - long / 2, 0, 2, deep], [long / 2 - 1, 0, 2, deep], [-(gate + end) / 2, deep / 2 - 1, end, 2], [(gate + end) / 2, deep / 2 - 1, end, 2]] as const).map(([u, v, w, d]) => ({ x: x + u * c - v * s, z: z + u * s + v * c, turn, w, d })); }
+  return [{ x: x - s * more / 2, z: z + c * more / 2, turn, w: long, d: deep + more }];
 });
 /** Has a district any stones? */
 export const paves = ({ stretches, squares }: Laying, c: Cell) => stretches.some(({ stones, box: [x0, z0, x1, z1] }) => stones && x1 > c.x0 && x0 < c.x1 && z1 > c.z0 && z0 < c.z1) || squares.some((q) => q.stones && Math.abs(q.x - (c.x0 + c.x1) / 2) < (q.w + q.d + c.x1 - c.x0) / 2 && Math.abs(q.z - (c.z0 + c.z1) / 2) < (q.w + q.d + c.z1 - c.z0) / 2);
