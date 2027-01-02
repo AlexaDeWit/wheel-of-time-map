@@ -3,6 +3,7 @@
 // before they are needed. What is on screen stays as it is until its successor is complete.
 import { DoubleSide, NodeMaterial, type BufferGeometry, type Mesh, type Object3D } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
+import { fromThere } from '../../core/bound';
 import { padsOf } from '../../core/pads';
 import type { Pad } from '../../core/pad';
 import { layGround, standingFt } from '../../core/ground';
@@ -224,13 +225,13 @@ const landmarks: Layer = {
     ];
   },
   update({ dt }) {
-    const { space, camera } = ctx, reseat = (waited += dt) > RESEAT_EVERY;
+    const { space, camera, world: { meta } } = ctx, lap = meta.xMax - meta.xMin, reseat = (waited += dt) > RESEAT_EVERY;
     if (reseat) waited = 0;
     for (const s of all) {
       if (s.stale && job?.of !== s && (reseat || s.miles === Infinity)) findLevel(s);
       const size = s.stand.grow, miles = (s.miles = milesTo(space, camera.position, s.stand.pos, s.levelFt)), sizeMiles = (s.landmark.sizeFt / FEET_PER_MILE) * size;
       s.want = levelFor(miles, sizeMiles, s.shown?.level ?? null);
-      s.ahead = Math.min(s.want, levelFor(miles / 2, sizeMiles, null)) as Level;
+      s.ahead = Math.min(s.want, levelFor(Math.min(miles / 2, fromThere(s.stand.pos, s.levelFt / FEET_PER_MILE, lap)), sizeMiles, null)) as Level;
       const due = s.models[s.want], m = due?.ready && (!due.stale || !s.shown) ? due : s.shown ?? s.models.find((o) => o?.ready);
       if (!m) continue;
       if (s.shown && s.shown !== m) {

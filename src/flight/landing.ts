@@ -1,9 +1,9 @@
 // Going down to stand in a street, and up again.
-import type { Ctx, Place, XY } from '../contracts';
-import { footprints, standingSpot, type Spot } from '../layers/settlements/footprint';
+import { FEET_PER_MILE, type Ctx, type Place, type XY } from '../contracts';
+import { footprints, isBuilt, planned, standingSpot, type Spot } from '../layers/settlements/footprint';
 import { CAMPS } from '../layers/settlements/camps';
 import { LONE } from '../layers/settlements/lone-places';
-import { isTown } from '../layers/settlements/size';
+import { isTown, radiusFt } from '../layers/settlements/size';
 import { isNamed } from '../story/changes';
 import { story } from '../story/date';
 import type { Rig } from './rig';
@@ -11,7 +11,9 @@ import { clamp, RAD } from './view';
 
 const TOWNS = new Set(['city', 'town', 'village', 'farm', 'fortress', 'stedding']);
 const HOVER = 0.9;    // miles above a town while its streets are laid out
-const PATIENCE = 2.5; // seconds to wait for that
+const PATIENCE = 30;  // seconds to wait for that, and then one lands all the same
+const REST = 0.5;     // seconds that hands must be off the map before one is set down
+const NEARBY = 4;     // miles from the edge of a town, and above it, within which somebody is still waiting for it
 const ASIDE = 0.1;    // miles that someone may be set down from the point they picked
 
 interface Back { within: number; at: XY; facing?: XY }
@@ -22,18 +24,28 @@ export const STAND_BACK: Record<string, Back & { /** For a point further out, wh
   'white-tower': { within: 0.14, at: [0.17, -0.17] }, 'stone-of-tear': { within: 0.25, at: [0.0199, 0.0021], facing: [-0.0398, -0.0042], round: { within: 0.8, at: [0, -1] } }, 'al-thor-farm': { within: 0.01, at: [0, 0] } };
 
 interface Goal { p: XY; /** Something to look at on arrival. */ facing?: XY; /** Set if a town was asked for and not a certain point. */ town: Place | null }
+/** A landing that waits for its town. Seconds: how long it will go on waiting, until it looks again, and until the hands have rested. */
+interface Wait { asked: XY; town: Place; there: boolean; left: number; askIn: number; rest: number; done: () => void }
 
 export class Landing {
   private from = 1.2;   // height in miles to go back up to
-  private wait: { asked: XY; left: number; askIn: number; done: () => void } | null = null;
+  private wait: Wait | null = null;
 
   constructor(private readonly ctx: Ctx, private readonly rig: Rig) {}
 
   /** Gives up on waiting for streets. */
   cancel() {
-    this.wait?.done();
+    const { wait } = this;
     this.wait = null;
+    wait?.done();
   }
+  /** A hand is on the map itself: to look round, which takes nothing back, or to stop a trip. */
+  held() { if (!this.wait || !this.isOver(this.wait.town)) this.cancel(); }
+  /** The town that somebody is over and waits to be set down in. */
+  get waitsFor(): Place | null { return this.wait?.there ? this.wait.town : null; }
+
+  /** Where somebody will be set down who is on the way there or waits for it. */
+  get goal(): XY | null { return this.wait && this.goalAt(this.wait.asked).p; }
 
   /** Without a point: the chief town near the middle of the screen, else the ground there. With a heading: right there, in no street. */
   land(p?: XY, heading?: number): Promise<void> {
@@ -41,15 +53,16 @@ export class Landing {
     this.cancel();
     if (rig.clear > 0.05) this.from = clamp(rig.clear, 0.3, 3);
     if (p && heading !== undefined) return rig.flyTo(p, { land: heading });
-    const asked = p ?? this.aim(), goal = this.goalAt(asked), spot = this.spotFor(goal), { town } = goal;
-    const here = this.miles(rig.pos, goal.p) < 2 && rig.clear < 3; // towns far away forget their streets, but not where they stood
-    if (spot || !town || !isTown(town) || (here && footprints.has(town.id))) return this.down(goal, spot);
-    // Its streets are laid out once it is near. Go there if need be, and look at it meanwhile.
+    const asked = p ?? this.aim(), goal = this.goalAt(asked), town = goal.town ?? this.townRound(goal.p);
+    if (!town || !isTown(town) || isBuilt(town.id) || planned.ids?.has(town.id) === false) return this.down(goal, this.spotFor(goal));
+    // It is built once it is near. Go there if need be, and look at it meanwhile.
     return new Promise((done) => {
-      const wait = () => { this.wait = { asked, left: PATIENCE, askIn: 0, done }; };
-      if (here) { wait(); return; }
+      const mine: Wait = (this.wait = { asked, town, there: true, left: PATIENCE, askIn: 0, rest: 0, done });
+      if (this.isOver(town) && rig.clear < 3) return;
+      mine.there = false;
       void rig.flyTo(goal.p, { altitudeMiles: rig.groundAt(goal.p) + clamp(rig.clear, 0.3, HOVER), look: true }).then(() => {
-        if (rig.cut) done(); else wait();
+        if (this.wait !== mine) return;
+        if (rig.cut && !this.isOver(town)) this.cancel(); else mine.there = true; // whoever took hold of the map close by still wants to go down
       });
     });
   }
@@ -63,15 +76,16 @@ export class Landing {
   /** `idle` is true while no hand is on the controls. */
   update(dt: number, idle: boolean) {
     const { wait } = this;
-    if (wait && !idle) this.cancel();
-    else if (wait) {
+    if (wait?.there) {
+      if (!this.isOver(wait.town)) { this.cancel(); return; }
       wait.left -= dt;
+      wait.rest = idle ? wait.rest - dt : REST; // one may look round meanwhile, and isn't pulled away in the middle of it
       if ((wait.askIn -= dt) > 0) return;
       wait.askIn = 0.25;
-      const goal = this.goalAt(wait.asked), spot = this.spotFor(goal); // the town may have moved to the bank meanwhile
-      if (!spot && wait.left > 0) return;
+      if (wait.rest > 0 || (!isBuilt(wait.town.id) && wait.left > 0)) return;
+      const goal = this.goalAt(wait.asked); // the town may have moved to the bank meanwhile
       this.wait = null;
-      void this.down(goal, spot).then(wait.done);
+      void this.down(goal, this.spotFor(goal)).then(wait.done);
       return;
     }
   }
@@ -87,6 +101,11 @@ export class Landing {
     return this.rig.flyTo(at, { land: towards ?? this.rig.outlook(at, spot?.headingDeg ?? this.rig.heading) });
   }
   private miles(a: XY, b: XY) { return Math.hypot(this.rig.lapDelta(a[0], b[0]), b[1] - a[1]); }
+
+  /** Is the camera over a town, or close by? */
+  private isOver(t: Place) { return this.miles(this.rig.pos, footprints.get(t.id)?.pos ?? t.pos) < radiusFt(t) / FEET_PER_MILE + NEARBY && this.rig.clear < NEARBY; }
+  /** The town whose ground a point is on. */
+  private townRound(p: XY): Place | null { return this.ctx.world.places.find((t) => isTown(t) && this.miles(p, footprints.get(t.id)?.pos ?? t.pos) < radiusFt(t) / FEET_PER_MILE) ?? null; }
 
   private goalAt(p: XY): Goal {
     const { places } = this.ctx.world;
