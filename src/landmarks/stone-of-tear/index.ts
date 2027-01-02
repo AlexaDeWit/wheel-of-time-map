@@ -116,7 +116,7 @@ const stoneOfTear: PlacedLandmark = {
     { x: QUAY.x, z: QUAY.z, y: QUAY.y, open: '-x', gaps: [{ x: RIVER_GATE.x - 26, z: RIVER_GATE.z, r: 12 }] },
   ],
   *build(level, style, rich = false, now) {
-    const kit = new Kit(), dark = new Kit(), near = level === 0, sides = [rich ? 36 : 20, 14, 8][level], crowns: Matrix4[] = [];
+    const kit = new Kit(), dark = new Kit(), pale = new Kit(), near = level === 0, sides = [rich ? 36 : 20, 14, 8][level], crowns: Matrix4[] = [];
     const all = [...TIERS, ...(level < 2 ? [...masses([rich ? 430 : 230, 90][level]), ...bastions()] : [])];
     for (const [i, m] of all.entries()) { add(kit, m); if (i % 16 === 15) yield; }
     if (near && rich) yield* trimmings(kit, dark, all);
@@ -140,7 +140,8 @@ const stoneOfTear: PlacedLandmark = {
       for (let i = 0, n = 17; i < n; i++) crowns.push(at(x1, y, mix(z0, z1, (i + 0.5) / n), Math.PI / 2, 12, 7.5, 3));
       for (const v of [z0, z1]) for (let i = 0, n = 11; i < n; i++) crowns.push(at(mix(x0, x1, (i + 0.5) / n), y, v, 0, 12, 7.5, 3));
       for (const v of [z0, z1]) kit.add('stone', block(x1 - x0, 3.2, 2.4), at((x0 + x1) / 2, y, v));
-      kit.add('stone', block(2.4, 3.2, z1 - z0), at(x1, y, 0)).add('road', block(x1 - x0, 1, z1 - z0), at((x0 + x1) / 2, y - 1, 0));
+      kit.add('stone', block(2.4, 3.2, z1 - z0), at(x1, y, 0));
+      pale.add('stone', block(x1 - x0, 1, z1 - z0), at((x0 + x1) / 2, y - 1, 0));
     }
     const outer = new Kit();
     wallsEnd(kit, outer, dark, near, isThere('stone-blown-arrowslit', now));
@@ -151,7 +152,7 @@ const stoneOfTear: PlacedLandmark = {
     kit.crowd('stone', UNIT, crowns);
     const out: Group = yield* kit.build(dyed(style, Biome.Ice, GREY));
     out.add(...(yield* outer.build(dyed(style, Biome.BlastedLands, 1))).children);
-    for (const more of near ? [yield* dark.build(dyed(style, Biome.BlastedLands, 0.5)), yield* recipe(stoneKit, 'heart-of-the-stone', CITADEL, style, rich, now), yield* recipe(stoneKit, 'stone-river-gate', RIVER_GATE, style, rich, now)] : []) out.add(...more.children);
+    for (const more of near ? [yield* dark.build(dyed(style, Biome.BlastedLands, 0.5)), yield* pale.build(dyed(style, Biome.Snow, 0.8)), yield* recipe(stoneKit, 'heart-of-the-stone', CITADEL, style, rich, now), yield* recipe(stoneKit, 'stone-river-gate', RIVER_GATE, style, rich, now)] : []) out.add(...more.children);
     return out;
   },
 };
