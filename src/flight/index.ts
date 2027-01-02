@@ -71,7 +71,7 @@ function goThrough() {
   const way = indoors.enter();
   if (!way || !rig) return;
   if (!rig.calm) { void service.follow(way); return; }
-  void door.through(() => { let at = null, next; while ((next = way(0.1))) at = next; if (at && rig) { rig.lead(at, 0); indoors.settle(true); } });
+  void door.through(() => { let at = null, next; while ((next = way(0.1))) at = next; if (at && rig) { rig.lead(at, 0); indoors.settle(true, true); } });
 }
 /** Straight into a room that was picked from the list. */
 function goTo(id: string) {
@@ -79,7 +79,7 @@ function goTo(id: string) {
   landing.cancel();
   rig?.stop();
   const mine = moves;
-  void door.through(() => { const pose = moves === mine ? indoors.spotIn(id) : null; if (pose && rig) { rig.set(pose); indoors.settle(true); } });
+  void door.through(() => { const pose = moves === mine ? indoors.spotIn(id) : null; if (pose && rig) { rig.set(pose); indoors.settle(true, true); } });
 }
 
 const service: FlightService = {
@@ -156,7 +156,9 @@ const flight: ServiceLayer<FlightService> = {
       rig.step(dt, steer);
     }
     indoors.settle();
-    if (indoors.pressed && !leaving) { takeOver(); void outside(); }
+    if ((indoors.pressed || house.thrown) && !leaving) {
+      house.thrown = false;
+      takeOver(); void outside(); }
     door.update(leaving ? null : indoors.offer, () => indoors.rooms);
     ctx.ui.classList.toggle('indoors', house.indoors);
     if (steer.turn) northward = false;

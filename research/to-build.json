@@ -398,9 +398,9 @@
    {"id":"bridge-town-works","what":"Brickworks, carters, inns’ stables and kitchen gardens in the villages at the bridges","kind":"building","size":"S","at":["alindaer","darein"],"basis":"guess","why":"Every working town had them. Which ones, and where they stand, is ours.","state":"map","level":2,"next":"Kitchen gardens."}
   ]},
   {"id":"ways","name":"Open the Ways","size":"L","why":"A dark place no map shows: islands, ramps and bridges with no rails. It would be a world of its own behind any Waygate.","touches":["src/otherworlds/ways","src/kits/ogier"],"after":["waygates"],"items":[
-   {"id":"ways-islands","what":"Pitted stone islands hung in the dark, with ramps and bridges between them","kind":"otherworld","size":"L","from":["ways-guiding","ways-bridges","ways-toman-island"],"state":"missing","level":0},
-   {"id":"ways-guidings","what":"The tall slabs inlaid with Ogier script, worn and pitted","kind":"otherworld","size":"S","from":["ways-guiding"],"state":"missing","level":0},
-   {"id":"machin-shin","what":"The Black Wind","kind":"creature","size":"S","at":["caemlyn-waygate"],"src":[{"book":"EotW","ch":45},{"book":"TGH","ch":36}],"state":"missing","level":0}
+   {"id":"ways-islands","what":"Pitted stone islands hung in the dark, with ramps and bridges between them","kind":"otherworld","size":"L","from":["ways-guiding","ways-bridges","ways-toman-island"],"state":"map","level":2,"next":"Open the gates of Caemlyn, Tar Valon and the stedding as well, and let moss and dead fruit trees show on an island or two."},
+   {"id":"ways-guidings","what":"The tall slabs inlaid with Ogier script, worn and pitted","kind":"otherworld","size":"S","from":["ways-guiding"],"state":"map","level":2,"next":"Draw the script letter by letter from one alphabet, so that the same gate has the same name on every slab."},
+   {"id":"machin-shin","what":"The Black Wind","kind":"creature","size":"S","at":["caemlyn-waygate"],"src":[{"book":"EotW","ch":45},{"book":"TGH","ch":36}],"state":"map","level":2,"next":"Let it be heard, and have it wait behind the gate in Barthanes’ garden on the night of the ball."}
   ]},
   {"id":"stedding-life","name":"Go inside a stedding","size":"M","why":"The stedding stand, all quiet.","touches":["src/kits/ogier","src/layers/settlements/stedding.ts"],"items":[
    {"id":"ogier-rooms","what":"An Ogier house inside, the guest rooms and the Elders’ dais","kind":"room","size":"M","from":["tsofu-stump-hall","sholoon-glade"],"state":"missing","level":0},

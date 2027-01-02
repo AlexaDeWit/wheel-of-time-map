@@ -22,7 +22,8 @@ import ui from '../layers/ui';
 import undergrowth from '../layers/undergrowth';
 import vegetation from '../layers/vegetation';
 import water from '../layers/water';
+import ways from '../otherworlds/ways';
 
 export { terrain };
 // Sky comes after landmarks because smoke rises from where they stand this frame.
-export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, farmland, blight, settlements, rooms, animals, landmarks, townsfolk, falme, sky, fog, labels, ui, journeys, story, season];
+export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, farmland, blight, settlements, rooms, ways, animals, landmarks, townsfolk, falme, sky, fog, labels, ui, journeys, story, season];
