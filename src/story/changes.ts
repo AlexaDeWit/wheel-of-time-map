@@ -10,15 +10,56 @@ export interface Subject {
   first?: State;
   /** In the order of their dates. */
   turns: Turn[];
+  /** It lies on whole lands: see seasons.ts. Nothing is built anew for it. */
+  weather?: true;
 }
 const book = (b: string, ...chs: (number | string)[]) => chs.map((ch) => ({ book: b, ch }));
 
 /** By id: a place, a named building of the kits, or something else that asks for itself by this name. */
 export const SUBJECTS: Record<string, Subject> = {
   // ---------- The land
-  // Spring is first seen on the way out of the Blight, and then at Fal Dara.
-  winter: { place: 'fal-dara', first: 'deep', turns: [
+  // What each of these does to the land is in seasons.ts. Spring is first seen on the way out of the Blight, and then at Fal Dara.
+  winter: { place: 'fal-dara', first: 'deep', weather: true, turns: [
     { from: at('EotW', 53), is: 'gone', what: 'The winter has let go, and the trees are in leaf again. Every bell in Fal Dara is ringing, and even the soldiers wear flowers.', basis: 'book', why: 'The book sees it happen in Shienar. That the rest of the Westlands turned green on the same day is our reading.', src: book('EotW', 53) },
+  ] },
+  autumn: { place: 'falme', first: 'gone', weather: true, turns: [
+    { from: at('TGH', 37), is: 'late', what: 'Four months have slipped by, and on Toman Head the wind is stripping the last bright leaves from the trees.', basis: 'book', why: 'Around Tar Valon the leaves have only begun to turn by then. We let the whole of the Westlands turn at once.', src: book('TGH', 37, 39, 45) },
+    { from: at('TDR', 1), is: 'winter', place: 'jarra', what: 'Another winter is nearly over in the lowlands, but up in the Mountains of Mist it still has its grip.', basis: 'book', src: book('TDR', 1, 2) },
+    { from: at('TDR', 7), is: 'gone', place: 'jarra', what: 'On the way down from the Mountains of Mist the snow gives out, and wildflowers are coming up in the grass.', basis: 'book', why: 'It is still an early spring. The map goes straight to the green of summer.', src: book('TDR', 7, 10) },
+  ] },
+  drought: { place: 'kore-springs', first: 'gone', weather: true, turns: [
+    { from: at('TFoH', 1), is: 'begun', what: 'It hasn’t rained for weeks. Leaves are going brown before their time, and the springs that gave Kore Springs its name run low.', basis: 'book', why: 'How far the heat reaches by now is inferred.', src: book('TFoH', 1, 8, 18, 49) },
+    { from: at('LoC', 0), is: 'deep', place: 'caemlyn', what: 'Winter should be near, yet the heat only grows. The streams of Andor have shrunk between banks of baked mud, and the fields gave nothing in the fall.', basis: 'book', why: 'Every land the book visits is as dry as this. How low each river runs is a guess.', src: book('LoC', 'prologue', 1, 9, 38) },
+    { from: at('TPoD', 12), is: 'broken', place: 'cairhien-city', what: 'Rain has come to Cairhien, cold and blustering, and the long heat is broken. It is too late for the grass.', basis: 'book', src: book('TPoD', 10, 12, 13) },
+    { from: at('TPoD', 15), is: 'gone', basis: 'book', src: book('TPoD', 15) },
+  ] },
+  snow: { place: 'lugard', first: 'gone', weather: true, turns: [
+    { from: at('TPoD', 15), is: 'deep', what: 'The winter has come months late, and all in a rush. Snow lies deep on Murandy and Andor, while along the southern coasts it rains without end.', basis: 'book', why: 'Where the snow gives way to rain is inferred from the places that the books visit.', src: book('TPoD', 13, 15, 20, 21, 30) },
+    { from: at('KoD', 0), is: 'melting', place: 'malden', what: 'The snow is nearly gone. Under it the grass has been pressed flat and brown, but a few flowers are already pushing through.', basis: 'book', src: book('KoD', 'prologue', 1, 4, 5) },
+    { from: at('KoD', 10), is: 'gone', place: 'maderin', what: 'It is a green spring in southern Altara. The grass is a foot high already and full of wildflowers.', basis: 'book', why: 'How far north the green has come by then is a guess.', src: book('KoD', 10, 23) },
+  ] },
+  'failed-spring': { place: 'tar-valon', first: 'gone', weather: true, turns: [
+    { from: at('TGS', 0), is: 'brown', what: 'Spring ought to be well on its way, but round Tar Valon the land stays brown. Clouds have settled over it and will not move on.', basis: 'book', why: 'The last book showed green in places. That it has all gone back to brown by one date is our way of telling it.', src: book('TGS', 'prologue', 1, 8, 30) },
+    { from: at('ToM', 1), is: 'sickly', place: 'dragonmount', what: 'The orchards under Dragonmount did come into leaf, but the leaves are yellow and the fruit drops before it can grow.', basis: 'book', src: book('ToM', 1, 17, 44) },
+    { from: at('AMoL', 1), is: 'dead', place: 'emonds-field', what: 'No tree in the Westwood has a bud on it, and pine needles lie in brown heaps. Nothing grows in the fields of the Two Rivers.', basis: 'book', why: 'The book follows the wind from the Westwood to the north and east, and finds the same everywhere.', src: book('AMoL', 1, 13) },
+    { from: at('AMoL', 48), is: 'clear', place: 'dragonmount', what: 'After all those months the clouds are gone, and the sky is open from one end to the other.', basis: 'book', why: 'No book tells when the land grew green again, so the map leaves it brown.', src: book('AMoL', 48, 'epilogue') },
+  ] },
+  // The sky opens round Caemlyn, and nobody writes of it again once the city burns.
+  'caemlyn-sky': { place: 'caemlyn', first: 'gone', weather: true, turns: [
+    { from: at('ToM', 33), is: 'open', what: 'The clouds have drawn back in a ring round Caemlyn, and the sun is shining on the city. Everywhere else the gloom goes on.', basis: 'book', why: 'How wide the ring is, is a guess.', src: book('ToM', 33, 45, 47) },
+    { from: at('AMoL', 0), is: 'gone', basis: 'guess', why: 'No book says when they closed again.', src: [] },
+  ] },
+  // Grass and flowers, in the middle of all that dead land.
+  'merrilor-green': { place: 'field-of-merrilor', first: 'gone', weather: true, turns: [
+    { from: at('AMoL', 7), is: 'green', what: 'On the Field of Merrilor the grass has come up thick and green, in the middle of a dead land.', basis: 'book', why: 'How far the green reaches is a guess.', src: book('AMoL', 7, 16) },
+    { from: at('AMoL', 37), is: 'gone', basis: 'book', src: book('AMoL', 37, 'epilogue') },
+  ] },
+  'hunger-cairhien': { place: 'cairhien-city', first: 'gone', weather: true, turns: [
+    { from: at('TDR', 37), is: 'idle', what: 'Cairhien is at war with itself. Villages along the Erinin lie empty, and the smoke of others can be seen from the river.', basis: 'book', why: 'That the fields lie idle too, and how far, is inferred.', src: book('TDR', 37) },
+    { from: at('KoD', 0), is: 'gone', basis: 'guess', why: 'New farmers were to be settled there by the next year.', src: book('LoC', 17) },
+  ] },
+  'hunger-so-habor': { place: 'so-habor', first: 'gone', weather: true, turns: [
+    { from: at('CoT', 26), is: 'idle', what: 'The farms round So Habor have been deserted, and the grain in its warehouses is crawling with weevils.', basis: 'book', src: book('CoT', 26, 27) },
   ] },
 
   // ---------- The Two Rivers
@@ -113,7 +154,7 @@ export function stateOf(id: string, now: When = START): State {
   return is;
 }
 const byPlace = new Map<string, string[]>();
-for (const [id, s] of Object.entries(SUBJECTS)) byPlace.set(s.place, [...(byPlace.get(s.place) ?? []), id]);
+for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather) byPlace.set(s.place, [...(byPlace.get(s.place) ?? []), id]);
 /** Everything dated about a place, in one word: the same at two dates if nothing about it has to be drawn anew. */
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
@@ -126,4 +167,4 @@ export const mayTell = (place: string, limit: When) => !(place in NAMED) || Math
 
 export interface Told { when: When; place: string; turn: Turn; /** When it is no longer so. */ until: When }
 /** Every change that readers are told of, in order. */
-export const told: readonly Told[] = Object.values(SUBJECTS).flatMap(({ place, turns }) => turns.flatMap((turn, i) => (turn.what ? [{ when: turn.from, place, turn, until: turns[i + 1]?.from ?? Infinity }] : []))).sort((a, b) => a.when - b.when);
+export const told: readonly Told[] = Object.values(SUBJECTS).flatMap(({ place, turns }) => turns.flatMap((turn, i) => (turn.what ? [{ when: turn.from, place: turn.place ?? place, turn, until: turns[i + 1]?.from ?? Infinity }] : []))).sort((a, b) => a.when - b.when);

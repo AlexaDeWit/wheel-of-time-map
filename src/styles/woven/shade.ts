@@ -7,11 +7,11 @@ import {
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
 import { globe } from '../../core/globe';
-import { winterAt } from '../../core/season';
+import { uHere, weatherAt } from '../../core/season';
 import * as farmland from '../../farmland/shader';
 import { between, blasted, crops, ground, hours, moon, nightSky, noonSky, pox, roles, sky as skyDyes, storm, thread } from './palette';
 import { sun } from './sun';
-import { coldBetween, coldCrops, coldGround } from './winter';
+import { coldBetween, coldCrops, coldGround, land, overcast, weather } from './winter';
 
 /** A dye as it looks on screen, which is how the shaders mix. */
 const dye = (hex: string) => new Vector3(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -21,8 +21,9 @@ const biomes = Object.values(ground);
 
 const { uTime } = sceneUniforms;
 const SUN = (() => { const d = new Vector3(...sun.dir).normalize(); return vec3(d.x, d.y, d.z); })();
-/** How deep the winter is at the thread being drawn: see terrain(). Whatever picks a dye goes by it, but a shader function of its own can't see it and has to be given it. */
-const cold = property('float', 'wvCold') as F;
+/** How the land fares at the thread being drawn: see weatherAt(). Whatever picks a dye goes by these, but a shader function of its own can't see
+ *  them and has to be given them. `cold` is how brown the grass is, `bared` how bare the woods, `unsown` the fields, and `turning` how far the leaves have turned. */
+const cold = property('float', 'wvCold') as F, bared = property('float', 'wvBared') as F, unsown = property('float', 'wvUnsown') as F, turning = property('float', 'wvTurning') as F;
 /** Dyes of which each has another for the winter. They lie in one list, so that it costs no further binding. */
 const seasoned = (warm: readonly string[], bare: readonly string[]) => { const of = dyes([...warm, ...bare]); return (i: Node<'int'> | number, chill = cold): V3 => mix(of(i), of(typeof i === 'number' ? i + warm.length : (i as any).add(warm.length)), chill) as V3; };
 const winters = Object.values(coldGround), light = seasoned(biomes.map((d) => d[0]), winters.map((d) => d[0])), dark = seasoned(biomes.map((d) => d[1]), winters.map((d) => d[1]));
@@ -34,7 +35,8 @@ const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.h
 const dirt = mix(one(roles.road.dyes[0]), one(roles.road.dyes[1]), 0.5), paved = one(roles.road.dyes[0]);
 /** Streets whose stones are known (src/kits/streets). They are dyed like this, and seen from afar have their joints in them. */
 const flags = one(ground[Biome.Ice][0]).mul(0.93);
-const sick = { yellow: one(pox.yellow), black: one(pox.black), livid: one(pox.livid), bruise: one(pox.bruise), wax: one(pox.wax), crown: one(pox.crown), under: one(pox.under) }, reekDye = one(pox.reek), dust = one(blasted.dust), crack = one(blasted.crack), gloom = storm.sheets.map(one);
+const sick = { yellow: one(pox.yellow), black: one(pox.black), livid: one(pox.livid), bruise: one(pox.bruise), wax: one(pox.wax), crown: one(pox.crown), under: one(pox.under) }, reekDye = one(pox.reek), dust = one(blasted.dust), crack = one(blasted.crack), gloom = storm.sheets.map(one), lidded = overcast.sheets.map(one);
+const [snowDye, iceDye, mud] = [land.snow, land.ice, land.mud].map((d) => d.map(one)), autumn = [one(weather.gold), one(weather.rust)];
 
 /** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
 const stood = (() => { const to = new Vector3(sun.dir[0], 0.4 * Math.hypot(sun.dir[0], sun.dir[2]), sun.dir[2]).normalize(), right = new Vector3(-to.z, 0, to.x).normalize(); return { to, right, up: right.clone().cross(to) }; })();
@@ -52,6 +54,8 @@ export const uniforms = {
   uFoul: uniform(0).setGroup(renderGroup),
   /** How much of Shayol Ghul's storm hangs over the camera, 0 to 1, and the light of its lightning. */
   uStorm: uniform(0).setGroup(renderGroup), uFlash: uniform(new Vector3()).setGroup(renderGroup),
+  /** How much of the sky lies under the clouds of the failing spring, 0 to 1: see layers/season. */
+  uGloom: uniform(0).setGroup(renderGroup),
   /** 0 near the ground, 1 above the whole world. */
   uWvHeight: uniform(0).setGroup(renderGroup),
 };
@@ -227,12 +231,12 @@ function farm(s: Surface, w: Weave, c: V3, much: F) {
     // Fields go by the map's own miles, as what stands in them does. The quilt runs on across the map's seam.
     const p = w.at.add(farmland.bent(farmland.uWhole, w.at)).toVar() as V2, high = w.at.add(farmland.bent(w.whole, w.at)).toVar() as V2, level = clamp(log2(max(s.viewMiles, 0.01).div(20)).div(2), -2, 3).toVar(), k = floor(level).toVar(), t = smoothstep(0.35, 1, level.sub(k)).toVar(), out = vec4(0).toVar();
     const lay = (f: V4, part: F) => { out.addAssign(vec4(f.rgb.mul(f.a), f.a).mul(part)); };
-    const at = (k: F, part: F) => { lay(select(k.lessThan(-0.5), parcels(p, here, cold), quilt(w.whole, high, k, here, cold)) as unknown as V4, part); };
+    const at = (k: F, part: F) => { lay(select(k.lessThan(-0.5), parcels(p, here, unsown), quilt(w.whole, high, k, here, unsown)) as unknown as V4, part); };
     If(k.lessThan(-1.5), () => {
       // What holds a little way into the field holds for all of it: see Tilth.raster().
       const f = farmland.plotAt(fract(p) as V2, farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2), farmland.FIELD), to = vec2(0.5).sub(f.inside).mul(f.size).toVar();
       to.mulAssign(min(1, float(0.018).div(max(length(to), 1e-6))));
-      lay(plot(farmland.uWhole, p, w.size, w.ideal, s.tilled!(to.x, to.y), w.hatch, cold), float(1).sub(t));
+      lay(plot(farmland.uWhole, p, w.size, w.ideal, s.tilled!(to.x, to.y), w.hatch, unsown), float(1).sub(t));
     }).Else(() => { at(k, float(1).sub(t)); });
     If(t.greaterThan(0), () => { at(k.add(1), t); });
     c.assign(mix(c, out.rgb.div(max(out.a, 1e-4)), out.a.mul(much)));
@@ -245,22 +249,25 @@ function sized(level: F, from: number, draw: (level: F) => V3): V3 {
   return c;
 }
 /** A wood: rows of overlapping crowns, eight threads wide. */
-function wood(up: V3, down: V3, w: Weave, sheet: F): V3 {
+function wood(up: V3, down: V3, w: Weave, sheet: F, turns: F): V3 {
   const id = w.small, row = floor(id.y.div(4));
   const c = vec2(mod(id.x.add(mod(row, 2).mul(4)), 8).sub(3.5), mod(id.y, 4)).toVar();
   const top = sqrt(max(0, float(1).sub(c.x.mul(c.x).div(15)))).mul(4).toVar(); // the crown's edge above this thread's column
   const leaf = mix(down, up, select(mod(sheet, 2).lessThan(0.5), 0.25, 0.7)).toVar();
+  // Each crown turns by itself.
+  const own = hash(mod(vec2(floor(id.x.add(mod(row, 2).mul(4)).div(8)), row), 512).add(29)).toVar();
+  leaf.assign(mix(leaf, mix(autumn[0], autumn[1], fract(own.mul(7))).mul(0.8), turns.mul(smoothstep(0.15, 0.6, own)).mul(0.8)));
   return select(c.y.greaterThan(top.sub(0.4)), down.mul(0.86),                  // the shade of the row behind
     select(c.y.greaterThan(top.sub(1.5)), leaf.mul(1.22), leaf));               // its lit rim
 }
 
 /** One ground's sheets. */
 function layer(b: Node<'int'>, w: Weave, elev: F, level: F, drift: F): V3 {
-  const c = vec3(0).toVar(), up = light(b).toVar(), down = dark(b).toVar(), high = is(b, Biome.Rock, Biome.Hills, Biome.Snow).toVar();
+  const chill = select(wooded(b), bared, cold).toVar() as F, c = vec3(0).toVar(), up = light(b, chill).toVar(), down = dark(b, chill).toVar(), high = is(b, Biome.Rock, Biome.Hills, Biome.Snow).toVar();
   const sheet = layers(elev, level, drift, select(high, 0.5, 2.6) as unknown as F);
   // The sheet above throws a shadow on the one below, as in the sky.
   const fall = float(1).sub(smoothstep(0.80, 1, sheet.y).mul(0.2)).toVar();
-  If(wooded(b), () => { c.assign(wood(up, down, w, sheet.x).mul(fall)); })
+  If(wooded(b), () => { c.assign(wood(up, down, w, sheet.x, select(is(b, Biome.Forest), turning, 0) as unknown as F).mul(fall)); })
     .Else(() => {
       If(is(b, Biome.Rock).and(elev.add(drift.sub(0.5).mul(1500)).greaterThan(9000)), () => { up.assign(plum[0]); down.assign(plum[1]); });
       const step3 = mod(sheet.x, 3).toVar(); // three tones by turns, so sheets read apart without shouting
@@ -303,7 +310,8 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
 
 function terrain(s: Surface): V4 {
   const w = weave(s);
-  cold.assign(s.part ? winterAt(s.part) : 0);
+  const fares = s.part ? weatherAt(s.part) : { land: vec4(0), more: vec4(0) }, snow = fares.land.w, parch = fares.more.x, dry = fares.more.z;
+  cold.assign(fares.land.x); bared.assign(fares.land.y); unsown.assign(fares.land.z); turning.assign(fares.more.y.mul(float(1).sub(bared.mul(0.4))));
   const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.broad)), steep = w.steep(s.shore);
   const drift = swell(w, 32), ruffle = swell(w, 8).sub(0.5).add(w.row.sub(0.5).mul(0.10)).toVar();
   // Two grounds meet along one soft, stepped edge. The rule looks the same from either side of it.
@@ -319,16 +327,27 @@ function terrain(s: Surface): V4 {
   const c = yarn(b, w, elev, s.baseColor, s.viewMiles, drift);
   // Woods on other ground: closed copses with a dark hem.
   If(wooded(b).or(is(b, Biome.Beach)).not().and(trees.greaterThan(0.12)).and(cover.greaterThan(0)), () => {
-    c.assign(select(cover.lessThan(0.03), dark(Biome.Forest).mul(0.8), wood(select(is(b, Biome.Blight), sick.crown, light(Biome.Forest)), select(is(b, Biome.Blight), sick.under, dark(Biome.Forest)), w, floor(drift.mul(5)))));
+    c.assign(select(cover.lessThan(0.03), dark(Biome.Forest, bared).mul(0.8), wood(select(is(b, Biome.Blight), sick.crown, light(Biome.Forest, bared)), select(is(b, Biome.Blight), sick.under, dark(Biome.Forest, bared)), w, floor(drift.mul(5)), select(is(b, Biome.Blight), 0, turning) as unknown as F)));
   });
   if (s.tilled) If(is(b, Biome.Beach).not(), () => { farm(s, w, c, float(1).sub(far.mul(0.5)).mul(select(is(b, Biome.City), float(1).sub(smoothstep(8, 24, s.viewMiles)), 1))); }); // from afar a city is a city, fields within its walls or not
+  // What the land wears over its dyes. Towns are swept, and where nothing grows the weather changes little.
+  const open = b.greaterThan(Biome.Beach).and(is(b, Biome.Desert, Biome.Blight, Biome.BlastedLands, Biome.Snow, Biome.Ice).not()).toVar();
+  If(open.and(b.notEqual(Biome.City)), () => { c.assign(mix(c, c.mul(one(land.parched)).mul(1.06), parch.mul(0.9))); });
   // The last snow hangs on where tight clumps of trees keep deep shade (EotW 1, 13). On slopes that the noon sun never reaches it
   // is our guess. From higher up the crowns hide it. Its patches are of one size from any height, some 50 ft across.
-  const close = float(1).sub(smoothstep(0.4, 1.6, s.viewMiles)).mul(smoothstep(0.3, 1, cold)).toVar();
-  If(close.greaterThan(0).and(b.greaterThan(Biome.Beach)).and(is(b, Biome.City, Biome.Desert, Biome.Blight, Biome.BlastedLands, Biome.Snow, Biome.Ice).not()), () => {
+  const close = float(1).sub(smoothstep(0.4, 1.6, s.viewMiles)).mul(smoothstep(0.02, 0.12, snow)).toVar();
+  If(close.greaterThan(0).and(open).and(b.notEqual(Biome.City)), () => {
     const shady = clamp(n.z.negate().mul(2.2), 0, 1).add(trees.mul(1.6)).toVar(), patch = (size: number): F => { const g = grid(w.whole, w.at, float(size)).toVar(); return noise(g.xy as V2, g.zw as V2, round(float(size))); };
     const lie = patch(1 / 64).mul(0.7).add(patch(1 / 256).mul(0.3)).add(w.hatch.sub(0.5).mul(0.05)).add(min(shady, 1).sub(1).mul(0.3));
     c.assign(mix(c, light(Biome.Snow), smoothstep(0.64, 0.67, lie).mul(smoothstep(0.1, 0.25, shady)).mul(0.85).mul(close)));
+  });
+  // A deep winter. Under leafless crowns half of it shows from above, and the wind keeps steep slopes bare. Hollows and furrows come through.
+  const deep = smoothstep(0.14, 0.6, snow).toVar();
+  If(deep.greaterThan(0).and(open), () => {
+    const lie = swell(w, 16).sub(0.5).mul(0.5).add(w.hatch.sub(0.5).mul(0.25)), woody = max(smoothstep(0, 0.1, cover), select(wooded(b), 1, 0)).toVar();
+    const lies = select(is(b, Biome.City), 0.62, mix(0.92, 0.5, woody)).sub(smoothstep(0.35, 0.8, s.slope).mul(0.6)).add(lie.mul(0.5)).toVar();
+    const under = clamp(dot(c, vec3(0.3, 0.6, 0.1)).mul(1.1).add(0.52), 0.75, 1.08);
+    c.assign(mix(c, mix(snowDye[0], snowDye[1], clamp(drift.add(lie), 0, 1).mul(0.8)).mul(under), clamp(lies, 0, 0.9).mul(deep)));
   });
   const rot = float(0).toVar();
   const blight = select(s.biomeA.equal(Biome.Blight), select(s.biomeB.equal(Biome.Blight), 1, float(1).sub(mixB)), select(s.biomeB.equal(Biome.Blight), mixB, 0)).toVar() as unknown as F;
@@ -342,12 +361,14 @@ function terrain(s: Surface): V4 {
     // Near by each thread is of one dye, so that a road frays into the grass. Further off threads are wider than a path, which keeps its own edge.
     const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet, stone } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
     If(dot(lie, vec4(1)).add(wet).add(stone.x).greaterThan(0.002), () => {
-      const grass = mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
+      const grass = mix(mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), snowDye[1], deep.mul(0.7)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
       // Where its stones stand, what shows is the earth in their joints.
       const street = mix(flags.mul(pow(stone.y.div(max(stone.x, 0.001)), 1 / 2.2)), dark(Biome.City).mul(0.8), float(0.6).sub(smoothstep(0.008, 0.035, s.viewMiles).mul(0.6)));
       // Small water runs in slow sheets, and is darkest at its banks.
-      const sheet = sin(swell(w, 24, uTime.mul(0.03)).mul(22).sub(uTime.mul(0.5))).mul(0.5).add(0.5), stream = mix(dark(Biome.Shallows), light(Biome.Shallows), sheet.mul(0.6).mul(smoothstep(0.5, 1, wet)).add(0.1));
-      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet).sub(stone.x))).add(stream.mul(wet)).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(dirt.mul(lie.z)).add(paved.mul(lie.w)).add(street.mul(stone.x)).mul(worn)));
+      const sheet = sin(swell(w, 24, uTime.mul(0.03)).mul(22).sub(uTime.mul(0.5))).mul(0.5).add(0.5), stream = mix(dark(Biome.Shallows), light(Biome.Shallows), sheet.mul(0.6).mul(smoothstep(0.5, 1, wet)).add(0.1)).toVar();
+      // In the long heat small streams dry out, and in the deep winter they freeze.
+      stream.assign(mix(mix(stream, mix(mud[0], mud[1], sheet.mul(0.5)), dry.mul(0.9)), mix(iceDye[0], iceDye[1], sheet), deep.mul(0.85)));
+      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet).sub(stone.x))).add(stream.mul(wet)).add(grass.mul(lie.x)).add(mix(trodden, snowDye[1], deep.mul(w.hatch.mul(0.3).add(0.45))).mul(lie.y).add(mix(dirt, snowDye[1], deep.mul(0.4)).mul(lie.z)).add(paved.mul(lie.w)).add(street.mul(stone.x)).mul(worn)));
     });
   }
   const shown = sunlit(c, n, s.viewMiles, w.hatch).mul(w.bright).toVar();
@@ -397,6 +418,14 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
     c.assign(laid(r));
     c.assign(mix(c, mix(down, up, mix(rows(w.id.y), rows(floor(w.id.y.div(2))), w.next)), calm.mul(out)));
   });
+  if (s.part) {
+    const { land: cover, more } = weatherAt(s.part), away = off.sub(w.hatch.sub(0.5).mul(w.size)).toVar();
+    // A river shrinks between banks of mud (TFoH 49, LoC 1). How wide they are is ours: the farther from its source, the wider.
+    const bank = more.z.mul(mix(0.005, 0.045, smoothstep(20, 600, run))).toVar();
+    If(flows.and(away.lessThan(bank)), () => { c.assign(mix(mud[0], mud[1], smoothstep(0.1, 1, away.div(bank)))); });
+    // Lakes freeze from their shores (TPoD 17).
+    If(s.biomeA.equal(Biome.Lake).and(flows.not()).and(cover.w.greaterThan(0.14)), () => { c.assign(mix(c, mix(iceDye[0], iceDye[1], w.hatch), smoothstep(0.14, 0.6, cover.w).mul(float(1).sub(smoothstep(0.4, 1.2, off))).mul(0.9))); });
+  }
   shine.assign(0);
   c.mulAssign(float(1).sub(clamp(depthFt.div(9000), 0, 1).mul(0.22)));
   If(flows.not().and(off.lessThan(w.size.mul(1.1))).and(steep.greaterThan(0.2)), () => { c.assign(foam); shine.assign(0.25); });
@@ -407,7 +436,7 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
  *  lies in sheets, but in a street, which has one hour all over, it comes on smoothly. It stays light enough to read the map by. */
 function hourDye(high: F): V3 {
   const day = smoothstep(-0.24, 0.1, high).toVar(), low = smoothstep(-0.2, -0.02, high).mul(float(1).sub(smoothstep(0.02, 0.26, high)));
-  return mix(one(hours.night), vec3(1), mix(day, floor(day.mul(7).add(0.5)).div(7), uniforms.uWvHeight.mul(0.7))).mul(mix(vec3(1), one(hours.low), low.mul(0.75))).mul(mix(vec3(1), one(storm.light), uniforms.uStorm)).add(uniforms.uFlash.mul(0.5)) as V3;
+  return mix(one(hours.night), vec3(1), mix(day, floor(day.mul(7).add(0.5)).div(7), uniforms.uWvHeight.mul(0.7))).mul(mix(vec3(1), one(hours.low), low.mul(0.75))).mul(mix(vec3(1), one(storm.light), uniforms.uStorm)).mul(mix(vec3(1), one(overcast.light), uniforms.uGloom)).add(uniforms.uFlash.mul(0.5)) as V3;
 }
 /** How high the Wheel stands over a place seen from the camera, as a sine. */
 function wheelOver(miles: F, dir: V3): F {
@@ -443,7 +472,7 @@ function sky(dir: V3): V3 {
   const ahead = dot(level, to).mul(min(1, cos(low.at.y).mul(4))).mul(float(1).sub(uWvHeight)).mul(0.13), high = edgeHigh.add(ahead).toVar();
   const dusk = smoothstep(-0.34, -0.06, high).toVar(), full = smoothstep(0.2, 0.42, high).mul(float(1).sub(uWvHeight)).toVar(), dark = float(1).sub(dusk).toVar();
   const clear = (i: number): V3 => mix(mix(night[i], sheets[i], i > 3 ? max(dusk, uWvHeight) : dusk), noon[i], full) as V3; // out in space the sky has no hour
-  const storming = uniforms.uStorm, hued = (i: number): V3 => mix(clear(i), gloom[i].mul(mix(0.6, 1, dusk)), storming.mul(0.94)) as V3;
+  const storming = uniforms.uStorm, clouded = uniforms.uGloom, hued = (i: number): V3 => mix(mix(clear(i), lidded[i].mul(mix(0.42, 1, dusk)), clouded.mul(0.94)), gloom[i].mul(mix(0.6, 1, dusk)), storming.mul(0.94)) as V3;
   c.assign(hued(0));
   const reek = uniforms.uFoul.mul(float(1).sub(smoothstep(-0.05, 0.42, over))).mul(0.62).toVar(); // foul air lies low: overhead the sky stays clean (EotW 49)
   If(over.lessThan(0), () => { c.assign(hazeDye.mul(hourDye(edgeHigh))); }).Else(() => {
@@ -470,7 +499,7 @@ function sky(dir: V3): V3 {
       If(made, () => { bright.assign(far.bright); });
     });
     drawMoon(mid.x.mul(right).add(mid.y.mul(top)).add(mid.z.mul(to)), c, bright, far.bright, full);
-    c.assign(mix(c, lid, storming.mul(0.9))); bright.assign(mix(bright, weft, storming)); // the lid hides all but a trace of them
+    c.assign(mix(c, lid, max(storming.mul(0.9), clouded.mul(0.93)))); bright.assign(mix(bright, weft, max(storming, clouded))); // the lid hides all but a trace of them
   });
   c.addAssign(uniforms.uFlash.mul(float(1).sub(smoothstep(-0.1, 0.9, over)).mul(0.5).add(0.15)));
   c.assign(mix(c, reekDye.mul(hourDye(edgeHigh)), mix(reek, floor(reek.mul(9).add(0.5)).div(9), 0.7)));
@@ -537,7 +566,7 @@ function cloud(at: V2, from: V2, radius: F, seed: F, miles: F, dark = false): V4
 export const shades: Shade = { terrain, water, sky, haze, smoke, cloud };
 
 /** Cloth for buildings, trees and landmarks. Threads follow the object's own axes. */
-export function solid(first: Color, second: Color, share: number, glow: boolean) {
+export function solid(first: Color, second: Color, share: number, glow: boolean, snowy = false) {
   // As uniforms, so that every dye shares one shader.
   const a = uniform(new Vector3(first.r, first.g, first.b)), b = uniform(new Vector3(second.r, second.g, second.b)), from = uniform(1 - share);
   return (p: Solid): V3 => {
@@ -551,6 +580,8 @@ export function solid(first: Color, second: Color, share: number, glow: boolean)
     const drawn = (k: V3, sharp: F): F => mix(0.86, k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)), sharp), most = max(wide.x, wide.y).toVar();
     lastThread.assign(mix(drawn(near, seen(most)), drawn(far, seen(most.mul(0.5))), smoothstep(0.3, 1, ld.sub(l0))));
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
+    // Snow lies on what slopes. Flat things are floors, steps and streets, and those are swept.
+    if (snowy) c.assign(mix(c, snowDye[0], smoothstep(0.14, 0.6, uHere.w).mul(smoothstep(0.3, 0.5, p.normal.y)).mul(float(1).sub(smoothstep(0.985, 0.998, p.normal.y))).mul(hash(mod(near.yz, 512).add(41)).mul(0.25).add(0.72))));
     shine.assign(glow ? 1 : 0);
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, uniforms.uWvLight), 0))).mul(lastThread).mul(1.05)), miles, p.eye.div(miles));
   };
