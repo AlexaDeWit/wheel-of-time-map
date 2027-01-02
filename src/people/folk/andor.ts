@@ -83,7 +83,7 @@ const folk: Folk = {
       says: [book('The women of the palace wear the same red and white.', 'WH 7'), guess('The basket of linen.', 'So large a house has washing every day.')],
     },
     {
-      id: 'guardswoman', name: 'One of the Guardswomen', build: { frame: 'woman', girth: 1.04 }, tall: [5.5, 5.95], weight: 0, moves: ['guard'],
+      id: 'guardswoman', name: 'One of the Guardswomen', build: { frame: 'woman', girth: 1.04 }, tall: [5.5, 5.95], weight: 0, moves: ['stand'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('red', { to: 0.66, stitch: 'white' }).boots('black').coat({ hem: 0.33, ink: 'crimson', split: 6, collar: 'none', sleeves: { cuff: 'white' } }).coatCollar('white').baldric('red', 'white').hair('back').hat('brim', 'red', 'red', 'white').sword(),
       says: [book('A red hat with a long white plume along its brim, a coat of crimson silk nearly to the knee, scarlet breeches with a white stripe, lace, and a broad red sash with lions on it.', 'WH 12'), guess('The plain sash.', 'Its lions are too small to weave at this size.')],

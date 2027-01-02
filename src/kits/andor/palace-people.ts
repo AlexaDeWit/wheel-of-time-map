@@ -19,7 +19,7 @@ export function palacePeople(r: Rooms) {
   for (const e of [-1, 1]) { r.who('ante', GUARD, 'guard', e * 9.6, -44, 0, { when: QUEENS }); r.who('hall', GUARD, 'guard', e * 10, -54.4, facing(0, -1), { when: QUEENS }); r.who('ante', MAIDEN, 'stand', e * 11.6, -42.8, 0, { when: RANDS }); r.who('hall', MAIDEN, 'squat', e * 22.4, -254, 0, { when: RANDS }); r.who('hall', MAIDEN, 'stand', e * 24.6, -258, facing(e * -0.3, 1), { when: RANDS }); }
   r.goes('entry', SERVANT, 'walk', [[27, 38, 9], [27, -11], [8, -12, 6]]); r.goes('entry', LINEN, 'carry', [[-28, 38, 9], [-28, -12, 7]]);
   r.who('entry', 'andor/merchant', 'talk', -10, 21, facing(1, 0.2)); r.who('entry', SERVANT, 'listen', -6.8, 21.5, facing(-1, -0.1));
-  for (const x of [-120.4, -108.2]) r.who('way', HATS, 'guard', x, 2.2, 0, { when: ELAYNES });
+  for (const x of [-120.4, -108.2]) r.who('way', HATS, 'stand', x, 2.2, 0, { when: ELAYNES });
   r.goes('way', TRAY, 'carry', [[-184, 5, 8], [-42, 5, 7]]);
   r.who('sitting', MAID, 'stand', -123, -3.6, 0); r.who('dressing', MAID, 'stand', -177.5, -3.8, 0, { hours: 'day' }); r.who('great', MAID, 'stand', -68.6, 22.6, facing(-1, -0.2), { hours: 'day' });
   r.goes('stores', SERVANT, 'walk', [[-42, 10.4, 9], [-14, 12.4, 7]]);
