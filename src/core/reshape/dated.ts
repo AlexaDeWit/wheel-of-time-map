@@ -1,5 +1,5 @@
 // What the map's date makes of the forms in this folder: the land as it stands, and the lakes that come with it. Apart from
-// index.ts, which the baking of the roads uses too, so that a new chapter in story/changes.ts never bakes the world again.
+// index.ts, which the baking of the roads loads too, so that a new chapter in story/changes.ts never bakes the world again.
 import { FEET_PER_MILE, type World, type XY } from '../../contracts';
 import { stateOf } from '../../story/changes';
 import type { State, When } from '../../story/when';

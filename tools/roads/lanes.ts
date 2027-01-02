@@ -5,7 +5,7 @@ import { sea } from '../../world/trade.json';
 import { SORTS, fields } from '../../src/layers/traffic/rounds';
 import { wayfarers } from '../../src/layers/traffic/stretches';
 import { Timetable, wide } from '../../src/layers/traffic/timetable';
-import { Ground } from './roads';
+import { Ground } from './ground';
 import { shoals } from './shoals';
 
 /** Miles across one cell of the chart. */

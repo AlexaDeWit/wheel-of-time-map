@@ -252,7 +252,8 @@ function till({ z, tx, ty }: TileId, biome: Uint8Array, h: Float32Array): Uint8A
   return out;
 }
 
-export function prepare(job: Job): Prepared {
+/** The ground itself, before it is packed for the graphics card. The roads and harbours of the bake need no more. */
+export function shape(job: Job): Grown {
   const { id, png, parent, open, plain } = job;
   let d: Grown;
   if (png) {
@@ -303,7 +304,6 @@ export function prepare(job: Job): Prepared {
     d.rawFt ??= d.heightFt;
     d.heightFt = carve(id, job.channels, d.biome, d.heightFt, pads);
   }
-
   if (job.hollows?.length) {
     const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = raw.slice();
     d.rawBiome ??= d.biome;
@@ -320,6 +320,11 @@ export function prepare(job: Job): Prepared {
     d.rawFt ??= raw;
   }
 
+  return d;
+}
+
+export function prepare(job: Job): Prepared {
+  const { id } = job, d = shape(job);
   const tilled = d.tilled = till(id, d.biome, d.heightFt), h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
   let land = 0;
   for (let q = 0; q < 4; q++) {
