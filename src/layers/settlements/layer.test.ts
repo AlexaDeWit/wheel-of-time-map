@@ -363,8 +363,8 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
   });
   it('keeps a town on the card while the camera turns', async () => {
     vi.spyOn(performance, 'now').mockReturnValue(0); // a slow machine would still be building the town on the second turn
-    const a = await start([place('tear-city', [0, 0], 'tairen')]), turn = async () => { for (let i = 0; i <= 105; i++) { a.look([0.2, -0.5], 200, i * 0.06, -0.25); await a.run(3, 1 / 60); } };
-    a.look([0.2, -0.5], 200, 0, -0.25); await a.run(500);
+    const a = await start([CAEMLYN], 'high'), turn = async () => { for (let i = 0; i <= 105; i++) { a.look([0.2, -1.1], 200, i * 0.06, -0.25); await a.run(3, 1 / 60); } };
+    a.look([0.2, -1.1], 200, 0, -0.25); await a.run(500);
     const sent = vi.spyOn(Picked.prototype, 'send');
     await turn();
     const first = sent.mock.calls.length;
