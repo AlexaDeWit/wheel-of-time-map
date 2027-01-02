@@ -126,15 +126,16 @@ export const charts: Record<string, Chart> = {
 
 /** The wall's distance from the centre in any direction. */
 export function rim(pts: P2[]): (a: number) => number {
+  const sides = pts.map(([ax, az], i) => { const [bx, bz] = pts[(i + 1) % pts.length], dx = bx - ax, dz = bz - az; return { ax, az, dx, dz, turn: ax * dz - az * dx }; });
   return (a) => {
     const c = Math.cos(a), s = Math.sin(a);
     let best = 0;
-    pts.forEach(([ax, az], i) => {
-      const [bx, bz] = pts[(i + 1) % pts.length], dx = bx - ax, dz = bz - az, det = c * dz - s * dx;
-      if (Math.abs(det) < 1e-9) return;
-      const far = (ax * dz - az * dx) / det, along = (ax * s - az * c) / det;
-      if (far > 0 && along >= -1e-6 && along <= 1 + 1e-6) best = Math.max(best, far);
-    });
+    for (const { ax, az, dx, dz, turn } of sides) {
+      const det = c * dz - s * dx;
+      if (Math.abs(det) < 1e-9) continue;
+      const far = turn / det, along = (ax * s - az * c) / det;
+      if (far > best && along >= -1e-6 && along <= 1 + 1e-6) best = far;
+    }
     return best || 0.5;
   };
 }
