@@ -110,7 +110,7 @@ function wallsEnd(kit: Kit, outer: Kit, dark: Kit, near: boolean, torn: boolean)
 const stoneOfTear: PlacedLandmark = {
   id: 'stone-of-tear', placeId: 'stone-of-tear', sizeFt: 8_600, levelOverFt: 4_000, river: 'face',
   dated: ['stone-blown-arrowslit'],
-  rooms: [{ id: 'heart-of-the-stone', ground: [630, 440], ...CITADEL }, { id: 'stone-river-gate', ground: [70, 60], ...RIVER_GATE }],
+  rooms: [{ id: 'heart-of-the-stone', ground: [860, 440], ...CITADEL }, { id: 'stone-river-gate', ground: [70, 60], ...RIVER_GATE }],
   decks: [
     { x: TERRACE.x, z: TERRACE.z, y: TERRACE.y, gaps: [{ ...DOOR, r: 9 }] },
     { x: QUAY.x, z: QUAY.z, y: QUAY.y, open: '-x', gaps: [{ x: RIVER_GATE.x - 26, z: RIVER_GATE.z, r: 12 }] },

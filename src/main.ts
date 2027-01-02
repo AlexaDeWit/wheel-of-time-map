@@ -5,6 +5,7 @@ import { NoWebGPU, startApp, type MapHandle } from './core/app';
 import { standingFt } from './core/ground';
 import { endOpening } from './opening';
 import { story, type StoryDate } from './story/date';
+import { keepDate } from './story/kept';
 
 declare global {
   /** For the scripted flight and the browser console. */
@@ -72,6 +73,7 @@ addEventListener('vite:preloadError', () => tell('Part of the map didn’t arriv
 // ?record measures how smoothly the map moves on this device. It has to listen in before the map starts.
 const asked = new URLSearchParams(location.search).get('record'), recorder = asked === null ? null : await import('./recorder');
 recorder?.install();
+if (!recorder) keepDate(story); // recordings all start at the same date, so that they can be compared
 
 startApp(root, startOver, { times: recorder !== null }).then(
   (map) => {

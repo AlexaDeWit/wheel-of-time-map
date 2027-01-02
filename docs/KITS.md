@@ -231,7 +231,7 @@ The books describe a house or two for each people, and a town made of those alon
 ## Banners
 
 - **One drawing of each emblem.** `src/kits/heraldry/arms.ts` holds the banners of the nations and of the people in the story: what the books say of each, and where and when it flies. Never draw a second lion. A new bearer is an entry there, built from `beasts.ts`, `birds.ts` and `things.ts`.
-- **Put one up** with `heraldry/banner.ts`: `fly()` for a flag from a staff, `hang()` for one down a wall, `carve()` for the emblem alone in stone or metal, `board()` for a sign. They choose the parts and the dyes, and every kit has the parts.
+- **Put one up** with `heraldry/banner.ts`: `fly()` for a flag from a staff, `hang()` for one down a wall, `carve()` for the emblem alone in stone or metal, `board()` for a sign, `cast()` for a drawing in metal on a door. They choose the parts and the dyes, and every kit has the parts.
 - **Dyes** are the style's `dyes`, as in the material `sail|red`. The names are in `contracts.ts`.
 - **Drawn for the eye far off:** a strong outline, limbs clear of the body, few dyes. Look at `heraldry/banner-all` in the gallery from 100 and from 600 feet.
 - **They are gone from any ruin.** Cloth does not outlast people.
@@ -319,6 +319,7 @@ Only the front of a face is drawn, so a wall without an end, or a roof without a
 - A wall or a beam needs both its ends and its top, unless another part always covers them. A wall that stands free needs a back.
 - A cloth, a shell or a flat leaf has two sides: wrap its drawing in `lined()`, or give `plate()` a back.
 - A pitched roof over a room or a shed that one can look into needs `inside()`, and a broad eave `shutEaves()`.
+- A capital or a base that is wider than its shaft needs an underside or a top that reaches in to the shaft. No test stands inside a building, so look up from the floor of any you can get into. If it has an inside worth seeing, give it real rooms: [ROOMS.md](ROOMS.md).
 - A back that is a copy of its front must split each `quad` along the same diagonal, or the two cross: turn `quad(a, b, c, d)` into `quad(c, b, a, d)`.
 - A part that leans on a wall may have no back. `backs.ts` gives it one when a ruin or a fire takes the wall away, if its name says what it is: `footing`, `window`, `door`, `arch`, `flight` and so on.
 
