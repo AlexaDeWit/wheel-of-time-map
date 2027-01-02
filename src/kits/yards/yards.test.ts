@@ -8,6 +8,7 @@ import { LIFT, onPosts } from './hall';
 import { parts } from './parts';
 import { atTheDoor, TRADES } from './work';
 import { waysOf } from './who';
+import { cornered } from './corner';
 import { wing } from './wing';
 
 const YARD = 40;
@@ -34,6 +35,38 @@ describe('a wing', () => {
     const shares = allKits.filter((k) => k.houses.length).map((k) => [k.id, grownBy(k).filter((g) => g.parts.length).length / (k.houses.length * 8)] as const);
     // A Shienaran house has its eaves down to a man's shoulder all round, and hardly a wall to build against.
     expect(shares.filter(([id, s]) => s < 0.25 && id !== 'shienar').map(([id]) => id)).toEqual([]);
+  });
+});
+
+describe('a corner house', () => {
+  it.each(allKits.filter((k) => k.houses.length).map((k) => [k.id, k] as const))('of %s has on its side what its front has, each on the wall and clear of the next', (_, kit) => {
+    for (const house of kit.houses) for (const seed of [1, 2, 3, 4]) for (const side of ['left', 'right'] as const) {
+      const plot = plotFor(house, seed, side), own = raiseHouse(kit, house, plot, seed), all = cornered(own, plot, side, seed), added = all.filter((p) => !own.includes(p)), had = new Set(own.map((p) => p.shape));
+      expect(cornered(own, plot, side, seed)).toEqual(all);
+      for (const p of added) {
+        expect(had.has(p.shape)).toBe(true);
+        expect(Math.abs(p.z) + p.w / 2, `${house.id} ${p.shape}`).toBeLessThanOrEqual(plot.deep / 2 + 0.3);
+        expect((side === 'left' ? -1 : 1) * p.x - plot.w / 2, `${house.id} ${p.shape}`).toBeGreaterThan(-1.4);
+        expect(p.up, `${house.id} ${p.shape}`).toBeGreaterThanOrEqual(-0.01);
+        expect(p.up + p.h / 2, `${house.id} ${p.shape}`).toBeLessThan(plot.h);
+      }
+      expect(all.length, house.id).toBeLessThanOrEqual(Math.max(110, own.length));
+      // Nothing of the house swallows what was added, and a door has what goes round it in front.
+      const out = (p: Placed) => (side === 'left' ? -1 : 1) * p.x - plot.w / 2, stays = all.filter((p) => !p.as && !added.includes(p) && p.up + p.h / 2 < plot.h - 1);
+      for (const p of added) if (/window|casement|sash|door$/.test(p.shape)) for (const q of stays) {
+        const [rx, rz] = reach(q), low = Math.max(p.up, q.up), top = Math.min(p.up + p.h, q.up + q.h);
+        expect(top - low > 0.5 && Math.abs(p.z - q.z) < p.w / 2 + rz - 0.5 && out(q) + rx > out(p) + p.d / 2 + 0.3 && out(q) - rx < out(p) + 4, `${house.id}, ${seed}: ${p.shape} in ${q.shape}`).toBe(false);
+      }
+      const doors = (l: readonly Placed[]) => l.filter((p) => /:[a-z-]*door$/.test(p.shape)).length, frames = (l: readonly Placed[]) => l.filter((p) => /doorway/.test(p.shape)).length;
+      if (doors(added) && frames(own) && !(doors(own) > frames(own))) expect(frames(added), house.id).toBe(doors(added));
+      const lights = added.filter((p) => /window|casement|sash/.test(p.shape));
+      for (const [i, p] of lights.entries()) for (const q of lights.slice(i + 1)) if (p.shape === q.shape) expect(Math.abs(p.z - q.z) < (p.w + q.w) / 2 - 0.1 && p.up < q.up + q.h - 0.1 && p.up + p.h > q.up + 0.1, `${house.id}, ${p.shape}`).toBe(false);
+    }
+  });
+  it('is no longer blank in Caemlyn', () => {
+    const kit = allKits.find((k) => k.id === 'andor')!, house = kit.houses.find((h) => h.id === 'caemlyn-house')!, plot = plotFor(house, 3, 'left'), own = raiseHouse(kit, house, plot, 3), lit = (l: readonly Placed[]) => l.filter((p) => /casement/.test(p.shape) && p.x < -plot.w / 2 + 1 && Math.abs(Math.sin(p.turn)) > 0.99).length;
+    expect(lit(own)).toBe(0);
+    expect(lit(cornered(own, plot, 'left', 3))).toBeGreaterThan(plot.storeys);
   });
 });
 

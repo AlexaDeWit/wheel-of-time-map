@@ -10,7 +10,7 @@ export const ownParts: Forms = {
     fine: (m) => {
       for (const x of [-6, 6]) for (const z of [-4.6, 4.6]) m.at(0.5).beam([x, 0, z], [x, z < 0 ? 8.2 : 7.3, z], 0.35);
       const at = (i: number, j: number): [number, number, number] => [-6.4 + i * 3.2, 8.3 - j * 0.3 - 0.75 * Math.sin((Math.PI * i) / 4) * Math.sin((Math.PI * j) / 3), -4.9 + j * 3.27];
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { m.at(i % 2 ? 0.92 : 1.05).quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)).quad(at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), at(i, j)); }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { m.at(i % 2 ? 0.92 : 1.05).quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)).quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)); }
       for (let i = 0; i < 4; i++) { const a = at(i, 3), b = at(i + 1, 3); m.at(i % 2 ? 0.85 : 0.98).quad([a[0], a[1] - 1, a[2]], [b[0], b[1] - 1, b[2]], b, a).quad(a, b, [b[0], b[1] - 1, b[2]], [a[0], a[1] - 1, a[2]]); }
     },
     plain: (m) => { for (const x of [-6, 6]) for (const z of [-4.6, 4.6]) m.at(0.5).beam([x, 0, z], [x, 7.4, z], 0.4, 0.4, false); m.at(0.98).quad([-6.4, 8, -4.9], [-6.4, 7.1, 4.9], [6.4, 7.1, 4.9], [6.4, 8, -4.9]).quad([6.4, 8, -4.9], [6.4, 7.1, 4.9], [-6.4, 7.1, 4.9], [-6.4, 8, -4.9]); },

@@ -18,7 +18,11 @@ const FIRES: readonly Fire[] = [
   { place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 },
   // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
   ...([[7990, -170, 14], [-7700, -2700, 34], [-9250, 1700, 30], [12_340, -1200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
+  // Among the tents at Malden, on the side that the fighting came from and north and south of the town.
+  ...([[-5100, 300, 20], [-4300, -2100, 15], [-3900, 2300, 24], [-700, -4400, 18], [900, 4700, 22]] as const).map(([x, z, wide]): Fire => ({ place: 'malden-camp', during: 'battle', at: [x, z], wide, up: 4 })),
 ];
+/** Ships on fire in a harbour, and how many of them smoke at most: a plume covers a good part of the sky. In feet, over their decks. */
+const SHIPS = 9, SHIP = [34, 48] as const, DECKS = 42;
 let ctx: Ctx, anchors = new Anchors(), stop = () => {};
 const group = new Group();
 
@@ -35,6 +39,10 @@ function light() {
   for (const { place: id, subject, during, at, wide, up } of FIRES) {
     const place = stateOf(subject ?? id, story.now) === during && find(id), [e, s] = LONE[id]?.from ?? [0, 0];
     if (place) vent([place.pos[0] + (e + at[0]) / MILE, place.pos[1] - (s + at[1]) / MILE], wide, up);
+  }
+  for (const { place: id, ships } of ctx.world.harbours ?? []) {
+    const place = find(id), lit = ships.filter((s) => s[4] === 'burning' && (!s[5] || stateOf(s[5], story.now) !== 'gone')), rng = seeded(hashText(`${id}/ships`)), each = Math.max(1, lit.length / SHIPS);
+    for (let i = 0; place && i < lit.length; i += each) { const [, x, z] = lit[Math.floor(i)]; vent([place.pos[0] + x / MILE, place.pos[1] - z / MILE], SHIP[0] + (SHIP[1] - SHIP[0]) * rng(), DECKS); }
   }
   for (const id of SMOKING) {
     const { smoke } = fateOf(id, story.now), place = smoke && find(id);
