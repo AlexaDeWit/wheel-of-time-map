@@ -1,12 +1,11 @@
 import { book, guess, inferred, type Folk } from '../format';
 
 const folk: Folk = {
-  id: 'tinkers', name: 'The Traveling People', people: 'tuathaan',
+  id: 'tinkers', name: "The Tuatha'an, or Traveling People", people: 'tuathaan',
   skin: ['skin3', 'skin4', 'skin2', 'skin3'], hair: ['hairdark', 'hairblack', 'hairbrown'],
   says: [
     book('Bright clothes in colors that clash, as if chosen at random.', 'EotW 25', 'TDR 1'),
     guess('Their skin and hair.', 'The books describe few of them.'),
-    guess('They are only in this gallery.', 'Their wagons have no fixed place on the map.'),
   ],
   looks: [
     {
