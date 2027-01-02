@@ -28,9 +28,7 @@ export function* alThorFarm(b: Builder, kit: Kit): Generator<void, P2> {
   // The gallery's model: house, barn, pen and sheds, each on its own ground.
   b.build(standing('al-thor-farm', b.set.now), 0, 0, 0);
   for (const [x, z, w, d, turn] of [[0, -52, 52, 36, 0], [-72, 22, 64, 42, Math.PI * 0.42], [62, 36, 56, 48, 0], [56, -6, 50, 24, 0], [38, -66, 22, 21, 0], [-62, -70, 30, 30, 0], [0, 0, 90, 80, 0]]) ground.take(x, z, w, d, turn);
-  // The flock in its pen, and a few hens.
-  for (let i = 0; i < 16; i++) { const s = b.between(4, 5); b.add('beast', 'whitestone', near, 62 + b.between(-19, 19), 36 + b.between(-15, 15), b.rng() * 6, s, s * 0.72, s * 0.44); }
-  for (let i = 0; i < 6; i++) b.add('beast', 'whitestone', near, b.between(-34, 20), b.between(-8, 30), b.rng() * 6, 1.2, 1, 0.6);
+  // The flock in its pen, the hens and the mare move about: src/layers/animals/homes.ts.
   yield;
 
   // Fields reach from the yard to the trees: the tabac field by the curing shed, barley, and hay. Small squares lie
@@ -63,6 +61,6 @@ export function* alThorFarm(b: Builder, kit: Kit): Generator<void, P2> {
     tree(x, z, edge ? b.between(30, 52) : b.between(22, 34));
   }
   // Ground and crops come before what stands on them.
-  for (const p of b.parts) if (p.use === near) p.order = (p.shape === 'field' ? 0 : p.shape === 'beast' ? 0.7 : 0.25) + 0.2 * b.rng();
+  for (const p of b.parts) if (p.use === near) p.order = (p.shape === 'field' ? 0 : 0.25) + 0.2 * b.rng();
   return [16, 56]; // at the foot of the yard, looking at the house
 }

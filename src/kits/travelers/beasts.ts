@@ -1,8 +1,9 @@
 // Animals at rest: they stand, lie or crouch, as nothing here moves. All face +x. Their names begin with `beast-`, so a ruin
-// has none. Horses are as we know them. The boar-horse and the raken follow what the novels tell.
+// has none. Their shapes are in ../beasts.
+import { still } from '../beasts/still';
 import type { Form, Forms } from '../format';
 import type { Model, V } from '../model';
-import { ball, limb } from './shapes';
+import { limb } from './shapes';
 
 type Line = [number, number, number, number, number][];
 const form = (size: Form['size'], draw: (m: Model, rich: boolean) => void, stretch: Form['stretch'] = 1.3): Form => ({ size, stretch, fine: (m) => draw(m, true), plain: (m) => draw(m, false) });
@@ -27,87 +28,21 @@ const horse = (grazing: boolean) => (m: Model, rich: boolean) => {
   limb(m, [[-2.65, 5.2, 0, 0.14, 0.14], [-3.1, 4.3, 0, 0.24, 0.24], [-3.15, 2.4, 0, 0.16, 0.16]], 5, 0.5);
   const [a, b] = [neck[0], neck[2]]; m.at(0.48).beam([a[0], a[1] + 0.75, 0], [(a[0] + b[0]) / 2 - 0.12, (a[1] + b[1]) / 2 + 0.62, 0.1], 0.5, 0.14).beam([(a[0] + b[0]) / 2 - 0.12, (a[1] + b[1]) / 2 + 0.62, 0.1], [b[0] - 0.1, b[1] + 0.45, 0], 0.5, 0.14);
 };
-/** Gray and wrinkled, with a nose that reaches the ground and tusks: eleven feet at the shoulder. */
-function boarHorse(m: Model, rich: boolean) {
-  if (!rich) {
-    limb(m, [[-5, 7, 0, 1.6, 2], [0, 7.4, 0, 2.6, 3.1], [4.2, 7.7, 0, 1.6, 2]], 5, 1);
-    for (const x of [-3.4, 2.9]) for (const z of [-1.4, 1.4]) rod(m.at(0.9), [x, 5.4, z], [x, 0, z], 1.6);
-    m.at(1).beam([4.2, 8.6, 0], [6.9, 7.6, 0], 2.9, 2.2); rod(m, [6.7, 7.2, 0], [8, 1, 0], 0.9); for (const s of [-1, 1]) m.at(2).beam([6.6, 6.3, s * 0.8], [8.6, 5.3, s * 1.1], 0.35); return;
-  }
-  const folds = (u: number, v: number) => 1 + 0.05 * Math.sin(u * 60) + 0.06 * Math.sin(v * 6.28);
-  limb(m, [[-5.9, 6.6, 0, 0.9, 1.3], [-4.9, 7.2, 0, 2, 2.4], [-2.6, 7.3, 0, 2.5, 3], [0, 7.2, 0, 2.7, 3.2], [2.4, 7.5, 0, 2.4, 3], [4, 8, 0, 1.6, 2.1]], 14, folds);
-  limb(m, [[3.9, 8.5, 0, 1.4, 1.8], [5.3, 8.9, 0, 1.45, 1.75], [6.6, 8.1, 0, 1.05, 1.35], [7.3, 7.1, 0, 0.72, 0.85]], 12, 1.03);
-  limb(m, [[7.1, 7.3, 0, 0.7, 0.75], [7.7, 5.8, 0, 0.55, 0.58], [7.9, 4, 0, 0.45, 0.46], [7.8, 2.2, 0, 0.36, 0.36], [8.1, 1, 0, 0.3, 0.3], [8.7, 0.8, 0, 0.25, 0.25]], 9, (u) => 0.95 + 0.07 * Math.sin(u * 50));
-  for (const s of [-1, 1]) {
-    limb(m, [[6.4, 6.9, s * 0.75, 0.24, 0.24], [7.6, 5.9, s * 1, 0.21, 0.21], [8.8, 6.1, s * 1.05, 0.14, 0.14], [9.3, 6.7, s * 1, 0.05, 0.05]], 6, 2.1);
-    for (const [x, k] of [[2.9, 0.1], [-3.5, -0.25]] as const) limb(m, [[x, 6.2, s * 1.35, 1.05, 1.15], [x + k, 3.2, s * 1.4, 0.8, 0.82], [x, 0.7, s * 1.4, 0.78, 0.8], [x + 0.1, 0, s * 1.4, 0.92, 0.95]], 8, (u) => 0.98 - 0.14 * u);
-    const ear: V[] = [[4.9, 10, s * 1.3], [3.3, 9.9, s * 2.3], [2.7, 8.2, s * 2.6], [3.7, 6.4, s * 2.3], [4.9, 7.5, s * 1.5]]; for (let i = 1; i < 4; i++) { m.at(0.84 + 0.05 * i).tri(ear[0], ear[i], ear[i + 1]).tri(ear[0], ear[i + 1], ear[i]); }
-    m.at(0.15).box(5.9, 9, s > 0 ? 1.2 : -1.38, 6.2, 9.25, s > 0 ? 1.38 : -1.2);
-  }
-  limb(m, [[-6, 7.6, 0, 0.16, 0.16], [-6.5, 5.5, 0, 0.11, 0.11], [-6.5, 3.6, 0, 0.2, 0.2]], 5, 0.8);
-}
-/** Leathery and gray on two thin legs: a body larger than a horse, a neck like a snake, a horned snout, and a tail that it
- *  holds out stiffly behind. */
-function raken(m: Model, rich: boolean) {
-  const spine: Line = [[-6, 7, 0, 0.9, 0.9], [-3.6, 7, 0, 1.6, 1.7], [0, 7.1, 0, 2, 2.1], [3.4, 7.7, 0, 1.7, 1.8], [5.4, 8.5, 0, 0.9, 1]], neck: Line = [[5, 8.4, 0, 0.85, 0.95], [7.4, 9.6, 0, 0.6, 0.66], [9.3, 11.4, 0, 0.5, 0.55], [11.2, 12.9, 0, 0.46, 0.5], [13.2, 13.3, 0, 0.46, 0.5]], tail: Line = [[-5.6, 7, 0, 0.8, 0.85], [-10, 7.2, 0, 0.45, 0.46], [-16, 7.6, 0, 0.26, 0.27], [-23, 8, 0, 0.1, 0.1]];
-  if (!rich) {
-    limb(m, [spine[0], spine[2], spine[4]], 4, 1); for (let i = 1; i < 5; i += 1) if (i !== 2) rod(m, neck[i === 1 ? 0 : i - 1].slice(0, 3) as unknown as V, neck[i].slice(0, 3) as unknown as V, 1.1);
-    rod(m, [-5.6, 7, 0], [-21, 7.9, 0], 0.7); m.beam([13, 13.2, 0], [16.2, 12.4, 0], 0.9, 0.8, false); for (const s of [-1, 1]) { rod(m.at(0.9), [-0.5, 6, s * 1.3], [1, 3.4, s * 1.5], 0.7); } return;
-  }
-  limb(m, spine, 12, (u, v) => 1 + 0.06 * Math.sin(u * 40) - 0.08 * Math.sin(v * 6.28)); limb(m, neck, 9, (u) => 1 + 0.06 * Math.sin(u * 60)); limb(m, tail, 7, (u) => 0.97 + 0.05 * Math.sin(u * 70));
-  limb(m, [[12.8, 13.3, 0, 0.5, 0.55], [14, 13.3, 0, 0.62, 0.62], [15.3, 12.8, 0, 0.42, 0.42], [16.5, 12.3, 0, 0.2, 0.22]], 9, 1.02);
-  m.at(1.5).beam([15.7, 12.9, 0], [16.5, 14, 0], 0.26, 0.2).beam([14.3, 13.8, 0], [14.2, 14.8, 0], 0.22, 0.18); // horns on its snout
-  for (const s of [-1, 1]) {
-    m.at(0.12).box(14.3, 13.35, s > 0 ? 0.56 : -0.64, 14.55, 13.6, s > 0 ? 0.64 : -0.56);
-    limb(m, [[-0.8, 6.4, s * 1.2, 0.75, 0.85], [1, 4.4, s * 1.6, 0.42, 0.46], [-1.3, 2.2, s * 1.6, 0.24, 0.26], [-0.6, 0.3, s * 1.6, 0.2, 0.2]], 7, (u) => 1 - 0.12 * u);
-    for (const [dx, dz] of [[1.7, 0], [1.3, 0.8], [1.3, -0.8], [-1, 0]]) m.at(0.85).beam([-0.6, 0.3, s * 1.6], [-0.6 + dx, 0.05, s * 1.6 + dz], 0.26, 0.24);
-  }
-}
-/** Ribbed like a bat's. Points of one wing at its side z > 0: the arm, then the tips of its fingers. */
-function wings(m: Model, rich: boolean, root: V, arm: V[], tips: V[], back: V) {
-  for (const s of [1, -1]) {
-    const f = (v: V): V => [v[0], v[1], v[2] * s], wrist = arm[arm.length - 1], rim = [...tips, back], n = rich ? 4 : 1;
-    const skinOf = (a: V, b: V, c: V) => { m.tri(f(a), f(b), f(c)).tri(f(a), f(c), f(b)); };
-    for (let i = 0; i < rim.length - 1; i++) { // leather between two fingers, drawn in at its edge
-      const a = rim[i], b = rim[i + 1], from = i === rim.length - 2 ? arm[0] : wrist, edge = (t: number): V => { const k = rich ? 0.22 * Math.sin(t * Math.PI) : 0; return [0, 1, 2].map((j) => (a[j] + (b[j] - a[j]) * t) * (1 - k) + from[j] * k) as unknown as V; };
-      if (i === rim.length - 2) { m.at(0.9); skinOf(wrist, a, from); }
-      for (let j = 0; j < n; j++) { m.at(0.86 + 0.1 * Math.abs(j / n - 0.4) + 0.05 * (i % 2)); skinOf(from, edge(j / n), edge((j + 1) / n)); }
-    }
-    m.at(0.88); skinOf(root, arm[0], back);
-    if (!rich) continue;
-    let p = root; for (const q of arm) { m.at(1.04).beam(f(p), f(q), 0.6, 0.55); p = q; }
-    for (const t of tips) m.at(1.06).beam(f(wrist), f(t), 0.28, 0.26);
-    m.at(1.4).beam(f(wrist), f([wrist[0] + 1.4, wrist[1] + 0.5, wrist[2] + 0.1]), 0.24, 0.2);
-  }
-}
-const lying = (m: Model, rich: boolean) => {
-  if (!rich) { limb(m, [[-3.4, 1.1, 0, 0.8, 0.9], [0, 1.2, 0, 1.1, 1.2], [2.6, 1.3, 0, 0.7, 0.9]], 5, 1); m.beam([2.4, 1.7, 0], [4.4, 1.3, 0], 1, 0.9); rod(m, [1.6, 0.4, 0.8], [4.2, 0.3, 0.9], 0.45); rod(m, [1.6, 0.4, -0.8], [4.2, 0.3, -0.9], 0.45); rod(m, [-3.9, 0.8, 0.2], [-4.8, 0.2, 1.8], 0.3); return; }
-  limb(m, [[-3.9, 1, 0.1, 0.5, 0.6], [-2.8, 1.25, 0, 1.05, 1.15], [-0.6, 1.15, 0, 0.95, 1.05], [1.4, 1.35, 0, 0.95, 1.2], [2.6, 1.6, 0, 0.6, 0.85]], 10, (_, v) => 1 + 0.06 * Math.sin(v * 6.28));
-  ball(m, [3.3, 1.65, 0], [0.85, 0.72, 0.68], 10, 7, 1.03); limb(m, [[3.8, 1.5, 0, 0.42, 0.4], [4.5, 1.35, 0, 0.34, 0.3]], 7, 1.1);
-  for (const s of [-1, 1]) { ball(m, [-2.5, 0.8, s * 0.85], [1.15, 0.8, 0.5], 9, 6, 0.96); limb(m, [[1.2, 0.5, s * 0.85, 0.36, 0.4], [3.4, 0.3, s * 0.85, 0.28, 0.28], [4.3, 0.26, s * 0.8, 0.34, 0.26]], 6, 1); ball(m, [3.1, 2.35, s * 0.5], [0.15, 0.25, 0.2], 6, 4, 0.8); limb(m, [[-2.2, 0.28, s * 1.25, 0.25, 0.25], [-0.9, 0.24, s * 1.35, 0.27, 0.22]], 5, 1); }
-  limb(m, [[-3.9, 0.8, 0.2, 0.14, 0.14], [-5, 0.25, 0.9, 0.12, 0.12], [-4.6, 0.2, 2, 0.2, 0.17]], 5, 0.85);
-};
-const bear = (m: Model, rich: boolean) => {
-  if (!rich) { limb(m, [[-0.4, 0.2, 0, 1.4, 1.6], [-0.3, 2.3, 0, 1.4, 1.6], [0.3, 4.1, 0, 0.8, 0.9]], 4, 1); ball(m, [0.8, 4.8, 0], [0.95, 0.85, 0.85], 4, 3, 1); for (const s of [-1, 1]) rod(m, [0, 0.5, s * 1.1], [1.9, 0.4, s * 1.35], 0.8); return; }
-  limb(m, [[-0.5, 0.1, 0, 1.2, 1.4], [-0.5, 1.3, 0, 1.5, 1.7], [-0.2, 2.8, 0, 1.25, 1.3], [0.2, 4, 0, 0.8, 0.85]], 10, 1); ball(m, [0.6, 4.75, 0], [0.8, 0.75, 0.78], 10, 7, 1.02);
-  limb(m, [[1, 4.6, 0, 0.42, 0.4], [1.75, 4.45, 0, 0.26, 0.25]], 7, 4); for (const s of [-1, 1]) { ball(m, [0.4, 5.45, s * 0.55], [0.16, 0.26, 0.24], 6, 4, 0.9); limb(m, [[0.4, 3.2, s * 1, 0.45, 0.45], [1.2, 1.9, s * 1.15, 0.34, 0.34], [1.6, 0.9, s * 0.9, 0.36, 0.36]], 6, 0.95); limb(m, [[0, 0.55, s * 1.1, 0.6, 0.55], [1.7, 0.4, s * 1.35, 0.42, 0.4]], 6, 0.9); }
-};
 
 export const beasts: Forms = {
-  'beast-horse': form([8, 8, 2], horse(false), 1.25), 'beast-horse-grazing': form([8, 8, 2], horse(true), 1.25),
-  'beast-dog': form([9, 3, 3.6], lying, 2.6),
+  'beast-horse': still('bela', [8, 8, 2]), 'beast-horse-grazing': still('bela', [8, 8, 2], { pose: 'graze' }),
+  'beast-dog': still('mastiff', [5, 1.9, 2.1], { pose: 'lie' }),
 };
+/** In a fifth of the triangles, for a lot with dozens of horses. */
+export const manyHorses: Forms = { 'beast-horse': form([8, 8, 2], horse(false), 1.25), 'beast-horse-grazing': form([8, 8, 2], horse(true), 1.25) };
 export const showBeasts: Forms = {
-  'beast-boar-horse': form([16, 11, 5.4], boarHorse, 2.4),
-  'beast-lion': form([9, 3, 3.6], lying, 1.3),
-  /** The mane goes over the lion, in a dye of its own. */
-  'beast-mane': { size: [9, 3, 3.6], stretch: 1.3, fine: (m) => { ball(m, [2.5, 1.65, 0], [0.85, 1.3, 1.2], 12, 8, (u, v) => 0.9 + 0.2 * Math.sin(u * 44) * Math.sin(v * 20)); }, plain: (m) => { ball(m, [2.5, 1.65, 0], [0.82, 1.27, 1.17], 7, 4, 0.95); } },
-  'beast-bear': form([4.4, 5.7, 3.4], bear),
+  'beast-boar-horse': still('sredit', [20, 11, 5.4]), 'beast-boar-horse-cow': still('sredit-cow', [17, 9.2, 4.5]), 'beast-boar-horse-calf': still('sredit-calf', [7.4, 5, 2.6]),
+  'beast-lion': still('lion', [9, 3, 3.6], { pose: 'lie' }), 'beast-lioness': still('lioness', [9, 3, 3.6], { pose: 'lie' }), 'beast-leopard': still('mountain-cat', [7, 2, 2], { pose: 'lie' }),
+  'beast-bear': still('bear', [6.5, 3.7, 2.2]),
 };
 export const flyers: Forms = {
-  'beast-raken': form([40, 15, 4], raken),
-  /** Shut against its sides, the wrists up by its shoulders. */
-  'beast-raken-shut': form([40, 15, 9], (m, r) => wings(m, r, [3, 8.6, 1.4], [[-2, 9.4, 3.6], [5, 10.2, 3.9]], [[-8.5, 9.6, 1.4], [-8, 7.6, 2.6], [-6.5, 5.6, 3.2]], [-4.5, 6.6, 1.7])),
-  /** Held high, as it stands after a landing: over ninety feet from tip to tip. */
-  'beast-raken-open': form([24, 22, 94], (m, r) => wings(m, r, [3, 8.6, 1.4], [[1, 13, 12], [5, 17, 24]], [[-1, 21, 47], [-9, 18, 39], [-13, 14.5, 27], [-12, 11, 14]], [-5, 7.4, 1.6])),
+  /** Crouched, with its wings shut against its sides. */
+  'beast-raken': still('raken', [40, 15, 9]),
+  /** With its wings held high, as it stands after a landing: over ninety feet from tip to tip when they are spread. */
+  'beast-raken-open': still('raken', [44, 36, 75], { pose: 'run' }),
 };
