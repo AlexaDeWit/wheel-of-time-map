@@ -3,9 +3,11 @@ import type { Place } from '../../contracts';
 import { allFolk } from '../../people/folk';
 import { at as when } from '../../story/when';
 import { planTown } from '../settlements/plan';
-import { Walkable } from '../settlements/spot';
-import { atDoor, atStall, peopled, standOf, stretches, type Stand, type Walker } from './rounds';
-import { CROWD, folkOf, LATE, MAIN, meets, outAt } from './who';
+import { SHARED, Walkable } from '../settlements/spot';
+import { WAYS } from '../../kits/streets/people';
+import { SWEEP } from '../../kits/streets/water';
+import { BUCKET, atDoor, atStall, atWell, peopled, standOf, stretches, type Stand, type Walker } from './rounds';
+import { CROWD, folkOf, handsFor, LATE, MAIN, meets, outAt } from './who';
 
 const place = (type: string, culture = 'andoran') => ({ id: `some-${type}`, name: '', type, culture, region: null, importance: 3, status: 'inhabited', pos: [0, 0] }) as unknown as Place;
 const at = (w: Walker, t: number): Stand => standOf(w, t, { x: 0, z: 0, yaw: 0, a: 0, b: 0, k: 0 });
@@ -63,6 +65,34 @@ it('puts a seller behind each stall, and those who buy before it', () => {
   }
   expect(sold).toBeGreaterThan(330); expect(bought).toBeGreaterThan(100);
   expect(atStall(0, 0, 0, 4.2, 3, () => true)).toEqual([]);
+});
+it('has people wash at a tank, turn the crank of a well and wait for the bucket', () => {
+  const turn = 0.7, c = Math.cos(turn), s = Math.sin(turn), does = { washing: { wash: 0, crank: 0, talk: 0 }, well: { wash: 0, crank: 0, talk: 0 }, 'bow-well': { wash: 0, crank: 0, talk: 0 }, 'sweep-well': { wash: 0, crank: 0, talk: 0 } };
+  expect(BUCKET).toBeCloseTo(SWEEP - 1.4);
+  for (const [sort, name] of SHARED.entries()) for (let seed = 0; seed < 200; seed++) {
+    const folk = atWell(sort, 100, 50, turn, seed, () => false);
+    for (const w of folk) {
+      const [x, z] = w.loop.at, u = (x - 100) * c + (z - 50) * s, v = (z - 50) * c - (x - 100) * s, ahead = [Math.sin(w.yaw) * c + Math.cos(w.yaw) * s, Math.cos(w.yaw) * c - Math.sin(w.yaw) * s];
+      if (w.does in does[name]) does[name][w.does as 'wash']++;
+      if (w.does === 'wash') { expect(Math.abs(v)).toBeCloseTo(4.25); expect(Math.abs(u)).toBeLessThan(8); expect(ahead[1] * Math.sign(v)).toBeCloseTo(-1); } // on the knees, facing the water
+      else if (w.does === 'crank') { expect(u).toBeGreaterThan(4); expect(ahead[0]).toBeCloseTo(-1); } else expect(Math.hypot(u - (name === 'sweep-well' ? BUCKET : 0), v)).toBeGreaterThan(4.4);
+      if (w.does === 'wash' || w.does === 'crank') expect(w.order).toBeGreaterThan(LATE);
+    }
+  }
+  expect(does.washing.wash).toBeGreaterThan(400); expect(does.well.crank).toBeGreaterThan(60);
+  for (const name of SHARED) expect(does[name].talk, name).toBeGreaterThan(20);
+  expect(atWell(1, 0, 0, 0, 3, () => true).filter((w) => w.does !== 'crank')).toEqual([]);
+});
+it('finds somebody to wash and to turn a crank among every people with wells, and nobody rich or armed', () => {
+  for (const culture of Object.keys(WAYS)) for (const type of ['city', 'town', 'village'] as const) {
+    const id = folkOf(place(type, culture)), folk = allFolk.find((f) => f.id === id);
+    if (!folk || id === 'seanchan') continue; // no town of theirs has wells yet
+    for (const does of ['wash', 'crank'] as const) {
+      const hands = handsFor(folk, type, does);
+      expect(hands.length, `${does}, ${id} in a ${type}`).toBeGreaterThan(0);
+      for (const l of hands) expect(l.id).not.toMatch(/merchant|lord|lady|guard|guild|arms|soldier|cloak|rider|noble/);
+    }
+  }
 });
 it('dresses everybody in something that is worn there', () => {
   expect(folkOf(place('city', 'tairen'))).toBe('tear');

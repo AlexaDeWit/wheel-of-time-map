@@ -6,7 +6,7 @@ const folk: Folk = {
   says: [book('Dark, tilted eyes and strong, hooked noses are common here.', 'LoC 1', 'LoC 10'), guess('The faces are the same as everywhere else for now.', 'These small figures don\'t yet change their features.')],
   looks: [
     {
-      id: 'rider', name: 'A horseman', build: { frame: 'man' }, tall: [5.5, 6], weight: 2, moves: ['stand', 'ride', 'walk'],
+      id: 'rider', name: 'A horseman', build: { frame: 'man' }, tall: [5.5, 6], weight: 2, fine: true, moves: ['stand', 'ride', 'walk'],
       dyes: { a: ['green', 'navy', 'russet', 'brown'], c: ['graybrown', 'charcoal', 'darkbrown'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { baggy: 0.13, to: 0.56 }).boots('darkleather', { to: 0.27, turned: 'leather' }).coat({ hem: 0.5, belt: 'leather', buttons: 'brass' }).sword().hair('short').beard('full'),
       says: [book('A short coat, and baggy breeches tucked into his boots.', 'LoC 10'), inferred('The boots are turned down at the knee.', 'One lord of Saldaea wears his so.', 'LoC 1'), book('Among the riders are full black beards, thick mustaches and clean-shaven faces.', 'LoC 45')],

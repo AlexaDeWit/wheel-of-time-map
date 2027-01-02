@@ -21,6 +21,7 @@ import { BROAD, LAID, lightOf, peopleOf, SQUARE, stonesIn } from './paved';
 import { boxOf, inRing, over, toRing } from './grown';
 import { spread } from './commons';
 import { setOut } from './market';
+import { SHARED } from './spot';
 import { off, type Part, type Street, type Town } from './plan';
 import { hashText, seeded } from './random';
 
@@ -152,10 +153,13 @@ export function reached({ stretches, squares, things }: Laying, step: number, at
 const dug = ({ pits }: Pick<Town, 'pits'>, x: number, z: number) => !!pits?.some(({ a, b, half }) => off(x, z, a, b) < half + 4);
 /** What somebody sells from, and what somebody sits on. */
 const SOLD_FROM: ReadonlySet<string> = new Set<ThingName>(['stall', 'fruit', 'bread', 'cloth', 'pots', 'blades', 'fish', 'tray', 'barrow', 'pies', 'grinder']), SAT_ON: ReadonlySet<string> = new Set<ThingName>(['bench', 'stone-bench']);
+/** Its wells and washing places, as Walk in spot.ts has them. */
+export const wellsOf = (things: readonly Fixture[]) => new Float32Array(things.flatMap(({ name, x, z, turn, up }) => { const sort = (SHARED as readonly string[]).indexOf(name); return sort < 0 ? [] : [sort, x, z, turn, up]; }));
 /** Where people sell and sit, as Walk in spot.ts has it. */
 export const keepers = ({ things }: Laying) => ({
   stalls: new Float32Array(things.filter((t) => SOLD_FROM.has(t.name)).flatMap(({ name, x, z, turn, up }) => [x, z, turn, up, (THINGS[name] as Thing).deep])),
   benches: new Float32Array(things.filter((t) => SAT_ON.has(t.name)).flatMap(({ x, z, turn, up }) => [x, z, turn, up])),
+  wells: wellsOf(things),
 });
 /** The boxes of what stands by the streets, for whoever walks there. */
 export const boxes = ({ things }: Pick<Laying, 'things'>) => things.flatMap(({ name, x, z, turn }) => {

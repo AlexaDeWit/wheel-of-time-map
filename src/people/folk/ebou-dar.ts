@@ -21,7 +21,7 @@ const folk: Folk = {
       says: [book('A pale dress with a deep, narrow neck, and a skirt gathered up on one side to show bright petticoats.', 'LoC 47'), book('Wives wear a knife that hangs hilt down from a close necklace. Stones in the hilt stand for children.', 'LoC 47', 'LoC 48', 'ACoS 16')],
     },
     {
-      id: 'guildsman', name: 'A weaver', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 1, where: 'city', moves: ['walk', 'talk', 'stand'],
+      id: 'guildsman', name: 'A weaver', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 1, where: 'city', fine: true, moves: ['walk', 'talk', 'stand'],
       dyes: { a: ['white', 'cream'], d: ['blue', 'rust', 'green'], c: ['graybrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('white', { sleeves: { loose: 0.09 } }).breeches('c', { baggy: 0.05 }).shoes('leather').vest('a', { hem: 0.42, open: 12, stripes: 'd' }).hair('short').earrings('gold', { r: 0.075 }).belt('leather', { knife: true, off: 0.12 }),
       says: [book('Weavers can be told by upright stripes on their vests.', 'ACoS 14'), book('Women of the guild wear such vests too.', 'ACoS 17')],

@@ -22,7 +22,7 @@ const folk: Folk = {
       says: [book('Her hair hangs in one braid, as it may once the Women\'s Circle calls a girl a woman.', 'EotW 2', 'TGH 3'), book('At home the goodwives wear aprons.', 'EotW 1'), guess('The basket.', 'For the market or the garden.')],
     },
     {
-      id: 'feastday', name: 'A woman in an embroidered dress', build: { frame: 'woman' }, tall: [5, 5.5], weight: 1, moves: ['stand', 'walk', 'talk'],
+      id: 'feastday', name: 'A woman in an embroidered dress', build: { frame: 'woman' }, tall: [5, 5.5], weight: 1, fine: true, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['sky', 'green', 'blue'], b: ['rose', 'yellow', 'white'], d: ['red', 'blue', 'green'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.055, neck: 'round', trim: 'b', belt: 'b', flare: 0.38 }).hair('back').braid(),
       says: [book('Some embroider bright blossoms round the neck of a dress.', 'EotW 51'), guess('The same stitching at the hem and the cuffs.', 'To carry the neck\'s pattern through.')],

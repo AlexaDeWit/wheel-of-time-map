@@ -76,6 +76,10 @@ const moves = {
   teeter: [1.5, (t) => { const s = wave(t, 0.1), line = (f: Foot): Foot => ({ ...f, at: [-0.1, f.at[1], f.at[2]], out: 0 }); return walking(t, { chest: [0, 0, wave(t, 3)], left: { to: [0.92, 0.08 + s, 0.12], elbow: [0, 0, -1] }, right: { to: [0.92, 0.08 - s, 0.12], elbow: [0, 0, -1] }, footL: line(step(t)), footR: line(step(t + 0.5)) }); }],
   /** Side on to the mark, with a bow drawn. */
   draw: [6, (t) => standing(t, { shift: [0, 0, 0], pelvis: [0, -78, 0], waist: [0, 0, 0], chest: [0, 0, 0], neck: [0, 30, 0], head: [0, 42, 0], left: { to: [0.98, 0.07, 0.08], elbow: [0, -1, 0] }, right: { to: [-0.02, 0.12, 0.3], elbow: [1, 0.1, -0.3] }, footL: { at: [-0.1, 0, 0.3], out: -40 }, footR: { at: [-0.1, 0, -0.3], out: 80 }, tool: { both: true } })],
+  /** On the knees at a tank a foot and a half deep, rubbing something up and down the slope of its stone. */
+  wash: [1.7, (t) => { const k = 0.5 - 0.5 * Math.cos(t * TAU); return { hips: 0.53, shift: [0, 0, -0.06], pelvis: [12 + 4 * k, 0, 0], waist: [12 + 5 * k, 0, 0], chest: [10 + 4 * k, 0, 0], neck: [4, 0, 0], head: [2, wave(t, 2), 0], left: { to: [0.11, -0.24 + 0.26 * k, 0.56 + 0.3 * k] }, right: { to: [0.11, -0.22 + 0.26 * k, 0.62 + 0.3 * k] }, footL: { at: [0.02, 0, -0.5], heel: 62 }, footR: { at: [0.02, 0, -0.46], heel: 62 }, cape: [0, 0] }; }],
+  /** Both hands on the handle of a crank before the chest, leaning into it and back. */
+  crank: [2.6, (t) => { const a = t * TAU, lean = wave(t, 1); return standing(t, { hips: 0.96, shift: [0, 0, 0.02 * lean], pelvis: [3 + 2 * lean, 0, 0], waist: [3 + 2 * lean, 0, 0], chest: [3, 0, 0], head: [4, wave(t, 4, 0.2), 0], left: { to: [0.05 + 0.07 * Math.cos(a), 0.1 + 0.07 * Math.sin(a), 0.68], elbow: [0.8, -0.7, 0] }, right: { to: [0.09 - 0.07 * Math.cos(a), 0.1 + 0.07 * Math.sin(a), 0.68], elbow: [0.8, -0.7, 0] }, footL: planted(0.03, 0.22), footR: planted(0.05, -0.14, 20) }); }],
   /** In the saddle, the reins in the hands. The seat is where the hips are. */
   ride: [0.9, (t) => { const b = wave(t * 2, 0.012); return { hips: 1, shift: [0, b, 0], pelvis: [2, 0, 0], waist: [3 + b * 90, 0, 0], chest: [0, 0, 0], left: { to: [0.1, -0.56 - b, 0.52] }, right: { to: [0.14, -0.58 - b, 0.5] }, footL: { at: [0.31, 0.3, 0.16], heel: -8, out: 22 }, footR: { at: [0.31, 0.3, 0.16], heel: -8, out: 22 }, cape: [6, 9] }; }],
 } satisfies Record<string, [number, (t: number) => Stance]>;
@@ -93,9 +97,9 @@ export const seatOf = (frame: Frame, m: MoveName): number => { const { hip, ankl
 /** How high the right hand holds a shaft that stands on the ground, in heights of the figure: for `guard` and `staff`. */
 export const gripOf = (frame: Frame): number => (frame === 'elder' ? 0.632 : frame === 'child' ? 0.675 : 0.707);
 
-/** What showfolk do is only baked for a man and a woman, as every row of the table costs memory on every page with people. Anybody
+/** What showfolk do, and the work at wells and washing places, is only baked for a man and a woman, as every row of the table costs memory on every page with people. Anybody
  *  else does the nearest plain thing. */
-const SHOW: Partial<Record<MoveName, MoveName>> = { juggle: 'stand', balance: 'stand', prop: 'stand', draw: 'stand', teeter: 'walk' };
+const SHOW: Partial<Record<MoveName, MoveName>> = { juggle: 'stand', balance: 'stand', prop: 'stand', draw: 'stand', teeter: 'walk', wash: 'stand', crank: 'stand' };
 const PLAIN = MOVES.filter((m) => !(m in SHOW)), ACTS = Object.keys(SHOW) as MoveName[], ACTORS: readonly Frame[] = ['man', 'woman'];
 
 /** Every movement of every frame, one table after another: see placeOf(). */

@@ -17,6 +17,8 @@ export interface Look {
   weight?: number;
   /** The least place that they are met in: a town or only a city. Anywhere if not given. */
   where?: 'town' | 'city';
+  /** Too richly dressed, or too heavily armed, to fetch water or scrub linen. */
+  fine?: true;
   /** What they do. The first is how they stand for a picture. */
   moves: readonly MoveName[];
   /** What each slot may be dyed. Named twice, a dye is twice as common. `skin` and `hair` come from the people if not given. */
