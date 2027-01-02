@@ -1379,6 +1379,28 @@
    ]
   },
   {
+   "id": "almizar-camps",
+   "name": "Camps of the Tuatha’an",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Five caravans of the Traveling People have met here. Their painted wagons stand in the fields. When three or more meet, they celebrate for days.",
+   "terrain": "fields outside a town",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 12
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "almoth-plain",
    "name": "Almoth Plain",
    "kind": "region",
@@ -16766,28 +16788,6 @@
    ]
   },
   {
-   "id": "maderin-camps",
-   "name": "Camps of the Tuatha’an",
-   "kind": "place",
-   "type": "other",
-   "region": "altara",
-   "importance": 4,
-   "status": "inhabited",
-   "look": "Five caravans of the Traveling People have met here. Their painted wagons stand in the fields. When three or more meet, they celebrate for days.",
-   "terrain": "fields outside a town",
-   "src": [
-    {
-     "book": "KoD",
-     "ch": 12
-    }
-   ],
-   "confidence": "medium",
-   "stated": true,
-   "files": [
-    "heartlands-south"
-   ]
-  },
-  {
    "id": "maerone",
    "name": "Maerone",
    "kind": "place",
@@ -20895,8 +20895,15 @@
    "region": "caralain-grass",
    "importance": 4,
    "status": "inhabited",
-   "look": "Painted wagons like small houses stand in a large rough circle round a few broad oaks, with fires, kettles on tripods, washlines and big dogs among them. There is music, and children play. Raen leads this band of the Tuatha’an. Anyone who comes in peace is welcome to share a meal.",
+   "look": "Brightly painted wagons like small houses stand among oak and ash, with cook fires, kettles and big dogs between them. There is music, and children play. Raen leads this band of the Tuatha’an. Anyone who comes in peace is welcome to share a meal.",
    "terrain": "a stand of oak and ash in rolling grassland",
+   "fills": [
+    {
+     "what": "The wagons stand in a large rough circle",
+     "why": "The novel has such a circle at another of their camps (TSR 41). Here they stand here and there among the trees",
+     "basis": "guess"
+    }
+   ],
    "src": [
     {
      "book": "EotW",

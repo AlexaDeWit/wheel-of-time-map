@@ -77,8 +77,8 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TSR', 41), is: 'as-drawn', what: 'Tuatha’an camp round a few oaks in the Two Rivers, and nurse the wounded who come to them.', basis: 'book', why: 'The spot is a guess.', src: book('TSR', 41, 42) },
     { from: at('TSR', 45), is: 'gone', what: 'Trollocs have destroyed the camp of the Tuatha’an by night. Those who got away have found shelter in Emond’s Field.', basis: 'book', src: book('TSR', 45) },
   ] },
-  'maderin-camps': { place: 'maderin-camps', first: 'gone', turns: [
-    { from: at('KoD', 12), is: 'as-drawn', what: 'Five caravans of the Tuatha’an camp in the fields round Maderin.', basis: 'book', why: 'They were scattered round the town. That they stand together on this side of it is a guess.', src: book('KoD', 12) },
+  'almizar-camps': { place: 'almizar-camps', first: 'gone', turns: [
+    { from: at('KoD', 12), is: 'as-drawn', what: 'Five caravans of the Tuatha’an camp in the fields round Almizar.', basis: 'book', why: 'They were scattered round the town. That they stand together on this side of it is a guess.', src: book('KoD', 12) },
     { from: at('KoD', 20), is: 'gone', basis: 'guess', why: 'No book says when they went on.', src: [] },
   ] },
   'ebou-dar-camps': { place: 'ebou-dar-camps', first: 'gone', turns: [
@@ -112,7 +112,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) byPlace.set(s.place, [...(byPlac
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'maderin-camps': at('KoD', 12), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'ebou-dar-camps': at('TGS', 49) };
 /** A camp that has moved on has no name any more either. */
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!(place in NAMED) || stateOf(place, now) !== 'gone');
 /** May someone who has opened the books up to this date read what we did on such a place? It tells how the place ends up. */

@@ -1,8 +1,8 @@
 // Where the circles of wagons stand in each camp of the Tuatha'an. Plain numbers, for the map and for those who walk there.
 import type { P2 } from './basics';
 
-/** How many caravans are there. The novels give five round Maderin (KoD 12) and call those by Ebou Dar large (TGS 49): nine is a guess. */
-export const CAMPS: Record<string, number> = { 'raens-camp': 1, 'two-rivers-camp': 1, 'maderin-camps': 5, 'ebou-dar-camps': 9 };
+/** How many caravans are there. The novels give five round Almizar (KoD 12) and call those by Ebou Dar large (TGS 49): nine is a guess. */
+export const CAMPS: Record<string, number> = { 'raens-camp': 1, 'two-rivers-camp': 1, 'almizar-camps': 5, 'ebou-dar-camps': 9 };
 /** Feet from the middle to that of each circle. One alone is in the middle, and others stand round an open place. */
 const farOf = (many: number) => (many > 1 ? 250 / Math.sin(Math.PI / Math.max(3, many)) : 0);
 export const campFt = (id: string): number => farOf(CAMPS[id]) + 260;

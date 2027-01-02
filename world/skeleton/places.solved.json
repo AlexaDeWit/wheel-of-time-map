@@ -205,7 +205,7 @@
 "lugard":{"kind":"place","type":"city","pos":[-585.5,-1048.6],"posErr":19.0},
 "lugard-caemlyn-road":{"kind":"line","type":"road","pos":[-389.3,-842.3],"posErr":16.0,"points":[[-585.5,-1048.6],[-344.1,-739.3],[-238.3,-739.1]]},
 "maderin":{"kind":"place","type":"town","pos":[-884.3,-1222.0],"posErr":602.0},
-"maderin-camps":{"kind":"place","type":"other","pos":[-805.9,-1149.9],"posErr":602.0,"loose":true},
+"almizar-camps":{"kind":"place","type":"other","pos":[-805.9,-1149.9],"posErr":602.0,"loose":true},
 "maerone":{"kind":"place","type":"village","pos":[24.5,-738.5],"posErr":20.0},
 "maerone-tear-road":{"kind":"line","type":"road","pos":[71.0,-1122.4],"posErr":20.0,"points":[[24.5,-738.5],[117.6,-1506.3]]},
 "maidens-spear":{"kind":"place","type":"other","pos":[843.5,-89.5],"posErr":600.0},

@@ -16,8 +16,8 @@ None.
 
 ## Ids sharing a name
 
+- almizar-camps, ebou-dar-camps
 - cairhien, cairhien-city
-- ebou-dar-camps, maderin-camps
 - great-north-road, lugard-caemlyn-road
 - illian, illian-city
 - tear, tear-city

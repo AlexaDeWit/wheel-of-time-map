@@ -77,7 +77,7 @@ function cellsOf(t: Town): Map<string, Group[]> {
   const put = (x: number, z: number, make: () => Walker[]) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, g: Group = { town: t, x, z, make, folk: [], people: [], out: 0, here: 0, live: false, seen: false }, c = cells.get(key); if (c) c.push(g); else cells.set(key, [g]); };
   for (const s of stretches(ways, seed)) put(s.x, s.z, ((s: Stretch) => () => peopled(s, s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane, solid))(s));
   if (much.door) for (let i = 0; i < doors.length; i += 3) { const [x, z, turn] = doors.subarray(i, i + 3); put(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
-  circlesOf(t.on.place.id).forEach(({ fire: [x, z] }, k) => put(x, z, () => dancing(x, z, seed + k, solid)));
+  if (ways.length) circlesOf(t.on.place.id).forEach(({ fire: [x, z] }, k) => put(x, z, () => dancing(x, z, seed + k, solid)));
   return cells;
 }
 const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();

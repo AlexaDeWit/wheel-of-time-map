@@ -14,8 +14,8 @@ import { type P2 } from './basics';
 import type { Builder, Street } from './plan';
 import { circlesOf } from './camps';
 
-/** Where people go round: inside the wagons, between the fires and the trees, and outside among the washing. */
-const WALKS = [[66, 58, 9], [146, 138, 8]] as const;
+/** Where people go round: between the fires and the trees, and outside beyond the washing. */
+const WALKS = [[55, 50, 8], [176, 166, 8]] as const;
 const round = (x: number, z: number, rx: number, rz: number): P2[] => Array.from({ length: 25 }, (_, i) => [x + rx * Math.cos((i / 24) * 2 * Math.PI), z + rz * Math.sin((i / 24) * 2 * Math.PI)]);
 
 export function* tuathaanCamp(b: Builder, id: string): Generator<void, { stand: P2; streets: Street[] }> {
