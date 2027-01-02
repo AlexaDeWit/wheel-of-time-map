@@ -5,6 +5,7 @@ import { BEDDED, codeOf, greenOf, isBedded, PIT, plotsOf, rounded, SHAPE, SWEPT,
 import { Use, YARD, type P2 } from './basics';
 import { EARTH, GRASS, GROUND, LANE, PAVING, WOODLAND, WORN, type Mat } from './kits';
 import type { Quarter } from '../../kits/format';
+import { boxOf } from './grown';
 import type { Part, Town } from './plan';
 
 /** A way through a town, or the strip of green along one. */
@@ -76,7 +77,7 @@ function swept({ x, z, w, d, turn }: { x: number; z: number; w: number; d: numbe
   }
 }
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
-export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free' | 'named' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
+export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free' | 'named' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'markets' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
   const out: number[] = [], rows = new Map<string, Part[]>();
   let n = 0;
   for (const p of town.parts) {
@@ -107,11 +108,29 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free
     const code = codeOf(way, { over, stone }) + (town.beds && way === Way.Trodden && !over && !worn ? BEDDED : 0);
     for (const run of runs(town, pts)) thinned(run, width, code, out, town.radius > 3000 ? width * 0.1 : undefined);
   };
+  for (const m of town.markets ?? []) if (m.way !== undefined) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: m.stone, worn: true }); // nobody plants cabbages in a market
   for (const s of town.streets) { if (++n % 20 === 0) yield; if (!s.canal) lay({ ...s, way: s.way ?? Way.Dirt }); }
   for (const l of town.lanes) if (!l.worn) { if (++n % 20 === 0) yield; lay(l); }
   yield* gardens(town, out); // after the trodden ground, which lies as high
   for (const l of town.lanes) if (l.worn) lay(l);
   // Nothing grows round a named building, or along the foot of a wall.
-  if (town.beds) { const grows = bedded(out); for (const p of [...town.named ?? [], ...town.parts.filter((p) => p.shape === 'curtain')]) swept(p, grows, out); }
+  if (town.beds) { const grows = bedded(out); for (const p of [...town.named ?? [], ...town.parts.filter((p) => p.shape === 'curtain')]) if (p.d < 60) swept(p, grows, out); else for (const v of [-1, 1]) swept({ ...p, x: p.x - v * (p.d / 4 + 6) * Math.sin(p.turn), z: p.z + v * (p.d / 4 + 6) * Math.cos(p.turn), d: p.d / 2 - 12 }, grows, out); }
   return new Float32Array(out);
+}
+/** Lines that cover some ground of any shape: one along its edge, which has the corners, and others side by side within. */
+function covers(ring: readonly P2[]): [pts: P2[], width: number][] {
+  const { turn, x, z, wide } = boxOf(ring), c = Math.cos(turn), s = Math.sin(turn), width = Math.max(26, wide / 14), out: [P2[], number][] = [], n = ring.length;
+  const local = ring.map(([px, pz]): P2 => [(px - x) * c + (pz - z) * s, (pz - z) * c - (px - x) * s]), world = ([u, v]: P2): P2 => [x + u * c - v * s, z + u * s + v * c];
+  // The edge, moved in by half a line.
+  const way = Math.sign(local.reduce((a, [px, pz], i) => a + px * local[(i + 1) % n][1] - local[(i + 1) % n][0] * pz, 0)), inner = (width / 2 - 2) * way;
+  const rim = local.map(([px, pz], i): P2 => {
+    const [ax, az] = local[(i + n - 1) % n], [bx, bz] = local[(i + 1) % n], l = Math.hypot(px - ax, pz - az) || 1, m = Math.hypot(bx - px, bz - pz) || 1, nx = -(pz - az) / l - (bz - pz) / m, nz = (px - ax) / l + (bx - px) / m, k = Math.max(0.5, (nx * nx + nz * nz) / 2); // farther in at a sharp corner
+    return [px + (nx / k) * inner, pz + (nz / k) * inner];
+  });
+  out.push([[...rim, rim[0]].map(world), width]);
+  for (let v = -wide / 2 + width; v < wide / 2 - width / 2; v += width * 0.9) {
+    const hits = local.flatMap(([au, av], i) => { const [bu, bv] = local[(i + 1) % n]; return av > v !== bv > v ? [au + ((bu - au) * (v - av)) / (bv - av)] : []; }).sort((a, b) => a - b);
+    for (let i = 0; i + 1 < hits.length; i += 2) if (hits[i + 1] - hits[i] > width * 1.6) out.push([([[hits[i] + width * 0.7, v], [(hits[i] + hits[i + 1]) / 2, v], [hits[i + 1] - width * 0.7, v]] as P2[]).map(world), width]);
+  }
+  return out;
 }

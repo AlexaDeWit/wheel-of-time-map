@@ -111,8 +111,16 @@ const build = {
   /** A tree's trunk, kept plain because there are so many. */
   trunk: () => new Sheet().lathe([[0.5, FOOT], [0.42, 1]], 4),
   cone: () => new Sheet().lathe([[0.58, -0.02], [0, 1]], 8),
-  /** The pear or turnip dome of the south, drawn up to a point. */
-  onion: () => new Sheet().lathe([[0.42, -0.05], [0.56, 0.16], [0.58, 0.3], [0.46, 0.48], [0.22, 0.64], [0.07, 0.78], [0, 1]], 10),
+  /** Domes, one outline for each people that has them, as in their kits: docs/KITS.md, "Domes". */
+  onion: () => new Sheet().lathe([[0.3, -0.05], [0.34, 0.02], [0.56, 0.16], [0.58, 0.28], [0.46, 0.44], [0.2, 0.6], [0.07, 0.78], [0, 1]], 10),
+  pointed: () => new Sheet().lathe([[0.5, -0.05], [0.49, 0.18], [0.44, 0.42], [0.32, 0.66], [0.15, 0.87], [0, 1]], 10),
+  lantern: () => new Sheet().lathe([[0.5, -0.05], [0.48, 0.16], [0.41, 0.36], [0.27, 0.56], [0.1, 0.69], [0.08, 0.86], [0.1, 0.87], [0, 1]], 10),
+  /** Tear's: square, but for its corners. */
+  loaf: () => {
+    const s = new Sheet(), rows = [[0.5, -0.05], [0.5, 0.35], [0.34, 0.72], [0, 1]], at = (k: number, i: number): V => { const [r, y] = rows[k]; return [[r, y, r], [r, y, -r], [-r, y, -r], [-r, y, r]][i % 4] as V; };
+    for (let k = 1; k < rows.length; k++) for (let i = 0; i < 4; i++) if (k < 3) s.quad(at(k - 1, i), at(k - 1, i + 1), at(k, i + 1), at(k, i)); else s.tri(at(k - 1, i), at(k - 1, i + 1), at(k, i));
+    return s;
+  },
   dome: () => new Sheet().lathe([[0.52, -0.08], ...ring(0, Math.PI / 2, 0.52, 4).map(([r, y]): [number, number] => [r, y * 1.92])], 10),
   /** Plain wall along x, for a town whose gates come from the kits. What to stand behind on top is another. */
   rampart: () => new Sheet().box(-0.51, -0.5, 0.51, 0.5, FOOT, 1),

@@ -17,9 +17,9 @@ export function wing(b: Raise, w: number, d: number, floors: number, crest = tru
 }
 /** A dome on its drum, with coloured rings. */
 export function domed(b: Raise, x: number, y: number, z: number, wide: number, ringed: Mat, pear = false) {
-  const k = pear ? 'dome-pear' : 'dome', by = wide / b.sizeOf(k)[0], drum = wide * 0.96;
-  b.put('cupola-drum', PLASTER, x, y, z, { size: [drum, 12 * (drum / 36), drum], seen: 0 });
-  const size = b.sizeOf(k).map((v) => v * by) as [number, number, number], up = y + 12 * (drum / 36);
+  const k = pear ? 'dome-pear' : 'dome', by = wide / b.sizeOf(k)[0], drum = wide * 0.64, tall = wide * 0.33;
+  b.put('cupola-drum', PLASTER, x, y, z, { size: [drum, tall, drum], seen: 0 });
+  const size = b.sizeOf(k).map((v) => v * by) as [number, number, number], up = y + tall;
   b.put(k, PLASTER, x, up, z, { size, seen: 0 }).put(`${k}-rings`, ringed, x, up, z, { size, seen: 0, shade: 1.1 });
 }
 /** A spire from the ground up, with its balconies. */
@@ -35,6 +35,7 @@ export const tarasin: Building = {
   says: [
     { what: 'It takes up a whole side of the Mol Hara, all white plaster and polished marble. Its domes and spires rise over walks between columns, some of them four floors up.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 16 }] },
     { what: 'Balconies are screened with white-painted wrought iron, so tight that nobody below can see who stands there.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }, { book: 'ACoS', ch: 17 }] },
+    { what: 'The city’s domes are shaped like turnips and like pears, white and banded with colour, and every one of them runs up to a sharp point.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 14 }] },
     { what: 'Bands of red and green tile ring its pointed domes and its spires, and balconies wind about the spires.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }] },
     { what: 'White steps sixty feet across lead up from the square to tall gilded doors with a carved pattern of coils.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }] },
     { what: 'Sharp-pointed gates lead to several courts, and more of them pierce the high wall that hides the gardens. Gravel walks run between the flowers.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }, { book: 'ACoS', ch: 17 }] },

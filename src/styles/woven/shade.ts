@@ -10,7 +10,7 @@ import { globe } from '../../core/globe';
 import { winterAt } from '../../core/season';
 import { Grows } from '../../core/ways';
 import * as farmland from '../../farmland/shader';
-import { between, blasted, crops, ground, hours, moon, nightSky, noonSky, pox, roles, sky as skyDyes, storm, thread } from './palette';
+import { between, blasted, crops, ground, hours, moon, nightSky, noonSky, pox, roles, sky as skyDyes, sparks, storm, thread, through } from './palette';
 import { sun } from './sun';
 import { coldBetween, coldCrops, coldGround } from './winter';
 
@@ -540,22 +540,58 @@ function cloud(at: V2, from: V2, radius: F, seed: F, miles: F, dark = false): V4
 
 export const shades: Shade = { terrain, water, sky, haze, smoke, cloud };
 
+/** The threads of a solid thing, along its own axes. Sets their brightness, and gives which one is drawn and how well it can be seen. */
+function threadsOn(p: Solid, miles: F): { id: V2; clear: F } {
+  const face = abs(p.face).toVar();
+  const q = select(face.y.greaterThan(length(p.face).mul(0.6)), p.local.xz, select(face.x.greaterThan(face.z), p.local.zy, p.local.xy)).toVar();
+  // Layers grow things with height, each its own way: measure the local unit in miles on screen.
+  const unit = length(fwidth(p.eye)).div(max(length(fwidth(p.local)), 1e-12));
+  const ld = log2(max(miles.mul(0.0065).div(unit), 1e-9)).toVar(), l0 = floor(ld).toVar(), size = exp2(l0).toVar();
+  const near = cloth(q.div(size)).toVar(), wide = fwidth(q).div(size).toVar();
+  const far = cloth(q.div(size.mul(2))).toVar(), seen = (across: F): F => float(1).sub(smoothstep(0.45, 1.1, across));
+  const drawn = (k: V3, sharp: F): F => mix(0.86, k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)), sharp), most = max(wide.x, wide.y).toVar(), clear = seen(most).toVar();
+  lastThread.assign(mix(drawn(near, clear), drawn(far, seen(most.mul(0.5))), smoothstep(0.3, 1, ld.sub(l0))));
+  return { id: near.yz, clear };
+}
+
 /** Cloth for buildings, trees and landmarks. Threads follow the object's own axes. */
 export function solid(first: Color, second: Color, share: number, glow: boolean) {
   // As uniforms, so that every dye shares one shader.
   const a = uniform(new Vector3(first.r, first.g, first.b)), b = uniform(new Vector3(second.r, second.g, second.b)), from = uniform(1 - share);
   return (p: Solid): V3 => {
-    const miles = length(p.eye).toVar(), face = abs(p.face).toVar();
-    const q = select(face.y.greaterThan(length(p.face).mul(0.6)), p.local.xz, select(face.x.greaterThan(face.z), p.local.zy, p.local.xy)).toVar();
-    // Layers grow things with height, each its own way: measure the local unit in miles on screen.
-    const unit = length(fwidth(p.eye)).div(max(length(fwidth(p.local)), 1e-12));
-    const ld = log2(max(miles.mul(0.0065).div(unit), 1e-9)).toVar(), l0 = floor(ld).toVar(), size = exp2(l0).toVar();
-    const near = cloth(q.div(size)).toVar(), wide = fwidth(q).div(size).toVar();
-    const far = cloth(q.div(size.mul(2))).toVar(), seen = (across: F): F => float(1).sub(smoothstep(0.45, 1.1, across));
-    const drawn = (k: V3, sharp: F): F => mix(0.86, k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)), sharp), most = max(wide.x, wide.y).toVar();
-    lastThread.assign(mix(drawn(near, seen(most)), drawn(far, seen(most.mul(0.5))), smoothstep(0.3, 1, ld.sub(l0))));
+    const miles = length(p.eye).toVar();
+    threadsOn(p, miles);
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     shine.assign(glow ? 1 : 0);
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, uniforms.uWvLight), 0))).mul(lastThread).mul(1.05)), miles, p.eye.div(miles));
+  };
+}
+
+const clearDyes = through.map(one), glint = one(sparks.glint), heart = one(sparks.heart), edge = one(sparks.rim);
+/** What lies in a direction, as crystal shows it: a few sheets of cloth from the ground up to the top of the sky. */
+function inCrystal(y: F): V3 {
+  const c = (clearDyes[0] as any).toVar() as V3, soft = max(fwidth(y), 0.012).toVar();
+  [-0.5, -0.1, 0.05, 0.28, 0.62].forEach((from, i) => { (c as any).assign(mix(c, clearDyes[i + 1], smoothstep(soft.negate(), soft, y.sub(from)))); });
+  return c;
+}
+/** Crystal and glass. Nothing behind it is drawn through it, which would cost a second picture and a sorting of all parts.
+ *  It shows a world of its own instead, bent and upside down as in a glass ball, and its faces differ because each bends it another way. */
+export function crystal(tint: Color) {
+  const own = uniform(new Vector3(tint.r, tint.g, tint.b));
+  return (p: Solid): V3 => {
+    const miles = length(p.eye).toVar(), to = p.eye.div(miles).toVar(), n = p.normal.toVar(), { id, clear } = threadsOn(p, miles);
+    const facing = clamp(dot(n, to).negate(), 0, 1).toVar(), rim = pow(float(1).sub(facing), 3).toVar();
+    const bent = normalize(to.sub(n.mul(1.1))).toVar(), back = to.add(n.mul(facing.mul(2))).toVar(), sun = uniforms.uWvLight;
+    const full = p.tint.mul(own).toVar(), most = max(full.x, max(full.y, full.z)).toVar(), power = smoothstep(1.2, 3, most).toVar();
+    const dyed = pow(full.div(max(most, 1)), vec3(0.4545)), c = inCrystal(bent.y).mul(dyed).toVar() as V3;
+    c.assign(mix(c, inCrystal(back.y), rim.mul(0.75).add(0.05)));
+    // Light gathers where it leaves the far side, and breaks into sparks that come and go as one moves.
+    c.assign(mix(c, glint, smoothstep(0.72, 0.98, dot(bent, sun)).mul(0.55).add(smoothstep(0.975, 0.992, dot(back, sun))).min(1)));
+    const spark = hash(mod(id, 512).add(floor(dot(bent, vec3(9, 7, 11)).mul(3)))).greaterThan(0.994);
+    c.assign(mix(c, glint, select(spark, clear.mul(0.85), 0)));
+    c.assign(mix(c, edge, smoothstep(0.62, 0.9, float(1).sub(facing)).mul(0.5)));
+    c.assign(mix(c, heart.mul(mix(vec3(1), dyed, 0.5)).mul(mix(1.15, 0.95, rim)), power.mul(0.92)));
+    shine.assign(max(power, select(spark, 0.5, 0.12)));
+    return haze(lin(c.mul(mix(lastThread, 1, 0.35)).mul(1.05)), miles, to);
   };
 }

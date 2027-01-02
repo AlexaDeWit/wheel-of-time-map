@@ -1,6 +1,6 @@
 // The Aesdaishar Palace, on the flat top of the highest mountain in Chachin. Its gates look east over the city, so +z is
 // east and +x is north: see the last of its `says`. The ground it stands on is in aesdaishar-hill.ts.
-import { Biome } from '../../contracts';
+import { Biome, type HistorySource } from '../../contracts';
 import { WATER, type Mat } from '../../layers/settlements/kits';
 import type { Building, Raise, Say } from '../format';
 import { HALL as ROOM, BAY, FL, ROOF } from './aesdaishar-parts';
@@ -63,11 +63,11 @@ function roof(b: Raise, long: number, up: number, look: Look, deep = DEEP) {
   for (let i = 0; i < n; i++) b.put('roof-lozenge', on, ((i + 0.5) / n - 0.5) * long, up - 0.06 * rise, 0, { size: [long / n, rise * 1.06, deep * 1.2], seen: 34, shade: tone(on) });
 }
 /** A dome in both colours on its foot. `wide` is the dome's own width. */
-function domed(b: Raise, x: number, y: number, z: number, wide: number, { ground = RED as Mat, gores = false } = {}) {
-  const on = ground === RED ? GREEN : RED, k = wide / 60, up = y + 14.6 * k, size = [wide, 44 * k, wide] as const, foot = [56 * k, 15 * k, 56 * k] as const;
+function domed(b: Raise, x: number, y: number, z: number, wide: number, { ground = RED as Mat, figure = 'facets' as 'facets' | 'twist' | 'zigzag' } = {}) {
+  const on = ground === RED ? GREEN : RED, k = wide / 60, up = y + 21.6 * k, size = [wide, 60 * k, wide] as const, foot = [39 * k, 22 * k, 39 * k] as const;
   b.put('dome-foot', on, x, y, z, { size: foot, seen: 0, shade: tone(on) }).put('dome-foot-lights', MARBLE, x, y, z, { size: foot, seen: 5 });
-  b.put('dome-tiled', ground, x, up, z, { size, seen: 0, shade: tone(ground) }).put(gores ? 'figure-gores' : 'figure-net', on, x, up, z, { size, seen: wide * 0.7, shade: tone(on) });
-  return up + 43.2 * k;
+  b.put('dome-tiled', ground, x, up, z, { size, seen: 0, shade: tone(ground) }).put(`figure-${figure}`, on, x, up, z, { size, seen: wide * 0.7, shade: tone(on) });
+  return up + 59 * k;
 }
 const tip = (b: Raise, x: number, y: number, z: number, k: number) => b.put('finial', GILT, x, y, z, { size: [5 * Math.max(0.46, k), 15 * Math.max(0.46, k), 5 * Math.max(0.46, k)], seen: 2 });
 /** The Red Horse on green, flying over whatever is at y. */
@@ -78,7 +78,7 @@ function banner(b: Raise, x: number, y: number, z: number, k = 1) {
 function tower(b: Raise, x: number, z: number, high: number, { k = 1, ground = GREEN as Mat, flag = false, open = false, lights = true } = {}) {
   const on = ground === RED ? GREEN : RED, w = 24 * k; b.put('stair-tower', ground, x, 0, z, { size: [w, high, w], seen: 0, shade: tone(ground) }).put('stair-tower-figure', on, x, 0, z, { size: [w + 0.6, high, w + 0.6], seen: 30, shade: tone(on) }); if (lights) b.put('stair-tower-lights', MARBLE, x, 0, z, { size: [w * 1.083, high, w * 1.083], seen: 6 });
   let up = high; if (open) { b.put('belvedere', MARBLE, x, high, z, { size: [Math.min(33, w * 0.98), undefined, Math.min(33, w * 0.98)], seen: 0 }); up += 15; }
-  const top = domed(b, x, up - 1.5, z, w * 1.04, { ground: on }); if (flag) banner(b, x, top - 1, z); else tip(b, x, top - 0.4, z, 0.5 * k);
+  const top = domed(b, x, up - 1.5, z, w * 1.04, { ground: on, figure: Math.round(x + z) % 2 ? 'twist' : 'facets' }); if (flag) banner(b, x, top - 1, z); else tip(b, x, top - 0.4, z, 0.5 * k);
 }
 
 // ---------- What grows, and what runs ----------
@@ -178,7 +178,7 @@ function corner(p: Raise, i: number, j: number, high: number) {
   at.put('block', look.ground, 0, 0, 0, { size: [NODE, h, NODE], seen: 0, shade: tone(look.ground) });
   SIDES.forEach((k, n) => face(s[k], NODE, floors, look, 'open', joined[n] ? high : 0));
   for (const u of [-1, 1]) for (const v of [-1, 1]) at.put('box', MARBLE, u * NODE / 2, 0, v * NODE / 2, { size: [3.2, h, 3.2], seen: 0 }); const cap = look.ground === RED ? GREEN : RED; at.put('box', MARBLE, 0, h - 1, 0, { size: [NODE + 4, 1.2, NODE + 4], seen: 0 }).put('box', cap, 0, h + 0.2, 0, { size: [NODE + 1.5, 1.4, NODE + 1.5], seen: 0, shade: tone(cap) });
-  const kind = (i * 5 + j * 3) % 4, top = domed(at, 0, h + 1.4, 0, (i === 3 || i === 4) && j > 2 ? 76 : kind === 1 ? 72 : kind === 2 ? 52 : 62, { ground: look.ground === RED ? GREEN : RED, gores: kind % 2 === 0 }); if ((i + j) % 4 === 1) banner(at, 0, top - 1, 0); else tip(at, 0, top - 0.6, 0, 1.3);
+  const kind = (i * 5 + j * 3) % 4, top = domed(at, 0, h + 1.4, 0, (i === 3 || i === 4) && j > 2 ? 76 : kind === 1 ? 72 : kind === 2 ? 52 : 62, { ground: look.ground === RED ? GREEN : RED, figure: (['twist', 'facets', 'zigzag', 'facets'] as const)[kind] }); if ((i + j) % 4 === 1) banner(at, 0, top - 1, 0); else tip(at, 0, top - 0.6, 0, 1.3);
   if (kind === 2) for (const [u, v] of [[-1, 1], [1, -1]]) { at.from(u * 31, h, v * 31).put('stair-tower', look.ground, 0, 0, 0, { size: [13.4, 36, 13.4], seen: 0, shade: tone(look.ground) }); domed(at, u * 31, h + 35.5, v * 31, 15, { ground: look.ground }); }
 }
 const heights = (i: number, j: number) => { const mid = Math.abs(i - 3.5) < 1 ? 1 : 0, far = Math.abs(i - 3.5) > 3 ? 1 : 0; return 3 + (mid && j > 1 && j < 5 ? 2 : mid || Math.abs(i - 3.5) < 2 ? 1 : 0) - (far && j % 2 ? 1 : 0) + ((i * 3 + j * 5) % 7 === 0 ? 1 : 0); };
@@ -292,8 +292,9 @@ function hall(p: Raise) {
   at.put('sky-dome', SKY, 0, CEILING + 0.5, 0, { seen: 0, shade: 1.15 }).put('sky-clouds', SNOW, 0, CEILING + 0.5, 0, { seen: 0, shade: 1.1 });
   // Seen from above: a flat roof in tile round the largest dome of the palace, and the Red Horse over it.
   const up = CEILING + 6, K = 2.9; for (const e of [-1, 1]) { at.put('box', GREEN, e * (W / 4 + 31), up, 0, { size: [W / 2 - 62, 2, D], seen: 0, shade: tone(GREEN) }); at.put('box', GREEN, 0, up, e * (D / 4 + 31), { size: [124, 2, D / 2 - 62], seen: 0, shade: tone(GREEN) }); }
-  const top = domed(at, 0, up + 1, 0, 60 * K, { ground: RED }); banner(at, 0, top - 3, 0, 1.9);
-  for (const u of [-1, 1]) for (const v of [-1, 1]) domed(at, u * 130, up + 1, v * 96, 40, { ground: GREEN, gores: true });
+  at.put('box', GREEN, 0, up, 0, { size: [126, 14, 126], seen: 0, shade: tone(GREEN) }); // a square step under the round foot, over the gap in the roof
+  const top = domed(at, 0, up + 13, 0, 60 * K, { ground: RED }); banner(at, 0, top - 3, 0, 1.9);
+  for (const u of [-1, 1]) for (const v of [-1, 1]) domed(at, u * 130, up + 1, v * 96, 40, { ground: GREEN, figure: u * v > 0 ? 'twist' : 'zigzag' });
 }
 /** The tower that hears from the Blight: mirrors and lamps, as on those along the border. */
 function signals(p: Raise) { const at = p.from(XS[6] + 62, 0, ZS[2] + 62); tower(at, 0, 0, 160, { k: 1.5, ground: GREEN, open: true }); for (const t of [0, 2.1, 4.2]) at.from(0, 161, 0, t).put('signal-mirror', GILT, 0, 0, 9, { size: [8.6, 9.5, 4.4], seen: 2, shade: 1.1 }); }
@@ -302,7 +303,7 @@ function signals(p: Raise) { const at = p.from(XS[6] + 62, 0, ZS[2] + 62); tower
 function kiosk(b: Raise, x: number, z: number, turn: number, look: Look) {
   const at = b.from(x, 0, z, turn), s = at.walls(40, 40); at.put('block', look.ground, 0, 0, 0, { size: [40, FL, 40], seen: 0, shade: tone(look.ground) }).put('box', MARBLE, 0, FL, 0, { size: [43, 1.3, 43], seen: 0 });
   for (const k of SIDES) face(s[k], 40, 1, look, 'open'); s.front.put('portal', MARBLE, 0, 0.3, 0.8, { seen: 3 }).put('door-arched', 'wood', 0, 0.3, 1.1, { seen: 3 });
-  tip(at, 0, domed(at, 0, FL + 1.2, 0, 34, { ground: look.ground === RED ? GREEN : RED, gores: x > 0 }) - 0.5, 0, 0.7);
+  tip(at, 0, domed(at, 0, FL + 1.2, 0, 34, { ground: look.ground === RED ? GREEN : RED, figure: x > 0 ? 'twist' : 'zigzag' }) - 0.5, 0, 0.7);
 }
 /** Gardens in all that is left between the courts and the edge. */
 function grounds(p: Raise) {
@@ -316,6 +317,7 @@ function grounds(p: Raise) {
   OUTLINE.forEach((o, i) => { if (o.edge === 'gate' || o.edge === 'walk') return; const s = stretch(i), at = p.from(s.x, 0, s.z, s.turn), n = Math.round(s.long / 34); for (let k = 0; k < n; k++) { const u = ((k + 0.5) / n - 0.5) * (s.long - 50); const c = Math.cos(s.turn), q = Math.sin(s.turn), x = s.x + u * c + 62 * q, z = s.z + u * q - 62 * c; if (!taken(x, z, 4)) at.put('strip', STONE, u, 0, -62, { size: [s.long / n + 1, 0.3, 8], seen: 0, shade: 0.42 }); } });
 }
 
+const MOSCOW: HistorySource = { work: 'Onion dome, Wikipedia', url: 'https://en.wikipedia.org/wiki/Onion_dome', note: 'Read for the proportions: wider than the drum, taller than wide, and drawn up to a point. Helmet domes are there too.' };
 const SAYS: readonly Say[] = [
   { what: 'Fifty hides of domes and high balconies, like a small city, fill the whole flattened top of the tallest mountain in Chachin, and every surface is in patterns of red and green.', basis: 'book', src: book('NS', 22) },
   { what: 'The Red Horse of Kandor, prancing, flies over its largest dome, on a banner of pale green.', basis: 'book', src: book('NS', 22, ['EotW', 'glossary']) },
@@ -333,6 +335,7 @@ const SAYS: readonly Say[] = [
   { what: 'A tower with mirrors and lamps takes in signals from the Blight.', basis: 'inferred', src: book('ToM', 'prologue'), why: 'A line of signal towers runs from the border to the palace. What receives them there is not told.' },
   { what: 'The gates face east.', basis: 'guess', why: 'The north side, the west side and a garden on the south are all told of, and the gates are not among them. Lan also rides up from the Bridge of Sunrise.' },
   { what: 'The plan: wings in a grid round some thirty courts, which court is which, and the hall under the largest dome.', basis: 'guess', why: 'Lan loses his way here even after many visits (NS 22, 26), and no plan is told.' },
+  { what: 'The domes are onions on narrow necks, and hardly two neighbours wear the same pattern. Some are cut in facets, some wound with stripes, some ringed with zigzags.', basis: 'history', read: [MOSCOW], why: 'The book gives the colours and says nothing of the shape. Saint Basil’s in Moscow shows what a cold country can do with patterned domes. These patterns are our own.' },
   { what: 'Towers, which figures the tiles make, and how many domes there are.', basis: 'guess', why: 'The book speaks of domes, balconies, and patterns in red and green. The rest is ours.' },
   { what: 'The street that climbs round the mountain, and the houses under the cliff.', basis: 'guess', why: 'Lan rides up by streets that grow emptier towards the top, and there are roofs below the walk. Where they run is not told.' },
   { what: 'Only the top 225 feet of the mountain are here. It is nearly a mile high, and the tiled palaces and bankers’ houses that line its upper streets are still to come.', basis: 'book', src: book('NS', 22) },
