@@ -33,7 +33,7 @@ export function fang(m: Model, rich: boolean) {
 /** Charcoal. Woven turns the towns' DARK to wine. */
 const CHARCOAL: Mat = `stone|${Biome.Snow}`, BLACK = 0.045;
 /** How far the face of a door stands out, as a share of its depth, with its straps and panels: see the parts. */
-const FACE: Record<string, number> = { door: 0.46, 'door-arched': 0.66 };
+const FACE: Record<string, number> = { door: 0.46, 'door-arched': 0.66, 'door-to-rooms': 0.42, 'door-leaf': 0.98 };
 /** Scrawls it on the front door of a house that faces +z. One without such a door is left alone. `when`: see `Placed`. */
 export function scrawl(parts: Placed[], when?: string): Placed[] {
   let on: Placed | undefined;

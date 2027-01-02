@@ -94,10 +94,11 @@ async function play() {
         if (Math.hypot(land.delta(p[0], goal.p[0]), p[1] - goal.p[1], y - goal.y) > 4 * up) {
           if (stopped(await go([here.x, here.y], goal.y))) return;
         }
-        ride.join(flight.pose);
       }
       tell();
-      if (stopped(await flight.follow(ride.along(way, [lowAt(at), lowAt(at + 1)], share, (s) => { share = s; pass(stops[at].when?.[1], stops[at + 1].when?.[0], s); })))) return;
+      const on = ride.along(way, [lowAt(at), lowAt(at + 1)], share, (s) => { share = s; pass(stops[at].when?.[1], stops[at + 1].when?.[0], s); });
+      let joins = fresh; // only when it sets off: whoever was in a room is led to its doorstep first
+      if (stopped(await flight.follow((dt) => { if (joins) ride.join(flight.pose); joins = false; return on(dt); }))) return;
     } else {
       tell();
       const near = at >= 0 && Math.hypot(land.delta(stops[at].pos[0], stops[at + 1].pos[0]), stops[at].pos[1] - stops[at + 1].pos[1]) < 0.05;

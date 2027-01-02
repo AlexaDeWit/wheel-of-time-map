@@ -1,9 +1,9 @@
 // Which herb grows where: world/undergrowth.json gives the mix of each kind of ground and region. It hangs on the place
 // alone, as with the trees (woods.ts), so that nothing changes as the camera moves.
 import undergrowth from '../../world/undergrowth.json';
-import { Biome, type Region, type XY } from '../contracts';
+import { Biome, type XY } from '../contracts';
 import { HERBS, sizeOfHerb, type Herb } from './herbs';
-import { areaOf, inside, swell } from './woods';
+import { areaOf, inside, swell, type Wood } from './woods';
 
 interface Mix { herbs: Partial<Record<Herb, number>> }
 /** Kinds of ground: a biome, or a wood, its edge, or the bank of a river or lake. */
@@ -16,7 +16,7 @@ const CELL = 0.25;
 
 /** The number in HERBS of what grows at a place, or -1. `r` and `s` are even numbers of its own, 0 to 1. */
 export type Meadow = (p: XY, ground: Ground, r: number, s: number) => number;
-export function meadowOf(regions: readonly Region[] = []): Meadow {
+export function meadowOf(regions: readonly Wood[] = []): Meadow {
   const known = regions.flatMap((q) => { const mix = (undergrowth.regions as Record<string, Mix>)[q.id]; return mix ? q.rings.map((ring) => ({ ring, mix: weights(mix), area: areaOf(ring) })) : []; }).sort((a, b) => a.area - b.area);
   const cells = new Map<number, number[] | null>(), now = new Float64Array(HERBS.length);
   const own = (x: number, y: number) => {

@@ -21,7 +21,7 @@ import { roomOf } from '../../trees/clear';
 import { VERGE } from '../traffic/rounds';
 import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind, writhe } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
-import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
+import { gardenWood, steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
 
 const SPACING = 74 / FEET_PER_MILE;   // between trees up close
 const CELLS = 8;                      // trees along a chunk's side
@@ -270,7 +270,7 @@ const vegetation: Layer = {
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
     clearing = roomOf(c.world);
-    woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places)]);
+    woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places), ...gardenWood(c.world.places)]);
     shapes = SPECIES.flatMap((s) => [...shapesOf(s, LUSH[c.quality.tier]), geometry(cutClump(s))]);
     pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, pick });
     dress(c.style);

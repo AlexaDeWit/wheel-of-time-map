@@ -5,7 +5,7 @@ import { soften } from './steering';
 const coarse = () => matchMedia('(pointer: coarse)').matches;
 const KEYS = [
   ['Right mouse', 'hold to look around'], ['W / S', 'fly where you look, and back'], ['A / D', 'fly sideways'], ['Space / C', 'up and down, also E and Q'],
-  ['Shift', 'hold to go faster'], ['Right mouse + wheel', 'set the speed'], ['Wheel', 'zoom'], ['Left mouse', 'drag the map'], ['Double click', 'go there'], ['Arrows', 'cruise at a steady height'],
+  ['Shift', 'hold to go faster'], ['Right mouse + wheel', 'set the speed'], ['Wheel', 'zoom'], ['Left mouse', 'drag the map'], ['Double click', 'go there'], ['Arrows', 'cruise at a steady height'], ['Enter', 'go in at a door, and out again'],
 ];
 /** Someone standing, and an arrow that leaves the ground. */
 const DOWN = '<circle cx="12" cy="5" r="2"/><path d="M12 8v7M8 11l4-2 4 2M12 15l-3 6M12 15l3 6"/>', RISE = '<path d="M5 20h14M12 16V4M7 9l5-5 5 5"/>';
@@ -19,6 +19,7 @@ export class Controls {
   private readonly needle: HTMLElement;
   private readonly walk: HTMLButtonElement;
   private afoot = false;
+  private indoors = false;
   private readonly hint = document.createElement('div');
   private readonly speed = document.createElement('p');
   private speedTimer = 0;
@@ -146,11 +147,12 @@ export class Controls {
 
   drop() { for (const d of this.drops) d(); }
   set enabled(on: boolean) { this.box.classList.toggle('off', !on); if (!on) this.drop(); }
-  update(headingDeg: number, afoot: boolean) {
-    if (afoot !== this.afoot) {
+  update(headingDeg: number, afoot: boolean, indoors = false) {
+    if (afoot !== this.afoot || indoors !== this.indoors) {
       this.afoot = afoot;
+      this.indoors = indoors;
       this.walk.innerHTML = svg(afoot ? RISE : DOWN);
-      this.walk.setAttribute('aria-label', afoot ? 'Rise into the air' : 'Stand on the ground here');
+      this.walk.setAttribute('aria-label', indoors ? 'Go outside and rise into the air' : afoot ? 'Rise into the air' : 'Stand on the ground here');
     }
     const h = Math.round(headingDeg);
     if (h === this.shownHeading) return;
