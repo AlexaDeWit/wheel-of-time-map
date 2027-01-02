@@ -1,19 +1,24 @@
 // Where no wild plant stands: on roads, in rivers and in lakes. Exact to the foot, as lines and lakes are drawn, and the
 // same from any distance. The tiles of the ground are too coarse for it.
 import { FEET_PER_MILE, type World, type XY } from '../contracts';
+import { Course } from '../layers/water/course';
 
 /** Miles across a square of the lookup, and how far from an edge it still tells the distance. */
 const SIDE = 2, MARGIN = 0.02;
-/** Feet from the edge of the nearest road, and of the nearest river or lake: below 0 on it, and no more than about a hundred. */
-export interface Room { road: number; water: number }
+/** Miles that a straight piece of a road may leave its curve: 2 ft. */
+const STRAY = 2 / FEET_PER_MILE;
+/** Feet from the edge of the nearest road, and of the nearest river or lake: below 0 on it, and no more than about a hundred. `middle` is
+ *  how far off the middle of that road is. */
+export interface Room { road: number; water: number; middle: number }
 interface Square { roads: number[]; rivers: number[]; shores: number[]; lakes: (readonly XY[])[] }
 
 const STRIDE = 5;
-function nearest(s: readonly number[], x: number, y: number): number {
+/** `whole`: from the middle of the line, and not from its edge. */
+function nearest(s: readonly number[], x: number, y: number, whole = false): number {
   let best = MARGIN;
   for (let i = 0; i < s.length; i += STRIDE) {
     const dx = s[i + 2] - s[i], dy = s[i + 3] - s[i + 1], t = Math.min(1, Math.max(0, ((x - s[i]) * dx + (y - s[i + 1]) * dy) / (dx * dx + dy * dy || 1)));
-    best = Math.min(best, Math.hypot(x - s[i] - t * dx, y - s[i + 1] - t * dy) - s[i + 4]);
+    best = Math.min(best, Math.hypot(x - s[i] - t * dx, y - s[i + 1] - t * dy) - (whole ? 0 : s[i + 4]));
   }
   return best;
 }
@@ -51,9 +56,19 @@ function read({ meta, lines = [], regions = [] }: Pick<World, 'meta'> & Partial<
     const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / SIDE)), at = (k: number): XY => [ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n];
     for (let k = 0; k < n; k++) { const [x0, y0] = at(k), [x1, y1] = at(k + 1); reach(Math.min(x0, x1) - half, Math.min(y0, y1) - half, Math.max(x0, x1) + half, Math.max(y0, y1) + half, (s, off) => s[kind].push(x0 + off, y0, x1 + off, y1, half)); }
   };
-  for (const { type, points } of lines) if (type === 'road' || type === 'river') for (let i = 1; i < points.length; i++) {
+  const flat = { elevFt: () => 0 };
+  for (const line of lines) if (line.type === 'road' && line.points.length > 1) { // along the curve that is drawn, to within STRAY
+    const c = new Course(line, lap, flat);
+    const part = (s: number, e: number, a: ReturnType<Course['place']>, b: ReturnType<Course['place']>): void => {
+      const m = (s + e) / 2, mid = c.place(m);
+      if (e - s > 2 || (e - s > 0.02 && Math.hypot(mid.x - (a.x + b.x) / 2, mid.y - (a.y + b.y) / 2) > STRAY)) { part(s, m, a, mid); part(m, e, mid, b); }
+      else segment('roads', [a.x, a.y], [b.x, b.y], Math.max(a.halfWidth, b.halfWidth));
+    };
+    for (let i = 1; i < c.ends.length; i++) part(c.ends[i - 1], c.ends[i], c.place(c.ends[i - 1]), c.place(c.ends[i]));
+  }
+  for (const { type, points } of lines) if (type === 'river') for (let i = 1; i < points.length; i++) {
     const [ax, ay, , wide] = points[i - 1], [bx, by] = points[i];
-    segment(type === 'road' ? 'roads' : 'rivers', [ax, ay], [bx, by], Math.max(wide, points[i][3]) / 2);
+    segment('rivers', [ax, ay], [bx, by], Math.max(wide, points[i][3]) / 2);
   }
   for (const { type, rings } of regions) if (type === 'lake') for (const raw of rings) {
     if (raw.length < 3) continue;
@@ -64,10 +79,11 @@ function read({ meta, lines = [], regions = [] }: Pick<World, 'meta'> & Partial<
   }
   return ([px, y], into) => {
     const x = wrap(px), s = squares.get(key(Math.floor(x / SIDE), Math.floor(y / SIDE)));
-    into.road = into.water = MARGIN * FEET_PER_MILE;
+    into.road = into.middle = into.water = MARGIN * FEET_PER_MILE;
     if (!s) return into;
     const shore = nearest(s.shores, x, y);
     into.road = nearest(s.roads, x, y) * FEET_PER_MILE;
+    into.middle = nearest(s.roads, x, y, true) * FEET_PER_MILE;
     into.water = Math.min(nearest(s.rivers, x, y), s.lakes.some((ring) => within(ring, x, y)) ? -shore : shore) * FEET_PER_MILE;
     return into;
   };
