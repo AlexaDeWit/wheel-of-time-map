@@ -36,6 +36,8 @@ const flame = (b: Raise, x: number, y: number, z: number, k = 1) => b.put('flame
 /** A closed chair at rest, its poles beside it in their loops, and the small pennant of a House if it has one. */
 export function sedan(b: Raise, dye: Dye, gilt: Dye) { lay(b, 'sedan-chair', dye, 0, 0, 0, { seen: 4 }); lay(b, 'chair-curtains', S.LINEN, 0, 3.15, 0); lay(b, 'chair-poles', gilt, 0, 2, 0); }
 
+const PENNED: readonly (readonly [string, Dye, number])[] = [['beast-sheep', S.CREAM, 6], ['beast-sheep', S.CREAM, 6], ['beast-goat', S.OLD, 5], ['beast-pig', S.SAND, 4]];
+
 export const THINGS = {
   // ---------- To buy ----------
   stall: { long: 12.5, deep: 7.8, put: (b, w) => stall(b, w, b.pick(GOODS)) },
@@ -51,6 +53,12 @@ export const THINGS = {
   /** Hot pies off a charcoal grill. */
   pies: { long: 10, deep: 4.2, put: (b) => barrow(b, (at) => { lay(at, 'grill', S.IRON, -1.1, 0, 0); at.put('flame', 'glow', -1.1, 0.72, 0, { size: [1.15, 1, 1.15], shade: 0.35, seen: 0.6 }); lay(at, 'pie-stack', S.ORANGE, 1.5, 0, 0, { shade: 0.9 }); }) },
   grinder: { long: 10, deep: 4.2, put: (b) => barrow(b, (at) => { few('blades', S.STEEL)(at); }) },
+  /** Beasts for sale behind woven hurdles. */
+  pen: { long: 17, deep: 11, put: (b) => {
+    for (const s of [-1, 1]) { for (const k of [-4, 4]) lay(b, 'hurdle', S.ASH, k, 0, s * 5); lay(b, 'hurdle', S.ASH, s * 8, 0, 0, { size: [9.6, undefined, undefined], turn: Math.PI / 2 }); }
+    const [kind, dye, most] = b.pick(PENNED), n = Math.floor(b.between(1, most + 1));
+    for (let i = 0; i < n; i++) lay(b, kind, dye, -5.2 + (i % 3) * 5.2, 0, i < 3 ? -2.2 : 2.2, { turn: b.between(-0.4, 0.4) + (b.rng() < 0.5 ? Math.PI : 0), shade: b.between(0.9, 1.1), seen: 3 });
+  } },
   coop: { long: 6.5, deep: 3.6, put: (b) => lay(b, 'coop', S.HEMP, 0, 0, 0) },
   // ---------- On its way ----------
   porter: { long: 10, deep: 3.6, put: (b) => { lay(b, 'hand-barrow', S.ASH, 0, 0, 0); lay(b, 'barrel', S.OAK, -0.6, 1.65, 0, { size: [1.9, 2.5, 1.9] }); lay(b, 'barrel', S.OAK, 1.4, 1.85, 0, { size: [1.9, 2.5, 1.9] }); } },
