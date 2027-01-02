@@ -52,7 +52,7 @@ function grandHall(r: Rooms, now: number) {
     for (const e of [-1, 1]) {
       r.window({ at: [e * 55.2, z], turn: -e * Q, w: 8, h: 36, arch: 4, y: 36.1, out: 1.7, mat: WHITE, trim: DARK, panes: [4, 10] });
       if (i < bays - 1) hang(b.from(e * X, 0, z + bay / 2, e > 0 ? TO.east : TO.west), 'andor', 0, 14, 0.15, 24, 0);
-      stand(r, b, e * 27, z, TO.back, F, 10);
+      stand(r, b, e * 27, z, TO.back, F, 6.5);
     }
     // In the ceiling the Lion takes turns with queens and with battles that Andor won.
     const what = i % 2 === 0 ? ([[RED_GLASS, 'field', 0.5], [WHITE_GLASS, 'lion', 0.8]] as const) : i % 4 === 1 ? ([[BLUE_GLASS, 'field', 0.5], [RED_GLASS, 'queen', 0.6], [SUN_GLASS, 'gold', 0.75], [WHITE_GLASS, 'pale', 0.7]] as const) : ([[SUN_GLASS, 'field', 0.6], [VIOLET_GLASS, 'horses', 0.45], [RED_GLASS, 'lances', 0.6]] as const);
