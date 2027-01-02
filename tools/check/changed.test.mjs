@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { BUILT_IN, plan } from './changed.mjs';
+import { BUILT_IN, needsSite, plan } from './changed.mjs';
 
 const runs = (...files) => plan(files).join('; ');
 
@@ -37,4 +37,8 @@ it('may leave out the flight for the gallery because the map does not use it', (
   const code = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.ts$/.test(f) && !/^gallery\/|\.test\.ts$/.test(f));
   const users = code.filter((f) => /(from|import|glob)\b[^;'"]*['"][^'"]*\/gallery\//.test(readFileSync(`src/${f}`, 'utf8')));
   expect(users, 'The map uses the gallery now: empty GALLERY in changed.mjs').toEqual([]);
+});
+it('stages and flies the site for all that can change the map, and for nothing else', () => {
+  for (const f of ['src/layers/water/index.ts', 'src/kits/andor/index.ts', 'index.html', 'public/still.jpg', 'world/skeleton/places.json', 'world/trees.json', 'research/peoples/andoran.json', 'tools/bake/bake.py', 'tools/release/build.mjs', '.github/workflows/check.yml', 'package-lock.json']) expect(needsSite(['docs/KITS.md', f]), f).toBe(true);
+  for (const f of ['docs/KITS.md', 'news/a.json', 'src/gallery/main.ts', 'gallery.html', 'research/structures/andor.json', 'src/core/globe.test.ts', 'tools/bake/test_bake.py', 'world/areas/STATUS.json']) expect(needsSite([f]), f).toBe(false);
 });

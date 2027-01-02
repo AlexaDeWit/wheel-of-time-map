@@ -15,9 +15,9 @@ if (argv.includes('--bake')) {
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
 try {
   const world = option('--world', 'world'), out = option('--out', 'public/world'), only = option('--only')?.split(','), harbours = argv.includes('--harbours'), lanes = argv.includes('--lanes'), roads = !harbours && !lanes;
-  const run = async (file, ...given) => (await vite.ssrLoadModule(file)).run(...given);
-  if (roads && !only) await run('/tools/harbours/ashore.ts', world, out);
-  if (roads) await run('/tools/roads/roads.ts', world, out, only);
-  if (harbours || (roads && !only)) await run('/tools/harbours/harbours.ts', world, out, only);
-  if (lanes || argv.includes('--bake')) await run('/tools/roads/lanes.ts', out);
+  const run = async (loading, ...given) => (await loading).run(...given);
+  if (roads && !only) await run(vite.ssrLoadModule('/tools/harbours/ashore.ts'), world, out);
+  if (roads) await run(vite.ssrLoadModule('/tools/roads/roads.ts'), world, out, only);
+  if (harbours || (roads && !only)) await run(vite.ssrLoadModule('/tools/harbours/harbours.ts'), world, out, only);
+  if (lanes || argv.includes('--bake')) await run(vite.ssrLoadModule('/tools/roads/lanes.ts'), out);
 } finally { await vite.close(); }

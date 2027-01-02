@@ -49,6 +49,14 @@ describe('the notes in news/', () => {
   });
 });
 
+describe('the data that the world is made from', () => {
+  it('holds nothing private and no long passage of a book', () => {
+    const files = [...readdirSync('world', { recursive: true, encoding: 'utf8' }).map((f) => `world/${f}`), ...readdirSync('research/peoples').map((f) => `research/peoples/${f}`)].filter((f) => f.endsWith('.json'));
+    expect(files.length).toBeGreaterThan(20);
+    for (const f of files) expect(findPrivate({ 'world/world.json': readFileSync(f) }), f).toEqual([]);
+  });
+});
+
 describe('the public site', () => {
   const world = (look: string) => ({ 'world/world.json': Buffer.from(JSON.stringify({ places: [{ look }] })) });
   it('lets the map through', () => {
