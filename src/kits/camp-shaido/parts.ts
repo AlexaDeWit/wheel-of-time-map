@@ -37,8 +37,8 @@ const fallen = (m: Model, rich: boolean) => copies(m, [[-19, -9, 0.4], [9, 6, 2]
   m.at(0.6).beam([-6, 0.5, -3 + i], [7, 1.9, 2], 0.3, 0.3);
 });
 /** What a hundred thousand people leave lying: rags, broken baskets and pots, bones, ashes. */
-/** Which of it one still sees from afar: some, and what lies farthest out on each side. */
-const farOut = new Set([...[0, 1, 2, 3].map((k) => { const far = (i: number) => 27 * Math.sqrt(chance(i, 41)) * Math.cos(i * 2.4 - (k * Math.PI) / 2); return Array.from({ length: 46 }, (_, i) => i).reduce((p, i) => (far(i) > far(p) ? i : p)); }), 0, 1, 2, 3, 4, 5, 6, 7]);
+/** Which of it one still sees from afar: a few, as far from each other as they can be. */
+const farOut = (() => { const at = Array.from({ length: 46 }, (_, i) => { const r = 27 * Math.sqrt(chance(i, 41)); return [r * Math.cos(i * 2.4), r * Math.sin(i * 2.4)]; }), some = new Set([0]), alone = (i: number) => Math.min(...[...some].map((j) => Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]))); while (some.size < 15) some.add(at.reduce((p, _, i) => (alone(i) > alone(p) ? i : p), 0)); return some; })();
 const litter = (m: Model, rich: boolean) => { for (let i = 0; i < 46; i++) { if (!rich && !farOut.has(i)) continue; const a = i * 2.4, r = 27 * Math.sqrt(chance(i, 41)), x = r * Math.cos(a), z = r * Math.sin(a), k = 0.5 + 1.3 * chance(i, 42), t = chance(i, 43) * 3, c = Math.cos(t) * k, s = Math.sin(t) * k, y = 0.12 + 0.35 * chance(i, 44); m.at(0.45 + 0.75 * chance(i, 45)).quad([x - c + s, 0.05, z - s - c], [x - c - s, y, z - s + c], [x + c - s, 0.05, z + s + c], [x + c + s, y, z + s - c]); } };
 
 // ---------- The water
