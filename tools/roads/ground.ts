@@ -4,6 +4,7 @@ import { Biome, FEET_PER_MILE, type World, type XY } from '../../src/contracts';
 import { noise } from '../../src/core/noise';
 import { padsIn } from '../../src/core/pad';
 import { padsOf } from '../../src/core/pads';
+import { shapedNear, type Shaped } from '../../src/core/reshape';
 import { parseTileKey, TILE_STRIDE, tileKey, tilePath, tileSize, type TileId } from '../../src/core/tiles';
 import { Channels } from '../../src/layers/terrain/channels';
 import { shape, type Grown, type Job } from '../../src/layers/terrain/prepare';
@@ -34,7 +35,7 @@ export class Ground implements Asked {
   /** Cells of an eighth of a mile with a road in them, by block of 32 miles. */
   private readonly trodden = new Map<string, Set<string>>();
 
-  constructor(private readonly root: string, private readonly world: World) {
+  constructor(private readonly root: string, private readonly world: World, /** Land that places shape for themselves, at some date in the story. The roads know of none. */ private readonly forms: readonly Shaped[] = []) {
     this.pads = [...padsOf(world).values()];
     this.channels = new Channels(world);
     this.relief = new ReliefMap(world);
@@ -62,10 +63,10 @@ export class Ground implements Asked {
   /** All that a tile is grown from, and a hash of it. `near` is the rivers beside it. */
   private pieces(id: TileId): { job: Omit<Job, 'png' | 'parent'>; png?: string; parent?: TileId; name: string } {
     const png = this.world.meta.tiles[tileKey(id)], parent = png ? undefined : { z: id.z - 1, tx: id.tx >> 1, ty: id.ty >> 1 }, s = tileSize(id.z);
-    const job = { id, open: 0, plain: false, pads: padsIn(this.pads, id), channels: this.channels.near(id), relief: this.relief.near(id) }, near: unknown[] = [];
+    const job = { id, open: 0, plain: false, pads: padsIn(this.pads, id), channels: this.channels.near(id), relief: this.relief.near(id), shaped: shapedNear(this.forms, id) }, near: unknown[] = [];
     if (id.z >= FIRST) for (let i = Math.floor(id.tx * s) - 1; i <= (id.tx + 1) * s + 1; i++) for (let j = Math.floor(id.ty * s) - 1; j <= (id.ty + 1) * s + 1; j++) near.push(this.rivers.get(this.cell(i, j)) ?? 0);
     const { channels: c, relief: r } = job;
-    return { job, png, parent, name: hash(tileKey(id), png ?? this.answer(tileKey(parent!)), JSON.stringify([this.lap, job.pads, c?.lakes, r && { ...r, ft: 0 }, near]), c?.segments ?? '', r?.ft ?? '') };
+    return { job, png, parent, name: hash(tileKey(id), png ?? this.answer(tileKey(parent!)), JSON.stringify([this.lap, job.pads, c?.lakes, r && { ...r, ft: 0 }, near, ...job.shaped]), c?.segments ?? '', r?.ft ?? '') };
   }
 
   private tile(id: TileId): Grown {

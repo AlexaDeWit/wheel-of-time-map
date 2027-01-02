@@ -1,6 +1,6 @@
 // Hands the drawing of towns to a worker. Where the browser refuses one, or it fails, the page does the same work a
 // little at a time.
-import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
+import type { Backing, CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
 import { carryOut, type FromWorker, type Order, type ToWorker } from './orders';
 import { drawable } from '../../kits/geometry';
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
@@ -37,6 +37,10 @@ export class Desk {
   }
 
   town(town: TownOrder): Job<TownNumbers> { this.towns.set(town.key, town); return this.ask({ town }) as Job<TownNumbers>; }
+  /** The same for a town that a file has: only what the file lacks. */
+  back(town: TownOrder): Job<Backing> { this.towns.set(town.key, town); return this.ask({ town: { ...town, quiet: true } }) as Job<Backing>; }
+  /** Done once the page has all these shapes of kits. */
+  shapes(shapes: string[]): Job<unknown> { return this.ask({ shapes }); }
   close(close: CloseOrder): Job<CloseNumbers> { return this.ask({ close }) as Job<CloseNumbers>; }
   /** What is inside a building of a kit. */
   rooms(id: string, now: number): Job<RoomsDrawn> { return this.ask({ rooms: id, now }) as Job<RoomsDrawn>; }

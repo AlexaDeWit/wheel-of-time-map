@@ -137,6 +137,10 @@ export function read(bytes: Uint8Array, distant = false): Filed {
   });
   return { site, shift, gist, town: { ...town, paint: distant ? paint.filter((_, i) => paint[i - (i % 6) + 4] * 2 >= WINDOWS[1].least) : paint, districts: out } };
 }
+/** The same from a file as it comes over the net. */
+export async function open(body: ArrayBuffer, distant: boolean): Promise<Filed> {
+  return read(new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), distant);
+}
 /** The numbers of one district, as numberSteps() in stock.ts had them. */
 function parts(c: Columns, first: number, all: number, { x, z }: { x: number; z: number }, upTo: Int32Array, roots: Int32Array, distant: boolean): Numbers {
   const ends = Uint32Array.from(upTo), left = [Use.House, Use.Quarter].map((use) => [ends[use - 1], ends[use]]), less = distant ? left.reduce((n, [a, b]) => n + b - a, 0) : 0, n = all - less;

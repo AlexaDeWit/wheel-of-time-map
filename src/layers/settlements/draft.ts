@@ -15,6 +15,7 @@ import { portPlan } from './port';
 import { inTheOpen, posted } from './falme';
 import { settingOf, type Site } from './site';
 import { Walkable, walkSteps, type Walk } from './spot';
+import { gistOf } from './gist';
 import { Names, numberSteps, type Numbers } from './stock';
 import { formOf, shaped, type Shaped } from '../../kits/shapes';
 import { allKits } from '../../kits/found';
@@ -24,7 +25,8 @@ import { isBrought } from './brought';
 import type { When } from '../../story/when';
 
 /** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
-export interface TownOrder { key: number; place: Place; site: Site; /** The map's date. */ now?: When; /** From so far off that no house shows, nor the smaller blocks: they stay here. */ distant?: boolean }
+export interface TownOrder { key: number; place: Place; site: Site; /** The map's date. */ now?: When; /** From so far off that no house shows, nor the smaller blocks: they stay here. */ distant?: boolean;
+  /** What shows from afar is there already, from a file of the bake. Draw up the town for close(), and answer with Backing. */ quiet?: boolean }
 /** `wet` are `n` by `n` points of the district's square, 1 where there is water now. Without it, the plan's own word holds. */
 export interface CloseOrder { key: number; district: number; /** Its paving instead: see laying.ts. */ stones?: true; wet?: { n: number; at: Uint8Array } }
 
@@ -55,6 +57,8 @@ export interface TownNumbers extends Named {
   /** For open country: the ground that people keep clear. */
   spots?: Spot[];
 }
+/** What a town's file lacks. `gist` tells whether it holds the same town. */
+export interface Backing { walk: Walk; insides?: Inside[]; gist: number }
 export interface CloseNumbers extends Named { stock: Numbers }
 
 const cellOf = ({ x, z, half }: Square): Cell => ({ x0: x - half, z0: z - half, x1: x + half, z1: z + half });
@@ -91,10 +95,19 @@ export class Draughtsman {
     return yield* drawRooms(it.kit, it.building, now);
   }
 
+  /** Shapes of kits by name, if nobody has had them yet. */
+  *shapes(names: readonly string[]): Generator<void, { shapes: Record<string, Shaped> }> {
+    const shapes: Record<string, Shaped> = {};
+    for (const name of names) if (isBrought(name) && !this.handed.has(name)) { shapes[name] = shaped(formOf(name)); this.handed.add(name); yield; }
+    return { shapes };
+  }
+
   has(key: number) { return this.kept.has(key); }
   drop(key: number) { this.kept.delete(key); }
 
-  *town({ key, place, site, now, distant }: TownOrder): Generator<void, TownNumbers> {
+  town(order: TownOrder): Generator<void, TownNumbers> { return this.drawnUp(order) as Generator<void, TownNumbers>; }
+  back(order: TownOrder): Generator<void, Backing> { return this.drawnUp({ ...order, quiet: true }) as Generator<void, Backing>; }
+  private *drawnUp({ key, place, site, now, distant, quiet }: TownOrder): Generator<void, TownNumbers | Backing> {
     const set = { ...settingOf(site), now }, country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (site.port ? portPlan(site.port, now) : yield* planSteps(place, set));
     yield;
     const floored = plan.floored ?? (yield* floorSteps(plan.parts)), paint = yield* paintSteps(plan), toward = new Array<number>(SECTORS).fill(0);
@@ -117,6 +130,7 @@ export class Draughtsman {
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = plan.details.length = 0; // its districts hold what is still needed
     this.kept.set(key, kept);
+    if (quiet) return { walk, insides: plan.insides, gist: gistOf(this.keys.list, districts) };
     return { ...(yield* this.named(districts.map((d) => d.far))), urban: plan.urban, districts, paint, reach, built, toward, walk, insides: plan.insides, spots: country?.spots ?? plan.clear };
   }
 

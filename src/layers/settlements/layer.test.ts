@@ -15,6 +15,14 @@ import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
 import { Desk } from './desk';
+import { gzipSync } from 'node:zlib';
+import { Draughtsman } from './draft';
+import { write } from './file';
+import { gistOf } from './gist';
+import { surveyOf, townsOf } from './who';
+import type { Site } from './site';
+import { lookAt } from '../../story/towns';
+import { story } from '../../story/date';
 import { forms, uFine, EASE, Pool, RISEN, TREES, uBlocks, uSeen } from './pool';
 import { AT, BLOCK, kindIn, PART, ROW, useIn } from './stock';
 import { SEEN } from './close';
@@ -56,18 +64,18 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
   return out;
 }
 
-async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = [], tall = 800, aspect = 0.45) {
+async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = [], tall = 800, aspect = 0.45, files: World['meta']['towns'] = undefined) {
   const scene = new Scene(), camera = new PerspectiveCamera(55, aspect, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const refine: ((x0: number, y0: number, x1: number, y1: number) => void)[] = [], space = {
     exaggeration: 1, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], ft / MILE, -p[1]),
   };
   const ctx = {
-    scene, camera, space, flight, quality: { tier }, renderer: { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(390, 844),
+    asset: (path: string) => path, scene, camera, space, flight, quality: { tier }, renderer: { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(390, 844),
       domElement: { clientHeight: tall }, compileAsync: async () => {}, compute: () => {},
       getArrayBufferAsync: async () => { const each = new Uint32Array(512); for (const p of shown()) each[p.drawn]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080'), trees: neutral.trees, herbs: neutral.herbs, stock: neutral.stock },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
-    world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
+    world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000, towns: files } },
   } as unknown as Ctx;
   let picked: Picked | undefined;
   // The layer works for so many milliseconds a frame. Here each look at the clock takes a little, whatever the machine.
@@ -88,12 +96,12 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
   const run = async (frames: number, dt = 0.06) => { for (let i = 0; i < frames; i++) { settlements.update({ dt, time: i, altitudeMiles: flight.altitudeMiles }); if (i % 60 === 59 || warmth.waiting > 1) await new Promise((r) => { setTimeout(r); }); } };
   const calls = () => scene.children.filter((o) => (o as Mesh).isMesh && o.visible).length;
   return {
-    look, run, refine, shown, calls, scene, renderer: ctx.renderer as unknown as { compileAsync(o: unknown): Promise<void> },
+    ctx, look, run, refine, shown, calls, scene, renderer: ctx.renderer as unknown as { compileAsync(o: unknown): Promise<void> },
     parts: () => shown().length,
     triangles: () => shown().reduce((n, p) => n + corners(p.drawn) / 3, 0),
   };
 }
-afterEach(() => { bound.to = null; settlements.dispose!(); vi.restoreAllMocks(); });
+afterEach(() => { bound.to = null; settlements.dispose!(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const CAEMLYN = place('caemlyn', [0, 0], 'andoran'), TEAR = place('tear-city', [300, -600], 'tairen');
 /** Is this part in a square of open country, and not in the town? With the camera over (0, 0), by where its middle is. */
@@ -419,5 +427,30 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
     await a.run(40); // it comes up at once
     expect(isBuilt('fal-dara')).toBe(true);
     expect(a.parts()).toBeGreaterThan(2000);
+  });
+  it('opens a town from its file, and has the desk draw up only its streets', async () => {
+    const TOWN = place('whitebridge', [0, 0], 'andoran', 'town'), eye = async (a: Awaited<ReturnType<typeof start>>) => { a.look([0, -0.15], 60, 0, -0.1); await a.run(500); return new Set(a.shown().map((p) => p.id)); };
+    const a = await start([TOWN]), plain = await eye(a), [town] = (await townsOf(a.ctx.world)).towns;
+    const through = <T>(steps: Generator<unknown, T>): T => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
+    const { site, shift } = through<{ site: Site; shift: [number, number] }>(surveyOf(a.ctx, town)), { walk: _, insides: __, ...numbers } = through(new Draughtsman().town({ key: 1, place: town.place, site }));
+    settlements.dispose!();
+    const look = lookAt(TOWN, story.now), asked = vi.spyOn(Desk.prototype, 'town'), backed = vi.spyOn(Desk.prototype, 'back');
+    for (const [gist, full] of [[gistOf(numbers.keys, numbers.districts), 0], [1, 1]] as const) { // the second file holds some other town
+      const body = gzipSync(write({ site, shift, town: numbers, gist }));
+      vi.stubGlobal('fetch', async (path: string) => { expect(path).toBe('towns/whitebridge.abc.bin'); return new Response(body); });
+      asked.mockClear(); backed.mockClear();
+      const b = await start([TOWN], 'low', [], 800, 0.45, { whitebridge: { [look]: 'abc' } });
+      b.look([0, -0.15], 60, 0, -0.1);
+      for (let i = 0; i < 400 && !isBuilt('whitebridge'); i++) { await b.run(1); await new Promise((r) => { setTimeout(r, 5); }); } // files are opened beside the frames
+      await b.run(40);
+      expect(b.parts()).toBeGreaterThan(plain.size / 3);
+      const now = await eye(b);
+      const towns = asked.mock.calls.filter(([o]) => !o.place.id.startsWith('country')).length;
+      expect([towns, backed.mock.calls.length]).toEqual([full, 1]);
+      expect(Math.abs(now.size / plain.size - 1)).toBeLessThan(0.02);
+      expect(isBuilt('whitebridge')).toBe(true);
+      expect(standingSpot([0, 0])).not.toBeNull();
+      settlements.dispose!();
+    }
   });
 });
