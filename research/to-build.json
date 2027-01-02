@@ -284,7 +284,7 @@
    {"id":"spoiled-land","what":"Food that rots, sullen cloud without a break, blighted villages","kind":"weather","size":"M","from":["blighted-village-plain"],"src":[{"book":"ToM","ch":1}],"when":"in TGS and ToM","state":"missing","level":0},
    {"id":"blight-moves-south","what":"The Blight’s edge creeping into the Borderlands","kind":"dated change","size":"M","from":["saldaean-blight-edge","worlds-end-saldaea"],"src":[{"book":"TGS","ch":22}],"when":"by TGS 22","state":"missing","level":0},
    {"id":"hungry-fields","what":"Empty fields and refugees on the roads in Cairhien and Arad Doman","kind":"dated change","size":"M","from":["cairhien-empty-farms","domani-refugee-hill"],"state":"missing","level":0},
-   {"id":"shadar-logoth-crater","what":"The perfectly round hole, miles wide, where Shadar Logoth stood","kind":"dated change","size":"M","from":["shadar-logoth-crater","shadar-logoth-north-hill"],"when":"from WH 35","state":"missing","level":0}
+   {"id":"shadar-logoth-crater","what":"The round hole three miles across where Shadar Logoth stood","kind":"dated change","size":"M","from":["shadar-logoth-crater","shadar-logoth-north-hill"],"src":[{"book":"CoT","ch":19}],"when":"from WH 35","state":"missing","level":0}
   ]},
   {"id":"tanchico","name":"Build Tanchico on its three arms of land","size":"L","why":"Three hills over a bay with circles and palaces. Today’s shore is nearly straight.","touches":["src/layers/settlements/charts.ts#tanchico","src/kits/taraboner","world/hills.json"],"items":[
    {"id":"tanchico-ground","what":"The three peninsulas and their hills","kind":"terrain","size":"L","from":["tanchico-streets"],"state":"missing","level":0},
@@ -501,11 +501,12 @@
    {"id":"inn-rooms-west","what":"Harilin’s Leap, the Light of Truth and Ronde Macura’s shop","kind":"room","size":"M","from":["harilins-leap","light-of-truth","macuras-shop"],"state":"missing","level":0},
    {"id":"inn-rooms-tar-valon","what":"The Woman of Tanchico and the Musicians’ Way","kind":"room","size":"S","from":["woman-of-tanchico","musicians-way-hall"],"state":"missing","level":0}
   ]},
-  {"id":"old-ruins","name":"Place the last ruins of the catalogue","size":"S","why":"Three ruins with chapters have no model, and two are still laid out by rule.","touches":["src/kits/old-stones","src/layers/settlements/lone-places.ts"],"items":[
+  {"id":"old-ruins","name":"Place the last ruins of the catalogue","size":"S","why":"What the ruins on the map still lack.","touches":["src/kits/old-stones","src/layers/settlements/lone-places.ts"],"items":[
    {"id":"wind-uncovered-city","what":"Worn stones of a city that the drought’s wind laid bare near Braem Wood","kind":"ruin","size":"S","from":["wind-uncovered-city"],"when":"TFoH 1","state":"missing","level":0},
    {"id":"harad-dakar","what":"Harad Dakar, a capital carried off for its stone","kind":"ruin","size":"S","from":["harad-dakar-ruin"],"state":"map","level":2,"next":"It is laid out as any ruined city. Leave little but outlines and a few blocks."},
    {"id":"hardan-windmill-village","what":"The empty village of Hardan with its windmills","kind":"ruin","size":"M","from":["hardan-windmill-village","hardan-ferry-village"],"when":"TGH 10","state":"missing","level":0},
    {"id":"shiota-ghost-village","what":"The village of ghosts on the road from Luca’s show, there for one evening","kind":"dated change","size":"S","from":["shiota-ghost-village"],"when":"KoD 10","state":"missing","level":0},
+   {"id":"mashadar","what":"Mashadar, the fog that creeps through Shadar Logoth’s streets after dark","kind":"weather","size":"S","from":["shadar-logoth-streets"],"builds":["shadar-logoth-mashadar"],"state":"gallery","level":0},
    {"id":"hawkwing-spire","what":"Hawkwing’s squared spire with its raven, in a world that might have been","kind":"otherworld","size":"S","from":["mirror-hawkwing-spire"],"state":"missing","level":0},
    {"id":"hawkwings-eye","what":"Hawkwing’s fallen statue","kind":"ruin","size":"S","from":["artur-hawkwings-eye"],"state":"map","level":2,"next":"Look at it from the three friends’ camp at night."}
   ]},

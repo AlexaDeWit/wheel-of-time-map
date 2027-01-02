@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 427 things: 364 to make, 34 that stand only in the gallery, and 29 that stand on the map, 29 of them with a next step written down. Of 384 finished models, 320 are on the map.
+80 jobs hold 428 things: 364 to make, 35 that stand only in the gallery, and 29 that stand on the map, 29 of them with a next step written down. Of 384 finished models, 320 are on the map.
 
 ## Levels
 
@@ -87,7 +87,7 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 | 65 | **Dress those who have no clothes yet** `people-left` | 4 | small | 117 |  |
 | 66 | **Fill out the holds, isles, stedding and Seanchan** `needs-far-peoples` | 3 | middling | ours | `town-parts` |
 | 67 | **Furnish the inns where the story sleeps** `ordinary-inns` | 6 | large | 72 | `open-doors` |
-| 68 | **Place the last ruins of the catalogue** `old-ruins` | 6 | small | 18 |  |
+| 68 | **Place the last ruins of the catalogue** `old-ruins` | 7 | small | 36 |  |
 | 69 | **Add the Tower of Ravens and more of Seanchan** `seanchan-home` | 5 | middling | ours |  |
 | 70 | **Give Mayene its quays and Godan its walls** `mayene-godan` | 3 | small | 12 |  |
 | 71 | **Give named peaks, passes and fords a shape** `peaks-and-passes` | 8 | middling | 30 |  |
@@ -158,4 +158,4 @@ Almoth Plain 2, Malkier 2, Maerone 3, Shienar 3, The Two Rivers 3, The Black Tow
 
 ## Models on no list
 
-They are in the gallery, not on the map, and no job has them: `shadar-logoth-mashadar`.
+None. Every model is on the map or in a job.
