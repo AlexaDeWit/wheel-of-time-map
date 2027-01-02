@@ -42,9 +42,11 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'tear-portal-stones': { radius: 160, stands: [['portal-stone-tear', 0, 0, 0]] },
   // On the lower slope that looks down into Rhuidean's valley (TSR 23). The place itself is the mountain's top.
   chaendaer: { radius: 150, from: [12000, 4000], stands: [['portal-stone-chaendaer', 0, 0, -1.4]] },
-  // Along the north side of the field (ToM 56).
-  // Egwene's crystal is on the slopes south-west of it (AMoL 37). How far off is a guess.
-  'field-of-merrilor': { radius: 1900, from: [3600, -9000], stands: [['merrilor-fortress', 0, 0, 0], ['egwene-crystal', -1500, 1700, 0.4]] },
+  // By itself on its ridge (TGS 37): src/core/reshape/natrins-barrow.ts.
+  'natrins-barrow': { radius: 260, stands: [['natrins-barrow-palace', 0, 0, 0]] },
+  // Two miles and more across, with Polov Heights beyond the river. What stands on it, and when, is in merrilor.ts, which measures
+  // from the place itself; this is the middle of it all.
+  'field-of-merrilor': { radius: 18_000, from: [-7000, -8500], stands: [], visit: 'Stand on the field' },
   'coremanda-arch': { radius: 130, stands: [['coremanda-arch', 0, 0, 0.5]] },
   'mountains-of-mist-ruins': { radius: 200, stands: [['mountains-of-mist-remains', 0, 0, 0.3]] },
   'shiotan-queen': { radius: 160, stands: [['shiotan-queen', 0, 0, 0]] },
@@ -72,6 +74,8 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'show-jurador': { radius: 1600, open: 560, stands: [], visit: 'Stand before the banner' },
   'show-runnien-crossing': { radius: 1600, open: 560, stands: [], visit: 'Stand before the banner' },
   'show-maderin': { radius: 1600, open: 560, stands: [], visit: 'Stand before the banner' },
+  // The clearing in the Green Man's garden, with a hill north of it that ends in a cliff. All of it is in green-mans-garden.ts.
+  'eye-of-the-world': { radius: 950, stands: [], visit: 'Stand before the arch' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
   'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
   'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },
@@ -81,9 +85,6 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'londaren-cor': { radius: 1900, stands: [['londaren-cor-remains', 520, 340, 0], ...ring('londaren-cor-remains', 7, 1700, 1.1)] },
   // Half a mile of them on both banks of the Arinelle (EotW 24): see kings() in lone.ts.
   'river-kings': { radius: 1700, stands: [] },
-  // A slab by itself among brush (TSR 18), and one alone in the woods (EotW 45).
-  'tear-waygate': { radius: 60, stands: [['waygate', 0, 0, 0.8]] },
-  'fal-dara-waygate': { radius: 60, stands: [['waygate', 0, 0, -0.6]] },
   'kinslayers-dagger-portal-stone': { radius: 160, stands: [['portal-stone-rockfall', 0, 0, 2.9]] }, // the mountain goes up to the south of it
   'two-rivers-sickhouse': { radius: 120, open: 62, stands: [['two-rivers-sickhouse', 0, 0, 0.7]] }, // the forest presses close on it
   // Lords' houses, and a king's.
@@ -104,4 +105,15 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'imre-stand': { radius: 240, open: 190, stands: [['aiel-stand', 0, 0, 0]] },
   // Half a mile apart on their hilltops, with the post that marked the end of Shienar in sight of them (EotW 48).
   'blight-border-towers': { radius: 6300, open: 260, stands: [...[0, -3000, 3000, -6000, 6000].map((x): Stand => ['blight-border-tower', x, 260 * Math.sin(x / 2100), x / 4000]), ['blight-borderpost', 420, -1300, 0.3]] },
+  // The Waygates by themselves. What is round each is in waygates.ts.
+  'tear-waygate': { radius: 650, stands: [] },
+  'fal-dara-waygate': { radius: 190, stands: [] },
+  'manetheren-waygate': { radius: 850, stands: [] },
+  'illian-waygate': { radius: 1900, stands: [] },
+  'ebou-dar-waygate': { radius: 220, stands: [] },
+  'maradon-waygate': { radius: 430, stands: [] },
+  'katar-waygate': { radius: 420, stands: [] },
+  'new-braem-waygate': { radius: 300, stands: [] },
+  // So that the gate in its garden is where the map has it.
+  'cairhien-waygate': { radius: 1000, open: 460, stands: [['barthanes-estate', 60, 192, 0]] },
 };

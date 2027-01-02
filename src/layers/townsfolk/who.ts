@@ -44,6 +44,7 @@ export const outAt = (high: number): number => { const t = Math.min(1, Math.max(
 /** Strangers who hold a town: how many are out for each of its own people, how many of those still are, and whether they only stand and stare. */
 export interface Held { folk: string; /** By look, and how common each is. */ looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true }
 const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
+// How many hold Amador is a guess (ACoS 26).
 // There are more Falmen than soldiers in the streets (TGH 29). On the last day the townsfolk are behind their shutters (TGH 46), and after it
 // they stand about dazed (TGH 48).
 const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
@@ -68,6 +69,7 @@ export const SHOWS: Readonly<Record<string, { dress: string; held: Held }>> = {
 export const THRONG = { main: 0.06, lane: 0.03, door: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
   if (place in SHOWS) return SHOWS[place].held;
+  if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
   if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
   if (place !== 'falme') return undefined;
   const day = stateOf('falme-day', now);

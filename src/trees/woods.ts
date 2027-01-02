@@ -40,7 +40,9 @@ export const steddingWoods = (places: readonly Place[]): Wood[] => places.filter
   const lived = p.status === 'inhabited', far = lived ? 4.6 : 3;
   return { id: lived ? 'stedding' : 'abandoned-stedding', rings: [Array.from({ length: 12 }, (_, k): XY => [p.pos[0] + far * Math.cos((k * Math.PI) / 6), p.pos[1] + far * Math.sin((k * Math.PI) / 6)])] };
 });
-type Wood = Pick<Region, 'id' | 'rings'>;
+/** The Green Man's garden too has woods and meadows that no land round it has. Wider than it is, as all beyond it is Blight and keeps its own. */
+export const gardenWood = (places: readonly Place[]): Wood[] => places.filter((p) => p.id === 'eye-of-the-world').map(({ id, pos: [x, y] }) => ({ id, rings: [Array.from({ length: 12 }, (_, k): XY => [x + 1.4 * Math.cos((k * Math.PI) / 6), y + 1.4 * Math.sin((k * Math.PI) / 6)])] }));
+export type Wood = Pick<Region, 'id' | 'rings'>;
 export function woodsOf(regions: readonly Wood[] = []): Woods {
   const known = regions.flatMap((r) => { const mix = (woods.regions as Record<string, Mix>)[r.id]; return mix ? r.rings.map((ring) => ({ ring, mix: weights(mix), area: areaOf(ring), x0: Math.min(...ring.map((p) => p[0])), x1: Math.max(...ring.map((p) => p[0])), y0: Math.min(...ring.map((p) => p[1])), y1: Math.max(...ring.map((p) => p[1])) })) : []; }).sort((a, b) => a.area - b.area);
   const cells = new Map<number, number[]>(), now = new Float64Array(SPECIES.length);

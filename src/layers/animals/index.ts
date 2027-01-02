@@ -13,6 +13,8 @@ import { nightNow } from '../traffic/light';
 import { herds, type Grazer } from '../../farmland/herds';
 import { kept } from './fields';
 import { homes, onWatch, type Kept } from './homes';
+import { isThere } from '../../story/changes';
+import { story } from '../../story/date';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { BEASTS, Guard } from '../settlements/acts';
 import { gather, live, rowOf, type Herd } from './mind';
@@ -30,7 +32,7 @@ const SLICE_MS = 1.5, /** Seconds. */ RISE = 0.5;
 /** A herd that is there, and its middle on the map. */
 interface Group { pos: XY; herd: Herd; people: Person[]; /** Feet above the sea. */ fts: number[]; crowd: Crowd; /** 0 to 1: how far it has come up, where the camera was there first. */ come: number }
 /** A herd that could be. */
-interface Lair { pos: XY; home: Kept; seed: number; group: Group | null; /** Of a field: its name, and what it was made from. */ field?: string; from?: readonly Grazer[]; /** On guard in a town, as it was laid out. */ town?: Streets }
+interface Lair { pos: XY; home: Kept; seed: number; group: Group | null; /** Of a field: its name, and what it was made from. */ field?: string; from?: readonly Grazer[]; /** On guard in a town, as it was laid out. */ town?: Streets; /** Kept there only for a while. */ when?: string }
 let ctx: Ctx, style: StylePack, kinds: Kinds | null = null, cloth: Cloth | null = null, asked = false, worker: Worker | null = null, lairs: Lair[] = [], turn = 0;
 const at = new Vector3(), ready = new WeakSet<Crowd>(), sent = new Set<string>(), crowds = new Map<string, Crowd>(), lives = new Map<string, Living>(), making = new Map<string, ReturnType<Kinds['livingSteps']>>();
 
@@ -87,13 +89,13 @@ const animals: Layer = {
   name: 'animals',
   init(given) {
     ctx = given; style = given.style;
-    lairs = homes.flatMap((home, i) => { const p = ctx.world.places.find((q) => q.id === home.at); return p ? [{ home, pos: p.pos, seed: 7 + i * 131, group: null }] : []; });
+    lairs = homes.flatMap((home, i) => { const p = ctx.world.places.find((q) => q.id === home.at); return p ? [{ home, pos: p.pos, seed: 7 + i * 131, group: null, when: home.when }] : []; });
   },
   update({ dt }) {
     const { camera, flight, space, terrain } = ctx, { pos } = flight, away = (p: XY) => Math.hypot(wrap(p[0] - pos[0]), p[1] - pos[1], flight.altitudeMiles - terrain.elevFt(p) * FT);
     if (turn % LISTEN === 0) follow();
     let next: Lair | undefined, some = false;
-    for (const l of lairs) { const far = away(l.pos); if (l.group && far > GO) leave(l); if (!l.group && far < COME) next ??= l; some ||= !!l.group; }
+    for (const l of lairs) { const far = isThere(l.when, story.now) ? away(l.pos) : Infinity; if (l.group && far > GO) leave(l); if (!l.group && far < COME) next ??= l; some ||= !!l.group; }
     if (next && !asked) {
       asked = true;
       if (!worker && !sent.size) hire();

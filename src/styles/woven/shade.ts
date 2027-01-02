@@ -10,7 +10,7 @@ import { globe } from '../../core/globe';
 import { uHere, weatherAt } from '../../core/season';
 import { Grows } from '../../core/ways';
 import * as farmland from '../../farmland/shader';
-import { between, blasted, crops, fog as fogDyes, ground, hours, moon, nightSky, noonSky, pox, roles, sky as skyDyes, sparks, storm, thread, through } from './palette';
+import { between, blasted, crops, fog as fogDyes, ground, hours, moon, nightSky, noonSky, pox, roles, rooms, sky as skyDyes, sparks, storm, thread, through } from './palette';
 import { sun } from './sun';
 import { coldBetween, coldCrops, coldGround, land, overcast, weather } from './winter';
 
@@ -430,7 +430,8 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
   if (s.part) {
     const { land: cover, more } = weatherAt(s.part), away = off.sub(w.hatch.sub(0.5).mul(w.size)).toVar();
     // A river shrinks between banks of mud (TFoH 49, LoC 1). How wide they are is ours: the farther from its source, the wider.
-    const bank = more.z.mul(mix(0.005, 0.045, smoothstep(20, 600, run))).toVar();
+    // Where the river has been dammed (AMoL 37) the mud reaches nearly to its middle, 0.07 miles from either bank.
+    const bank = max(more.z.mul(mix(0.005, 0.045, smoothstep(20, 600, run))), more.w.mul(0.058)).toVar();
     If(flows.and(away.lessThan(bank)), () => { c.assign(mix(mud[0], mud[1], smoothstep(0.1, 1, away.div(bank)))); });
     // Lakes freeze from their shores (TPoD 17).
     If(s.biomeA.equal(Biome.Lake).and(flows.not()).and(cover.w.greaterThan(0.14)), () => { c.assign(mix(c, mix(iceDye[0], iceDye[1], w.hatch), smoothstep(0.14, 0.6, cover.w).mul(float(1).sub(smoothstep(0.4, 1.2, off))).mul(0.9))); });
@@ -625,6 +626,14 @@ function threadsOn(p: Solid, miles: F): { id: V2; clear: F } {
   return { id: near.yz, clear };
 }
 
+const indoorDay = one(rooms.day), indoorLamp = one(rooms.lamp);
+/** The light in a room, as a multiplier on screen. It falls in steps as it does outside, but softly, or each would show as a ring round a lamp. */
+function roomLight({ x: day, y: lamp }: { x: F; y: F }, high: F, id: V2): V3 {
+  const light = lin(hourDye(high)).mul(lin(indoorDay)).mul(day).add(lin(indoorLamp).mul(lamp)).mul(1.55).toVar() as V3, most = max(light.x, max(light.y, light.z)).toVar();
+  const seen = pow(most.div(most.mul(0.16).add(1)), 0.52).toVar() as F; // eyes grow used to a dark room
+  const sheet = floor(seen.mul(14).add(hash(mod(id, 512).add(23)).mul(0.8).add(0.1))).div(14);
+  return pow(light.div(max(most, 1e-4)), vec3(0.4545)).mul(mix(seen, sheet, 0.6)) as V3;
+}
 /** Cloth for buildings, trees and landmarks. Threads follow the object's own axes. */
 export function solid(first: Color, second: Color, share: number, glow: boolean, snowy = false) {
   // As uniforms, so that every dye shares one shader.
@@ -635,6 +644,7 @@ export function solid(first: Color, second: Color, share: number, glow: boolean,
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     // Snow lies on what slopes. Flat things are floors, steps and streets, and those are swept.
     if (snowy) c.assign(mix(c, snowDye[0], smoothstep(0.14, 0.6, uHere.w).mul(smoothstep(0.3, 0.5, p.normal.y)).mul(float(1).sub(smoothstep(0.985, 0.998, p.normal.y))).mul(hash(mod(id, 512).add(41)).mul(0.25).add(0.72))));
+    if (p.indoors) return lin(c.mul(glow ? vec3(1.15) : roomLight(p.indoors as unknown as { x: F; y: F }, wheelOver(miles, p.eye.div(miles)), id)).mul(lastThread).mul(1.05)) as V3;
     shine.assign(glow ? 1 : 0);
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, uniforms.uWvLight), 0))).mul(lastThread).mul(1.05)), miles, p.eye.div(miles));
   };

@@ -13,7 +13,12 @@ import { radiusFt } from '../settlements/size';
 /** Single fires. `during` is how its place stands while it burns: see src/story/changes.ts. `at`: feet east and south of what
  *  stands there. `wide`: feet from the middle of the fire to its edge. The smoke rises 14 times as high. At Dumai's Wells it
  *  comes from one side of the ring, where many wagons burn. Towns that burn are in src/story/towns.ts instead. */
-const FIRES = [{ place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 }] as const;
+interface Fire { place: string; /** What to ask for its state, if not the place. */ subject?: string; during: string; at: readonly [number, number]; wide: number; up: number }
+const FIRES: readonly Fire[] = [
+  { place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 },
+  // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
+  ...([[7990, -170, 14], [-7700, -2700, 34], [-9250, 1700, 30], [12_340, -1200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
+];
 let ctx: Ctx, anchors = new Anchors(), stop = () => {};
 const group = new Group();
 
@@ -27,8 +32,8 @@ function vent(pos: XY, wide: number, up = 0) {
 function light() {
   group.clear(); anchors = new Anchors();
   const find = (id: string) => ctx.world.places.find((p) => p.id === id);
-  for (const { place: id, during, at, wide, up } of FIRES) {
-    const place = stateOf(id, story.now) === during && find(id), [e, s] = LONE[id]?.from ?? [0, 0];
+  for (const { place: id, subject, during, at, wide, up } of FIRES) {
+    const place = stateOf(subject ?? id, story.now) === during && find(id), [e, s] = LONE[id]?.from ?? [0, 0];
     if (place) vent([place.pos[0] + (e + at[0]) / MILE, place.pos[1] - (s + at[1]) / MILE], wide, up);
   }
   for (const id of SMOKING) {

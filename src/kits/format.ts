@@ -9,6 +9,7 @@ import type { Shape } from '../layers/settlements/shapes';
 import { sizeOf as treeSize, type Species } from '../trees/species';
 import { lateness } from './late';
 import type { Model } from './model';
+import type { Inside } from './rooms';
 import { treesOf } from './trees';
 
 /** One shared part. All sizes are feet. It stands on y = 0 with x = 0 in its middle. A part for a wall has its back at
@@ -23,6 +24,8 @@ export interface Form {
   /** The simple form, with the same outline, size and broad tones. Or `bare`: nothing at all, for what only
    *  roughens a wall that stands without it. */
   plain: ((m: Model) => void) | 'bare';
+  /** The kit it is borrowed from, if that has it under the same name. Then the two are drawn as one kind. */
+  of?: string;
   /** Feet. The card draws the simple form once the two differ by less than a pixel. It measures that from the shapes.
    *  Say more here if something in the rich form stands out by its colour, such as a dark beam on a white wall: how wide it is. */
   keep?: number;
@@ -44,6 +47,8 @@ export type Placed = Part & {
   foot?: { x: number; z: number };
   /** There only for a while in the books: as the subject of this name in src/story/changes.ts says. With a "!" before it, only while that isn't so. The gallery shows the first and never the second. */
   when?: string;
+  /** Nothing to see: here stands the building of this id, whose rooms one can walk into. See rooms.ts. */
+  rooms?: string;
 };
 export interface How {
   /** Width, height, depth. Leave out, or undefined, for the size it is modelled at. */
@@ -102,7 +107,7 @@ export class Raise {
     const plain = !(name in this.forms) && !(name in this.shared) && isPlain(name);
     const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
     const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
-    const shape = (plain ? name : `${name in this.forms ? this.kit : 'common'}:${name}`) as Shape;
+    const shape = (plain ? name : `${name in this.forms ? this.forms[name].of ?? this.kit : 'common'}:${name}`) as Shape;
     this.parts.push({
       shape, mat, use: Use.Wall, as, order: 0,
       x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade, late: this.late(`${shape} ${mat}`, w, h, d),
@@ -202,6 +207,8 @@ export interface Building {
    *  What lies behind `back` stays out of the town, which has walls and houses of its own there. */
   moat?: { deep: number; near: number; far: number; wall: number; water?: number; back?: number };
   build(b: Raise): void;
+  /** Its rooms, for visitors who go in by the door. See docs/ROOMS.md. */
+  inside?: Inside;
 }
 /** What comes in when a building is left alone: trees and creepers, or sand, scrub and wind, or what the Blight grows. See ruin.ts. */
 export type Land = 'forest' | 'dry' | 'blight';

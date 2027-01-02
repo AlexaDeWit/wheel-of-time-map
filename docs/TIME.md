@@ -42,9 +42,11 @@ Falme uses nearly all of this, so it is the one to copy from. Its subjects begin
 
 ## The seasons
 
+Rooms have dates too. An `inside` lists them in its `turns` and furnishes itself for the day: see [ROOMS.md](ROOMS.md). `src/kits/tar-valon/tower-rooms.ts` has ten.
+
 Each subject in `changes.ts` with `weather: true` is about the weather, and `src/story/seasons.ts` says what each of its states does to the land: dead grass, bare trees, idle fields, snow, scorched leaves, autumn colours, dry rivers, cloud, rain. Where two hold at once, the worse counts. The `season` layer lets it all come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `weatherAt(part)` for a place on the ground or water, `uHere` and `uHereToo` for plants and roofs, which only show near the camera. Nothing is laid out or built again for it.
 
-A place can go its own way. `ROUND` in `seasons.ts` lists such patches, whether their fields lie idle, their land stays green or their sky is open. The shader has room for two of the first kind at one date and one of the second.
+A place can go its own way. `ROUND` in `seasons.ts` lists such patches, whether their fields lie idle, their land stays green or their sky is open. The Green Man's garden is green all through the opening winter, and on its own last morning its leaves have fallen in the middle of everybody else's spring: that is the kind `fallen`. The shader has room for two places with idle fields at one date, and for one each of the green and the fallen.
 
 Woven keeps its dyes for all this in `src/styles/woven/winter.ts`. A style without `winter` and `weather` stays as it is, and one without the uniform `uGloom` keeps its clear sky. Trees that drop their leaves and crops that aren't sown yet are listed in `WEARS` in `src/trees/grow.ts`. A bare tree has the same triangles as a green one: one corner of each stays, and two draw back to the trunk.
 
@@ -60,21 +62,28 @@ What the books say, in order:
 | LoC 0 | It should be winter, and it only grows hotter. Trees are bare, evergreens brown, streams nearly gone. | LoC prologue, 1, 9, 38; TPoD 7 |
 | TPoD 12 | Rain in Cairhien and Illian. | TPoD 10, 12, 13 |
 | TPoD 15 | Deep snow in Murandy and Andor, and endless rain along the southern coasts. | TPoD 15, 20, 21, 30; WH 1, 7; CoT 8, 25 |
+| TPoD 21 | The cemaros: one gale after another along the southern coasts, with thunder. We let it last until KoD 0. | TPoD 21, 22; WH 15, 29; CoT 28 |
 | KoD 0, 10 | The thaw, and then a green spring in Altara. | KoD prologue, 1, 4, 5, 10, 23 |
 | KoD 13 | Heavy rain at Caemlyn, and rain in Tear and Tar Valon. | KoD 13, 18, 20, 24, 35 |
 | TGS 0 | The land is brown again, seed doesn't sprout, and cloud covers it all. | TGS prologue, 1, 8, 30, 32 |
 | ToM 1 | Leaves come, but yellow, and fruit withers. From ToM 33 the sky is open round Caemlyn. | ToM 1, 17, 33, 44, 47 |
-| AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The clouds burn away in AMoL 48, and by the epilogue Thakan'dar is green. | AMoL 1, 7, 13, 16, 48, epilogue |
+| AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The Mora runs dry at Merrilor from AMoL 37 to 42. The clouds burn away in AMoL 48, and by the epilogue Thakan'dar is green. | AMoL 1, 7, 13, 16, 37, 43, 48, epilogue |
 
 Much of it is inferred. The books show a few places at a time and we let all the Westlands follow. Snow gives way to rain between Abila, Malden and So Habor, which are white, and Far Madding, which has only patches of it. The winter of the opening is milder towards the southern sea. Lands beyond the Westlands stay as they are, because the books hardly ever give their weather. Oaks are bare in winter, though a later book counts them among the evergreens (TPoD 23). How wide the mud lies along a river is ours, and so is the distance that hunger reaches round Cairhien. Nobody tells when the land grew green after the Last Battle, so the map leaves it brown.
 
-Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours. Storms and the harsh winds of the cemaros aren't drawn yet, and neither is the rain on the road to Caemlyn in the first book, which comes and goes within a few chapters.
+Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours.
+
+Lightning comes with it wherever a state has `thunder`, and `src/layers/season/thunder.ts` draws it. In rain about half the bolts come down. Under the clouds of the last books, which bring thunder but hardly ever rain (TGS prologue, 35; ToM 2, 4, 21; AMoL 6, 13), nearly all of them stay up there. Flashes are seconds apart and die away softly, and whoever asks for less motion sees none. `gale` is the wind of the cemaros, and reaches as far as the south's winter rain. It drives the rain inland, bends the trees and keeps most ships in harbour (inferred from WH 29). The storm at Tear in CoT 24 came from the Spine of the World, and we let the sea's gales last beside it.
+
+Single storms last a chapter or two round one place, as `storm` patches: Four Kings (EotW 32), Toman Head (TGH 41), Illian (TDR 43), Tear (TDR 49) and the Two Rivers (TSR 40). How far each reaches is ours. Left out are the thunder with snow at Tar Valon (WH prologue), the short storm when the heat breaks (TPoD 10), and all storms that the Power made.
 
 ## Towns that burn or empty
 
 Give the place a subject of its own id in `changes.ts`, and say in `FATES` in `src/story/towns.ts` what each of its states does:
 
 - `burnt` is the share of houses that are lost, and `where` keeps that to the south of town or round its square. The same houses are lost on every visit.
+- `breach` opens one hole in the town wall: Maradon's in the north, and the one through which Caemlyn was entered (ToM 28, AMoL 1).
+- `RAVAGED` is country that an army burned its way through, as a line between two places. Farms and villages there burn or are spared whole.
 - With `walls`, stone houses stand on as roofless walls, black with soot, as in Taien, Eianrod and Malden (TFoH 20, 31, CoT 9). Without it little more than hearths is left, as in Sidon.
 - `is` is what the place is meanwhile. Nobody walks or trades in an abandoned, ruined or destroyed town, and its card says so.
 - `smoke` raises a few columns over the town. Give the state after it a turn of its own, or the town smokes for ever.
@@ -87,9 +96,10 @@ Shares, smoke and how long it lasts are ours, and so is which houses burn, excep
 
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
-- **Ground:** Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
-- **Towns:** Emond's Field growing into a town (LoC prologue, WH 26), Amador under the Seanchan (ACoS 26, 30), the Stag and Lion at twice its size, farms burned round Selean (TFoH 23) and in Shienar (AMoL 13), the other towns of Kandor (ToM epilogue, AMoL 9).
+- **Ground:** the edge of the Blight moves (TSR 17, TGS 22).
+- **Towns:** the Stag and Lion at twice its size, the other towns of Kandor (ToM epilogue, AMoL 9).
 - **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
 - **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`) and Luca's show (`show.ts`). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
+- **Waygates:** Fal Dara, Tear and Manetheren have theirs (`src/layers/settlements/waygates.ts`). The one in Caemlyn, when it breaks open (AMoL prologue), is still to do.
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.

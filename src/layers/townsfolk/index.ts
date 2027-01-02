@@ -14,6 +14,8 @@ import { CAMPS, circlesOf } from '../settlements/camps';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { hashText } from '../settlements/random';
 import { story } from '../../story/date';
+import type { When } from '../../story/when';
+import { gatheringsAt } from './gatherings';
 import { acting, atDoor, atStall, dancing, held, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
 import { CAMPED, CROWD, SHOWS, THRONG, folkOf, fullness, heldAt, MAIN, meets, outAt, sizeOf, type Held, type Size } from './who';
 import { ACTS, Guard } from '../settlements/acts';
@@ -31,7 +33,7 @@ const TALL = 6.3, REACH = 420;
 
 /** People that come and go together: those of a stretch, or at the doors of a cell. */
 interface Group { town: Town; /** Feet that they stand above the land, on paving. */ up: number; x: number; z: number; make(): Walker[]; folk: Walker[]; people: (Person | null)[]; /** The share of them that was out when it was made. */ out: number; here: number; live: boolean; /** Was it in front of the camera, and so drawn? */ seen: boolean }
-interface Town { on: Streets; dress: string; /** Who holds it, if somebody does. */ held?: Held; size: Size; /** Their miles from the scene's middle, in this frame. */ x: number; z: number; plan: Plan | null; /** The plan as it is being made. */ making: ReturnType<typeof planOf> | null }
+interface Town { on: Streets; dress: string; /** The date it is peopled for. */ now: When; /** Which gatherings are on, to see when that changes. */ met: string; /** Who holds it, if somebody does. */ held?: Held; size: Size; /** Their miles from the scene's middle, in this frame. */ x: number; z: number; plan: Plan | null; /** The plan as it is being made. */ making: ReturnType<typeof planOf> | null }
 
 /** What is only loaded once somebody comes near a street. */
 type Kit = typeof import('./wardrobe');
@@ -69,16 +71,17 @@ async function open(style: StylePack) {
 }
 
 // ---------- Who is where ----------
+const metAt = (on: Streets): string => gatheringsAt(on.place.id, story.now).map((g) => `${g.x} ${g.z} ${g.from}`).join();
 function townOf(on: Streets): Town | null {
   const dress = folkOf(on.place, story.now);
-  return dress ? { on, dress, held: heldAt(on.place.id, story.now), size: sizeOf(on.place), x: 0, z: 0, plan: null, making: null } : null;
+  return dress ? { on, dress, now: story.now, met: metAt(on), held: heldAt(on.place.id, story.now), size: sizeOf(on.place), x: 0, z: 0, plan: null, making: null } : null;
 }
 /** How high the stones of a street stand out of the ground, in feet: see standing() in kits/streets/street.ts. */
 const STONES = 0.15;
-/** What makes a group: a stretch of street, a door, a stall, a bench, a fire or somebody on guard. A cell holds numbers that say which, and the
+/** What makes a group: a stretch of street, a door, a stall, a bench, a fire, somebody on guard or a gathering. A cell holds numbers that say which, and the
  *  groups themselves from when somebody comes near: a great city has tens of thousands. */
 type Cells = Map<string, number[] | Group[]>;
-const SORTS = 6;
+const SORTS = 7;
 interface Plan { cells: Cells; group(which: number): Group }
 const isGroups = (c: number[] | Group[]): c is Group[] => typeof c[0] === 'object';
 function groupsAt({ cells, group }: Plan, key: string): Group[] {
@@ -100,6 +103,8 @@ function* planOf(t: Town): Generator<void, Plan> {
   if (benches) for (let i = 0; i < benches.length; i += 4) if (put(benches[i], benches[i + 1], i * SORTS + 3)) yield;
   if (posts && t.held) for (let i = 0; i < posts.length; i += 4) if (posts[i] === Guard.Soldier || posts[i] >= Guard.Act) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
   fires.forEach(({ fire: [x, z] }, k) => put(x, z, k * SORTS + 4));
+  const met = gatheringsAt(t.on.place.id, t.now);
+  met.forEach(({ x, z }, k) => put(x, z, k * SORTS + 6));
   const make = (x: number, z: number, all: () => Walker[], up = 0): Group => ({ town: t, up, x, z, make: t.held ? () => held(all(), t.held!) : all, folk: [], people: [], out: 0, here: 0, live: false, seen: false });
   return { cells, group(which) {
     const i = Math.floor(which / SORTS);
@@ -109,6 +114,7 @@ function* planOf(t: Town): Generator<void, Plan> {
       case 2: { const [x, z, turn, up, deep] = stalls!.subarray(i, i + 5); return make(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
       case 3: { const [x, z, turn, up] = benches!.subarray(i, i + 4); return make(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }
       case 5: { const [kind, x, z, yaw] = posts!.subarray(i, i + 4), act = ACTS[kind - Guard.Act]; if (act) return make(x, z, () => [acting(x, z, yaw, (seed + i * 4801) % 1e6, act)], act.up); return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, 'soldier'])]); }
+      case 6: { const g = met[i]; return make(g.x, g.z, () => g.make(solid, seed + i * 3313)); }
       default: { const [x, z] = fires[i].fire; return make(x, z, () => dancing(x, z, seed + i, solid)); }
     }
   } };
@@ -162,7 +168,7 @@ function lookRound(reach: number) {
     const dx = mid.x - camera.position.x, cx = -(dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, cz = (camera.position.z - mid.z) * FEET_PER_MILE;
     if (Math.hypot(cx, cz) > on.reach * 1.5 + reach + CELL) continue;
     let t = towns.get(on);
-    if (t && story.settled && t.held !== heldAt(on.place.id, story.now)) { for (const g of live) if (g.town === t) leave(g); towns.delete(on); t = undefined; }
+    if (t && story.settled && (t.held !== heldAt(on.place.id, story.now) || t.met !== metAt(on))) { for (const g of live) if (g.town === t) leave(g); towns.delete(on); t = undefined; }
     if (!t) { const made = townOf(on); if (!made) continue; towns.set(on, (t = made)); }
     known.add(on);
     load();

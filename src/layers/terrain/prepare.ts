@@ -6,7 +6,7 @@
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { raisedFt, type Raised } from '../../core/hills';
 import { hash, noise } from '../../core/noise';
-import { reshape, type Shaped } from '../../core/reshape';
+import { bareIn, reshape, type Ground, type Shaped } from '../../core/reshape';
 import { hollowed, type Hollow } from '../../core/hollows';
 import { levelled, padsIn, type Pad } from '../../core/pad';
 import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
@@ -239,10 +239,10 @@ export const packGrowth = (trees: number, tilled: number) => (isFarmed(trees, ti
 let tilth: Tilth | null = null;
 /** Takes what there is to know about who farms where. Without it nothing is tilled. */
 export const settle = (farmed: Farmed) => { tilth = new Tilth(farmed); };
-function till({ z, tx, ty }: TileId, biome: Uint8Array, h: Float32Array): Uint8Array {
+function till({ z, tx, ty }: TileId, biome: Uint8Array, h: Float32Array, shaped: readonly Shaped[] = []): Uint8Array {
   const out = new Uint8Array(N * N), s = tileSize(z) / CELLS, run = 2 * s * FEET_PER_MILE;
   if (!tilth || !biome.some(canPlough)) return out;
-  const much = tilth.raster(tx * tileSize(z) - s, (ty + 1) * tileSize(z) + s, s, N);
+  const much = tilth.raster(tx * tileSize(z) - s, (ty + 1) * tileSize(z) + s, s, N, bareIn(shaped));
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const n = r * N + c;
     if (!much[n] || !canPlough(biome[n])) continue;
@@ -276,17 +276,17 @@ export function shape(job: Job): Grown {
   }
 
   if (job.shaped?.length) {
-    const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N), at = { ft: 0, biome: -1 };
+    const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N), at: Ground = { ft: 0, biome: -1 };
     d.rawBiome ??= d.biome;
     d.rawTrees ??= d.trees;
     d.biome = d.biome.slice();
     d.trees = d.trees.slice();
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       const n = r * N + c;
-      at.ft = raw[n]; at.biome = -1;
+      at.ft = raw[n]; at.biome = -1; at.trees = 0;
       reshape(job.shaped, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, at);
       out[n] = at.ft;
-      if (at.biome >= 0) { d.biome[n] = at.biome; d.trees[n] = 0; }
+      if (at.biome >= 0) { d.biome[n] = at.biome; d.trees[n] = byte(255 * (at.trees ?? 0)); }
     }
     d.rawFt ??= raw;
   }
@@ -325,7 +325,7 @@ export function shape(job: Job): Grown {
 
 export function prepare(job: Job): Prepared {
   const { id } = job, d = shape(job);
-  const tilled = d.tilled = till(id, d.biome, d.heightFt), h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
+  const tilled = d.tilled = till(id, d.biome, d.heightFt, job.shaped), h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
   let land = 0;
   for (let q = 0; q < 4; q++) {
     let lo = Infinity, hi = -Infinity, any = false;

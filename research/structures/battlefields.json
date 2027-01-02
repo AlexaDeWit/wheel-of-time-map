@@ -107,6 +107,231 @@
     ]
    },
    "worth": 5
+  },
+  {
+   "id": "whitecloak-camp-watch-hill",
+   "name": "The Whitecloaks’ camp",
+   "kind": "camp",
+   "place": "watch-hill",
+   "people": "westlands",
+   "where": "At the foot of Watch Hill.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "White tents in long straight rows for seven or eight hundred men, horses tied to lines five deep on the east and the west, guards on the edge, and a prisoners’ tent near the middle. Ordeith’s own small camp off to one side is untidy.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 31
+      },
+      {
+       "book": "TSR",
+       "ch": 33
+      }
+     ]
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the rows of white tents"
+    ]
+   },
+   "worth": 4
+  },
+  {
+   "id": "merrilor-pavilion",
+   "name": "The pavilion at Merrilor",
+   "kind": "pavilion",
+   "place": "field-of-merrilor",
+   "people": "westlands",
+   "where": "In the very middle of the field.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A pavilion large enough for the rulers of every land. Two banners fly over it, Rand’s Dragon and the old black and white emblem of the Aes Sedai.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 5
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Inside are thirteen globes of light and one small table, and no chairs.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 5
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "After the meeting its sides are rolled up, and tables and chairs are carried in. By then a dozen or so huge trees have grown up round it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 7
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Its three peaks, its size, and where each tree stands.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book only says that it is huge."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the pavilion"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Rand puts it up in a few seconds.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 5
+      }
+     ]
+    },
+    {
+     "what": "A grove grows round it during the meeting.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "merrilor-palisade",
+   "name": "The palisade at Merrilor",
+   "kind": "fortification",
+   "place": "field-of-merrilor",
+   "people": "westlands",
+   "where": "Before the woods on the east side of the field.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A wall of sharpened stakes that farmers help to cut, with catwalks for archers.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 36
+      },
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "The dragons are tubes of bronze on wooden carts drawn by two horses.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": "prologue"
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Its length and height, and the bank with stakes before it.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book says only that it couldn’t go round the whole field."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "a wall with a walk behind it, and the dragons"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "A first part of it stands when the armies gather.",
+     "src": [
+      {
+       "book": "ToM",
+       "ch": 56
+      }
+     ]
+    },
+    {
+     "what": "The Two Rivers archers shoot from it.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "merrilor-command-post",
+   "name": "The house below Dashar Knob",
+   "kind": "headquarters",
+   "place": "field-of-merrilor",
+   "people": "seanchan",
+   "where": "In a cleft with high walls at the southern foot of Dashar Knob.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "One floor, and no larger than a small farmhouse. Its walls are of tenmi, which looks like paper.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Its posts, its lattice and its roof.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book says nothing about them."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the house"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "It burns down during the battle.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    }
+   ]
   }
  ]
 }

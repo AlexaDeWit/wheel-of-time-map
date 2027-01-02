@@ -1,5 +1,6 @@
 // The Sun Palace, one of the Topless Towers, and the great houses of the city's nobles.
 import { DARK, GRASS, GROUND, PAVING } from '../../layers/settlements/kits';
+import { Biome } from '../../contracts';
 import type { Building, Raise } from '../format';
 import { carve } from '../heraldry/banner';
 import { SIDES, beds, lay, mansion, pile, raised, say, stepped, tree, type Side } from './masonry';
@@ -144,39 +145,53 @@ export const barthanes: Building = {
     say('It is as large as a castle. All its tall windows are well above reach, and guards watch from the roofs and the towers.', 'TGH', 32),
     say('Pale stairs lead up to a pair of carved doors.', 'TGH', 32),
     say('Many blocks piled together, with hard-edged towers and plain balconies, roofed in dark tile. One of its towers goes up in steps. It lies a mile from the Sun Palace.', 'LoC', 18),
-    say('Brick walks divide the garden behind it into squares of flowers. In its midst a wall about as high as an Ogier closes off some fifty paces each way: short grass, one pale bench, and a Waygate with a smooth back.', 'TGH', 33),
     say('After Barthanes’ death Rand’s school moves in, with its workshops and machines.', 'LoC', 18),
-    { what: 'How its blocks are set out, the door in the garden’s wall, and its size of about 600 feet.', basis: 'guess', why: 'The books give impressions and no plan.' },
+    { what: 'How its blocks are set out, and its size of about 600 feet.', basis: 'guess', why: 'The books give impressions and no plan.' },
+  ],
+  build(g) { seat(g); beds(g.from(-60, 0, -186), 5, 5, 24, 8, false); },
+};
+export const estate: Building = {
+  id: 'barthanes-estate', name: 'Lord Barthanes’ manor', place: 'cairhien-waygate', ground: [640, 760],
+  sign: null,
+  says: [
+    say('The manor covers as much ground as a fortress, but its tall windows are bright with lamps.', 'TGH', 32),
+    say('Brick walks divide the garden behind it into squares of flowers. In its midst a wall about as high as an Ogier closes off some fifty paces each way: short grass, one pale bench, and a Waygate with a smooth back.', 'TGH', 33),
+    say('The Ogier had a grove here once. It had been let go until it was a wood like any other, where people cut their firewood.', 'TGH', 33),
+    { what: 'That this house and his palace in the city are two.', basis: 'inferred', src: [{ book: 'TGH', ch: 33 }, { book: 'LoC', ch: 18 }, { book: 'LoC', ch: 20 }], why: 'The grove lay outside the city, yet the school’s palace is only a mile from the Sun Palace.' },
+    { what: 'That it was built to the same plan as his palace in the city, and the door in the garden’s wall.', basis: 'guess', why: 'The books give impressions and no plan. A great lord might well have used one builder.' },
   ],
   build(g) {
-    const W = 560;
-    g.put('strip', PAVING, 0, 0, 190, { size: [W, 0.1, 320], seen: 0 }).put('strip', GRASS, 0, 0, -170, { size: [W, 0.1, 380], seen: 0 });
-    // The street wall and its gate.
-    for (const s of [-1, 1]) { const w = g.from(s * 155, 0, 340); w.put('block', DARK, 0, 0, 0, { size: [250, 26, 10], seen: 0 }); for (const k of ['front', 'back'] as const) { w.walls(250, 10)[k].bays('ashlar-great', DARK, 250, 0, { size: [undefined, 26], seen: 0 }); w.walls(250, 10)[k].bays('parapet', DARK, 250, 26, { seen: 2.5 }); } stepped(g, s * 44, 0, 340, 34, [44]); stepped(g, s * 290, 0, 340, 40, [48, 30]); }
-    g.put('square-arch', DARK, 0, 0, 340, { size: [43, 40, 26], seen: 0 });
-    for (const s of [-1, 1]) g.from(s * 11.6, 0, 330, s * 1.35).put('gate-leaf', 'wood', -s * 4.4, 0, 0, { size: [8.8, 23, undefined], seen: 0 });
-    for (const s of [-1, 1]) { const w = g.from(s * 285, 0, -10, s * -Math.PI / 2); shut(w, 690); }
-    shut(g.from(0, 0, -355, Math.PI), 570);
-    // The house: a heap of squares.
-    const house = g.from(0, 0, 60), faces: [number, number, number, number, number, Side[]][] = [[0, 0, 170, 96, 130, ['front', 'back', 'left', 'right']], [-145, -6, 120, 66, 110, ['front', 'back', 'left']], [145, -6, 120, 66, 110, ['front', 'back', 'right']], [-170, 84, 74, 50, 74, ['front', 'left', 'right']], [170, 84, 74, 50, 74, ['front', 'left', 'right']]];
-    for (const [x, z, w, h, d, sides] of faces) pile(house.from(x, 0, z), w, h, d, sides);
-    const r = (x: number, z: number, w: number, d: number, up: number, rise: number) => house.from(x, 0, z).hip('slate-great-hip', DARK, { w, deep: d, rise, up });
-    r(-148, -6, 84, 80, 62, 15); r(148, -6, 84, 80, 62, 15); r(-170, 84, 56, 56, 47, 11); r(170, 84, 56, 56, 47, 11);
-    for (const [x, z, w, h] of [[-84, 62, 42, [66, 60]], [84, 62, 42, [66, 60]], [-206, -60, 40, [62, 34]], [206, -60, 40, [62, 34]]] as const) stepped(house, x, 0, z, w, h, DARK, 0.94);
-    stepped(house, 30, 90, -14, 76, [56, 48, 40]); // the stepped one
-    const door = house.from(0, 0, 65), high = 15.6;
-    for (const x of [-40, 0, 40]) door.put('steps-broad', 'whitestone', x, 0, 20, { size: [40, 8.4, 19], seen: 0, shade: 0.9 }).put('steps-broad', 'whitestone', x, 7.6, 2, { size: [40, 8.4, 19], seen: 0, shade: 0.88 }); door.put('box', 'whitestone', 0, 0, 11, { size: [120, 7.6, 18], seen: 0, shade: 0.9 });
-    for (const s of [-1, 1]) door.put('door', 'wood', s * 4, high, 3, { size: [8, 16.4, undefined], seen: 0 }).put('pier', DARK, s * 10.4, high, 2.4, { size: [4, 18, 4], seen: 0 }); door.put('box', DARK, 0, high + 18, 3, { size: [28, 3, 7], seen: 0, shade: 1.06 });
-    for (const s of [-1, 1]) for (const [x, y] of [[52, 46], [132, 30], [170, 27]]) { const z = x === 52 ? 0 : x === 132 ? -16 : 56; door.put('balcony', DARK, s * x, y, z + 1, { size: [16, 21, 6.6], seen: 0 }); }
-    // Gardens, outbuildings, and the walled square with the Waygate.
-    for (const z of [-62, -310]) beds(g.from(-60, 0, z), 9, 2, 24, 8, false);
-    for (const x of [-172, 52]) beds(g.from(x, 0, -186), 2, 4, 24, 8, false);
-    for (const z of [-70, -140]) { const s = g.from(214, 0, z, Math.PI / 2); mansion(s, { w: 40, deep: 30, storeys: 2, floor: 11, rise: 6.2, along: 3, side: 2 }); }
-    const close = g.from(-60, 0, -186); garth(close, 150, 150, 11.5, 6);
+    seat(g);
+    const close = g.from(-60, 0, -192); garth(close, 150, 150, 11.5, 6);
     for (const t of [0, Math.PI]) close.from(0, 0, 75, t).put('plank-door', 'wood', 0, 0, 0, { size: [6, 10.5, undefined], seen: 0 });
-    close.put('waygate', 'stone', 0, 0, -6, { size: [7, 10.6, 1.8], seen: 0 }).put('box', 'whitestone', 30, 0, 24, { size: [7, 1.7, 2.2], seen: 2 });
+    close.put('waygate', `stone|${Biome.Ice}`, 0, 0, 0, { size: [8.4, 11, 2], seen: 0, shade: 0.56 }).put('box', 'whitestone', 30, 0, 30, { size: [7, 1.7, 2.2], seen: 2 });
   },
 };
+function seat(g: Raise) {
+  const W = 560;
+  g.put('strip', PAVING, 0, 0, 190, { size: [W, 0.1, 320], seen: 0 }).put('strip', GRASS, 0, 0, -170, { size: [W, 0.1, 380], seen: 0 });
+  // The street wall and its gate.
+  for (const s of [-1, 1]) { const w = g.from(s * 155, 0, 340); w.put('block', DARK, 0, 0, 0, { size: [250, 26, 10], seen: 0 }); for (const k of ['front', 'back'] as const) { w.walls(250, 10)[k].bays('ashlar-great', DARK, 250, 0, { size: [undefined, 26], seen: 0 }); w.walls(250, 10)[k].bays('parapet', DARK, 250, 26, { seen: 2.5 }); } stepped(g, s * 44, 0, 340, 34, [44]); stepped(g, s * 290, 0, 340, 40, [48, 30]); }
+  g.put('square-arch', DARK, 0, 0, 340, { size: [43, 40, 26], seen: 0 });
+  for (const s of [-1, 1]) g.from(s * 11.6, 0, 330, s * 1.35).put('gate-leaf', 'wood', -s * 4.4, 0, 0, { size: [8.8, 23, undefined], seen: 0 });
+  for (const s of [-1, 1]) { const w = g.from(s * 285, 0, -10, s * -Math.PI / 2); shut(w, 690); }
+  shut(g.from(0, 0, -355, Math.PI), 570);
+  // The house: a heap of squares.
+  const house = g.from(0, 0, 60), faces: [number, number, number, number, number, Side[]][] = [[0, 0, 170, 96, 130, ['front', 'back', 'left', 'right']], [-145, -6, 120, 66, 110, ['front', 'back', 'left']], [145, -6, 120, 66, 110, ['front', 'back', 'right']], [-170, 84, 74, 50, 74, ['front', 'left', 'right']], [170, 84, 74, 50, 74, ['front', 'left', 'right']]];
+  for (const [x, z, w, h, d, sides] of faces) pile(house.from(x, 0, z), w, h, d, sides);
+  const r = (x: number, z: number, w: number, d: number, up: number, rise: number) => house.from(x, 0, z).hip('slate-great-hip', DARK, { w, deep: d, rise, up });
+  r(-148, -6, 84, 80, 62, 15); r(148, -6, 84, 80, 62, 15); r(-170, 84, 56, 56, 47, 11); r(170, 84, 56, 56, 47, 11);
+  for (const [x, z, w, h] of [[-84, 62, 42, [66, 60]], [84, 62, 42, [66, 60]], [-206, -60, 40, [62, 34]], [206, -60, 40, [62, 34]]] as const) stepped(house, x, 0, z, w, h, DARK, 0.94);
+  stepped(house, 30, 90, -14, 76, [56, 48, 40]); // the stepped one
+  const door = house.from(0, 0, 65), high = 15.6;
+  for (const x of [-40, 0, 40]) door.put('steps-broad', 'whitestone', x, 0, 20, { size: [40, 8.4, 19], seen: 0, shade: 0.9 }).put('steps-broad', 'whitestone', x, 7.6, 2, { size: [40, 8.4, 19], seen: 0, shade: 0.88 }); door.put('box', 'whitestone', 0, 0, 11, { size: [120, 7.6, 18], seen: 0, shade: 0.9 });
+  for (const s of [-1, 1]) door.put('door', 'wood', s * 4, high, 3, { size: [8, 16.4, undefined], seen: 0 }).put('pier', DARK, s * 10.4, high, 2.4, { size: [4, 18, 4], seen: 0 }); door.put('box', DARK, 0, high + 18, 3, { size: [28, 3, 7], seen: 0, shade: 1.06 });
+  for (const s of [-1, 1]) for (const [x, y] of [[52, 46], [132, 30], [170, 27]]) { const z = x === 52 ? 0 : x === 132 ? -16 : 56; door.put('balcony', DARK, s * x, y, z + 1, { size: [16, 21, 6.6], seen: 0 }); }
+  // Gardens and outbuildings. What is in the midst of the garden is each house's own.
+  for (const z of [-62, -310]) beds(g.from(-60, 0, z), 9, 2, 24, 8, false);
+  for (const x of [-172, 52]) beds(g.from(x, 0, -186), 2, 4, 24, 8, false);
+  for (const z of [-70, -140]) { const s = g.from(214, 0, z, Math.PI / 2); mansion(s, { w: 40, deep: 30, storeys: 2, floor: 11, rise: 6.2, along: 3, side: 2 }); }
+}
 
 export const arilyn: Building = {
   id: 'arilyns-palace', name: 'Lady Arilyn’s palace', place: 'cairhien-city', ground: [210, 230],

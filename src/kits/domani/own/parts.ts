@@ -1,9 +1,12 @@
 // Shapes that only the houses in this folder use.
 import type { Forms } from '../../format';
 import { parts as andor } from '../../andor/parts';
+import { walls } from '../../walls';
 import { ownParts as ebou } from '../../altaran/own/parts';
 
 export const ownParts: Forms = {
+  // For the one old fort.
+  'ashlar-vast': walls['ashlar-vast'], 'ashlar-great': walls['ashlar-great'], batter: walls.batter, battlement: walls.battlement, corbels: walls.corbels, arrowslit: walls.arrowslit, archway: walls.archway, 'gate-leaf': walls['gate-leaf'],
   hoist: andor.hoist, 'cloth-lines': ebou['cloth-lines'],
   /** A basket with something ground heaped up in it. */
   heap: {

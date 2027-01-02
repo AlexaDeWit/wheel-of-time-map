@@ -21,7 +21,7 @@ import { roomOf } from '../../trees/clear';
 import { VERGE } from '../traffic/rounds';
 import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind, writhe } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
-import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
+import { gardenWood, steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
 
 const SPACING = 74 / FEET_PER_MILE;   // between trees up close
 const CELLS = 8;                      // trees along a chunk's side
@@ -99,7 +99,7 @@ const rooted = (pool: Picked): Placing => (p) => {
   const corner = cornerOf().toVar(), one = corner.sub(1), wide = select(corner.lessThan(0.5), 1, max(1, big.div(2))).toVar();
   const apart = vec3(select(mod(one, 2).lessThan(0.5), -1, 1), 0, select(one.lessThan(1.5), -1, 1)).mul(select(corner.lessThan(0.5), 0, big.sub(wide).div(2)));
   const sick = select(kind.equal(SPECIES.indexOf('blighted')).or(kind.equal(SPECIES.indexOf('clawing'))), float(1).sub(smoothstep(uDetail.z.mul(0.5), uDetail.z.mul(0.8), far)), 0) as F;
-  const blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, far))).add(writhe(at, b.w, sick));
+  const blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, far)), axes).add(writhe(at, b.w, sick));
   return { fromEye: root.add(turned(axes, at.add(blown).mul(vec3(wide, 1, wide)).add(apart)).mul(stay)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
 
@@ -270,7 +270,7 @@ const vegetation: Layer = {
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
     clearing = roomOf(c.world);
-    woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places)]);
+    woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places), ...gardenWood(c.world.places)]);
     shapes = SPECIES.flatMap((s) => [...shapesOf(s, LUSH[c.quality.tier]), geometry(cutClump(s))]);
     pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, pick });
     dress(c.style);

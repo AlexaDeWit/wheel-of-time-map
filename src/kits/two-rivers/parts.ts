@@ -5,9 +5,11 @@ import { foundationParts } from './foundation';
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { inside, shutEaves } from '../roofs';
+import { belTineParts } from './bel-tine-parts';
 import { laterParts } from './later-parts';
 import { villageParts } from './village-parts';
 import { ferryParts } from './ferry-parts';
+import { townParts } from './town-parts';
 
 /** Both slopes of a roof in the simple form: what the town's plain roof covers, one bay of it. */
 const slopes = (m: Model, w: number, h: number, d: number) => m.quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, h, 0], [-w / 2, h, 0]).quad([w / 2, 0, -d / 2], [-w / 2, 0, -d / 2], [-w / 2, h, 0], [w / 2, h, 0]);
@@ -82,32 +84,36 @@ const tiles = (m: Model, end: boolean) => {
   }
 };
 
+/** River rock, but for a doorway from the ground up in its middle, `half` to each side and `high`. */
+function cobbles(m: Model, half = 0, high = 0) {
+  m.at(0.74).quad([-4, 0, 0.05], [4, 0, 0.05], [4, 10, 0.05], [-4, 10, 0.05]);
+  let y = 0;
+  for (let j = 0; y < 9.8; j++) {
+    const h = Math.min(10 - y, 0.9 + 0.6 * chance(j, 11)), n = Math.round(8 / (h * 1.3)), wide = 8 / n;
+    for (let i = -(j % 2) / 2; i < n; i++) { // every second row starts with half a stone, and its other half closes it
+      let a = Math.max(-4, -4 + i * wide), b = Math.min(4, a === -4 && i < 0 ? -4 + wide / 2 : -4 + (i + 1) * wide);
+      if (y < high) { if (a + b < 0) b = Math.min(b, -half); else a = Math.max(a, half); }
+      const r = (b - a) / 2;
+      if (r < 0.2) continue;
+      m.at(0.98 + 0.14 * chance(Math.floor(i) + j, j)).stone((a + b) / 2, y + h / 2, r * 1.04, h * 0.52, 0.16 + 0.12 * chance(Math.floor(i), j + 40), 8, 0.39 + 0.3 * (chance(j, Math.floor(i) + 9) - 0.5));
+    }
+    y += h;
+  }
+}
 const plank = (i: number) => 0.9 + 0.2 * chance(i, 2);
 
 export const parts: Forms = {
-  ...villageParts, ...laterParts, ...foundationParts,
-  ...ferryParts,
+  ...villageParts, ...belTineParts, ...laterParts, ...foundationParts,
+  ...ferryParts, ...townParts,
   thatch: { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, false), plain: (m) => shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD) },
   'thatch-end': { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, true), plain: (m) => inside(shutEaves(soffit(slopes(m, TW, TH, TD), TW, TD), TW, TH, TD), TW, TH, TD) },
   tiles: { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, false), plain: (m) => shutEaves(soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD), LW, LH, LD) },
   'tiles-end': { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, true), plain: (m) => inside(shutEaves(soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD), LW, LH, LD), LW, LH, LD) },
 
   /** A face of river rock: round stones of all sizes, laid in rough courses in deep mortar. */
-  cobble: {
-    size: [8, 10, 0.4], stretch: [1.3, 1.25, 1.5], plain: 'bare',
-    fine: (m) => {
-      m.at(0.74).quad([-4, 0, 0.05], [4, 0, 0.05], [4, 10, 0.05], [-4, 10, 0.05]);
-      let y = 0;
-      for (let j = 0; y < 9.8; j++) {
-        const h = Math.min(10 - y, 0.9 + 0.6 * chance(j, 11)), n = Math.round(8 / (h * 1.3)), wide = 8 / n;
-        for (let i = -(j % 2) / 2; i < n; i++) { // every second row starts with half a stone, and its other half closes it
-          const a = Math.max(-4, -4 + i * wide), b = Math.min(4, a === -4 && i < 0 ? -4 + wide / 2 : -4 + (i + 1) * wide), r = (b - a) / 2;
-          m.at(0.98 + 0.14 * chance(Math.floor(i) + j, j)).stone((a + b) / 2, y + h / 2, r * 1.04, h * 0.52, 0.16 + 0.12 * chance(Math.floor(i), j + 40), 8, 0.39 + 0.3 * (chance(j, Math.floor(i) + 9) - 0.5));
-        }
-        y += h;
-      }
-    },
-  },
+  cobble: { size: [8, 10, 0.4], stretch: [1.3, 1.25, 1.5], plain: 'bare', fine: (m) => cobbles(m) },
+  /** The same round a `door-to-rooms`, with no stones behind it, or one would see them from within. */
+  'cobble-door': { size: [8, 10, 0.4], stretch: [1.1, 1.25, 1.5], plain: 'bare', fine: (m) => cobbles(m, 2.25, 6.9) },
   /** Posts, rails and braces of a frame wall, standing a little out of its plaster. */
   timber: {
     size: [9, 9, 0.35], stretch: [1.4, 1.35, 1.5], plain: 'bare', keep: 0.75,
@@ -142,6 +148,19 @@ export const parts: Forms = {
       m.at(0.35).slab(1.15, 3.3, 0.17, 1.45, 3.9, 0.22).beam([1.3, 3.55, 0.22], [1.3, 3.2, 0.4], 0.07).at(0.5).slab(-1.75, 3.35, 0.17, 1, 3.65, 0.24);
     },
     plain: (m) => m.at(0.62).box(-2.35, 0, 0, 2.35, 7.6, 0.12).at(0.96).quad([-1.75, 0.1, 0.17], [1.75, 0.1, 0.17], [1.75, 7, 0.17], [-1.75, 7, 0.17]),
+  },
+  /** The same where one can walk in: see docs/ROOMS.md. Its leaf is painted flat, as the one that opens is hung by layers/rooms
+   *  as soon as somebody is near, and from inside nothing of this one may show. */
+  'door-to-rooms': {
+    size: [4.6, 7.6, 0.55], stretch: 1.25,
+    fine: (m) => {
+      const flat = (x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
+      m.at(0.62).slab(-2.3, 0, 0, -1.75, 7.1, 0.4).slab(1.75, 0, 0, 2.3, 7.1, 0.4).slab(-2.45, 7, 0, 2.45, 7.6, 0.5);
+      for (let i = 0; i < 5; i++) { m.at(0.95 + 0.14 * chance(i, 8)); flat(-1.75 + i * 0.7 + 0.02, 0, -1.05 + i * 0.7 - 0.02, 7, 0.17); m.at(0.7); flat(-1.05 + i * 0.7 - 0.02, 0, -1.05 + i * 0.7 + (i < 4 ? 0.02 : 0), 7, 0.17); }
+      for (const y of [1.3, 5.6]) { m.at(0.38); flat(-1.7, y - 0.1, 1, y + 0.1, 0.22); m.tri([1, y - 0.18, 0.22], [1.5, y, 0.22], [1, y + 0.18, 0.22]); }
+      m.at(0.35); flat(1.15, 3.3, 1.45, 3.9, 0.23); m.at(0.5); flat(-1.75, 3.35, 1, 3.65, 0.24);
+    },
+    plain: (m) => m.at(0.62).slab(-2.35, 0, 0, -1.75, 7.6, 0.12).slab(1.75, 0, 0, 2.35, 7.6, 0.12).slab(-1.75, 7, 0, 1.75, 7.6, 0.12).at(0.96).quad([-1.75, 0, 0.17], [1.75, 0, 0.17], [1.75, 7, 0.17], [-1.75, 7, 0.17]),
   },
   /** Double doors high enough for a cart, each with a cross of braces. */
   'barn-door': {

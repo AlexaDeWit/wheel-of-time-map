@@ -8,6 +8,7 @@ import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
 import { Clock, late, took } from './motion';
+import { open } from './rooms';
 import { Post } from './post';
 import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
 import { pickers } from './picked';
@@ -141,7 +142,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
     const ground = space.toScene(ctx.flight.pos, standingFt(ctx.terrain, ctx.flight.pos)).y;
     clear = Math.max(0.001, camera.position.y - ground);
-    camera.near = Math.max(0.0005, clear * 0.05, (camera.position.y - 20) * 0.6); // nothing stands 20 miles tall, so low coasts stay clear of the sea
+    camera.near = Math.max(0.0005, clear * 0.05, (camera.position.y - 20) * 0.6) * (1 - open.close) + 0.000075 * open.close; // nothing stands 20 miles tall, so low coasts stay clear of the sea
     camera.far = Math.min(24_000, 400 + camera.position.y * 60);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

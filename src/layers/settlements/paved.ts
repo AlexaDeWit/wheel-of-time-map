@@ -32,6 +32,8 @@ const TOLD: Record<string, { broad: Stones | null; lanes: Stones | null }> = {
   'taren-ferry': { broad: st('cobble', GRAY, 0.4), lanes: null },
   // Cobblestones, in the streets and in an alley for carts (TGH 29, 45).
   falme: both(st('cobble', DARK, 0.35)),
+  // Once it is a town, some of its streets have smooth, well-fitted stones that nobody has worn yet (WH 26). Before that it has dirt: see its plan.
+  'emonds-field': both(st('flag', GRAY, 0)),
   // Most streets are hard-packed dirt (LoC 5).
   maerone: { broad: null, lanes: null },
 };
@@ -44,11 +46,13 @@ export function peopleOf(place: Pick<Place, 'id' | 'culture' | 'region' | 'type'
 }
 /** Far Madding's state is not recorded, and people live there. */
 export const LIVES: ReadonlySet<Place['status']> = new Set<Place['status']>(['inhabited', 'unknown']);
+/** Places whose streets lie as somebody left them. Some of these were lived in earlier in the story: see story/towns.ts. */
+export const LAID: ReadonlySet<Place['status']> = new Set<Place['status']>([...LIVES, 'abandoned']);
 type Where = Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>;
 /** The stones of a street, or null for none. */
 export function stonesIn(place: Where, { width, quarter, way, canal }: Pick<Street, 'width' | 'quarter' | 'way' | 'canal'>): Stones | null {
   const people = peopleOf(place);
-  if (!people || canal || (way !== undefined && way !== Way.Paved) || !LIVES.has(place.status)) return null;
+  if (!people || canal || (way !== undefined && way !== Way.Paved) || !LAID.has(place.status)) return null;
   const told = TOLD[place.id];
   if (told) return width >= BROAD ? told.broad : told.lanes;
   return stonesOf(people, quarter ?? quarterOf(place, width, false));

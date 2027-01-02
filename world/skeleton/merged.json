@@ -714,6 +714,80 @@
    ]
   },
   {
+   "id": "al-seen-farm",
+   "name": "The al'Seen farm",
+   "kind": "place",
+   "type": "farm",
+   "region": "two-rivers",
+   "importance": 4,
+   "status": "inhabited",
+   "terrain": "The farm is out in open country between the Westwood and the North Road.",
+   "look": "Jac al'Seen has about the largest farm there is in the Two Rivers. He has three tall barns and five sheds for curing tabac, black-faced sheep by the flock, and geese on the pond.",
+   "aliases": [
+    "Jac al'Seen's farm"
+   ],
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 32,
+     "note": "the farm, its buildings and its animals"
+    },
+    {
+     "book": "TSR",
+     "ch": 33,
+     "note": "north of it lie more farms, and then Watch Hill"
+    }
+   ],
+   "rel": [
+    {
+     "to": [
+      "westwood",
+      "watch-hill"
+     ],
+     "how": "between",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 32,
+       "note": "the farm, its buildings and its animals"
+      },
+      {
+       "book": "TSR",
+       "ch": 33,
+       "note": "north of it lie more farms, and then Watch Hill"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "north-road",
+     "how": "near",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 32,
+       "note": "the farm, its buildings and its animals"
+      },
+      {
+       "book": "TSR",
+       "ch": 33,
+       "note": "north of it lie more farms, and then Watch Hill"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "al-thor-farm",
    "name": "The al'Thor farm",
    "kind": "place",
@@ -3508,6 +3582,79 @@
    "stated": true,
    "files": [
     "heartlands-south"
+   ]
+  },
+  {
+   "id": "aybara-farm",
+   "name": "The Aybara farm",
+   "kind": "place",
+   "type": "farm",
+   "region": "two-rivers",
+   "importance": 4,
+   "status": "inhabited",
+   "terrain": "The fields run almost to the Waterwood, and apple trees cover a low hill beside the house.",
+   "look": "Perrin grew up on this rambling farm with his parents, two sisters and a small brother. His uncles live here too, with their families and a great-aunt who knows everybody's business for miles around.",
+   "aliases": [
+    "Perrin Aybara's home"
+   ],
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 29,
+     "note": "how far out it lies, who lives there, and the low hill with its apple trees"
+    },
+    {
+     "book": "EotW",
+     "ch": 8,
+     "note": "Lan names it"
+    }
+   ],
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "E",
+     "note": "more than half a day on foot",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 29,
+       "note": "how far out it lies, who lives there, and the low hill with its apple trees"
+      },
+      {
+       "book": "EotW",
+       "ch": 8,
+       "note": "Lan names it"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "waterwood",
+     "how": "near",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 29,
+       "note": "how far out it lies, who lives there, and the low hill with its apple trees"
+      },
+      {
+       "book": "EotW",
+       "ch": 8,
+       "note": "Lan names it"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-north"
    ]
   },
   {
@@ -11075,7 +11222,7 @@
    ],
    "pos_err": 50,
    "status": "abandoned",
-   "terrain": "In the south-west corner of Shienar lies a triangle of grassland. The Mora runs down along its north-west side and the Erinin past its southern one, and in the east it is shut in by woods.",
+   "terrain": "In the south-west corner of Shienar lies a triangle of grassland. The Mora runs down along its north-west side and the Erinin past its southern one, and in the east it is shut in by woods. A crag called Dashar Knob goes up out of the grass, a hundred feet of cliff that nobody climbs. Across the Mora is a wide plateau, Polov Heights.",
    "size": {
     "miles_ew": 4,
     "miles_ns": 5,
@@ -14104,7 +14251,13 @@
    "type": "waygate",
    "region": "illian-city",
    "importance": 4,
+   "look": "The grove that the Ogier planted is the king’s own park. He hunts deer in it, and without his leave nobody else may set foot there.",
    "src": [
+    {
+     "book": "EotW",
+     "ch": 36,
+     "note": "what became of the grove"
+    },
     {
      "book": "LoC",
      "ch": 20
@@ -14121,6 +14274,11 @@
      "stated": true,
      "confidence": "high",
      "src": [
+      {
+       "book": "EotW",
+       "ch": 36,
+       "note": "what became of the grove"
+      },
       {
        "book": "LoC",
        "ch": 20
@@ -34412,6 +34570,7 @@
    "type": "waygate",
    "region": "tear",
    "importance": 4,
+   "look": "Of the grove there is nothing left but grass, where the High Lords pasture their horses. Against a hillside grows a clump of brush as tall as an Ogier and so thick that nobody would guess what is in it.",
    "src": [
     {
      "book": "TSR",
