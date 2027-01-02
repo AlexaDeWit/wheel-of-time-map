@@ -22,21 +22,11 @@ const draw = (i: (typeof all)[number]) => { let d = drawn.get(i.building.id); if
 const LADEN: readonly MoveName[] = ['guard', 'staff', 'carry', 'hold', 'shoulder', 'hoe', 'hammer'];
 const STEP = 0.5;
 type Spot = { x: number; z: number; floor: number };
-/** Keeps what a question about a spot of a plan gave: every walk comes by the same spots again and again, and the great buildings have a great many. */
-function kept<T>(ask: (plan: Plan, x: number, z: number, floor: number) => T) {
-  const plans = new WeakMap<Plan, Map<string, { is: T }>>();
-  return (plan: Plan, { x, z, floor }: Spot): T => {
-    let known = plans.get(plan); if (!known) plans.set(plan, known = new Map());
-    const key = `${x},${z},${floor}`; let got = known.get(key); if (!got) known.set(key, got = { is: ask(plan, x, z, floor) });
-    return got.is;
-  };
-}
-const tread = kept((plan, x, z, floor) => footing(plan, x, z, floor + EYE)), roomOf = kept((plan, x, z, floor) => roomAt(plan, x, z, floor)?.id);
 /** Every spot that somebody can walk to from a point, in steps of half a foot if not told otherwise. */
 function walked(plan: Plan, from: Spot, until: (s: Spot, out: boolean) => boolean = () => false, step = STEP): Spot[] {
   const seen = new Map<string, Spot>(), todo: Spot[] = [from];
   while (todo.length) {
-    const at = todo.pop()!, f = tread(plan, at);
+    const at = todo.pop()!, f = footing(plan, at.x, at.z, at.floor + EYE);
     if (!f?.free) continue;
     const spot = { ...at, floor: f.floor }, key = `${at.x},${at.z},${Math.round(f.floor / 2)}`;
     if (seen.has(key)) continue;
@@ -54,18 +44,18 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
   it('can all be walked to from its front door, and out of again', () => {
     const { plan, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP, spots = walked(plan, before(gates[0], 2), undefined, step);
     const reached = new Map<string | undefined, Spot>(); // in the order in which one comes to them
-    for (const s of spots) { const id = roomOf(plan, s); if (!reached.has(id)) reached.set(id, s); }
+    for (const s of spots) { const id = roomAt(plan, s.x, s.z, s.floor)?.id; if (!reached.has(id)) reached.set(id, s); }
     for (const r of plan.rooms) expect(reached.has(r.id), `no way into ${r.id}`).toBe(true);
     const good = new Set<string>(); // one gets out of these
     for (const [id, s] of reached) {
       if (!id) continue;
       let out = false;
-      walked(plan, s, (at, is) => (out ||= is || good.has(roomOf(plan, at) ?? '')), step);
+      walked(plan, s, (at, is) => (out ||= is || good.has(roomAt(plan, at.x, at.z, at.floor)?.id ?? '')), step);
       expect(out, `no way out of ${id} from ${JSON.stringify(s)}`).toBe(true);
       good.add(id);
     }
     for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) <= step), 'a door that leads nowhere').toBe(true);
-  }, 90_000); // the White Tower takes 20 to 30 s on GitHub's slowest machines
+  }, 30_000);
   it('have room for everybody in them, and for whoever comes by', () => {
     const { plan, people, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP;
     if (!people.length) return;
@@ -91,7 +81,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
     for (const g of gates) for (const b of still) { const { out, off } = past({ ...g, open: 0 }, b.x, b.z); expect(off < 2 && out > -11 && out < 6 && Math.abs(b.y[0] - g.at[1]) < 3, 'somebody stands in the front door').toBe(false); }
     // Nobody walks through anybody who stands.
     for (const p of people) if (p.parts.length > 1) for (const q of points(p)) for (const b of still) expect(Math.abs(q.y - b.y[0]) < 3 && Math.hypot(q.x - b.x, q.z - b.z) < 1.7, `${p.look} walks into somebody at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`).toBe(false);
-  }, 90_000); // the White Tower takes 20 to 30 s on GitHub's slowest machines
+  }, 30_000);
   it('fit in the room there is on the card', () => {
     const { skins, shells } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
     const great = isGreat(building.id);
