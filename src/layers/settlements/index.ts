@@ -153,6 +153,8 @@ function abandon(t: TownState) {
   t.draft = t.job = null;
   t.asked = 0;
 }
+/** Feet from a town's middle to its edge from which several workers share its streets. */
+const GREAT = 4000;
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
@@ -161,7 +163,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   const key = ++keys, looking = t.port ? surveyPort(t.port) : t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across || !!terracesOf(t.place.id), terracedAt(ctx.world, t.place));
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
-  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, now, distant: far })), style = ctx.style;
+  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, now, distant: far, soon: !far && t.R > GREAT && Math.min(t.away, t.soon) - t.reach < SEEN * uSeen.value })), style = ctx.style;
   t.asked = key;
   const shores = t.port || t.country ? undefined : shoresOf(site, t.R);
   while (!job.done) yield desk.waits(job);
@@ -421,16 +423,14 @@ const AHEAD = 1.2;
 const BEHIND = 1_800;
 /** Points along a side of a district at which its ground is looked at again. */
 const LOOKS = 24;
-/** Districts asked for at once, so that the worker always has the next one. */
-const ASKED = 3;
 /** Builds the nearest districts that need it, as from their streets. */
 function comeClose(until: number, what: Nearby) {
   const mine = near[what];
   for (const o of mine) if (!o.town.ready || !o.town.laid) mine.delete(o);
-  const first = [...mine].sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, ASKED);
+  const first = [...mine].sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, desk.ahead);
   let fresh = 0;
   for (const d of first) {
-    if (!d[what] && fresh++) continue; // one a frame, as looking at its ground takes a moment
+    if (!d[what] && fresh++ && performance.now() > until) continue; // looking at its ground takes a moment
     const t = d.town, c = (d[what] ??= { job: desk.close({ key: t.laid!.key, district: d.nth, ...(what === 'stones' && { stones: true }), wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), taking: null, claim: null, stock: null, part: 0, stale: false, ready: false, age: 0 });
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
@@ -587,12 +587,12 @@ const settlements: Layer = {
     // Tar Valon stands on its landmark's island, which is level.
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
-    desk = new Desk();
+    desk = new Desk(c.quality.tier === 'low' ? 2 : 3);
     drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     asking = desk.doors(story.now);
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
-    pool.forget = (names) => desk.forget(names); desk.forgot = (names) => pool.forgot(names);
+    pool.forget = (names) => pool.forgot(desk.forget(names));
     for (const key of USUAL) pool.kind(key);
     readLines(c);
     const offDate = story.on((now, settled) => {
