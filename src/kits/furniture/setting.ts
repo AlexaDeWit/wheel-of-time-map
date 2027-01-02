@@ -121,3 +121,15 @@ export function stairwell(r: Rooms, o: Stairwell) {
     if (k + 2 >= storeys.length) b.put('common:balustrade', 'wood', plus ? open[0] : open[1], 0, (lane[0] + lane[1]) / 2, { size: [BROAD], turn: Q, shade: 1.1 });
   }
 }
+
+/** The turn of somebody who looks along x and z. */
+export const facing = (x: number, z: number) => Math.atan2(-x, z);
+/** People at a longTable(): who they are, how far along it from its middle, and on which side. */
+export function diners(r: Rooms, room: string, x: number, z: number, turn: number, who: readonly (readonly [look: string, along: number, side: number])[], { chairs = false, long = 8, hours }: { chairs?: boolean; long?: number; hours?: 'day' | 'night' } = {}) {
+  const c = Math.cos(turn), s = Math.sin(turn), out = chairs ? 2.5 : 2.35, n = Math.max(1, Math.round(long / 3.2));
+  for (const [look, along, side] of who) { const u = chairs ? ((Math.round((along / (long * 0.92) + 0.5) * n - 0.5) + 0.5) / n - 0.5) * long * 0.92 : along, v = side * out; r.who(room, look, 'lean', x + u * c - v * s, z + u * s + v * c, turn + (side > 0 ? Math.PI : 0), { seat: 1.5, ...(hours && { hours }) }); }
+}
+/** People on the stools of a smallTable() with this seed: who, and which stool. */
+export function stools(r: Rooms, room: string, x: number, z: number, seed: number, who: readonly (readonly [look: string, i: number])[], { seats = 3, hours }: { seats?: number; hours?: 'day' | 'night' } = {}) {
+  for (const [look, i] of who) { const a = 0.5 + seed + (i * 2 * Math.PI) / seats; r.who(room, look, 'lean', x + 2.7 * Math.cos(a), z + 2.7 * Math.sin(a), facing(-Math.cos(a), -Math.sin(a)), { seat: 1.5, ...(hours && { hours }) }); }
+}

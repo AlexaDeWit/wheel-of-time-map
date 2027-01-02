@@ -176,7 +176,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   }
   if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
   claims.length = 0; // the districts have them now
-  } finally { for (const c of claims) c.free(); }
+  } finally { desk.taken(job); for (const c of claims) c.free(); }
   t.reach = reach;
   const was = t.pos;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
@@ -437,6 +437,7 @@ function comeClose(until: number, what: Nearby) {
       if (!c.job.done) continue;
       const { stock, keys, mats } = c.job.done;
       c.claim ??= pool.claim(keys, stock.uses);
+      desk.taken(c.job);
       if (!pool.made(c.claim)) continue;
       c.taking = stocked(stock, c.claim.kinds, mats, ctx.style);
       c.job = null;
@@ -591,6 +592,7 @@ const settlements: Layer = {
     asking = desk.doors(story.now);
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
+    pool.forget = (names) => desk.forget(names); desk.forgot = (names) => pool.forgot(names);
     for (const key of USUAL) pool.kind(key);
     readLines(c);
     const offDate = story.on((now, settled) => {

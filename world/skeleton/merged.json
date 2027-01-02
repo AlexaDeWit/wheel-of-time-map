@@ -320,6 +320,36 @@
    ]
   },
   {
+   "id": "abila-camp",
+   "name": "Perrin’s camp near Abila",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "There is a hill with a flat, rocky top, and the Wise Ones have put their low tents on it. The others camp in the snow under the trees below, and by now there are four camps. The Ghealdanin have laid theirs out just like the Mayeners’. The men of the Two Rivers are half a mile off and have laid out nothing at all.",
+   "terrain": "Forest under deep snow, with a frozen stream at the foot of the hill.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 2
+    },
+    {
+     "book": "WH",
+     "ch": 5
+    },
+    {
+     "book": "WH",
+     "ch": 6
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "abunai",
    "name": "Abunai",
    "kind": "place",
@@ -4445,6 +4475,36 @@
    ]
   },
   {
+   "id": "bethal-camp",
+   "name": "Perrin’s camp near Bethal",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Three camps keep to the sides of one wooded hill and have as little to do with each other as they can. In the meadow the lancers of Mayene have tied their horses in lines that a mason could have laid out. Farmers from the Two Rivers sprawl among the trees round the bend, where the only tent is striped red and white. The Aiel have gone to the top.",
+   "terrain": "Low wooded hills, well back from the road. The drought has left the stream a broad strip of stones with a little water down the middle.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 8
+    },
+    {
+     "book": "TPoD",
+     "ch": 9
+    },
+    {
+     "book": "TPoD",
+     "ch": 10
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "black-hills",
    "name": "Black Hills",
    "kind": "range",
@@ -5318,6 +5378,36 @@
     }
    ],
    "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "brytan-camp",
+   "name": "Perrin’s camp at Brytan",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "In what were the fields of a very small village, an army has shut itself in behind a belt of sharp stakes, ten paces from its outer edge to its inner one. Carts and horses are in the middle, where a thief would have to pass everybody to reach them. Each people has its own slice of the ring round them, and the Aiel’s is the thinnest.",
+   "terrain": "A clearing in old forest, where the nearest trees are a hundred paces from the stakes.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 5
+    },
+    {
+     "book": "CoT",
+     "ch": 25
+    },
+    {
+     "book": "CoT",
+     "ch": 27
+    }
+   ],
+   "confidence": "medium",
    "stated": true,
    "files": [
     "heartlands-south"
@@ -15437,6 +15527,32 @@
    ]
   },
   {
+   "id": "jehannah-road-camp",
+   "name": "The camp of those from Malden",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Many thousands of people are on the move with Perrin, and every evening they have to be fed. So the food wagons stop in the middle. Round them the tents go up, tall and bright if they belong to Cairhienin, low and tan where the Aiel are, and no two camps quite touch.",
+   "terrain": "Open country and scattered woods, beside a stream that runs down to the Jehannah Road.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 17
+    },
+    {
+     "book": "TGS",
+     "ch": 21
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "jeramel",
    "name": "Jeramel",
    "kind": "place",
@@ -17949,6 +18065,66 @@
    ]
   },
   {
+   "id": "malden-camp",
+   "name": "The Shaido camp at Malden",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "A hundred thousand Shaido have come to Malden, with as many captives in white, and hardly one of them sleeps inside the walls. Their own tents are low and dark. The rest are loot, peaked and walled and of every color there is, and crooked lanes wander among them all for more than a mile on every side of the town. Sevanna’s tent is red, and taller than any Aiel has a use for.",
+   "terrain": "Cleared farmland in a valley, between a ridge with trees along its top and another that is bare.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 8
+    },
+    {
+     "book": "CoT",
+     "ch": 9
+    },
+    {
+     "book": "KoD",
+     "ch": 5
+    },
+    {
+     "book": "KoD",
+     "ch": 28
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "malden-windmills",
+   "name": "The windmills above Malden",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 5,
+   "status": "inhabited",
+   "look": "Malden drinks from a lake five miles off. The water comes over the hills in a roofed channel of gray stone, which strides across the valleys on high arches and lies along the ridges no higher than a man’s shoulder. In a clearing on one of those ridges it passes between four tall windmills, and their pale sails can be seen from a long way away.",
+   "terrain": "Long ridges one behind another, some wooded and some bare, with farms and rail fences between them.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 8
+    },
+    {
+     "book": "KoD",
+     "ch": 26
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "malkier",
    "name": "Malkier",
    "kind": "region",
@@ -19899,6 +20075,40 @@
    "stated": true,
    "files": [
     "heartlands-north"
+   ]
+  },
+  {
+   "id": "mist-camp",
+   "name": "The camp in the mountains",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "Smoke gives it away before the huts do. They are low things of logs with the bark still on, set down wherever the trees left room, and the fires where everybody eats are at the bottom by the stream. The largest hut isn’t large. It sits by itself, highest up the slope at the far end.",
+   "terrain": "Steep mountains close round a deep oval hollow. The one way in follows the stream through a gorge so narrow that its trees seem about to fall on the rider, and the water comes from a small spring at the other end.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 1
+    },
+    {
+     "book": "TDR",
+     "ch": 2
+    },
+    {
+     "book": "TDR",
+     "ch": 3
+    },
+    {
+     "book": "TDR",
+     "ch": 5
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -29552,6 +29762,238 @@
    ]
   },
   {
+   "id": "siege-caemlyn-road",
+   "name": "The siege camp on the Caemlyn Road",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "One comes to Caemlyn from Whitebridge and the whole west by this road, yet since the siege began it ends here, among tents and cook fires. Every lord’s men have pitched theirs close to him, whether or not there was room.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "siege-erinin-road",
+   "name": "The siege camp on the road to the Erinin",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "East of Caemlyn a long ridge lies across the road to the Erinin. Anybody who rides over the top comes down among tents, for some of Arymilla Marne’s soldiers have camped on the far side, out of sight of the walls.",
+   "terrain": "Behind a ridge some sixty feet high.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "KoD",
+     "ch": 32
+    },
+    {
+     "book": "KoD",
+     "ch": 33
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "siege-far-madding-road",
+   "name": "The siege camp on the road to Far Madding",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "The road from Far Madding runs straight through this camp, and nothing on wheels gets past it to Caemlyn unless the soldiers of Arymilla Marne have had a look inside. They tie their horses on long lines, well away from the tents.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "siege-north",
+   "name": "The siege camp north of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "The Winged Hammer of House Baryn and the Red Fox of Anshar hang over neighbouring fires in this camp, north of the wall. A horse can pick its way through the slush between them, past carts with high wheels and farriers at work, but it takes a good eye to tell whose men are whose, as few of them wear a badge.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 33
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "siege-south-east",
+   "name": "The siege camp south-east of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Between the road to the Erinin and the road to Far Madding there is one more camp, so that nobody slips away over the fields. The army has grown a village of its own round the edge, where people wash and mend for the soldiers or have something to sell them.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "siege-south-west",
+   "name": "The siege camp south-west of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Here Caemlyn’s wall goes on for miles without a great road, and even so there are tents before it. Some have walls and a pole in the middle, others are no more than a sheet over a rope, and those who came too late for either have cut branches.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "siege-tar-valon-road",
+   "name": "The siege camp on the Tar Valon Road",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "Five thousand soldiers have settled across the Tar Valon Road, each of them close to the lord they came with, so that the camp is really a great many small ones with slush between. Whoever has no tent has a lean-to of branches. As many people again have come along to live off the army. Over it all hang two banners far larger than the rest, the White Lion and the four silver moons of Arymilla Marne.",
+   "terrain": "Low ground with scattered trees. A fold of the land to the south hides the city.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "siege-west",
+   "name": "The siege camp west of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "No great road leads out of Caemlyn on this side, but there is a gate, and so there is a camp as well. Most of the men in it were farmers until their lord called them up. They have belted on a sword over a patched coat, and now they look into the pot to see what is for dinner.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "sienda",
    "name": "Sienda",
    "kind": "place",
@@ -32815,6 +33257,44 @@
    "stated": true,
    "files": [
     "far-lands"
+   ]
+  },
+  {
+   "id": "sword-arm-camp",
+   "name": "Perrin’s camp by the stone sword",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "An arm of stone as thick as a tower comes up out of the ground at the edge of the camp and drives a sword into the earth. Tens of thousands live beside it in tents and have got used to it. They drill and mend harness and quarrel over the cook pits, while lichen in three colors goes on growing over the stone.",
+   "terrain": "Open grassland off the Jehannah Road. A stream runs behind the camp, and to the west a steep hill looks out over everything.",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": 2
+    },
+    {
+     "book": "ToM",
+     "ch": 6
+    },
+    {
+     "book": "ToM",
+     "ch": 16
+    },
+    {
+     "book": "ToM",
+     "ch": 18
+    },
+    {
+     "book": "ToM",
+     "ch": 24
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {

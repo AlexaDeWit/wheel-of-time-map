@@ -52,6 +52,34 @@ const leaf = (m: Model, rich: boolean) => {
   for (const y of [2.5, 9, 15.5, 22]) { const from = y > 20 ? -4.6 : -6; m.at(0.5).slab(from, y, 0.7, 5.6, y + 0.7, 0.95); if (rich) for (let i = 0; i < 9; i++) if (-5.6 + i * 1.35 > from) m.at(0.62).slab(-5.6 + i * 1.35, y + 0.15, 0.95, -5.2 + i * 1.35, y + 0.55, 1.15); }
 };
 
+// ---------- The Circuits of Heaven and of the Sun ----------
+/** How many rows of seats a stand has, and how high and deep one is, in feet. */
+export const TIERS = 9, TIER = { rise: 1.55, deep: 2.9 } as const;
+/** The seats from the front of the lowest, at the height of a step, to the top, as [y, z]. */
+const seats: readonly P[] = Array.from({ length: TIERS }, (_, i) => [[(i + 1) * TIER.rise, -i * TIER.deep], [(i + 1) * TIER.rise, -(i + 1) * TIER.deep]] as P[]).flat();
+const FRONT = (TIERS * TIER.deep + 3) / 2, TOP = TIERS * TIER.rise;
+const tiers = (m: Model, rich: boolean) => {
+  const X = 20, z = (v: number) => FRONT + v, back = -TIERS * TIER.deep;
+  for (let i = 0; i < TIERS; i++) {
+    const [y, v] = seats[i * 2], low = i ? y - TIER.rise : -1, lip = rich ? 0.3 : 0;
+    m.at(0.86).quad([-X, low, z(v)], [X, low, z(v)], [X, y - lip, z(v)], [-X, y - lip, z(v)]);
+    // The edge of a seat stands out a little, and is worn bright.
+    if (rich) m.at(1.12).quad([-X, y - lip, z(v) + 0.16], [X, y - lip, z(v) + 0.16], [X, y, z(v) + 0.16], [-X, y, z(v) + 0.16]).at(0.6).quad([-X, y - lip, z(v)], [X, y - lip, z(v)], [X, y - lip, z(v) + 0.16], [-X, y - lip, z(v) + 0.16]);
+    m.at(1.04).quad([-X, y, z(v) + (rich ? 0.16 : 0)], [X, y, z(v) + (rich ? 0.16 : 0)], [X, y, z(v - TIER.deep)], [-X, y, z(v - TIER.deep)]);
+  }
+  m.at(0.95).quad([-X, TOP, z(back)], [X, TOP, z(back)], [X, TOP + 2.6, z(back)], [-X, TOP + 2.6, z(back)]).at(1.1).quad([-X, TOP + 2.6, z(back)], [X, TOP + 2.6, z(back)], [X, TOP + 2.6, z(back - 1.4)], [-X, TOP + 2.6, z(back - 1.4)]);
+  m.at(0.9).quad([X, -1, z(back - 1.4)], [-X, -1, z(back - 1.4)], [-X, TOP + 2.6, z(back - 1.4)], [X, TOP + 2.6, z(back - 1.4)]);
+  if (!rich) return;
+  // Aisles of half steps, and flat buttresses behind.
+  for (let i = 0; i < TIERS; i++) { const y = (i + 0.5) * TIER.rise, v = -i * TIER.deep; m.at(1.08).box(-2, y - TIER.rise / 2, z(v), 2, y, z(v) + 1.3, 'kb'); }
+  for (const x of [-15, -5, 5, 15]) m.at(1).box(x - 1, -1, z(back - 1.6), x + 1, TOP + 1.4, z(back - 1.4), 'f');
+};
+const tiersEnd = (m: Model, rich: boolean) => {
+  const back = FRONT - TIERS * TIER.deep - 1.4;
+  // Beside each seat the wall stands a little higher than it.
+  for (let i = 0; i < TIERS; i++) { const y = (i + 1) * TIER.rise + 0.7, a = FRONT - i * TIER.deep + 0.2, b = a - TIER.deep; m.at(rich ? 1 + 0.04 * (i % 2) : 1).box(-0.8, -1, i === TIERS - 1 ? back : b, 0.8, i === TIERS - 1 ? TOP + 2.6 : y, a, 'b'); }
+};
+
 // ---------- The Silver Circuit ----------
 const BANK: readonly P[] = [[-46, 0], [-43, 1.5], [18, 15], [28, 15], [45, 0]]; // the slope for the crowd, a walk along the top, the back
 const bank = (m: Model, rich: boolean, tip: number) => {
@@ -119,6 +147,17 @@ export const outdoors: Forms = {
   'terrace-bank': { size: [60, 15, 92], stretch: 1.35, fine: (m) => bank(m, true, 0), plain: (m) => bank(m, false, 0) },
   'terrace-bank-tip': { size: [60, 15, 92], stretch: 1.35, fine: (m) => bank(m, true, 1), plain: (m) => bank(m, false, 1) },
   'terrace-bank-tail': { size: [60, 15, 92], stretch: 1.35, fine: (m) => bank(m, true, -1), plain: (m) => bank(m, false, -1) },
+  /** Forty feet of a stand of polished stone, its seats facing +z and a low wall along its top. */
+  'stone-tiers': form([40, TIERS * TIER.rise + 3, TIERS * TIER.deep + 3], (m, rich) => tiers(m, rich)),
+  /** The wall at the end of such a stand, which is open beyond it. It is at x = 0 and seen from both sides. */
+  'stone-tiers-end': form([2, TIERS * TIER.rise + 3, TIERS * TIER.deep + 3], (m, rich) => tiersEnd(m, rich)),
+  /** Canvas stretched over the seats between two rows of poles, sagging a little. */
+  'seat-awning': form([20, 3, 14], (m, rich) => {
+    const n = rich ? 8 : 2, at = (i: number, j: number, o: number): V => { const u = i / n, v = j / 2; return [-10 + 20 * u, 2.6 - 1.4 * v - 0.9 * Math.sin(Math.PI * u) + o, -7 + 14 * v]; };
+    for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) m.at(0.97 + 0.08 * (i % 2)).quad(at(i, j + 1, 0), at(i + 1, j + 1, 0), at(i + 1, j, 0), at(i, j, 0)).at(0.62).quad(at(i, j, -0.06), at(i + 1, j, -0.06), at(i + 1, j + 1, -0.06), at(i, j + 1, -0.06));
+    if (rich) for (let i = 0; i < n; i++) { const a = at(i, 2, 0), b = at(i + 1, 2, 0), c: V = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 1, 7]; m.at(1.02).tri(a, c, b).at(0.8).tri(a, b, c); }
+  }, { keep: 0.6 }),
+  'awning-pole': form([0.5, 12, 0.5], (m, rich) => { const n = rich ? 8 : 4, p = (i: number, y: number): V => [0.25 * Math.cos((i / n) * TAU), y, 0.25 * Math.sin((i / n) * TAU)]; for (let i = 0; i < n; i++) m.at(0.9 + 0.1 * (i % 2)).quad(p(i + 1, -0.5), p(i, -0.5), p(i, 12), p(i + 1, 12)).tri([0, 12, 0], p(i + 1, 12), p(i, 12)); }, { stretch: 1.5 }),
   mast: camp.mast, streamer: camp.streamer, 'crowd-rope': camp['crowd-rope'], 'wash-line': camp['wash-line'], washing: camp.washing, 'washing-b': camp['washing-b'], sacks: camp.sacks, 'horse-line': camp['horse-line'], 'beast-horse-grazing': beasts['beast-horse-grazing'], sedan: tarabon.sedan, 'sedan-curtain': tarabon['sedan-curtain'],
   /** Bars of a second dye across a streamer. */
   'streamer-bars': { size: [14, 3.4, 2], stretch: [1.9, 1.9, 1.5], keep: 1, ...(() => { const draw = (m: Model) => { const at = (u: number, v: number, o: number): V => [14 * u, 3.1 - 1.5 * v * (1 - 0.55 * u) - 1.9 * u * u + 0.35 * Math.sin(u * 7), 0.85 * Math.sin(u * 9) * u ** 0.6 + o]; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const a = 0.12 + i * 0.24 + j * 0.05, b = a + 0.05; m.at(1).quad(at(a, 1, 0.1), at(b, 1, 0.1), at(b, 0, 0.1), at(a, 0, 0.1)).quad(at(b, 1, -0.1), at(a, 1, -0.1), at(a, 0, -0.1), at(b, 0, -0.1)); } }; return { fine: draw, plain: draw }; })() },

@@ -37,7 +37,7 @@ export interface WorldMeta {
   /** Feet from valley floor to crest in low country, one byte of `unitFt` a point, `cell` miles apart from
    *  (xMin, yMin) eastward, then north, in base64. `cities`: where the middle of each great city is and the miles
    *  from there to its edge, by place id. */
-  relief?: { cell: number; cols: number; unitFt: number; data: string; cities?: Record<string, [x: number, y: number, miles: number]> };
+  relief?: { cell: number; cols: number; unitFt: number; data: string; cities?: Record<string, [x: number, y: number, miles: number]>; /** Points along shores drawn by hand, where a city built its quay: they run smooth. */ quays?: XY[] };
   areas: Area[];
   spots: Spot[];
   /** Notes for "what's new" from news/, added when the map is published. `at` holds area or place ids; empty is the whole map. */
@@ -138,9 +138,9 @@ export interface Harbour {
   downFt?: number;
   /** From the land out into the water. */
   piers: [x: number, z: number, turn: number, long: number, wide: number][];
-  /** Kinds are those of src/kits/ships. Under sail, sails rolled up, a boat with its oars out, or on fire. `when`: there only while this
+  /** Kinds are those of src/kits/ships. Under sail, sails rolled up, a boat with its oars out, on fire, or burned out and aground. `when`: there only while this
    *  subject of src/story/changes.ts is. */
-  ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars' | 'burning', when?: string][];
+  ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars' | 'burning' | 'wreck', when?: string][];
   /** Docks, shipyards, landings, bridges and forts of the kits, by the id of the building: see src/layers/settlements/works.ts. `turn` takes their own z from south. `over`: feet to the far bank, for ropes that reach it. */
   works?: [id: string, x: number, z: number, turn: number, over?: number][];
 }

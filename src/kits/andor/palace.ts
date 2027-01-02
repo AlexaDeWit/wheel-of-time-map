@@ -3,11 +3,12 @@
 import type { HistorySource } from '../../contracts';
 import type { Building, Raise } from '../format';
 import { book } from './inns';
-import { DARK, RED } from './mats';
-import { DAYLIGHT, DEEP, FL, GOLD, GRASS, GRAY, LEAF, PAVING, REDSTONE, SCARLET,  SNOW, SUN, VIOLET, WHITE, banner, bench, domed, fountain, ground, pond, range, rose, run, stables, towered, tree } from './palace-build';
+import { DARK } from './mats';
+import { DEEP, FL, GOLD, GRASS, GRAY, LEAF, PAVING, SCARLET,  SNOW, SUN, VIOLET, WHITE, banner, bench, domed, fountain, ground, pond, range, rose, run, stables, towered, tree } from './palace-build';
 import { eastGarden, hallGarden, northWest, servants, southGarden, west } from './palace-garden';
 import { OUTLINE, TOP, pushed, strips } from './palace-hill';
-import { carve, hang } from '../heraldry/banner';
+import { carve } from '../heraldry/banner';
+import { palaceRooms } from './palace-rooms';
 
 /** How far the middle of its ground lies north of the middle of the plan. */
 const SHIFT = 99, FLOOR = 7;
@@ -57,7 +58,7 @@ function front(p: Raise) {
   const main = p.from(0, 0, 100);
   range(main, 600, 60, 3, { front: [[-300, -172], [172, 300], [-112, -64], [64, 112]], back: [[-240, -64], [64, 240]], left: true, right: true }, { balconies: ['front', 'back'] });
   const mid = range(main, 128, 100, 4, { front: [[-64, -12], [12, 64]], back: [[-64, 64]], left: [[-50, 50]], right: [[-50, 50]] }, { balconies: ['front'], roof: false });
-  mid.front.put('coach-doors', GOLD, 0, FLOOR, 0.2, { size: [13.4, 16, undefined], seen: 0, shade: 0.8 }).put('coach-arch', WHITE, 0, FLOOR, 0, { size: [18.6, 18, undefined], seen: 0 }); run(mid.front, 'bay-upper', WHITE, [-12, 12], 2 * FL); run(mid.front, 'bay-upper', WHITE, [-12, 12], 3 * FL);
+  mid.front.put('coach-doors-flat', GOLD, 0, FLOOR, 0.2, { size: [13.4, 16, undefined], seen: 0, shade: 0.9 }).put('coach-arch', WHITE, 0, FLOOR, 0, { size: [18.6, 18, undefined], seen: 0 }); run(mid.front, 'bay-upper', WHITE, [-12, 12], 2 * FL); run(mid.front, 'bay-upper', WHITE, [-12, 12], 3 * FL);
   mid.front.put('lace-balcony', WHITE, 0, FL + 8.3, 0.4, { seen: 0, size: [20, 7.6, 6] }); carve(mid.front, 'andor', GOLD, 0, 2 * FL - 1, 1.7, 7, { seen: 3 });
   // Wide steps of gray stone.
   for (const x of [-42, 0, 42]) mid.front.put('flight', GRAY, x, 0, 0, { size: [42, FLOOR, 26], seen: 0 });
@@ -69,31 +70,21 @@ function front(p: Raise) {
 
 // ---------- The Grand Hall ----------
 const HALL = { w: 112, z0: -190, z1: 50, wall: 66 }, LONG = HALL.z1 - HALL.z0, MID = (HALL.z0 + HALL.z1) / 2, BAYS = 9;
+/** Its outside. All that one sees within is in palace-rooms.ts. */
 function grandHall(p: Raise) {
-  const h = p.from(0, 0, MID), one = LONG / BAYS, in0 = HALL.w / 2 - 3;
+  const h = p.from(0, 0, MID), one = LONG / BAYS;
+  h.put('block', WHITE, 0, 0, 0, { size: [HALL.w, HALL.wall, LONG], seen: 0 });
   for (const e of [-1, 1]) {
-    h.put('block', WHITE, e * (HALL.w / 2 - 1.5), 0, 0, { size: [3, HALL.wall, LONG], seen: 0 }); const out = h.from((e * HALL.w) / 2, 0, 0, (-e * Math.PI) / 2), inn = h.from(e * in0, FLOOR, 0, (e * Math.PI) / 2);
-    for (let i = 0; i < BAYS; i++) { const x = (i - (BAYS - 1) / 2) * one; out.put('hall-bay', WHITE, x, 0, 0, { size: [one, undefined, undefined], seen: 0 }); inn.put('hall-light', DAYLIGHT, x, 9, 0, { seen: 0, shade: 1.3 }); if (i % 2) hang(inn, 'andor', x + one / 2, 19, 0.2, 18.5, 0); }
-    // Columns of sixty feet, and over them a beam and short piers up to the ceiling.
-    for (let i = 0; i <= BAYS; i++) { const z = (i - BAYS / 2) * one * 0.97; h.put('hall-column', WHITE, e * 32, FLOOR, z, { seen: 0 }).put('box', WHITE, e * 32, FLOOR + 65, z, { size: [3, 16.5, 3], seen: 0 }); }
-    h.put('box', WHITE, e * 32, FLOOR + 60, 0, { size: [5, 5, LONG], seen: 0, shade: 1.03 }).from(e * 29.5, 0, 0, (e * Math.PI) / 2).bays('cornice', WHITE, LONG, FLOOR + 63, { seen: 3 });
+    const out = h.from((e * HALL.w) / 2, 0, 0, (-e * Math.PI) / 2); for (let i = 0; i < BAYS; i++) out.put('hall-bay', WHITE, (i - (BAYS - 1) / 2) * one, 0, 0, { size: [one, undefined, undefined], seen: 0 });
+    h.from(0, 0, e * (LONG / 2 - 1.5), e > 0 ? 0 : Math.PI).put('vault-end', WHITE, 0, HALL.wall, 0, { seen: 0 });
   }
-  for (const e of [-1, 1]) { h.put('block', WHITE, 0, 0, e * (LONG / 2 - 1.5), { size: [HALL.w - 6, HALL.wall, 3], seen: 0 }); h.from(0, 0, e * (LONG / 2 - 1.5), e > 0 ? 0 : Math.PI).put('vault-end', WHITE, 0, HALL.wall, 0, { seen: 0 }); }
-  // Lions on the wall behind the throne, and the doors at the other end.
-  const far = h.from(0, FLOOR, -LONG / 2 + 3); for (const x of [-22, 22]) { far.put('box', WHITE, x, 12, 0.2, { size: [15, 17, 0.8], seen: 0, shade: 1.06 }); carve(far, 'andor', WHITE, x, 14, 0.65, 12.4, { seen: 2, shade: 0.8 }); } hang(far, 'andor', 0, 5, 0.2, 30, 0);
-  h.from(0, FLOOR, LONG / 2 - 3, Math.PI).put('coach-doors', GOLD, 0, 0, 0.2, { size: [14, 17.4, undefined], seen: 0, shade: 0.8 }).put('coach-arch', WHITE, 0, 0, 0, { size: [19.4, 19.4, undefined], seen: 0 });
-  h.put('box', WHITE, 0, 0, 0, { size: [HALL.w - 6, FLOOR, LONG - 6], seen: 0 }); const nx = 9, nz = 20; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) h.put('checks', REDSTONE, (i - (nx - 1) / 2) * 11.7, FLOOR, (j - (nz - 1) / 2) * 11.7, { size: [11.7, undefined, 11.7], seen: 0, shade: 1.25 });
-  // The ceiling: a Lion, a queen, a battle, a Lion again.
+  // The coloured windows in its ceiling: a Lion, a queen, a battle, a Lion again.
   const show = { lion: [[SCARLET, 'field', 1.1], [SNOW, 'lion', 1.25]], queen: [[DEEP, 'field', 1.1], [SCARLET, 'queen', 1.2], [SUN, 'gold', 1.1], [SNOW, 'pale', 1.05]], battle: [[SUN, 'field', 1], [VIOLET, 'horses', 0.9], [SCARLET, 'lances', 1.1]] } as const;
   for (let i = 0; i < BAYS; i++) {
-    const at = h.from(0, HALL.wall + 27, (i - (BAYS - 1) / 2) * one), what = i % 2 === 0 ? show.lion : i % 4 === 1 ? show.queen : show.battle;
-    h.put('vault-bay', WHITE, 0, HALL.wall, (i - (BAYS - 1) / 2) * one, { size: [undefined, undefined, one], seen: 0 });
-    for (const [y, k] of [[1.2, 1], [-1.2, 1]]) { at.put('glass-frame', DARK, 0, y, 0, { size: [22 * k, undefined, 22], seen: 0, shade: 0.9 }); for (const [mat, part, shade] of what) at.put(`glass-${part}`, mat, 0, y, 0, { size: [22 * k, undefined, 22], seen: 0, shade }); }
+    const at = h.from(0, HALL.wall + 28.2, (i - (BAYS - 1) / 2) * one), what = i % 2 === 0 ? show.lion : i % 4 === 1 ? show.queen : show.battle;
+    h.put('vault-bay', WHITE, 0, HALL.wall, (i - (BAYS - 1) / 2) * one, { size: [undefined, undefined, one], seen: 0 }); at.put('glass-frame', DARK, 0, 0, 0, { size: [22, undefined, 22], seen: 0, shade: 0.9 });
+    for (const [mat, part, shade] of what) at.put(`glass-${part}`, mat, 0, 0, 0, { size: [22, undefined, 22], seen: 0, shade });
   }
-  // The throne, on four steps of white marble under a red carpet.
-  const t = h.from(0, FLOOR, -LONG / 2 + 24); for (let i = 0; i < 4; i++) t.put('box', WHITE, 0, i * 0.75, 0, { size: [34 - i * 3.4, 0.75, 26 - i * 3.4], seen: 0, shade: 1.02 + 0.03 * (i % 2) });
-  for (let i = 0; i < 4; i++) t.put('box', RED, 0, i * 0.75, 0, { size: [8, 0.83, 26.2 - i * 3.4], seen: 2, shade: 1.9 }); t.put('box', RED, 0, 0, 20, { size: [8, 0.4, 16], seen: 2, shade: 1.9 });
-  t.put('lion-throne', GOLD, 0, 3.05, -2, { seen: 0 }).put('throne-rubies', SCARLET, 0, 9, -3.65, { seen: 1, shade: 1.1 }); carve(t, 'andor', SNOW, 0, 9.4, -3.5, 3.3, { seen: 0, shade: 1.3 });
   for (const e of [-1, 1]) banner(h, e * 20, HALL.wall + 29, -LONG / 2 + 6);
 }
 
@@ -148,7 +139,6 @@ export const palace: Building = {
     { what: 'The palace crowns the highest hill of the Inner City, all pale slender spires, golden domes and stone worked like lace, and the White Lion on red flies from nearly every height.', basis: 'book', src: book('EotW', 39, ['TDR', 45], ['LoC', 1], ['WH', 7]) },
     { what: 'Two tall gilded gates, with a small door in one of them, open on the oval Queen’s Plaza. A ramp leads up to them.', basis: 'book', src: book('EotW', 40, ['TDR', 47], ['TFoH', 54], ['LoC', 10]) },
     { what: 'Inside is a court paved in gray, with stone balconies all round it and wide gray steps up into the palace.', basis: 'book', src: book('TFoH', 54) },
-    { what: 'In the Grand Hall two rows of white columns sixty feet high lead past tall windows, over floors of red and white tile. In the coloured glass of its ceiling the Lion takes turns with queens and battles.', basis: 'book', src: book('TFoH', 56, ['LoC', 49], ['WH', 10]) },
     { what: 'Four steps of white marble lead up to the Lion Throne, gilded, with the Lion in moonstones on rubies.', basis: 'book', src: book('TFoH', 56, ['WH', 10]) },
     { what: 'A window in the hall’s west wall looks on a garden, a fountain with a redstone basin, a bench and a red myrtle.', basis: 'book', src: book('TFoH', 56) },
     { what: 'This is the garden that Rand falls into, with a wall of huge rough stones fitted without a seam, a flowered bank below it and a tall tree leaning over it. Inside are slate walks, fruit trees and a white bench under a leafy arbour.', basis: 'book', src: book('EotW', 40, ['TDR', 46], ['TFoH', 54]) },
@@ -157,10 +147,11 @@ export const palace: Building = {
     { what: 'The Queen’s Stableyard lies on the east side, the main stableyard at the back, and the Plum Gate is the way in from the southeast.', basis: 'book', src: book('CoT', 11, ['WH', 7], ['ToM', 22]) },
     { what: 'A gong on the tallest tower tolls the hours.', basis: 'book', src: book('WH', 10) },
     { what: 'The gates face north.', basis: 'inferred', src: book('WH', 7, ['TFoH', 19], ['LoC', 10]), why: 'The main stables are at the back, and elsewhere they are called the south stables.' },
-    { what: 'The plan: which court lies beside which, where Elayne’s garden is, and how the ranges join.', basis: 'guess', why: 'The books tell of the rooms and courts one at a time and never how they fit together. We put the garden close to the plaza, since Rand could see the gates from its wall.' },
+    { what: 'The plan: which court lies beside which, where Elayne’s garden is, and how the ranges join. So are the grapes on the arbour, where the books have only vines.', basis: 'guess', why: 'The books tell of the rooms and courts one at a time and never how they fit together. We put the garden close to the plaza, since Rand could see the gates from its wall.' },
     { what: 'Eight ribs climb each dome to a small lantern on its crown.', basis: 'history', read: [FLORENCE], why: 'The books say golden and leave the shape to us. The ribbed, slightly pointed dome of Florence was a proud city’s answer to the same wish.' },
     { what: 'How many domes, towers and storeys there are, and all sizes but the columns, the steps of the throne and the height of the garden wall.', basis: 'guess', why: 'The books give no numbers for them.' },
   ],
+  inside: palaceRooms,
   build(whole) {
     const b = whole.from(0, 0, -SHIFT), p = b.from(0, TOP, 0);
     for (const s of [...strips(), ...OUTLINE.map((_, i) => { const [ax, az] = OUTLINE[i], [cx, cz] = OUTLINE[(i + 1) % OUTLINE.length]; return { x: (ax + cx) / 2, z: (az + cz) / 2, w: Math.hypot(cx - ax, cz - az) + 4, d: 8, turn: Math.atan2(cz - az, cx - ax) }; })]) b.put('terrace', GRASS, s.x, 0, s.z, { size: [s.w, TOP - 0.8, s.d], turn: s.turn, seen: 0 });
