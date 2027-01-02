@@ -37,6 +37,8 @@ async function make(style: StylePack) {
   }
   if (!here()) return;
   const crowd = new Crowd(ctx, style, cloth, life.bones), { id } = life.model, dyes = { ...life.dyes, a: living.dyeOf(beast.coats[0]) };
+  // Ninety-four feet from tip to tip, and lower than a horse: by their height alone they would be gone while the wings still show.
+  crowd.wide = 48 / beast.high; crowd.sparse = 0.2;
   await crowd.model(life.model);
   if (!here()) { crowd.dispose(); return; }
   flock = { crowd, life, all: Array.from({ length: MOST }, (_, i) => crowd.add({ model: id, x: 0, y: 0, z: 0, yaw: 0, tall: beast.high, girth: 1, move: 0, beat: 0, pace: 0, dyes, seed: 0.2 + i * 0.01, here: 0 })) };

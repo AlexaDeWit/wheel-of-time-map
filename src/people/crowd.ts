@@ -45,6 +45,8 @@ export class Crowd {
   readonly stats = { people: 0, triangles: 0, calls: 0 };
   /** Over 1, people show only from nearer by. */
   sparse = 1;
+  /** How far a figure reaches from its middle, against its height. A beast with spread wings is much wider than it is high. */
+  wide = 0.8;
   private readonly kinds = new Map<string, Kind>();
   private readonly material: Material;
   private readonly eye = uniform(new Vector3()).setGroup(renderGroup);
@@ -131,7 +133,7 @@ export class Crowd {
         const far = v.length() / FT, tall = (p.tall * pixels) / Math.max(far, 0.1);
         if (tall < least) continue;
         let seen = true;
-        for (let i = 0; i < 6 && seen; i++) seen = planes[i].normal.dot(v) + off[i] > -p.tall * 0.8 * FT;
+        for (let i = 0; i < 6 && seen; i++) seen = planes[i].normal.dot(v) + off[i] > -p.tall * this.wide * FT;
         if (!seen) continue;
         const level = force ? Number(force) : tall > steps[0] ? 0 : tall > steps[1] ? 1 : 2, a = into[level], o = shown[level]++ * OWN, k = p.tall / model.tall;
         a[o] = p.x; a[o + 1] = p.y; a[o + 2] = p.z; a[o + 3] = p.yaw;

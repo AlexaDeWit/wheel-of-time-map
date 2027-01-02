@@ -299,7 +299,13 @@ export function quayside(b: Builder, { edge, walled }: Quay, { waters }: City) {
   for (const run of runsOf(edge, held, 40)) {
     const inland = Math.sign(run[0][0] * out[0] + run[0][1] * out[1]) || 1, paved = run.map(([x, z]): P2 => [x - out[0] * inland * 34, z - out[1] * inland * 34]);
     b.lane(paved, 66, Way.Paved);
-    for (let i = 1; i < run.length; i++) { const p = run[i - 1], q = run[i]; b.add('rampart', 'stone', Use.Wall, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.atan2(q[1] - p[1], q[0] - p[0]), len(p, q) + 3, 15, 7, -12, b.between(0.9, 1)); }
+    for (let i = 1; i < run.length; i++) {
+      const p = run[i - 1], q = run[i], x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2, turn = Math.atan2(q[1] - p[1], q[0] - p[0]), long = len(p, q);
+      b.add('rampart', 'stone', Use.Wall, x, z, turn, long + 3, 15, 7, -12, b.between(0.9, 1));
+      // The shore has dents that the quay is built out over, so its paving is a floor of its own there. No tree grows on it, nor right before it.
+      b.add('strip', PAVING, Use.Ground, x - out[0] * inland * 34, z - out[1] * inland * 34, turn, long + 8, 1, 68, 0, 1);
+      b.ground.take(x - out[0] * inland * 10, z - out[1] * inland * 10, long, 116, turn);
+    }
   }
 }
 /** Where people dance in the streets: beside the fountain or the figure in some of the squares. */
