@@ -4,7 +4,7 @@ import type { Biome, Role, StylePack } from '../../contracts';
 import { solidMaterial } from '../../core/shader';
 import fontUrl from './almendra.woff2?url';
 import { banners, blight, crops, ground, herbs, roles, stock, trees } from './palette';
-import { lightFrom, shades, solid, uniforms } from './shade';
+import { crystal, lightFrom, shades, solid, uniforms } from './shade';
 import { sun } from './sun';
 import { winter } from './winter';
 
@@ -13,7 +13,7 @@ function material(role: Role, { tint, place }: NonNullable<Parameters<StylePack[
   const key = `${role}|${tint ?? ''}`, known = place ? undefined : materials.get(key);
   if (known) return known;
   const { dyes, share } = roles[role], first = new Color(tint ?? dyes[0]), second = tint ? first.clone().multiplyScalar(0.84) : new Color(dyes[1]);
-  const m = solidMaterial(solid(first, second, share, role === 'glow'), { place, doubleSided: role === 'sail' });
+  const m = solidMaterial(role === 'crystal' ? crystal(first) : solid(first, second, share, role === 'glow'), { place, doubleSided: role === 'sail' });
   if (!place) materials.set(key, m);
   return m;
 }

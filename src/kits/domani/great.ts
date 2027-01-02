@@ -34,6 +34,7 @@ const KING = { cloth: BLUE, ink: WHITE, mark: 'mark-sword', light: 1.3 } satisfi
 /** Green with three stripes of blue, out on the wind. */
 function royal(b: Raise, x: number, y: number, z: number, tall: number, long: number) { fly(b, x, y, z, { cloth: GREEN, light: 1.25 }, { tall, long, turn: 0.45 }); const f = b.parts[b.parts.length - 1]; f.shape = 'domani:flag-field'; b.from(x, y + tall - 7.4 * (long / 14), z, 0.45).put('flag-stripes', BLUE, long / 2, 0, 0, { size: [long, long / 2, undefined], seen: 7, shade: 1.3 }); }
 
+const DUR: HistorySource = { work: 'Imam al-Dur, MIT course 4.614', url: 'https://web.mit.edu/4.614/www/imamal-durdome.html', note: 'Read for its pointed dome, whose outside follows the tiers within.' };
 export const palace: Building = {
   id: 'bandar-eban-palace', name: 'The king’s palace in Bandar Eban', place: 'bandar-eban', ground: [470, 510],
   sign: { what: 'This is the Sword and Hand of Arad Doman, a silver sword, point down, with its blade in the grip of a silver hand. Over the roof fly the country’s four green stripes and three blue.', basis: 'inferred', src: [{ book: 'CoT', ch: 'prologue' }, { book: 'Companion' }], why: 'Both are the signs of crown and country. That they hang on this house is not told.' },
@@ -44,6 +45,7 @@ export const palace: Building = {
     { what: 'It stands on a low platform of much older stones.', basis: 'inferred', src: book(['LoC', 20]), why: 'Bandar Eban was raised on a city that the War of the Hundred Years destroyed, and that one on ruins older still. That some show here is our idea.' },
     { what: 'The throne is no longer here. A merchant carried it home, to keep it safe from the riots, as they said.', basis: 'book', src: book(['TGS', 31]) },
     { what: 'The garden has gone over and the gates are shut.', basis: 'inferred', src: book(['TGS', 29], ['TGS', 31]), why: 'King Alsalam has vanished and the city is starving. Rand chose not to live here. The books do not say how it fared.' },
+    { what: 'The domes are laid up in rows of scallops, each row narrower than the last, like a cone of sugar.', basis: 'history', read: [DUR], why: 'Slender and pointed is all the books say. The shrine of Imam al-Dur in Iraq had such a dome, its tiers showing outside as they did within.' },
     { what: 'Its plan, its size, the court with its pool, and the green of the domes.', basis: 'guess', why: 'The books describe none of it. It is large, yet lower and plainer than a king might wish, to fit what people say.' },
   ],
   build(b) {
