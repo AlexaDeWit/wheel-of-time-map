@@ -91,7 +91,7 @@ function pick(t: Thing) {
  *  small to tell apart give way to blocks in their place. */
 const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
-  const { ax, az, elev, paint, lod, use, seed, laid, own, root, size, come, stands } = standing(pool.thing());
+  const { ax, az, elev, paint, lod, t1, use, seed, laid, own, root, size, come, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
   const pane = lod.x.lessThan(0).and(use.equal(Use.Wall)), packed = band.sub(2), middle = vec3(floor(packed).add(0.5).div(64).sub(0.5), fract(packed), p0.z);
@@ -104,7 +104,7 @@ const placing = (pool: Picked): Placing => (p0) => {
   const local = flat.add(vec3(0, up, 0));
   const unpack = vec3(mod(paint.w, 256), mod(floor(paint.w.div(256)), 256), floor(paint.w.div(65536))).div(127);
   return {
-    fromEye: root.add(local), axes, seed,
+    fromEye: root.add(local).mul(float(1).sub(t1.x)), axes, seed,
     tint: mix(unpack.mul(unpack), paint.xyz, own).mul(select(pane, 1, band)),
   };
 };

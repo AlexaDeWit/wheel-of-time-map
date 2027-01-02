@@ -6,6 +6,7 @@
 |---|---|
 | `npm run bake -- --max-zoom 2` | A coarse world in under a minute |
 | `python3 tools/bake/preview.py out/p.png --box X0 Y0 X1 Y1 --names` | A shaded picture of any box, without baking |
+| `npm run harbours` | Lays out the docks and ships of the baked world again |
 | `npm run roads` | Lays the roads of the baked world again, in about 4 minutes |
 | `python3 tools/check/world.py` | Checks what is baked, again |
 | `python3 tools/check/world.py --against OLD/world.json --target ID` | Also checks that no place outside that area or place moved |
@@ -98,6 +99,17 @@ Which places a road joins comes from the books, or from `ROADS` in `tools/solve/
 ### Sea lanes
 
 `tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that and the fields where wagons turn round, in some seconds. Those come from the traffic layer's own code (`clearings`), and no tree or house stands there. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
+
+## Harbours
+
+After the roads, `tools/harbours` lays out the docks and ships of every port, from `world/harbours.json`, and writes them into `world.json`. `npm run harbours` does it again alone, in a minute or two; add `-- --only tear-city` for one place, which then leaves out all others.
+
+- Before the roads, `tools/harbours/ashore.ts` moves each port of the file whose plan puts it a little way from its water: up to 2 miles to a river (`river` names it where the nearest is another), or up to 12 to the sea, behind open water. The plan is only good to some miles, and no place can know where the bake will bend a river. Roads follow. So a port's `pos` in `world.json` may differ from the one in `world/`.
+- It uses the map's own ground. A river town's docks stand on its bank, and a coast town's on the nearest shore with open water before it. Docks grow shorter where the water is narrow.
+- A ship lies along a dock or across its end, swings at anchor with all the others, or is under sail. All of her is in the water, clear of docks, other ships and bridges. What finds no room is left out, and the log says so.
+- It warns if a port of the file has no water or no room for a dock, and goes on without it. Look for `Warning:` in the log after moving a place.
+- `basis` and `src` are about what lies there. `why` says what of it is ours. Numbers are far below the hundreds that the books tell of in the great harbours, so say so.
+- The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, and Falme under them.
 
 ## Rules for changing `tools/bake`
 

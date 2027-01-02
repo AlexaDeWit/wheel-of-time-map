@@ -481,7 +481,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
       b.add('gable', 'roof', Use.Mark, x, z, q, 82, 22, 42, 24, 1); b.add('body', 'wood', Use.House, x + 62, z + 14, q, 56, 12, 26); b.add('gable', b.pick(kit.roof), Use.House, x + 62, z + 14, q, 56, 14, 26, 12);
       break;
     }
-    case 'banners': case 'masts': break; // hung on houses and docks below
+    case 'banners': break; // hung on houses below
   }
 }
 
@@ -758,24 +758,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
       house(b, kit.dress ? { ...kit, dress: within(kit.dress, 'outer') } : kit, look, x, z, turn, w, depth * 0.8, rng() < 0.4 ? 3 : 2);
     }
   }
-  if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3 && (!chart?.water || Math.cos(set.shore.angle - chart.water.facing) > 0.5)) docks(b, set.shore, R);
   return done(streets, !village);
-}
-
-function docks(b: Builder, shore: NonNullable<Setting['shore']>, R: number) {
-  // Long wharves out from the bank, and boats lying at them.
-  const nx = Math.cos(shore.angle), nz = Math.sin(shore.angle), len = Math.min(520, Math.max(130, R * 0.16)), n = Math.max(3, Math.min(14, Math.round(R / 330)));
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n - 0.5) * R * 1.1;
-    let d = shore.distance - 300; // walk out to the edge of the land
-    for (; d < shore.distance + 600 && !b.set.blocked(nx * d - nz * t, nz * d + nx * t); d += 20);
-    const x = nx * (d + len * 0.35) - nz * t, z = nz * (d + len * 0.35) + nx * t;
-    b.add('block', 'wood', Use.Wall, x, z, shore.angle, len, 9, 26);
-    if (b.rng() < 0.75) {
-      const s = b.rng() < 0.5 ? -34 : 34, bx = x - nz * s + nx * b.between(-60, 60), bz = z + nx * s + nz * b.between(-60, 60);
-      b.add('block', 'wood', Use.Wall, bx, bz, shore.angle, 84, 12, 22); b.add('block', 'sail', Use.Wall, bx, bz, shore.angle + 1.3, 34, 44, 3, 18);
-    }
-  }
 }
 
 /** Mixed evenly, so that the first few houses already sketch the whole town. A roof keeps its walls' order. */

@@ -127,8 +127,21 @@ export interface Region {
   /** As on Line. */
   stated?: boolean;
 }
+/** What lies in the water at a place. tools/harbours works it out from world/harbours.json when the world is baked, on the
+ *  ground as the map draws it. Feet from the place: x east, z south. Turns are in radians, a quarter turn from east to south. */
+export interface Harbour {
+  place: string; docks: 'stone' | 'wood';
+  /** How far the water lies under the ground that a landmark lays here. 0 if missing. */
+  downFt?: number;
+  /** From the land out into the water. `roofed` ones have a roof over them. */
+  piers: [x: number, z: number, turn: number, long: number, wide: number][]; roofed?: boolean;
+  /** Kinds are those of src/kits/ships. Under sail, sails rolled up, or a boat with its oars out. */
+  ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars'][];
+}
 export interface World {
   meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
+  /** Missing in a coarse world. */
+  harbours?: Harbour[];
   /** The ways of ships over the open sea, found by the bake (tools/roads/lanes.ts). `id` is a route's in world/trade.json. */
   lanes?: { id: string; points: XY[] }[];
   /** Fields where wagons and riders turn round, kept clear of trees and houses: a middle and a radius in miles. From the bake too. */

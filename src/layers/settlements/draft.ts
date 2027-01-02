@@ -8,6 +8,7 @@ import { countrySteps, type Spot } from './country';
 import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
 import { districtFt, planSteps, THICK, Use, type Home, type Part, type Town } from './plan';
+import { portPlan } from './port';
 import { settingOf, type Site } from './site';
 import { walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
@@ -75,7 +76,7 @@ export class Draughtsman {
   drop(key: number) { this.kept.delete(key); }
 
   *town({ key, place, site, distant }: TownOrder): Generator<void, TownNumbers> {
-    const set = settingOf(site), country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (yield* planSteps(place, set));
+    const set = settingOf(site), country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (site.port ? portPlan(site.port) : yield* planSteps(place, set));
     yield;
     const floored = plan.floored ?? (yield* floorSteps(plan.parts)), paint = yield* paintSteps(plan), toward = new Array<number>(SECTORS).fill(0);
     let built = 0, reach = 0, n = 0;
