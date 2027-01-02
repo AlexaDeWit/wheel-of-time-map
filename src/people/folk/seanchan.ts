@@ -9,7 +9,7 @@ const folk: Folk = {
   ],
   looks: [
     {
-      id: 'soldier', name: 'A soldier', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6.1], weight: 1.5, where: 'town', moves: ['guard'],
+      id: 'soldier', name: 'A soldier', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6.1], weight: 1.5, where: 'town', moves: ['guard', 'staff'],
       dyes: { a: ['blue', 'green', 'crimson', 'navy'], d: ['gold', 'black', 'rust'], e: ['white', 'blue', 'crimson'] },
       wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').segments(['a', 'd']).sword().helmet('insect', 'a', { trim: 'd' }).spear(7.5, { tassel: 'e' }),
       says: [book('The plates overlap, lacquered in bright stripes, and the helmet is shaped like a huge insect\'s head, jaws and all. Thin plumes would mark an officer, and he has none.', 'TGH 29', 'ACoS 26', 'CoT 1'), guess('Which colors go together.', 'The books tell several regiments apart by them.')],

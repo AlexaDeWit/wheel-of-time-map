@@ -10,6 +10,15 @@ const some = (of: Forms, names: string): Forms => Object.fromEntries(names.split
 export const gear: Forms = {
   ...marsh,
   ...Object.fromEntries(Object.entries(some(great, 'baskets fish fruit sacks bollard crane')).map(([k, f]) => [k, k === 'crane' ? f : { ...f, stretch: 1.7 }])), ...some(shipParts, 'timber-stack sawpit shears try-pot embers windlass net-rack net-poles'),
+  /** Flames of a great fire, tongue beside tongue. */
+  blaze: form([34, 44, 30], (m, rich) => {
+    const sides = rich ? 5 : 4, turn = (2 * Math.PI) / sides;
+    for (let i = 0; i < (rich ? 13 : 6); i++) {
+      const a = i * 2.4, r = 3.4 * Math.sqrt(i), x = r * Math.cos(a) * 1.15, z = r * Math.sin(a), high = 44 * (1 - r / 18) * (0.72 + 0.28 * chance(i, 1)) + 6, wide = 4.2 + 2.4 * chance(i, 2), lx = 5 * (chance(i, 3) - 0.3), lz = 4 * (chance(i, 4) - 0.5);
+      const ring = (t: number, k: number): V[] => Array.from({ length: sides }, (_, j): V => [x + lx * t * t + k * wide * Math.cos(j * turn + t), high * t, z + lz * t * t + k * wide * Math.sin(j * turn + t)]), rows = [ring(0, 0.7), ring(0.28, 1), ring(0.62, 0.55)], tip: V = [x + lx * 1.5, high, z + lz];
+      rows.forEach((row, n) => { m.at(1.25 - 0.28 * n); for (let j = 0; j < sides; j++) { const q = (j + 1) % sides, up = rows[n + 1]; if (up) m.quad(row[q], row[j], up[j], up[q]); else m.tri(row[q], row[j], tip); } });
+    }
+  }, { stretch: 3 }),
   /** Two long poles swung out from the sides of a fishing boat. `net-out` hangs from them. */
   'poles-out': form([3, 9, 40], (m) => { for (const s of [1, -1]) m.at(0.9).beam([0, 2, s * 2.6], [0, 8.6, s * 20], 0.28, 0.28).at(0.55).beam([0, 8, 0], [0, 8.6, s * 20], 0.08, 0.08, false); m.at(0.95).beam([0, 0.6, 0], [0, 8.2, 0], 0.32, 0.32); }),
   'net-out': form([10, 8, 38], (m, rich) => {
