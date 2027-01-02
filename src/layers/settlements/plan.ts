@@ -41,7 +41,8 @@ import type { Trade } from '../../kits/yards/work';
 import { LIFT } from '../../kits/yards/hall';
 import { employ, IN_A_FORT } from './trades';
 import { hillsOf, riseFt } from '../../core/hills';
-import { SOOT } from '../../kits/burnt';
+import { isStony, SOOT, SOOTY } from '../../kits/burnt';
+import { burnsAt, fateOf, statusOf } from '../../story/towns';
 import { stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
 import { Way } from '../../core/ways';
@@ -94,7 +95,7 @@ export interface Home { x: number; z: number; turn: number; w: number; d: number
   /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
   /** Who works in the first of its houses and the yard behind: see trades.ts. */ trade?: Trade;
   /** It stands on posts, as a market hall. Its height counts from the ground. */ hall?: true;
-  /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean } }
+  /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean; /** How much of their height its walls keep, 0 to 1. At 0 they are down. */ shell: number } }
 /** A road from the middle of town outwards, and its direction where it leaves. */
 export interface Arm { heading: number; pts: P2[] }
 export interface Setting {
@@ -189,7 +190,9 @@ export class Builder {
   home = false;
   seed: number | undefined;
   /** The share of houses added from here on that have burned down. Nothing else about a town changes with it. */
-  burning = 0;
+  burning: number | ((x: number, z: number) => number) = 0;
+  /** Those of stone stand on as walls without a roof. */
+  shells = false;
   readonly ground: Ground;
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.min(16, Math.max(7, reach / 520))); }
   /** The same builder on other ground. */
@@ -325,10 +328,12 @@ export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: nu
   const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
   b.seed = seed;
-  const was = seed < b.burning ? { h, rise, storeys, body, roof, ash: b.burning === 1 } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.rng(), tone, dress, house: id };
-  b.homes.push(was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, was } : home);
+  const lost = typeof b.burning === 'number' ? b.burning : b.burning(x, z), shell = b.shells && isStony(body) ? 0.62 + 0.34 * ((seed * 97) % 1) : 0;
+  const was = seed < lost ? { h, rise, storeys, body, roof, ash: lost === 1 && !b.shells, shell } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.rng(), tone, dress, house: id };
+  b.homes.push(was?.shell ? { ...home, h: h * shell, rise: 0.4, kind: 'flat', roof: SOOT, shade: shade * SOOTY, tone: 0.06, was } : was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, was } : home);
   x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn);
-  if (was) b.add('block', SOOT, Use.House, x, z, turn, w, 2.4, deep, 0, 0.09);
+  if (was?.shell) { b.add('block', body, Use.House, x, z, turn, w, h * shell, deep, 0, shade * SOOTY); b.add('block', SOOT, Use.House, x, z, turn, Math.max(4, w - 3), 0.3, deep - 3, h * shell, 0.06); } // the dark inside, seen from above
+  else if (was) b.add('block', SOOT, Use.House, x, z, turn, w, 2.4, deep, 0, 0.09);
   else b.add(kind === 'flat' ? 'block' : kind === 'stack' ? 'stack' : 'body', body, Use.House, x, z, turn, w, h, deep, 0, shade);
   if (!flat && !was) b.add(kind as 'gable', roof, Use.House, x, z, turn, w * EAVES, rise, deep, h, tone);
   b.home = false;
@@ -351,6 +356,7 @@ export function hallOf(b: Builder, dress: Dress, x: number, z: number, turn: num
   const from = b.parts.length;
   homeOf(b, dress, first, x, z, turn, Math.min(54, Math.max(34, first.w[1])), first.deep[0], 1, 1, true);
   const home = b.homes.at(-1)!;
+  if (home.was) return; // burned down, posts and all
   for (const p of b.parts.slice(from)) if (p.up) p.up += LIFT; else p.h += LIFT;
   home.h += LIFT; home.storeys = 1; home.hall = true;
 }
@@ -711,7 +717,7 @@ export function planTown(place: Place, set: Setting): Town {
 /** The plan in small steps, so that laying out a city never holds up a frame. */
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const town = yield* layOut(place, set, R);
-  town.empty = place.type === 'ruin' || !LIVES.has(place.status) || place.culture === 'shadow';
+  town.empty = place.type === 'ruin' || !LIVES.has(statusOf(place, set.now)) || place.culture === 'shadow';
   if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : undefined);
   return town;
 }
@@ -720,7 +726,9 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
 
-  if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
+  const fate = fateOf(place.id, set.now);
+  b.shells = !!fate.walls;
+  b.burning = fate.where ? (x, z) => burnsAt(fate, [x / R, z / R]) : fate.burnt ?? 0;
   if (place.id === 'falme' && stateOf('falme-scars', set.now) === 'as-drawn') b.burning = ROOFLESS;
   if (place.id === 'tar-valon') { const { streets, markets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true, undefined, undefined, markets), ...rest, free: () => false, beds: false, blocked: () => false }; }
   if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();

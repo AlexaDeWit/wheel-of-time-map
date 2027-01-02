@@ -40,9 +40,9 @@ export const villageInn: Building = {
       const from = b.parts.length, at = b.from(-60, 0, z, -Math.PI / 2);
       village(at, plot, { plot: false, sound: i === 1 });
       const whole = b.parts.slice(from);
-      for (const p of whole) p.when = 'star-juggler-houses';
+      for (const p of whole) p.when = 'star-juggler-village';
       for (let k = 0; k < 9; k++) at.put('rubble', STONE, ((k % 3) - 1) * plot.w * 0.32, -0.3, (Math.floor(k / 3) - 1) * 9, { size: [15, 2.6 + 2 * b.rng(), 12], turn: k * 1.7 + i, seen: 0, shade: 0.34 });
-      for (const p of b.parts.slice(from + whole.length)) p.when = '!star-juggler-houses';
+      for (const p of b.parts.slice(from + whole.length)) p.when = '!star-juggler-village';
     });
   },
 };

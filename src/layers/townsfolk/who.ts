@@ -3,6 +3,7 @@
 import type { Place } from '../../contracts';
 import type { Look } from '../../people/format';
 import { stateOf } from '../../story/changes';
+import { statusOf } from '../../story/towns';
 import { START, type When } from '../../story/when';
 import { cultureOf, type Culture } from '../settlements/kits';
 import { CAMPS } from '../settlements/camps';
@@ -14,12 +15,11 @@ const DRESS: Partial<Record<Culture, string>> = {
 };
 /** Cities whose dress is their own, also where the map doesn't say whether they are inhabited. */
 const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding' };
+const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
-/** Places that are left by all their people while the houses stand, by the subject that says when: the day somebody first finds them so. */
-const LEFT: Record<string, string> = { 'star-juggler-village': 'star-juggler-houses' };
-/** Nobody walks where a whole place has burned or is deserted, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(LEFT[p.id] ?? p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+/** Nobody walks where a whole place has burned, or where a camp has moved on. */
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
