@@ -80,11 +80,11 @@ export const TOPKAPI: HistorySource = { work: 'Madain Project, “Architecture o
 export const COURTYARD: HistorySource = { work: 'A Visual Sourcebook of Chinese Civilization, “House Architecture”', url: 'https://depts.washington.edu/chinaciv/home/3intrhme.htm', note: 'Read for houses that show the street a blank wall and one gate, with a screen wall inside it so that no passer-by sees in, and servants’ rooms nearest the gate.' };
 export const BOOK = {
   none: { what: 'The books never describe a street or a house in Seanchan, so the whole look is ours, built out from what its people do and make.', basis: 'guess', why: 'One short passage crosses the homeland (ToM 1). It shows black fortresses, burned docks and smoldering towns, and describes no street or house.' },
-  screens: { what: 'Folding screens painted with birds and flowers stand in otherwise bare rooms.', basis: 'inferred', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 34 }, { book: 'TSR', ch: 1 }], why: 'This is how nobles furnish the houses they take over abroad. We suppose they live so at home.' },
+  screens: { what: 'The rooms are bare but for folding screens painted with birds and flowers.', basis: 'inferred', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 34 }, { book: 'TSR', ch: 1 }], why: 'This is how nobles furnish the houses they take over abroad. We suppose they live so at home.' },
   lacquer: { what: 'Posts, rails and doors shine with lacquer.', basis: 'guess', why: 'Trays, nails and armor are lacquered (TGH 29, TPoD 23 and 24), and so is a stand in Tuon’s cabin (WH 14). Houses are not told of.' },
 } satisfies Record<string, Say>;
 export const FILL = {
-  plates: { what: 'Roofs are laid in wide overlapping plates, and a plume stands at each end of the ridge.', basis: 'guess', why: 'They echo the army’s armor of overlapping plates and the thin plumes on its helmets.' },
+  plates: { what: 'Roofs are laid in wide overlapping plates, with a plume at each end of the ridge.', basis: 'guess', why: 'They echo the army’s armor of overlapping plates and the thin plumes on its helmets.' },
   lattice: { what: 'Windows are paper behind a lattice like an insect’s wing.', basis: 'guess', why: 'Their helmets look like the heads of huge insects, so the pattern seemed theirs.' },
   rank: { what: 'How many plumes and eaves a roof has shows its owner’s rank.', basis: 'guess', why: 'In Seanchan shaved scalps and lacquered nails show rank exactly (TPoD 24, WH 14). That roofs do too is our invention.' },
   vent: { what: 'Smoke leaves by a vent on the ridge, and there are no chimneys.', basis: 'guess', why: 'The army’s command tent lets its smoke out through vents along the peak (KoD 34).' },

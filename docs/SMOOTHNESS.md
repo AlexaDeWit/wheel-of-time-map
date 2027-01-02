@@ -1,6 +1,6 @@
 # The smoothness check
 
-Averages hide hitches, so this flies the same routes every time and reports the worst frames and what caused them. Run it about once a week, and after any change to how things load or draw.
+An average can look fine while the map stutters. So this check flies the same routes every time, and reports the worst frames and what caused them. Run it about once a week, and after any change to how things load or draw.
 
 ```
 npm ci
@@ -28,7 +28,7 @@ Lines in the history up to 1 January 2027 were drawn with WebGL, and later ones 
 
 Each saved run is one line in `tools/smoothness/history.jsonl`, and every run is compared with the last saved one of the same world. Counts are compared as they are. Times first allow for how fast the machine is (`machineMs`), and late frames are left out on a machine a quarter slower. Layers build within a time budget, so counts can differ a little between runs. Commit the new line through a pull request, also when it is worse, and say in the pull request what got worse and why.
 
-If something is worse, run that flight again before believing it: `npm run smoothness -- --flight city-low`. Then look at what merged since the commit in the last line. Fix it, or write down why it is worth it.
+If something is worse, don't believe it until you have flown that route again: `npm run smoothness -- --flight city-low`. Then look at what merged since the commit in the last line. Fix it, or write down why it is worth it.
 
 ## Adding a flight
 

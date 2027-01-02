@@ -50,7 +50,7 @@ const spirals = (m: Model, seg: number, rich: boolean) => {
   const S = 14, turns = 2.25, z = 0.14;
   for (let q = 0; q < 4; q++) {
     const cx = (q % 2 ? 1 : -1) * (S / 2), cy = (q < 2 ? 0.5 : 1.5) * S, way = (q + (q >> 1)) % 2 ? 1 : -1, n = Math.round(turns * seg), at = (i: number, o: number): V => { const v = i / n, a = (0.25 + v * turns) * TAU, r = 0.5 + 6 * v; return [cx + way * (r + o) * Math.cos(a), cy + (r + o) * Math.sin(a), z]; };
-    for (let i = 0; i < n; i++) { const w = 0.45 + 0.4 * Math.min(1, i / (n * 0.3)), a = at(i, -w), b = at(i, w), c = at(i + 1, w), d = at(i + 1, -w); m.at(rich ? 0.9 + 0.22 * chance(i, q + 220) : 1); if (way > 0) m.quad(a, b, c, d); else m.quad(d, c, b, a); }
+    for (let i = 0; i < n; i++) { const w = 0.45 + 0.4 * Math.min(1, i / (n * 0.3)), a = at(i, -w), b = at(i, w), c = at(i + 1, w), d = at(i + 1, -w); m.at(rich ? 0.9 + 0.22 * chance(i, q + 220) : 1); if (way > 0) m.quad(a, b, c, d); else m.quad(c, b, a, d); }
   }
   for (const y of [0, 14, 27.3]) m.at(1).quad([-S, y, z], [S, y, z], [S, y + 0.7, z], [-S, y + 0.7, z]);
 };
@@ -71,7 +71,7 @@ const robe = (m: Model, rich: boolean) => {
   if (rich) { for (const [x, y, u, v, t] of [[-2.2, 2.8, -0.9, 10.8, 0.7], [-0.7, 2.8, -0.3, 10.8, 1.25], [0.7, 2.8, 0.35, 10.8, 0.72], [2.1, 2.8, 0.9, 10.8, 1.25], [-1, 11.4, -0.2, 14.6, 0.75], [1, 11.4, 0.2, 14.6, 1.2]]) m.at(t).quad([x - 0.16, y, z + 0.03], [x + 0.16, y, z + 0.03], [u + 0.1, v, z + 0.03], [u - 0.1, v, z + 0.03]); m.at(1.3).quad([-1.4, 10.9, z + 0.05], [1.4, 10.9, z + 0.05], [1.35, 11.4, z + 0.05], [-1.35, 11.4, z + 0.05]); }
 };
 const skin = (m: Model, n: number) => { const z = 0.42, oval = (x: number, y: number, a: number, b: number): P[] => Array.from({ length: n }, (_, i): P => [x + a * Math.cos((i / n) * TAU), y + b * Math.sin((i / n) * TAU)]); m.at(1.1).plate(oval(0, 16.4, 0.78, 1.05), z, z).quad([-0.35, 14.8, z], [0.35, 14.8, z], [0.32, 15.5, z], [-0.32, 15.5, z]).plate(oval(-3.75, 17.3, 0.42, 0.85), z, z).plate(oval(2.2, 8.5, 0.36, 0.55), z, z); };
-const hair = (m: Model, rich: boolean) => { m.at(1); for (const s of [-1, 1]) { const q: V[] = [[s * 0.72, 13.4, 0.45], [s * 1.4, 13.9, 0.45], [s * 1.25, 16.9, 0.45], [s * 0.66, 16.7, 0.45]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } m.plate([[-1.25, 16.9], [0, 17.1], [1.25, 16.9], [0.7, 17.9], [0, 18.15], [-0.7, 17.9]], 0.45, 0.45); if (rich) for (const s of [-1, 1]) m.at(1).quad([s * 0.33 - 0.16, 16.45, 0.47], [s * 0.33 + 0.16, 16.45, 0.47], [s * 0.33 + 0.16, 16.57, 0.47], [s * 0.33 - 0.16, 16.57, 0.47]); };
+const hair = (m: Model, rich: boolean) => { m.at(1); for (const s of [-1, 1]) { const q: V[] = [[s * 0.72, 13.4, 0.45], [s * 1.4, 13.9, 0.45], [s * 1.25, 16.9, 0.45], [s * 0.66, 16.7, 0.45]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } m.plate([[-1.25, 16.9], [0, 17.1], [1.25, 16.9], [0.7, 17.9], [0, 18.15], [-0.7, 17.9]], 0.45, 0.45); if (rich) for (const s of [-1, 1]) m.at(1).quad([s * 0.33 - 0.16, 16.45, 0.47], [s * 0.33 + 0.16, 16.45, 0.47], [s * 0.33 + 0.16, 16.57, 0.47], [s * 0.33 - 0.16, 16.57, 0.47]); };
 const inside = (x: number, y: number, by = 0.3) => Math.abs(x) < GW / 2 - by && (y < SPR + Y0 || Math.hypot(x, y - SPR - Y0) < GW / 2 - by);
 const pieces = (m: Model) => { // the ground of the window, in many panes
   const n = 10, r = 13, w = GW / n, h = 21.4 / r;
@@ -110,7 +110,7 @@ const women = (m: Model, n: number, rich: boolean) => {
   for (let j = 1; j < body.length; j++) for (let i = 0; i < q; i++) m.at(j > body.length - 2 ? 0.45 : 0.96 + 0.08 * ((i + j) % 2)).quad(p(j - 1, i), p(j, i), p(j, i + 1), p(j - 1, i + 1));
   both(m.at(1), [-4.4, 14, 0], [-6.2, 15.8, 0], [-5.4, 14, 0]); both(m, [-4.4, 14, 0], [-5.4, 14, 0], [-6.2, 12.4, 0]); both(m, [-1.6, 15.5, 0], [1.6, 15.6, 0], [-0.6, 17, 0]);
 };
-const strideSteps = (m: Model) => { const n = 20; for (let i = 0; i < n; i++) { const y = ((i + 1) * 14) / n, z = 30 - i * 3; m.at(0.84).quad([-15, i ? y - 0.7 : -1, z], [15, i ? y - 0.7 : -1, z], [15, y, z], [-15, y, z]).at(1.05).quad([-15, y, z + 0.08], [15, y, z + 0.08], [15, y, z - 3], [-15, y, z - 3]); } for (const s of [1, -1]) { m.at(0.94); for (let i = 0; i < n; i++) { const y = ((i + 1) * 14) / n, z = 30 - i * 3, q: V[] = [[15 * s, -1, z], [15 * s, -1, z - 3], [15 * s, y, z - 3], [15 * s, y, z]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } } };
+const strideSteps = (m: Model) => { const n = 20; for (let i = 0; i < n; i++) { const y = ((i + 1) * 14) / n, z = 30 - i * 3; m.at(0.84).quad([-15, i ? y - 0.7 : -1, z], [15, i ? y - 0.7 : -1, z], [15, y, z], [-15, y, z]).at(1.05).quad([-15, y, z + 0.08], [15, y, z + 0.08], [15, y, z - 3], [-15, y, z - 3]); } for (const s of [1, -1]) { m.at(0.94); for (let i = 0; i < n; i++) { const y = ((i + 1) * 14) / n, z = 30 - i * 3, q: V[] = [[15 * s, -1, z], [15 * s, -1, z - 3], [15 * s, y, z - 3], [15 * s, y, z]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } } };
 
 export const rhuidean: Forms = {
   'palace-front': { size: [BW, BH, 3.4], stretch: [1.6, 1.5, 1.6], keep: 1, fine: front, plain: frontFar },
@@ -162,4 +162,4 @@ export const rhuidean: Forms = {
   /** Black metal, narrow as a spear, standing on its end. */
   'black-spire': { size: [0.5, 7, 0.5], stretch: 1.5, fine: (m) => m.at(1).lathe([[0.1, 0], [0.22, 2], [0.16, 5], [0, 7]], 8), plain: (m) => m.at(1).lathe([[0.15, 0], [0.19, 3], [0, 7]], 4) },
 };
-function annulus(m: Model, n: number) { for (let i = 0; i < n; i++) for (const s of [1, -1]) { const p = (k: number, r: number): V => { const a = ((k % n) / n) * TAU; return [r * Math.cos(a), 0.15 + s * 0.04, -r * Math.sin(a)]; }, q = [p(i, 4.2), p(i, 5), p(i + 1, 5), p(i + 1, 4.2)]; m.at(1 + 0.2 * Math.sin(i)); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } }
+function annulus(m: Model, n: number) { for (let i = 0; i < n; i++) for (const s of [1, -1]) { const p = (k: number, r: number): V => { const a = ((k % n) / n) * TAU; return [r * Math.cos(a), 0.15 + s * 0.04, -r * Math.sin(a)]; }, q = [p(i, 4.2), p(i, 5), p(i + 1, 5), p(i + 1, 4.2)]; m.at(1 + 0.2 * Math.sin(i)); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } }

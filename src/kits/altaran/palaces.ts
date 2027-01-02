@@ -39,7 +39,7 @@ export const tarasin: Building = {
     { what: 'White steps sixty feet across lead up from the square to tall gilded doors with a carved pattern of coils.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }] },
     { what: 'Sharp-pointed gates lead to several courts, and more of them pierce the high wall that hides the gardens. Gravel walks run between the flowers.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }, { book: 'ACoS', ch: 17 }] },
     { what: 'The largest stableyard is paved with pale stone, with white stables on three sides behind paired doors.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
-    { what: 'Two banners fly above it: the golden leopards of Altara, and the green Anchor and Sword of the queen’s own house on white.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
+    { what: 'Two banners fly above it, the golden leopards of Altara, and a green Anchor and Sword on white for the queen’s own house.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
     { what: 'Behind the doors is a hall with five rings of balconies under a painted dome.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }] },
     { what: 'The statue in the square is Queen Nariene, more than two spans tall, on a higher pedestal above a fountain, pointing south to the sea.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 17 }, { book: 'WH', ch: 17 }] },
     { what: 'The greatest dome stands over the entry hall.', basis: 'inferred', src: [{ book: 'ACoS', ch: 16 }], why: 'The hall’s ceiling is a dome, and it is called grand.' },
@@ -120,7 +120,7 @@ export const chelsaine: Building = {
     { what: 'A lesser palace by the Three Towers Gate. It has one dome, shaped like a pear and ringed in red, and no more than two spires, both thin.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }, { book: 'ACoS', ch: 17 }] },
     { what: 'Wide stairs climb behind tall fluted columns to carved doors.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'Servants and kitchens have the ground floor. The best rooms lie further up, where the air moves.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
-    { what: 'Carved stone screens in all its windows, and stables behind it.', basis: 'inferred', src: [{ book: 'ACoS', ch: 15 }], why: 'One window is told to have such a screen, and a visitor comes in by way of the stables.' },
+    { what: 'Screens of carved stone fill all its windows, and there are stables behind it.', basis: 'inferred', src: [{ book: 'ACoS', ch: 15 }], why: 'One window is told to have such a screen, and a visitor comes in by way of the stables.' },
     { what: 'Three storeys, six columns, and all sizes.', basis: 'guess', why: 'No number is given for any of them.' },
   ],
   build(b) {

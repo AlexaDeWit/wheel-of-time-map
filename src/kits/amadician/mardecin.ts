@@ -4,7 +4,7 @@ import { BRICK, CLOTHS, DARK, RED, SLATE, THATCH, YELLOW } from './mats';
 import { at, book, chimneys, house, line, rows, run, SIDES, SIZES, YARD, type Main } from './shell';
 
 const STREET = { what: 'The street is paved with granite slabs, worn by feet and wheels.', basis: 'book', src: book('TFoH', 9) } as const;
-const WALLS = { what: 'Brick.', basis: 'inferred', src: book('TFoH', 9), why: 'Every building in Mardecin is of brick or stone. Which one this is, the book doesn’t say.' } as const;
+const WALLS = { what: 'The building is brick.', basis: 'inferred', src: book('TFoH', 9), why: 'Every building in Mardecin is of brick or stone. Which one this is, the book doesn’t say.' } as const;
 
 const macura: Building = {
   id: 'macuras-shop', name: 'Ronde Macura’s dress shop', place: 'mardecin', ground: [64, 110],
@@ -13,7 +13,7 @@ const macura: Building = {
     { what: 'A seamstress’s shop under thatch. Its door stands open, and bright bolts of cloth fill the small-paned windows.', basis: 'book', src: book('TFoH', 9) },
     { what: 'By the door hangs a bunch of small yellow flowers, upside down. The stalks are bound in white ribbon and tied with a yellow one, its end split in three. It calls any sister of the Yellow Ajah.', basis: 'book', src: book('TFoH', 9) },
     { what: 'She lives over the shop, with a narrow stair up to a small bedroom at the back.', basis: 'book', src: book('TFoH', 9, ['TFoH', 10]) },
-    { what: 'The kitchen is behind. Its door and its window look on a small yard with a high wooden fence, and a gate in the back of it.', basis: 'book', src: book('TFoH', 9, ['TFoH', 10]) },
+    { what: 'The kitchen is behind. Its door and its window look on a small yard, where a gate opens in the back of a high wooden fence.', basis: 'book', src: book('TFoH', 9, ['TFoH', 10]) },
     WALLS, STREET, SIZES,
   ],
   build(b) {
@@ -38,12 +38,12 @@ const macura: Building = {
 };
 const cutler: Building = {
   id: 'mardecin-cutler', name: 'The empty cutler’s shop', place: 'mardecin', ground: [60, 80],
-  sign: { what: 'A carving knife, cut into the board.', basis: 'book', src: book('TFoH', 9) },
+  sign: { what: 'The sign is a carving knife, cut into the board.', basis: 'book', src: book('TFoH', 9) },
   says: [
-    { what: 'An empty shop near the dressmaker’s. Its sign still hangs over the door.', basis: 'book', src: book('TFoH', 9) },
-    { what: 'A cutler’s.', basis: 'inferred', src: book('TFoH', 9), why: 'So the knife on the sign says.' },
+    { what: 'The shop near the dressmaker’s is empty, though its sign still hangs over the door.', basis: 'book', src: book('TFoH', 9) },
+    { what: 'This is a cutler’s.', basis: 'inferred', src: book('TFoH', 9), why: 'So the knife on the sign says.' },
     STREET,
-    { what: 'Stone under slate, one storey, with the shutters closed and boards across the door.', basis: 'guess', why: 'The book says only that it is empty. One of the town’s inns is boarded up so.' },
+    { what: 'It is one storey of stone under slate, with the shutters closed and boards across the door.', basis: 'guess', why: 'The book says only that it is empty. One of the town’s inns is boarded up so.' },
     SIZES,
   ],
   build(b) {

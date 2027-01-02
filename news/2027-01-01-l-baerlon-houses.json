@@ -1,7 +1,5 @@
 {
-  "note": "Baerlon is a town of logs and timber now, under slate and tile, and Four Kings has its drab gray houses. Both lost a domed palace that no book gives them. What the houses are made of comes from the books. Their shapes are our guess.",
-  "at": [
-    "baerlon",
-    "four-kings"
-  ]
+  "note": "Baerlon is a town of logs and timber under slate and tile, and Four Kings keeps its drab gray houses. Both have lost a domed palace that no book ever gave them. We know what the houses are built of, and imagined their shapes.",
+  "at": ["baerlon", "four-kings"],
+  "release": 25
 }

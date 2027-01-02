@@ -11,11 +11,11 @@ const PLAIN: Paint = { body: 'wood', trim: 'wood', rail: 'wood', roof: TILE, lig
 const merchant: Building = {
   id: 'amadician-merchant-house', name: 'Jorin Arene’s house', place: 'amador', ground: [180, 210], sign: null,
   says: [
-    { what: 'A large wooden house with elaborate balconies, red tiles and a colonnade of carved columns. It copies a lord’s manor, but its stone base is at most ten feet high.', basis: 'book', src: book('TFoH', 18) },
+    { what: 'The large wooden house has elaborate balconies, red tiles and a colonnade of carved columns. It copies a lord’s manor, but the stone base under it is at most ten feet high.', basis: 'book', src: book('TFoH', 18) },
     { what: 'A ramp slants along the base up to front doors carved with vines, because lords have ramps.', basis: 'book', src: book('TFoH', 18) },
     { what: 'Elaborate iron gates stand in a fence of gray stone. Behind it the bushes are clipped into cubes and balls, and a single one into a leaping horse.', basis: 'book', src: book('TFoH', 18) },
     { what: 'It has an upper floor, with a withdrawing room at the front.', basis: 'book', src: book('TFoH', 18) },
-    { what: 'No more than two storeys, and a stable behind.', basis: 'guess', why: 'A groom takes the horses. Neither the stable nor the number of floors is told.' },
+    { what: 'It has no more than two storeys, and a stable behind.', basis: 'guess', why: 'A groom takes the horses. Neither the stable nor the number of floors is told.' },
     CARVING, SIZES,
   ],
   build(b) {
@@ -47,10 +47,10 @@ function innerSide(wall: Raise, long: number, high: number, out = true) {
 const manor: Building = {
   id: 'amadician-manor', name: 'A lord’s manor in Amadicia', place: null, ground: [270, 220], sign: null,
   says: [
-    { what: 'On a hilltop some miles from the road: a stone foundation fifty feet high, and on top of it an elaborate house of wood, all ornate balconies and red-tiled roofs.', basis: 'book', src: book('TFoH', 13) },
+    { what: 'On a hilltop some miles from the road a stone foundation rises fifty feet, and on top of it is an elaborate house of wood, with ornate balconies everywhere and roofs of red tile.', basis: 'book', src: book('TFoH', 13) },
     LAW,
     { what: 'A ramp leads up to the doors.', basis: 'inferred', src: book('TFoH', 18, ['TFoH', 13]), why: 'Lords’ fortress manors have ramps. This one is only seen from the road.' },
-    { what: 'Carved columns along the front.', basis: 'inferred', src: book('TFoH', 18), why: 'The merchant’s house that copies a lord’s has them.' },
+    { what: 'Carved columns line the front.', basis: 'inferred', src: book('TFoH', 18), why: 'The merchant’s house that copies a lord’s has them.' },
     { what: 'Arrowslits are left in the old wall.', basis: 'guess', why: 'It was a fortress. What is left to see of that is not told.' },
     { what: 'Three storeys, and two wings.', basis: 'guess', why: 'The books speak of several roofs, and of three floors at another manor.' },
     CARVING, SIZES,
@@ -83,10 +83,10 @@ function cottages(b: Raise, list: readonly (readonly [x: number, z: number, pain
 const lodge: Building = {
   id: 'amadician-royal-lodge', name: 'The king’s old lodge', place: null, ground: [520, 430], sign: null,
   says: [
-    { what: 'Once a lodge of the kings of Amadicia, deep in the country: a huge wooden palace on a stone base like a low hill with steep sides.', basis: 'book', src: book('KoD', 'prologue') },
-    { what: 'Blue roofs, red balconies, and a wooden spire at each corner.', basis: 'book', src: book('KoD', 'prologue') },
+    { what: 'The kings of Amadicia once used it as a lodge, deep in the country: a huge wooden palace on a stone base like a low hill with steep sides.', basis: 'book', src: book('KoD', 'prologue') },
+    { what: 'The roofs are blue and the balconies red, and a wooden spire rises at each corner.', basis: 'book', src: book('KoD', 'prologue') },
     { what: 'A stone ramp climbs to a broad courtyard in the middle, with balconies looking down on it.', basis: 'book', src: book('KoD', 'prologue') },
-    { what: 'Stables, barns, workshops and small houses stand round it in a wide clearing, painted blue and red.', basis: 'book', src: book('KoD', 'prologue') },
+    { what: 'In the wide clearing round it are stables, barns, workshops and small houses, painted blue and red.', basis: 'book', src: book('KoD', 'prologue') },
     { what: 'The spires are painted like the roofs.', basis: 'guess', why: 'The book calls them wooden, and gives no colour.' },
     { what: 'Four ranges round the court, with a gap in front for the ramp, and three storeys.', basis: 'guess', why: 'Only the court, the corners and the great size are told. Another lord’s house has three floors.' },
     CARVING, SIZES,
@@ -118,9 +118,9 @@ const lodge: Building = {
 const jumai: Building = {
   id: 'jumai-estate', name: 'The estate Sevanna takes', place: null, ground: [460, 350], sign: null,
   says: [
-    { what: 'A lord’s house three floors high, pale green with yellow trim, under dark green tiles.', basis: 'book', src: book('TPoD', 11) },
-    { what: 'It stands on a broad stone hill made by men, ten paces high. A long ramp climbs to the door, and ornately carved balconies ring the house.', basis: 'book', src: book('TPoD', 11) },
-    { what: 'Tall barns and stables, a large forge and low roofs for the servants stand round it like a village, painted red and blue.', basis: 'book', src: book('TPoD', 11) },
+    { what: 'Under its dark green tiles this lord’s house is pale green with yellow trim, three floors high.', basis: 'book', src: book('TPoD', 11) },
+    { what: 'It is on a broad stone hill made by men, ten paces high. A long ramp climbs to the door, and ornately carved balconies ring the house.', basis: 'book', src: book('TPoD', 11) },
+    { what: 'A large forge, tall stables and barns, and low roofs for the servants gather round it like a village, painted red and blue.', basis: 'book', src: book('TPoD', 11) },
     { what: 'It is built as lords in Amadicia build.', basis: 'inferred', src: book('TPoD', 11, ['TFoH', 13]), why: 'Amador lies two days to the west, and a wooden house with balconies on a stone base is that country’s way. The book doesn’t name its lord’s nation.' },
     CARVING, SIZES,
   ],

@@ -28,6 +28,7 @@ const broken = (rich: boolean) => (m: Model) => {
     for (let i = 0; i < n; i++) {
       const a = X(i), b = X(i + 1), p = top(i), q = top(i + 1);
       m.at(0.86).quad(at(a, -1, 0), at(b, -1, 0), at(b, q, 0), at(a, p, 0)).at(0.55).quad(at(b, -1, -t), at(a, -1, -t), at(a, p, -t), at(b, q, -t)).at(0.7).quad(at(a, p, 0), at(b, q, 0), at(b, q, -t), at(a, p, -t));
+      if (i === 0) m.at(0.7).quad(at(a, -1, -t), at(a, -1, 0), at(a, p, 0), at(a, p, -t)); if (i === n - 1) m.at(0.7).quad(at(b, -1, 0), at(b, -1, -t), at(b, q, -t), at(b, q, 0)); // where two sides meet at different heights
       if (rich) for (let j = 0; j < 6; j++) { const y = j * 4.4, e = y + 4; if (e > Math.min(p, q)) break; m.at(0.84 + 0.2 * chance(i * 3 + j, f + 71)); slab(m, at, a + 0.2, y, b - 0.2, e, 0, 0.5); }
     }
   });

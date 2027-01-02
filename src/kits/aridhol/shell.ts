@@ -88,9 +88,10 @@ export function dome(m: Model, rich: boolean, { r, curve, lobes = 0, fold = 0.05
       const u = k / rows, v = (k + 1) / rows, rib = lobes ? Math.abs(Math.cos((((i + 0.5) / sides) * TAU * lobes) / 2)) : 1, tone = rich ? (0.93 + 0.11 * chance(i + k * 50, seed + 5)) * (lobes ? 0.86 + 0.18 * rib : 1) * (k === 0 ? 1.05 : 1) : 0.98;
       if (!cut && k === rows - 1) { m.at(tone).tri(at(i, u, 0), at(i + 1, u, 0), at(i, 1, 0)); if (inner) m.at(0.6).tri(at(i + 1, u, 1), at(i, u, 1), at(i, 0.97, 1)); continue; }
       m.at(tone).quad(at(i, u * a, 0), at(i + 1, u * b, 0), at(i + 1, v * b, 0), at(i, v * a, 0));
-      if (inner) m.at(rich ? 0.66 + 0.1 * chance(i + k * 31, seed + 9) : 0.7).quad(at(i + 1, u * b, 1), at(i, u * a, 1), at(i, v * a, 1), at(i + 1, v * b, 1));
+      if (!rich && inner) m.at(0.7).quad(at(i + 1, v * b, 0), at(i + 1, u * b, 0), at(i, u * a, 0), at(i, v * a, 0)); // from afar one skin, seen from both sides
+      else if (inner) m.at(0.66 + 0.1 * chance(i + k * 31, seed + 9)).quad(at(i + 1, u * b, 1), at(i, u * a, 1), at(i, v * a, 1), at(i + 1, v * b, 1));
     }
-    if (cut) m.at(1.08).quad(at(i, a, 0), at(i + 1, b, 0), at(i + 1, b, 1), at(i, a, 1));
+    if (cut && rich) m.at(1.08).quad(at(i, a, 0), at(i + 1, b, 0), at(i + 1, b, 1), at(i, a, 1));
   }
 }
 const wave = (t: number, seed: number) => 0.5 * Math.sin(t * TAU * 2 + seed) + 0.3 * Math.sin(t * TAU * 5 + seed * 2) + 0.2 * Math.sin(t * TAU * 11 + seed * 3);

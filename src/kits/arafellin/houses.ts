@@ -54,8 +54,8 @@ function home(b: Raise, p: Plot, { upper, shop = false, barn = false, grand = fa
   stacks(b, p, p.w > 46 ? [(hx + part * 0.28) / p.w, (hx - part * 0.3) / p.w] : [hx / p.w + side * 0.3]);
   if (grand && p.place !== 'middle') cote(b, -side * p.w * 0.22, p.h + p.rise, STONE, FIELD * 1.15);
 }
-const STEEP: Say = { what: 'A steep roof with wide eaves, of shingles or slate, that the snow slides from.', basis: 'guess', why: 'As in Shienar and Kandor. No roof in Arafel is described.' };
-const FRAMED: Say = { what: 'Timber above stone.', basis: 'guess', why: 'Timber is among what the country sells most of, by the Companion. Where wood is cheap, people build with it.' };
+const STEEP: Say = { what: 'Snow slides off the steep roof with its wide eaves, whether of shingles or of slate.', basis: 'guess', why: 'As in Shienar and Kandor. No roof in Arafel is described.' };
+const FRAMED: Say = { what: 'The house is timber above stone.', basis: 'guess', why: 'Timber is among what the country sells most of, by the Companion. Where wood is cheap, people build with it.' };
 const pitch = [0.92, 1] as const, slated = { deep: [22, 24.5], pitch } as const, shingled = { deep: [23, 28], pitch } as const;
 export const houses: readonly House[] = [
   { id: 'village-house', name: 'A house in a village', weight: 5, quarter: ['village'], ...shingled, bodies: [STONE], roofs: ['wood'], w: [26, 40], storeys: [1, 2], says: [UNTOLD, STEEP, LIT, RINGING, ROSES, SIZES], build: (b, p) => home(b, p, { garden: true }) },

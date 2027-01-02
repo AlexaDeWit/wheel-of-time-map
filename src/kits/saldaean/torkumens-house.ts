@@ -6,9 +6,9 @@ import { GROUND, OCHRE, PAVING, SLATE, STONE, TRIM } from './stuffs';
 export const torkumens: Building = {
   id: 'torkumens-house', name: 'Lord Torkumen’s house', place: 'maradon', ground: [92, 104], sign: null,
   says: [
-    { what: 'A building like any other on its street. No stranger could tell that the lord who holds the city for the queen lives in it.', basis: 'book', src: book('ToM', 24) },
+    { what: 'The building is like any other on its street. No stranger could tell that the lord who holds the city for the queen lives in it.', basis: 'book', src: book('ToM', 24) },
     { what: 'A narrow staircase climbs three flights to the top floor, where the windows are narrow and a large door is inlaid with gold.', basis: 'book', src: book('ToM', 24) },
-    { what: 'It is tall and stands on a rise, so its top floor looks over the city wall to the north.', basis: 'book', src: book('ToM', 32) },
+    { what: 'It is tall and built on a rise, so its top floor looks over the city wall to the north.', basis: 'book', src: book('ToM', 32) },
     { what: 'The room where Torkumen was held looks another way. His wife fell from its window.', basis: 'book', src: book('ToM', 32) },
     { what: 'It stood close to the north wall, but far enough from the breach to survive. Davram Bashere led the fight for the city from here.', basis: 'book', src: book('ToM', 32) },
     KEEPLIKE, DARKSTONE, SLATED,

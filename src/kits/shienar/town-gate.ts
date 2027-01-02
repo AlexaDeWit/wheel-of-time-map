@@ -11,8 +11,8 @@ export const gate: Building = {
   says: [
     { what: 'The wall is plain gray stone, as high as the wall of Caemlyn, built to hold and not to please.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
     { what: 'It is fifty feet high.', basis: 'book', src: [{ book: 'Companion' }] },
-    { what: 'Many tall towers stand along it, topped with wooden hoardings, and pennants of the Black Hawk fly over those.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
-    { what: 'The gates are tall and covered with dark iron. By day they stand open under guard.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
+    { what: 'Many tall towers rise along it, topped with wooden hoardings, and pennants of the Black Hawk fly over those.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
+    { what: 'The gates are tall, and sheathed in dark iron. By day they are open, under guard.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
     { what: 'The book names an East Gate, a King’s Gate on the road to Fal Moran, a Malkier Gate towards the Blight, and a South Gate.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'EotW', ch: 48 }] },
     { what: 'For a mile outside nothing grows taller than cropped grass.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
     { what: 'Square towers, two of them close beside the gate; how thick the wall is, and how far apart its towers stand.', basis: 'guess', why: 'The book gives neither. A gate is the weakest place in a wall, so this one can be shot at from both sides.' },

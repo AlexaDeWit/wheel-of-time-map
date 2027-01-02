@@ -79,7 +79,7 @@ describe('a fleet', () => {
 
 describe('boats at their nets', () => {
   it('stay near the bank, out of every lane, and hardly move', () => {
-    const t = new Fishing({ kind: 'fisher', track, count: 30, out: 0, back: 0, slot: 0, seed: 0.4 }), at = {} as Pose;
+    const t = new Fishing({ kind: 'fisher', track, count: 30, out: 0, back: 0, slot: 0, seed: 0.4 }, Array.from({ length: 30 }, (_, i) => ((i + 0.5) * track.length) / 30)), at = {} as Pose;
     for (let i = 0; i < 30; i++) for (let time = 0; time < 5000; time += 50) {
       const a = { ...t.pose(i, time, at) }, b = { ...t.pose(i, time + 1, at) }, mid = track.at(t.roughly(i)), off = Math.hypot(a.x - mid.x, a.y - mid.y) / mid.half;
       if (Math.abs(a.y + 80) > 3) { expect(off).toBeGreaterThan(0.8); expect(off).toBeLessThan(1.05); }

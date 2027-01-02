@@ -1,1 +1,5 @@
-{ "note": "Ships lie in the harbours and along the rivers, at their true size: rakers of the Sea Folk, slim river runners, barges and fishing boats. What lies where follows the books. The numbers, and the boats at towns of whose docks no book tells, are our guess.", "at": ["illian-city", "tear-city", "ebou-dar", "falme", "tar-valon", "whitebridge"] }
+{
+  "note": "The harbours are full. Sea Folk rakers, slim river runners, barges and fishing boats lie there, each as big as it should be. The books say what kind of ship sails where. We guessed how many, and at towns the books pass over we guessed the boats too.",
+  "at": ["illian-city", "tear-city", "ebou-dar", "falme", "tar-valon", "whitebridge"],
+  "release": 29
+}

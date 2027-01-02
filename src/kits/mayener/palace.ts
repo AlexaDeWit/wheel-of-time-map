@@ -161,7 +161,7 @@ const zOf = (wall: Raise) => { const p = wall.from(0, 0, 0).parts.length; wall.p
 
 const src = (book: string, ch?: number | string) => (ch === undefined ? { book } : { book, ch });
 const says: Say[] = [
-  { what: 'It stands right over the sea. Waves and gulls are heard from a bedroom, and in a storm the sea breaks on the rocks outside.', basis: 'book', src: [src('AMoL', 37), src('AMoL', 44)] },
+  { what: 'The palace is right over the sea. Waves and gulls are heard from a bedroom, and in a storm the sea breaks on the rocks outside.', basis: 'book', src: [src('AMoL', 37), src('AMoL', 44)] },
   { what: 'Its walls are stone.', basis: 'book', src: [src('AMoL', 37)] },
   { what: 'The stone is pale, and the roofs are tiled green and blue.', basis: 'guess', why: 'Neither colour is told.' },
   { what: 'The feast hall is long, with an enormous hearth at either end. In the Last Battle its tables are chopped up for the fires, and the wounded lie in rows in their place.', basis: 'book', src: [src('AMoL', 37)] },

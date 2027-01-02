@@ -81,9 +81,9 @@ function gateHouse(b: Raise) {
 export const village: Building = {
   id: 'shienar-hamlet', name: 'A hamlet on a hilltop', place: null, ground: [300, 220], sign: null,
   says: [
-    { what: 'Half a dozen small houses stand close together on a hilltop above the river, along one street of dirt.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
+    { what: 'Half a dozen small houses huddle on a hilltop above the river, along one street of dirt.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
     { what: 'Their shingled roofs come down almost to the ground.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
-    { what: 'Villages stand on hilltops, a mile or more apart.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
+    { what: 'Villages keep to hilltops, a mile or more apart.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
     { what: 'No wall is told of, so there is none: the hill is all the warning these people have, and the nearest town their refuge.', basis: 'inferred', src: [{ book: 'TGH', ch: 10 }], why: 'The book describes the place without naming a wall.' },
     { what: 'The bell to call the fields in, the shared barn, the sheep pen and the well at the middle of the street.', basis: 'guess', why: 'What a place this small would hold in common.' },
   ],
@@ -103,6 +103,8 @@ export const village: Building = {
     const pen = b.from(-116, 0, 48, 0.1), side = pen.walls(40, 32);
     for (const k of ['front', 'back', 'left'] as const) side[k].bays('stone-wall', 'stone', k === 'left' ? 32 : 40, 0, { seen: 0 });
     for (const x of [-11.5, 11.5]) side.right.bays('stone-wall', 'stone', 9, 0, { z: 0 }), side.right.put('fence', 'wood', x * 0.4, 0, 0);
+    for (const z of [-16, 16]) for (const x of [-20, 20]) pen.put('wall-head', 'stone', x, 0, z, { seen: 0 });
+    for (const z of [-7.4, 7.4]) pen.put('wall-head', 'stone', 20, 0, z, { seen: 0 });
     for (const [x, z, a] of [[30, 60, 1.6], [-34, -70, 0]] as const) b.from(x, 0, z, a).put('firewood', 'wood', 0, 0, 0);
     b.from(22, 0, 84).put('hayrick', THATCH, 0, 0, 0).put('hayrick', THATCH, -62, 0, 4, { size: [11, 12, 11] });
   },

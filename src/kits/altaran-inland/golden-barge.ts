@@ -6,9 +6,9 @@ const W = 64, D = 40, LOW = 13, UP = 10.5, H = LOW + 2 * UP;
 
 export const goldenBarge: Building = {
   id: 'golden-barge-inn', name: 'The Golden Barge', place: 'so-habor', ground: [160, 100],
-  sign: { what: 'A barge with a high open heap of grain, with a little gilding on the grain and the letters.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
+  sign: { what: 'A barge carries a high open heap of grain, with a little gilding on the grain and the letters.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
   says: [
-    { what: 'Three storeys of well-cut gray stone with a slate roof. It looks prosperous.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
+    { what: 'The inn looks prosperous, with three storeys of well-cut gray stone under slate.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
     { what: 'The stableyard lies beside the inn.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
     { what: 'The name on the sign is left out here, since nothing in the kits is lettered.', basis: 'guess', why: 'A sign has to read from across a street.' },
     { what: 'The stable, the windows, the chimneys, and all sizes.', basis: 'guess', why: 'None are told.' },

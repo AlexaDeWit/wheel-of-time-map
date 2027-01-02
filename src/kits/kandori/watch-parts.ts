@@ -20,7 +20,7 @@ const dropRamp: Form = { size: [10, FOOT + RISE, 4.6], stretch: 1.35, keep: 0.5,
 
 /** The same, out of flat strips. */
 const frame = (m: Model) => {
-  const strip = (a: V, b: V, w: V) => { const [p, q, r, t] = [[a, -1], [b, -1], [b, 1], [a, 1]].map(([v, s]) => (v as V).map((n, i) => n + (s as number) * w[i]) as unknown as V); m.at(1).quad(p, q, r, t).quad(t, r, q, p); };
+  const strip = (a: V, b: V, w: V) => { const [p, q, r, t] = [[a, -1], [b, -1], [b, 1], [a, 1]].map(([v, s]) => (v as V).map((n, i) => n + (s as number) * w[i]) as unknown as V); m.at(1).quad(p, q, r, t).quad(r, q, p, t); };
   const on = (a: number, r: number, y: number): V => [r * Math.sin(a), y, r * Math.cos(a)];
   for (let i = 0; i < 6; i++) strip(on((i / 6) * 6.2832, 11, 0.5), on(((i + 1) / 6) * 6.2832, 11, 0.5), [0, 0.45, 0]);
   m.at(0.95).lathe([[1.2, 0], [0.9, 18.4]], 3);

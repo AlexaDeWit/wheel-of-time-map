@@ -10,11 +10,11 @@ const PAINT: readonly Mat[] = [dye('roof', Biome.Ocean), dye('roof', Biome.Fores
 const SHAKES = dye('wood', Biome.Hills), all = ['front', 'back', 'left', 'right'] as const;
 
 const SAYS: Say[] = [
-  { what: 'Wood, much of it new and badly put together. Some houses stand seven storeys and more, and sway a little.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
-  { what: 'Dirt streets and alleys running every way, crowded with hawkers, tables of wares and music.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
+  { what: 'The houses are wood, much of it new and badly put together. Some are seven storeys high and more, and sway a little.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
+  { what: 'Dirt streets and alleys run every way here, crowded with hawkers, tables of wares and music.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
   { what: 'It burned in the Shaido siege. Charred timbers on stone foundations and black chimneys are left, and later a camp of huts and torn tents on the ash.', basis: 'book', src: [{ book: 'TFoH', ch: 46 }, { book: 'ACoS', ch: 4 }] },
   { what: 'Paint in many colours, outside walks, and beams to shore up walls.', basis: 'guess', why: 'The books give bright clothes and bad building. People who dress so would paint, and walls like those need help.' },
-  { what: 'Steep roofs of split wood.', basis: 'guess', why: 'No roof there is described. Cheap timber towns were shingled.' },
+  { what: 'The steep roofs are of split wood.', basis: 'guess', why: 'No roof there is described. Cheap timber towns were shingled.' },
 ];
 
 /** Boards and crooked windows on every side that stands free. */
@@ -85,10 +85,10 @@ export const tall: Building = {
 
 export const hall: Building = {
   id: 'foregate-hall', name: 'A hall for shows in the Foregate', place: 'cairhien-city', ground: [150, 130],
-  sign: { what: 'Men who play the flute and the harp, tumble and juggle.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
+  sign: { what: 'Men play the flute and the harp, tumble and juggle.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
   says: [
-    { what: 'Large, of wood, without a single window.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
-    { what: 'Inside is one great room, open to the sky in the middle, with balconies round it and a stage at one end.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
+    { what: 'The hall is large, all of wood, and without a single window.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
+    { what: 'Inside is one great room with balconies round it and a stage at one end. The middle has no roof.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
     { what: 'Any day, processions work huge puppets on poles through its streets, half again as tall as a man. One is a Trolloc with too large a head.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
     { what: 'It burned with the rest of the Foregate.', basis: 'book', src: [{ book: 'TFoH', ch: 46 }] },
     { what: 'Shaped and sized like the Globe playhouse in London: three levels of galleries round an open yard, near 100 feet across, with a stage that stands out into it.', basis: 'history', read: [{ work: 'Globe Theatre, Wikipedia', url: 'https://en.wikipedia.org/wiki/Globe_Theatre', note: 'Read for its size, its galleries, its open yard and its stage.' }], why: 'The room in the book is the same idea, and that house shows how carpenters built one. This one is square, as plain carpentry would be.' },
@@ -117,9 +117,9 @@ export const hall: Building = {
 
 export const grapes: Building = {
   id: 'bunch-of-grapes', name: 'The Bunch of Grapes', place: 'cairhien-city', ground: [92, 120],
-  sign: { what: 'A bunch of purple grapes.', basis: 'guess', why: 'Only the name is told.' },
+  sign: { what: 'The sign is a bunch of purple grapes.', basis: 'guess', why: 'Only the name is told.' },
   says: [
-    { what: 'An old, rickety wooden inn of three storeys on a quiet street of the Foregate, just beyond the Jangai Gate.', basis: 'book', src: [{ book: 'TGH', ch: 25 }, { book: 'TGH', ch: 26 }] },
+    { what: 'This old, rickety wooden inn of three storeys is on a quiet street of the Foregate, just beyond the Jangai Gate.', basis: 'book', src: [{ book: 'TGH', ch: 25 }, { book: 'TGH', ch: 26 }] },
     { what: 'Its stairs creak, and its common room is clean and full.', basis: 'book', src: [{ book: 'TGH', ch: 26 }] },
     { what: 'A flower grows in a pot on the sill of the upstairs room that Thom and Dena share.', basis: 'book', src: [{ book: 'TGH', ch: 26 }] },
     { what: 'An alley runs behind it.', basis: 'guess', why: 'Alleys run all through the Foregate. None is told of here.' },

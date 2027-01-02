@@ -59,7 +59,7 @@ export function palace(whole: Raise, less: number, edge = true) {
 }
 const SAYS: Say[] = [
   { what: 'A huge white palace stands at either end of the Square of Tammaz, all columned walks, airy balconies and slender towers under purple roofs.', basis: 'book', src: [{ book: 'TDR', ch: 42 }, { book: 'ACoS', ch: 41 }] },
-  { what: 'The square is ringed by white marble columns at least fifteen spans tall and two thick. They carry nothing but a wreath of olive branches, carved in stone.', basis: 'book', src: [{ book: 'TDR', ch: 42 }, { book: 'ACoS', ch: 41 }] },
+  { what: 'White marble columns ring the square, two spans thick and fifteen or more tall. They carry nothing but a wreath of olive branches, carved in stone.', basis: 'book', src: [{ book: 'TDR', ch: 42 }, { book: 'ACoS', ch: 41 }] },
   { what: 'Nine golden bees on green are the banner of Illian.', basis: 'book', src: [{ book: 'ACoS', ch: 'glossary' }] },
   { what: 'The plan, the number of towers, the steps and the court behind are ours, and so is every size but that of the highest tower.', basis: 'guess', why: 'The books give no plan. Six of the columns are drawn here; the square has many more.' },
 ];

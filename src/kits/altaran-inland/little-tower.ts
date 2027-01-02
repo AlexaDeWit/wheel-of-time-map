@@ -8,7 +8,7 @@ export const littleTower: Building = {
   id: 'little-tower', name: 'The Little Tower', place: 'salidar', ground: [130, 160],
   sign: { what: 'An old board, bleached until nobody can tell what was on it.', basis: 'book', src: [{ book: 'TFoH', ch: 26 }] },
   says: [
-    { what: 'The largest of Salidar’s three old inns, a three-storey cube of stone under new thatch.', basis: 'book', src: [{ book: 'TFoH', ch: 26 }, { book: 'LoC', ch: 15 }] },
+    { what: 'Salidar has three old inns, and this is the largest: a cube of stone three storeys high, under new thatch.', basis: 'book', src: [{ book: 'TFoH', ch: 26 }, { book: 'LoC', ch: 15 }] },
     { what: 'Stone posts with iron rings stand before it for the horses.', basis: 'book', src: [{ book: 'TFoH', ch: 26 }] },
     { what: 'The back door opens on the yard. In its middle is the stump of a great tree, and there is a stone stable under thatch without doors.', basis: 'book', src: [{ book: 'TFoH', ch: 50 }] },
     { what: 'The stones are rounded, as in the village’s houses.', basis: 'inferred', src: [{ book: 'TFoH', ch: 26 }], why: 'The houses beside it are built so. The inns are only called stone.' },

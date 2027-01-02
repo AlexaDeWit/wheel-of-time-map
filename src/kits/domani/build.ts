@@ -5,10 +5,10 @@ import { DARK, WOOD } from './mats';
 
 export type Sides = ReturnType<Raise['walls']>;
 export const book = (...at: [string, number | string][]) => at.map(([b, ch]) => ({ book: b, ch }));
-export const SQUARE: Say = { what: 'Built of wood and perfectly square, its floors set apart by ridges, so that it looks like a child’s blocks in a pile.', basis: 'book', src: book(['TGS', 29], ['TGS', 31]) };
-export const FLAT: Say = { what: 'A flat roof with a low wall round it.', basis: 'inferred', src: book(['TGS', 29]), why: 'Aiel camp on several roofs beside the mansion, and a block has a flat top.' };
+export const SQUARE: Say = { what: 'The houses are wooden and perfectly square, with ridges to set the floors apart, so that each looks like a child’s blocks in a pile.', basis: 'book', src: book(['TGS', 29], ['TGS', 31]) };
+export const FLAT: Say = { what: 'A low wall runs round the flat roof.', basis: 'inferred', src: book(['TGS', 29]), why: 'Aiel camp on several roofs beside the mansion, and a block has a flat top.' };
 export const WALK: Say = { what: 'A long boardwalk before the door, because the streets are mud.', basis: 'book', src: book(['TGS', 29], ['TGS', 31]) };
-export const BANNERS: Say = { what: 'A bright banner over the roof or on the wall, and a matching one down the side with lettering that names the owner.', basis: 'book', src: book(['TGS', 29]) };
+export const BANNERS: Say = { what: 'A bright banner flies over the roof or hangs on the wall. A matching one runs down the side, with lettering that names the owner.', basis: 'book', src: book(['TGS', 29]) };
 export const OURS: Say = { what: 'Sizes, the carved shutters, and what each banner shows.', basis: 'guess', why: 'The books give none of these.' };
 
 const LEDGE = 1.9;

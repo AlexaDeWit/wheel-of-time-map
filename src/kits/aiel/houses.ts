@@ -17,7 +17,7 @@ const CARPETS: readonly Mat[] = [SCARLET, BLUE, BROWN];
 
 const SHARED = { shape: 'flat', roofs: [EARTH], storeys: [1, 1], pitch: [0.3, 0.3] } as const;
 const SAID: Say[] = [SAYS.walls, SAYS.roof, SAYS.strange, SAYS.water, SAYS.windows, SAYS.cells, SAYS.back, SAYS.door, SAYS.ours];
-const LADDER: Say = { what: 'A ladder up to the garden.', basis: 'guess', why: 'People climb up among the rows, and the book doesn’t say how.' };
+const LADDER: Say = { what: 'A ladder leads up to the garden.', basis: 'guess', why: 'People climb up among the rows, and the book doesn’t say how.' };
 const PLENTY = { w: [28, 46], deep: [22, 28] } as const;
 export const houses: House[] = [
   { id: 'cold-rocks-house', name: 'A roof of yellow clay', weight: 5, ...SHARED, ...PLENTY, bodies: [CLAY], says: [...SAID, LADDER], build(b, p) { const { s, door } = hold(b, p), x = away(p, door); if (b.rng() < 0.6) up(b, s, p, x); else jars(b, s.front, x - 2, 2); } },

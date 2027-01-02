@@ -1,20 +1,20 @@
 # Build guide for threads
 
-The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This file is the working detail. `src/contracts.ts` holds the exact interfaces and wins over prose. `FORMAT.md` beside it is the research record format.
+This is how the map gets built, and who does what. If you'd rather start with the story of it, read the Claude Doc "Wheel of Time 3D map: build plan". For exact interfaces go to `src/contracts.ts`, which wins over anything written here. `FORMAT.md` describes the research records, and `VOICE.md` how to write anything that people will read.
 
 ## Ground rules
 
-1. **There is always a working map.** `main` is always publishable. Nothing half-done goes in it.
-2. **Style lives only in `src/styles/<id>/`.** No colour, light or texture constant anywhere else.
-3. **Stay in your folder.** One owner per folder at a time (table below). Need something elsewhere? Message that owner.
-4. **Data is sourced.** Every feature traces to a research record. A guess is allowed, marked `stated: false`, and shown as a guess. The TV series is never a source. Don't trace published map art.
-5. **Shipped positions don't drift.** See "Moving things".
+1. **There is always a working map.** `main` can be published at any moment, so nothing half-done goes in it.
+2. **Style lives only in `src/styles/<id>/`**, and with it every constant for colour, light or texture. That is what lets the map change its look without anyone hunting through the layers.
+3. **Stay in your folder.** Each folder has one owner at a time (table below). If you need something in another, message its owner.
+4. **Data is sourced.** Every feature traces back to a research record. You may guess, as long as the guess is marked `stated: false` and the map shows it as one. The TV series is never a source, and nobody traces published map art.
+5. **What has shipped stays where it is.** When research shows that a place is wrong, moving it is a job of its own: see "Moving things".
 
 ## Systems before detail
 
-**No longer a gate.** On 1 January 2027 Alexandra asked not to hold work back, nor to let the phone hold back detail. City plans, hand-drawn places and the kits may go on the map now, as long as a desktop stays smooth. Tell them before the map would stop running on phones at all. What follows is still what to mend first.
+On 31 December 2026 Alexandra asked to get the systems right before adding fidelity. A day later they asked not to hold work back any more, nor to let the phone hold back detail. So this list no longer stops anybody: city plans, hand-drawn places and the kits may go on the map now, as long as a desktop stays smooth. Tell Alexandra before the map would stop running on phones at all.
 
-Alexandra asked on 31 December 2026 to get the systems right before adding fidelity:
+It is still what to mend first:
 
 - flying down to street level is easy, and nothing floats above the ground or sinks into it
 - houses and trees are the right size beside each other and beside the landmarks
@@ -29,7 +29,7 @@ TypeScript, Vite, three.js pinned at **0.187.0**, `WebGPURenderer`, with shaders
 ## Repository
 
 ```
-docs/            BUILD.md, FORMAT.md, PEOPLES.md, STRUCTURES.md
+docs/            BUILD.md, VOICE.md, FORMAT.md, TIME.md, PEOPLES.md, STRUCTURES.md and more
 research/        copies of the research JSON, append and correct only
   peoples/       one record per people: how they live, govern, dress, work and worship
 world/
@@ -158,7 +158,7 @@ The map should show distinct cultures, not only their buildings. `PEOPLES.md` sa
 
 ## Working without Alexandra
 
-Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on them for pull requests. They look in every few days or weeks. The coordinator attaches that message to each build thread. It covers this repository and the map's own published pages, nothing else.
+On 31 December 2026 Alexandra asked threads to build on their own and not wait for them on pull requests. They look in every few days or weeks. The coordinator attaches that message to each build thread, and it covers this repository and the map's own published pages, nothing else.
 
 - **Pull requests are the lock and the log.** Branch from `main`, open a draft, and mark it ready when done. The thread that did the work merges it (squash) once the checks pass and a fresh reader who did not write it has passed it. No review is requested from Alexandra.
 - **The checks stand in for the human reviewer.** Run `npm run check:changed` in your own container before you mark a pull request ready, and say so in it. If it changes how the map looks or moves, fly it there too and look at the pictures: GitHub doesn't. Then wait until the result called `check` says success on your newest commit. A draft's skipped `check` is no pass. A failed check is never merged, and a check is never loosened in the same pull request as the work it blocks.
@@ -171,7 +171,7 @@ Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on
 - **Two strikes:** a target that fails its checks in two cycles is parked with a note in `STATUS.json`, and the next one is picked. No endless retries.
 - **Stay quiet.** Improvements appear in the map's "what's new since your last visit" panel. Write to Alexandra only when something needs them: spending, sharing the map outside, changing hosting, changing the chosen style, or a problem that stops all cycles.
 
-**What GitHub checks.** Alexandra's rule (1 January 2027): add no check that is incoherent or wasteful. This is a fan map that can be rolled back in minutes. So before adding one, name the fault it would have caught, see that no other check catches it, and see that the machine can judge it. The details are in `check.yml`.
+**What GitHub checks.** Alexandra's rule since 1 January 2027 is to add no check that is incoherent or wasteful. This is a fan map, and it can be rolled back in minutes. So before you add one, name the fault it would have caught, see that no other check catches it, and ask whether the machine can judge it at all. Whether a text sounds right, or comes too close to the books, is for whoever writes it to check (`VOICE.md`), and never for GitHub. The details are in `check.yml`.
 
 | Check | Pull request | `main` | What it has caught on GitHub so far |
 |---|---|---|---|
@@ -221,7 +221,7 @@ Then someone who did not build it reads the area's facts against the map: right 
 
 It can also be run by hand. If a step fails before publishing, the live map stays as it was. Details and rollback are in `RELEASE.md`. A failed area never blocks the others.
 
-**6 Repeat** until Alexandra says stop. On stop: pick nothing new, publish what has already passed, leave the rest on branches. The live map stays as it is.
+**6 Repeat** until Alexandra says stop. When they do, pick nothing new, publish what has already passed and leave the rest on branches. The live map stays as it is.
 
 ### Moving things
 

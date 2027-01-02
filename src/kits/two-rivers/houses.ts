@@ -3,11 +3,11 @@ import { BRICK, THATCH } from '../../layers/settlements/kits';
 import type { House, Plot, Raise, Say } from '../format';
 
 const SAYS: Say[] = [
-  { what: 'Frame-built under high-peaked thatch.', basis: 'book', src: [{ book: 'EotW', ch: 1 }] },
-  { what: 'Whitewashed, on a stone foundation.', basis: 'book', src: [{ book: 'EotW', ch: 7 }] },
-  { what: 'Brick chimneys.', basis: 'book', src: [{ book: 'EotW', ch: 7 }] },
-  { what: 'A front door and a back door, sash windows and shutters.', basis: 'inferred', src: [{ book: 'EotW', ch: 5 }], why: 'Told of the al’Thor farmhouse, which is called usual for the district.' },
-  { what: 'Timbers left bare on some, boards on others; firewood and a bench by the door.', basis: 'guess', why: 'So that neighbours differ.' },
+  { what: 'Houses are frame-built under high-peaked thatch.', basis: 'book', src: [{ book: 'EotW', ch: 1 }] },
+  { what: 'The walls are whitewashed, on a stone foundation.', basis: 'book', src: [{ book: 'EotW', ch: 7 }] },
+  { what: 'The chimneys are brick.', basis: 'book', src: [{ book: 'EotW', ch: 7 }] },
+  { what: 'Each has a front door and a back door, sash windows and shutters.', basis: 'inferred', src: [{ book: 'EotW', ch: 5 }], why: 'Told of the al’Thor farmhouse, which is called usual for the district.' },
+  { what: 'Some have their timbers left bare and others are boarded. There is firewood, and a bench by the door.', basis: 'guess', why: 'So that neighbours differ.' },
 ];
 
 /** What all of them share. It covers the plain house that stands here from afar: one box, one roof. */

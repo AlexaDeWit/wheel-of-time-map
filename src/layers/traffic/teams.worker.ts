@@ -1,5 +1,6 @@
 // Makes the shapes of wagons, carts and riders away from the page, once.
-import { TEAMS, teamsOf } from './teams';
+import { TEAMS } from './rigs';
+import { teamsOf } from './teams';
 
 const port = self as unknown as { postMessage(m: unknown, move?: Transferable[]): void };
 for (const kind of TEAMS) {

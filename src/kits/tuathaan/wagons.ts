@@ -13,8 +13,8 @@ function clash(b: Raise): Coat {
   return { box, trim, roof, rims, spokes, other: b.rng() < 0.6 ? other(rims, spokes) : spokes, door: other(box, trim) };
 }
 const BOOK = {
-  house: { what: 'A tall wooden box on wheels like a small house, lacquered and painted in strong colors.', basis: 'book', src: [{ book: 'EotW', ch: 25 }, { book: 'TSR', ch: 41 }] },
-  windows: { what: 'Two small windows on either side, with pale pink curtains.', basis: 'book', src: [{ book: 'TSR', ch: 41 }] },
+  house: { what: 'The wagon is a tall wooden box on wheels, like a small house, lacquered and painted in strong colors.', basis: 'book', src: [{ book: 'EotW', ch: 25 }, { book: 'TSR', ch: 41 }] },
+  windows: { what: 'Pale pink curtains hang in two small windows on either side.', basis: 'book', src: [{ book: 'TSR', ch: 41 }] },
   fires: { what: 'Kettles hang from iron tripods over the fires, with fallen logs to sit on.', basis: 'book', src: [{ book: 'EotW', ch: 25 }, { book: 'TSR', ch: 42 }] },
   burnt: { what: 'Burnt and left, a wagon is a bed on its side on painted wheels, as Mat finds one.', basis: 'book', src: [{ book: 'LoC', ch: 22 }] },
 } satisfies Record<string, Say>;
@@ -28,7 +28,7 @@ export const seeker: Building = {
     BOOK.windows, BOOK.fires,
     { what: 'In front a sliding door leads to the driver’s seat.', basis: 'book', src: [{ book: 'TSR', ch: 41 }] },
     WAGON_SAYS.body,
-    { what: 'A tin chimney through the roof.', basis: 'inferred', src: [{ book: 'CoT', ch: 2 }], why: 'Showfolk’s wagons, which are likened to those of the Tuatha’an, have them.' },
+    { what: 'A tin chimney goes up through the roof.', basis: 'inferred', src: [{ book: 'CoT', ch: 2 }], why: 'Showfolk’s wagons, which are likened to those of the Tuatha’an, have them.' },
     BOOK.burnt,
     { what: 'Its size, and the door at the back.', basis: 'guess', why: 'No measure is given, nor which end the steps are at. The driver’s door is in front.' },
   ],
@@ -43,10 +43,10 @@ export const seeker: Building = {
 export const ring: Building = {
   id: 'tuathaan-camp', name: 'A camp of the Traveling People', place: null, ground: [360, 340], sign: null,
   says: [
-    { what: 'The wagons stand in a large rough circle round a few broad-limbed oaks, with hobbled horses in the long grass nearby.', basis: 'book', src: [{ book: 'TSR', ch: 41 }] },
+    { what: 'The wagons make a large rough circle round a few broad-limbed oaks, with hobbled horses in the long grass nearby.', basis: 'book', src: [{ book: 'TSR', ch: 41 }] },
     BOOK.house, BOOK.windows, BOOK.fires,
     { what: 'Firewood lies stacked and clothes hang on washlines among the wagons.', basis: 'book', src: [{ book: 'TSR', ch: 42 }] },
-    { what: 'The Seeker’s wagon stands by a fire in the middle of the camp.', basis: 'book', src: [{ book: 'EotW', ch: 25 }, { book: 'TSR', ch: 41 }] },
+    { what: 'The Seeker’s wagon is by a fire in the middle of the camp.', basis: 'book', src: [{ book: 'EotW', ch: 25 }, { book: 'TSR', ch: 41 }] },
     { what: 'Big mastiffs go with every camp. They look fiercer than they are.', basis: 'book', src: [{ book: 'EotW', ch: 25 }] },
     BOOK.burnt, { ...WAGON_SAYS.body, why: `${WAGON_SAYS.body.why} The Tuatha’an are a people of the novels, and no portrait of them.` },
     { what: 'Two dozen wagons, and the paint of each but the Seeker’s.', basis: 'guess', why: 'One caravan has nearly a hundred (TSR 1). Most bands are given no number, and the books say that no two go together.' },

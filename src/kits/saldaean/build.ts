@@ -11,13 +11,13 @@ export { along, lamp, lamps, SIDES, spot };
 export type { Main, Side, Walls };
 
 export const KEEPLIKE: Say = { what: 'Straight walls and a square plan, like a small keep, with small windows and a sturdy door.', basis: 'book', src: book('ToM', 24) };
-export const SLATED: Say = { what: 'Slate on every roof and no thatch anywhere. The law allows little wood in a building, so that the city can’t burn down.', basis: 'book', src: book('ToM', 24, ['ToM', 28]) };
+export const SLATED: Say = { what: 'Every roof is slate, and there is no thatch anywhere. The law allows little wood in a building, so that the city can’t burn down.', basis: 'book', src: book('ToM', 24, ['ToM', 28]) };
 export const DARKSTONE: Say = { what: 'The stone is dark.', basis: 'book', src: book('ToM', 24) };
 export const SHOOTING: Say = { what: 'Shutters, and balconies that bowmen can shoot from over the street.', basis: 'book', src: book('ToM', 28) };
 export const LIT: Say = { what: 'Lamps burn along every street all night.', basis: 'book', src: book('Companion', 'Arafel') };
-export const LIKE_MARADON: Say = { what: 'Dark stone, slate and small windows, as in Maradon.', basis: 'inferred', src: book('ToM', 24), why: 'The book says that Maradon looks like most cities of the Borderlands. Smaller towns here are not described.' };
-export const TURRETS: Say = { what: 'Round turrets on the corners, a sloped foot to the walls, and arrow slits below.', basis: 'guess', why: 'The book says only that the houses look like keeps. These are what would make them so.' };
-export const HORSES: Say = { what: 'A horse post and a block to mount from beside the door.', basis: 'guess', why: 'No people rides more than the Saldaeans. The books never show their doorsteps.' };
+export const LIKE_MARADON: Say = { what: 'The stone is dark, the roofs are slate and the windows small, as in Maradon.', basis: 'inferred', src: book('ToM', 24), why: 'The book says that Maradon looks like most cities of the Borderlands. Smaller towns here are not described.' };
+export const TURRETS: Say = { what: 'Round turrets grow from the corners, the walls slope at the foot, and there are arrow slits below.', basis: 'guess', why: 'The book says only that the houses look like keeps. These are what would make them so.' };
+export const HORSES: Say = { what: 'Beside the door are a horse post and a block to mount from.', basis: 'guess', why: 'No people rides more than the Saldaeans. The books never show their doorsteps.' };
 export const SIZES: Say = { what: 'Its exact size, and where its doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' };
 
 /** A house of dark stone under slate. Its foot slopes, but not under `doors`: each x and half the width it needs. */

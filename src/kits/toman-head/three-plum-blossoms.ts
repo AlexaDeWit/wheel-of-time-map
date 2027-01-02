@@ -5,13 +5,13 @@ import { BLUE, DIRT, DRIFT, GOLD, SEA, SLATE, SLATED, WHITE, WOOD } from './mats
 
 export const inn: Building = {
   id: 'three-plum-blossoms', name: 'The Three Plum Blossoms', place: 'falme', ground: [104, 128],
-  sign: { what: 'Three plum blossoms, in hasty paint that leaves some letters of the older name showing.', basis: 'guess', why: 'The new paint and the part of the old name that shows, about a Watcher, are in the book (TGH 43). The blossoms are ours, from the new name.' },
+  sign: { what: 'Somebody painted three plum blossoms in such haste that some letters of the older name still show.', basis: 'guess', why: 'The new paint and the part of the old name that shows, about a Watcher, are in the book (TGH 43). The blossoms are ours, from the new name.' },
   says: [
-    { what: 'It stands by the harbour, where sailors crowd the sloping street and the air smells of salt and pitch.', basis: 'book', src: [{ book: 'TGH', ch: 43 }, { book: 'Companion' }] },
+    { what: 'It is by the harbour, where sailors crowd the sloping street and the air smells of salt and pitch.', basis: 'book', src: [{ book: 'TGH', ch: 43 }, { book: 'Companion' }] },
     { what: 'A fire burns on a hearth at each end of the common room.', basis: 'book', src: [{ book: 'TGH', ch: 43 }] },
     { what: 'So a great chimney stands on each gable.', basis: 'inferred', src: [{ book: 'TGH', ch: 43 }], why: 'Two such hearths need two stacks.' },
     SAYS.stone, SAYS.squat,
-    { what: 'Two storeys, wide and low, with a walled yard and a stable behind.', basis: 'guess', why: 'The book tells only of the common room. It follows the town round it.' },
+    { what: 'It is wide and low, two storeys, with a walled yard and a stable behind.', basis: 'guess', why: 'The book tells only of the common room. It follows the town round it.' },
     SAYS.gables, SAYS.small,
   ],
   build(b) {

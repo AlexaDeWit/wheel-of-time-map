@@ -48,11 +48,11 @@ const stump = (m: Model, rich: boolean) => {
 /** A walk that stands out round a tower, on arches, with battlements like the wings of birds. */
 const crown = (m: Model, rich: boolean) => {
   const r = 40, n = 24;
-  if (rich) m.at(1).lathe([[r - 5, 0], [r - 4.4, 5], [r, 10], [r, 15], [r - 2, 15], [r - 2, 12], [0, 12]], n, [0.9, 0.7, 1, 1.1, 0.7, 0.9]); else m.at(1).lathe([[r - 4.6, 0], [r - 0.3, 10], [r - 0.6, 15], [0, 13]], N, [0.85, 1, 0.9]);
+  if (rich) m.at(1).lathe([[r - 5, 0], [r - 4.4, 5], [r, 10], [r, 15], [r - 2, 15], [r - 2, 12], [0, 12]], 36, [0.9, 0.7, 1, 1.1, 0.7, 0.9]); else m.at(1).lathe([[r - 4.6, 0], [r - 0.3, 10], [r - 0.6, 15], [0, 13]], N, [0.85, 1, 0.9]);
   for (let i = 0; i < n; i++) {
     const f = on(r * (rich ? 1 : 0.985), ((i + 0.5) / n) * TAU), w = 3.1, d = (s: number): [number, number][] => [[s * w, 15], [s * w * 1.25, 20], [s * w * 0.4, 18.2]];
     m.at(1.06); const [a, b, c] = d(1), [p, q, t] = d(-1), z = (k: readonly [number, number], o: number) => f(k[0], k[1], o);
-    if (!rich) { m.quad(z(p, 0.3), z(a, 0.3), z(b, 0.3), z(q, 0.3)); continue; }
+    if (!rich) { m.quad(z(p, 0.3), z(a, 0.3), z(b, 0.3), z(q, 0.3)).tri(z(b, 0.3), z(a, 0.3), z(q, 0.3)); continue; }
     m.quad(z(p, 0), z(a, 0), z(c, 0), z(t, 0)).tri(z(a, 0), z(b, 0), z(c, 0)).tri(z(q, 0), z(p, 0), z(t, 0));
     m.at(0.72).quad(z(a, -1.6), z(p, -1.6), z(t, -1.6), z(c, -1.6)).tri(z(b, -1.6), z(a, -1.6), z(c, -1.6)).tri(z(p, -1.6), z(q, -1.6), z(t, -1.6)).at(1.15).quad(z(c, 0), z(b, 0), z(b, -1.6), z(c, -1.6)).quad(z(q, 0), z(t, 0), z(t, -1.6), z(q, -1.6)).quad(z(t, 0), z(c, 0), z(c, -1.6), z(t, -1.6));
     for (const e of [0, 0.5]) { const g = on(r - 4, ((i + e) / n) * TAU); m.at(1.02).quad(g(-0.9, 1, 1), g(0.9, 1, 1), g(0.9, 10, 4.6), g(-0.9, 10, 4.6)).at(0.75).quad(g(0.9, 1, 1), g(0.9, 1, -1), g(0.9, 10, -1), g(0.9, 10, 4.6)).quad(g(-0.9, 1, -1), g(-0.9, 1, 1), g(-0.9, 10, 4.6), g(-0.9, 10, -1)); }
@@ -65,8 +65,9 @@ const fallen = (m: Model, rich: boolean) => {
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) {
     const x0 = X[0] + (30 * i) / n, x1 = x0 + 30 / n, y0 = Y[0] + (15 * j) / k, y1 = y0 + 15 / k, top = (x: number, y: number) => (y > 8.9 ? y + wob(x, y) * (rich ? 1.4 : 0.8) : y);
     m.at(rich ? 0.9 + 0.2 * chance(i, j) : 1).quad(p(x0, y0, Z[1]), p(x1, y0, Z[1]), p(x1, top(x1, y1), Z[1]), p(x0, top(x0, y1), Z[1])).at(0.8).quad(p(x1, y0, Z[0]), p(x0, y0, Z[0]), p(x0, top(x0, y1), Z[0]), p(x1, top(x1, y1), Z[0]));
+    if (j === 0) m.at(0.6).quad(p(x0, y0, Z[0]), p(x1, y0, Z[0]), p(x1, y0, Z[1]), p(x0, y0, Z[1]));
     if (j === k - 1) m.at(1.1).quad(p(x0, top(x0, y1), Z[1]), p(x1, top(x1, y1), Z[1]), p(x1, top(x1, y1), Z[0]), p(x0, top(x0, y1), Z[0]));
-    for (const [e, x] of [[i === 0, x0], [i === n - 1, x1]] as const) if (e) { const q = [p(x, y0, Z[0]), p(x, y0, Z[1]), p(x, top(x, y1), Z[1]), p(x, top(x, y1), Z[0])]; m.at(0.85); if (i === 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]); }
+    for (const [e, x] of [[i === 0, x0], [i === n - 1, x1]] as const) if (e) { const q = [p(x, y0, Z[0]), p(x, y0, Z[1]), p(x, top(x, y1), Z[1]), p(x, top(x, y1), Z[0])]; m.at(0.85); if (i === 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   }
 };
 
@@ -109,7 +110,7 @@ const arch = (m: Model, rich: boolean) => {
     for (let i = 0; i < n; i++) { const a = curve(i / n), b = curve((i + 1) / n); m.at(0.66); q([s * a[0], a[1], -2], [s * a[0], a[1], 2], [s * b[0], b[1], 2], [s * b[0], b[1], -2]); }
     if (rich) m.at(1.1).box(s * 7 - 1.7, 0, -2.6, s * 7 + 1.7, 1.6, 2.6, 'b').box(s * 7 - 1.5, 16, -2.5, s * 7 + 1.5, 17.4, 2.5); else m.at(1.1).box(s * 7 - 1.6, 0, -2.6, s * 7 + 1.6, 1.6, 2.6, 'bt');
   }
-  m.at(1.12).box(-W - 0.2, H, -2.8, W + 0.2, H + 2, 2.8);
+  m.at(0.9).quad([W, 0, 2], [W, 0, -2], [W, H, -2], [W, H, 2]).quad([-W, 0, -2], [-W, 0, 2], [-W, H, 2], [-W, H, -2]).at(1.12).box(-W - 0.2, H, -2.8, W + 0.2, H + 2, 2.8);
 };
 /** A harp on a stand, taller than who plays it. */
 const harp = (m: Model, rich: boolean) => {

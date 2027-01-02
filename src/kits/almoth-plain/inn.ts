@@ -7,13 +7,13 @@ import { SAYS, shell, worn } from './houses';
 
 export const inn: Building = {
   id: 'almoth-plain-inn', name: 'The inn of a village on Almoth Plain', place: null, ground: [120, 170],
-  sign: { what: 'One tree on open ground.', basis: 'guess', why: 'The book gives neither its name nor its sign. The plain is mostly grass.' },
+  sign: { what: 'A single tree grows on open ground.', basis: 'guess', why: 'The book gives neither its name nor its sign. The plain is mostly grass.' },
   says: [
     SAYS.plaster,
     { what: 'It faces the village green, with the well close by.', basis: 'book', src: [{ book: 'TGH', ch: 29 }] },
     { what: 'The street is bare earth.', basis: 'book', src: [{ book: 'TGH', ch: 29 }] },
     SAYS.thatch,
-    { what: 'Two storeys, a chimney at each end, and a stable behind.', basis: 'guess', why: 'The book looks at it only in passing.' },
+    { what: 'It has two storeys, a chimney at each end and a stable behind.', basis: 'guess', why: 'The book looks at it only in passing.' },
   ],
   build(b) {
     const m = { w: 64, deep: 28, h: 19, rise: 22, storeys: 2 }, at = b.from(0, 0, -8), s = shell(at, m, [-0.42, 0.42]), xs = spread(6, m.w * 0.95), door = 2;

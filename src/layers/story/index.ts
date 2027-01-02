@@ -14,7 +14,15 @@ import './story.css';
 
 const icon = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 const GLASS = icon('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'), BACK = icon('<path d="M7 5v14M19 5l-9 7 9 7z"/>'), ON = icon('<path d="M17 5v14M5 5l9 7-9 7z"/>');
-const OPENING = 'Rand and Tam take the cart to Emond\u2019s Field, the day before Bel Tine. It should be spring, but the winter won\u2019t let go.';
+const OPENING = 'Tomorrow is Bel Tine, and by rights it ought to be spring, yet the winter won\u2019t let go. Rand and Tam are taking the cart to Emond\u2019s Field.';
+
+/** Why the land is brown, for someone who has just arrived. Gone for good once it was pressed or waved away. */
+const KEY = 'wot-map:winter-note';
+const heard = () => { try { return localStorage.getItem(KEY) !== null; } catch { return false; } };
+function hear() { note.hidden = true; try { localStorage.setItem(KEY, '1'); } catch { /* blocked: it comes back next time */ } }
+const note = h('div', { class: 'note', hidden: true, role: 'status' },
+  h('button', { onclick: () => show(true) }, 'The story begins in a winter that won\u2019t let go'),
+  h('button', { class: 'icon', 'aria-label': 'Dismiss', onclick: hear }, '\u2715'));
 
 let ctx: Ctx, offs: (() => void)[] = [];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +44,7 @@ const button = h('button', { class: 'icon story-button', 'aria-label': 'Time in 
 button.innerHTML = GLASS;
 const title = h('h2', {}), news = h('div', { class: 'told', 'aria-live': 'polite' }), shelf = h('div', { class: 'shelf' });
 const key = (label: string, svg: string, press: () => void) => { const b = h('button', { class: 'icon', 'aria-label': label, title: label, onclick: () => { if (b.getAttribute('aria-disabled') !== 'true') press(); } }); b.innerHTML = svg; return b; };
-const back = key('Change before', BACK, () => hop(-1)), on = key('Next change', ON, () => hop(1));
+const back = key('The change before this', BACK, () => hop(-1)), on = key('The next change', ON, () => hop(1));
 const slider = h('input', { type: 'range', min: '0', step: '1', 'aria-label': 'Time in the story', oninput: () => story.set(ALL[+slider.value]) });
 slider.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); // arrows move the slider, not the camera
 slider.addEventListener('pointerup', () => slider.blur());
@@ -53,7 +61,7 @@ function show(open: boolean) {
   strip.hidden = !open;
   button.setAttribute('aria-expanded', String(open));
   slots.root.classList.toggle('has-story', open);
-  if (open) draw();
+  if (open) { hear(); draw(); }
 }
 let said = '';
 function draw() {
@@ -75,7 +83,7 @@ function draw() {
   back.setAttribute('aria-disabled', String(beside(-1) === undefined));
   on.setAttribute('aria-disabled', String(beside(1) === undefined));
   shelf.replaceChildren(
-    ...(next ? [h('p', { class: 'quiet' }, opened ? 'The map shows nothing of the books you haven\u2019t opened.' : 'The world changes as the story goes on. Open a book to let its time pass here. That gives its story away, so the next one stays shut until you choose.'),
+    ...(next ? [h('p', { class: 'quiet' }, opened ? 'Of the books you haven\u2019t opened, the map says nothing.' : 'The world doesn\u2019t stand still while the story is told. Open a book and its time passes here too, which gives the story away. So every book stays shut until you open it.'),
       h('button', { class: 'open', onclick: () => setReadUpTo(next) }, `Open ${titleOf(next)}`)] : []),
     ...(last ? [h('button', { class: 'shut', onclick: () => setReadUpTo(books(limitBefore()).last) }, `Close ${titleOf(last)} again`)] : []));
 }
@@ -87,11 +95,12 @@ const layer: Layer = {
   init(c) {
     ctx = c;
     slots.bar.append(button);
-    slots.strip.append(strip);
+    slots.strip.append(strip, note);
+    note.hidden = heard() || story.limit !== START;
     offs = [story.on(draw), onReading(draw)];
   },
   update({ dt }) { const days = story.step(dt); if (days) clock.turn(days); },
   restyle() {},
-  dispose() { for (const off of offs) off(); button.remove(); strip.remove(); },
+  dispose() { for (const off of offs) off(); button.remove(); strip.remove(); note.remove(); },
 };
 export default layer;

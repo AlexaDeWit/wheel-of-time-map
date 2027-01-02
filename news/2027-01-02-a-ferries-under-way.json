@@ -1,8 +1,5 @@
 {
-  "note": "The ferries sail now, and at five of them riders go over on the boat. Taren Ferry's, Remen's and those between Alkindar and Coramen are in the books. Who rides, and the ferries over the Mora and the Iralell, are our own guess.",
-  "at": [
-    "taren-ferry",
-    "remen",
-    "alkindar"
-  ]
+  "note": "The ferries are crossing, and on five of them riders go over too. Taren Ferry’s and Remen’s are in the books, and so are those between Alkindar and Coramen. We added the ones over the Mora and the Iralell, and every rider.",
+  "at": ["taren-ferry", "remen", "alkindar"],
+  "release": 29
 }

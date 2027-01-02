@@ -1,4 +1,5 @@
 // Which places are towns, and how large. The page needs this much without the plans and the building kits.
+import { CAMPS, campFt } from './camps';
 import type { Harbour, Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import type { P2 } from './basics';
@@ -34,8 +35,8 @@ export function sizeOf(id: string, hash: number): Stedding {
 }
 /** Hawkwing's statue lies in one that was empty long before him. */
 export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur-hawkwing-statue-ruin';
-export const isTown = (p: Place) => p.id in LONE || (SETTLED.has(p.type) || p.id === 'kins-farm') && !absent.has(p.id);
-export const radiusFt = (p: Place): number => LONE[p.id]?.radius ?? (isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? RADII[p.id] ?? RADIUS[p.type]?.[p.importance - 1] ?? 500);
+export const isTown = (p: Place) => p.id in LONE || (SETTLED.has(p.type) || p.id === 'kins-farm' || p.id in CAMPS) && !absent.has(p.id);
+export const radiusFt = (p: Place): number => LONE[p.id]?.radius ?? (isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? RADII[p.id] ?? (p.id in CAMPS ? campFt(p.id) : undefined) ?? RADIUS[p.type]?.[p.importance - 1] ?? 500);
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
 const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'kins-farm', 'shadar-logoth']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id) || p.id in LONE;

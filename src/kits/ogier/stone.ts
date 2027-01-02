@@ -23,6 +23,7 @@ export function ring({ half, high, thick, z, back, arch = false, upTo = 1 }: Rin
       return [x + nx * w, Math.max(arch ? -0.6 : -thick * 1.6, y + ny * w - (arch && y < 0.1 ? 0.6 : 0)), d > 0 && rich ? d * (0.9 + 0.2 * Math.sin(a * 1.1 + j)) : d];
     };
     for (let i = 0; i < n; i++) if (upTo === 1 || Math.min(i + 1, n - i) / n <= upTo * (i < n / 2 ? 1 : 0.7)) for (let j = 1; j < cut.length; j++) m.at(rich ? [0.7, 1.02, 1.12, 0.92, 1.06, 0.98, 0.82][j - 1] * (0.96 + 0.08 * chance(i, j)) : [0.78, 1.06, 0.9][j - 1]).quad(at(i, j - 1), at(i, j), at(i + 1, j), at(i + 1, j - 1));
+    for (let i = 0; i < n; i++) if (upTo === 1 || Math.min(i + 1, n - i) / n <= upTo * (i < n / 2 ? 1 : 0.7)) m.at(0.7).quad(at(i, cut.length - 1), at(i, 0), at(i + 1, 0), at(i + 1, cut.length - 1)); // its back, for a window in a drum
   };
   return { size: [2 * (half + thick), high + thick, z + back], stretch: 1.7, fine: (m) => make(m, 46, true), plain: (m) => make(m, upTo === 1 ? 13 : 12, false) };
 }
@@ -93,7 +94,7 @@ export const stone: Forms = {
   'frame-window': ring({ half: 3.1, high: 5.4, thick: 1.35, z: 1, back: 1.4 }),
   'frame-window-broken': ring({ half: 3.1, high: 5.4, thick: 1.35, z: 1, back: 1.4, upTo: 0.4 }),
   door: door(3.3, 10.8), 'door-hall': door(7.6, 17, true),
-  pane: { size: [6.2, 5.4, 0.1], stretch: 1.7, fine: (m) => m.plate(Array.from({ length: 16 }, (_, i): [number, number] => { const a = (i / 16) * 6.2832; return [3.2 * Math.cos(a), 2.7 + 2.8 * Math.sin(a)]; }), 0, 0), plain: (m) => m.plate(Array.from({ length: 8 }, (_, i): [number, number] => { const a = (i / 8) * 6.2832; return [3.2 * Math.cos(a), 2.7 + 2.8 * Math.sin(a)]; }), 0, 0) },
+  pane: { size: [6.2, 5.4, 0.1], stretch: 1.7, fine: (m) => m.plate(Array.from({ length: 16 }, (_, i): [number, number] => { const a = (i / 16) * 6.2832; return [3.2 * Math.cos(a), 2.7 + 2.8 * Math.sin(a)]; }), 0, 0, true), plain: (m) => m.plate(Array.from({ length: 8 }, (_, i): [number, number] => { const a = (i / 8) * 6.2832; return [3.2 * Math.cos(a), 2.7 + 2.8 * Math.sin(a)]; }), 0, 0, true) },
   /** What holds the glass: one twig, sung to branch over the whole window. */
   twig: { size: [6.2, 5.4, 0.35], stretch: 1.7, plain: 'bare', fine: (m) => { for (const [a, b, c, d, r] of TWIG) m.at(1.1).beam([a * 2.9, b * 5.1 + 0.1, 0.18], [c * 2.9, d * 5.1 + 0.1, 0.18], r * 1.5, 0.3, false); } },
   'chimney-grown': {
@@ -109,7 +110,7 @@ export const stone: Forms = {
     size: [3, 18, 3], stretch: 1.3,
     fine: (m) => {
       const r = (y: number) => 1.5 - 0.015 * y;
-      m.at(0.98).lathe([[1.5, -1], [1.44, 4], [1.38, 9], [1.3, 14], [1.22, 17.4], [0.95, 18], [0, 18.1]], 20, [0.94, 1, 1.03, 0.98, 1.05, 1.1]);
+      m.at(0.98).lathe([[0, -1], [1.5, -1], [1.44, 4], [1.38, 9], [1.3, 14], [1.22, 17.4], [0.95, 18], [0, 18.1]], 20, [0.9, 0.94, 1, 1.03, 0.98, 1.05, 1.1]);
       for (let j = 0; j < 17; j++) for (let i = 0; i < 9; i++) { // cut signs: strokes, hooks and rings, each its own
         const a = ((i + (j % 2) / 2) / 9) * 6.2832, y = 0.7 + j, on = (u: number, v: number): V => { const t = a + u / 1.4, k = r(y + v) + 0.05; return [k * Math.cos(t), y + v, k * Math.sin(t)]; };
         const pts = Array.from({ length: 5 }, (_, k): [number, number] => [0.3 * (chance(i * 7 + k, j) - 0.5) * 2, 0.33 * (chance(j * 5 + k, i + 9) - 0.5) * 2]);

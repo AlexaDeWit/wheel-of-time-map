@@ -43,7 +43,7 @@ export class Loop {
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
 export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit';
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -126,6 +126,18 @@ function gathered(rng: Rng, x: number, z: number, yaw: number, most: number, sol
     out.push({ loop: spot(x + Math.sin(a) * r, z + Math.cos(a) * r), from: 0, go: 0, yaw: n > 1 ? a + Math.PI + (rng() - 0.5) * 0.4 : yaw + (rng() - 0.5) * 1.6, does: n === 1 ? 'stand' : i === 0 ? 'talk' : 'listen', order, seed: Math.floor(rng() * 1e6) });
   }
   return n;
+}
+/** A ring of people who dance round a fire, some of them children, and those who play for them. */
+export function dancing(x: number, z: number, seed: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {
+  const rng = seeded(seed), r = [12.5, 11.5, 13.5].find((v) => Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * Math.PI).every((a) => !solid(x + v * Math.cos(a), z + v * Math.sin(a), 1)));
+  if (!r) return [];
+  const loop = even(Array.from({ length: 48 }, (_, i): [number, number] => [x + r * Math.cos((i / 48) * 2 * Math.PI), z + r * Math.sin((i / 48) * 2 * Math.PI)])), n = 9 + Math.floor(rng() * 4), from = rng() * 9;
+  const out = Array.from({ length: n }, (_, i): Walker => ({ loop, from: from + (i / n) * loop.long, go: 2.5, yaw: 0, does: 'dance', order: 0.05, seed: Math.floor(rng() * 1e6) }));
+  for (let i = 0, a = rng() * 6.28; i < 60 && out.length < n + 3; i++, a += 0.11) {
+    const px = x + (r + 5) * Math.cos(a), pz = z + (r + 5) * Math.sin(a);
+    if (!solid(px, pz, 1.5)) { out.push({ loop: spot(px, pz), from: 0, go: 0, yaw: Math.atan2(x - px, z - pz), does: 'pipe', order: 0.05, seed: Math.floor(rng() * 1e6) }); a += 0.13; }
+  }
+  return out;
 }
 /** Who is about at a house in the country: at work or in talk before it, if anybody. `turn` is how its front lies. */
 export function atDoor(x: number, z: number, turn: number, seed: number, much: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {

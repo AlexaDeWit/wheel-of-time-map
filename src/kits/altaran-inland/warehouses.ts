@@ -8,9 +8,9 @@ const LANE = 12, W = 50, D = 43, H = 25, LONG = 166, T = 0.62;
 export const warehouses: Building = {
   id: 'so-habor-warehouse', name: 'The grain warehouses of So Habor', place: 'so-habor', ground: [LONG + 30, 140], sign: null,
   says: [
-    { what: 'Two storeys of stone without a window, each with a wide pair of wooden doors shut by a bar as thick as a ceiling beam. All are alike.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
+    { what: 'The warehouses are all alike: two storeys of stone without a window, each with broad double doors of wood, shut by a bar as thick as a ceiling beam.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
     { what: 'The street, paved with stone, lies between the town’s two walls and is scarcely wider than a wagon.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
-    { what: 'Roofs of slate.', basis: 'inferred', src: [{ book: 'CoT', ch: 26 }], why: 'Told of an inn in the same town.' },
+    { what: 'The roofs are slate.', basis: 'inferred', src: [{ book: 'CoT', ch: 26 }], why: 'Told of an inn in the same town.' },
     { what: 'The inner wall is the higher of the two, and both have towers.', basis: 'book', src: [{ book: 'CoT', ch: 26 }] },
     { what: 'How high the walls are, how many warehouses stand in a row, and all sizes.', basis: 'guess', why: 'The book tells only that they stand on both sides of the street.' },
   ],

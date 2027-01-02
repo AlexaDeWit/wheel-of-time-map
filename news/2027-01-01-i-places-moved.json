@@ -1,4 +1,5 @@
 {
-  "note": "Some two dozen places now stand where the characters' days of travel put them, from Jurene on the Erinin to the Seven Towers beyond Fal Dara. Most of the exact spots are still our guesses.",
-  "at": ["seven-towers", "jurene", "mardecin", "medo"]
+  "note": "Two dozen places or so have moved, from Jurene on the Erinin to the Seven Towers beyond Fal Dara, so that the days people spend on the road come out right. Most of the exact spots are still guesswork.",
+  "at": ["seven-towers", "jurene", "mardecin", "medo"],
+  "release": 25
 }

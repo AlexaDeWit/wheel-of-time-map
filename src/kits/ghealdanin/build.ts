@@ -14,7 +14,7 @@ const LISTED = (id: number, work: string, note: string) => ({ work: `Historic En
 export const SAYS = {
   sizes: { what: 'Its exact size, and where its doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' },
   upland: {
-    what: 'Rough walls with cut stones at the corners, windows parted by bars of stone, and hoods over them that throw off the rain.', basis: 'history',
+    what: 'The walls are rough, with cut stones at the corners. Bars of stone part the windows, and hoods over them throw off the rain.', basis: 'history',
     read: [LISTED(1301488, 'Thornesfield Farmhouse and Attached Barn', 'Rubble under stone slates, two storeys, mullioned windows with hoodmoulds on the ground floor, a gabled stone porch. Probably mid to late 17th century.'), LISTED(1383863, 'Fletchers Farmhouse', 'Coursed sandstone rubble with quoins and through-stones, stone slates, flat-faced mullions.')],
     why: 'Farmers in the stone hills of northern England built so, also in gray stone under slate. The books give Ghealdan the stone and the slate, and say nothing of its window frames.',
   },
