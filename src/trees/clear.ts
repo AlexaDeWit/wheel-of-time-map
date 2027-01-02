@@ -8,9 +8,9 @@ const SIDE = 2, MARGIN = 0.02;
 /** Miles that a straight piece of a road may leave its curve: 2 ft. */
 const STRAY = 2 / FEET_PER_MILE;
 /** Feet from the edge of the nearest road, and of the nearest river or lake: below 0 on it, and no more than about a hundred. `middle` is
- *  how far off the middle of that road is. */
+ *  how far off the middle of that road is, or 0 where travellers turn round. */
 export interface Room { road: number; water: number; middle: number }
-interface Square { roads: number[]; rivers: number[]; shores: number[]; lakes: (readonly XY[])[] }
+interface Square { fields: number[]; roads: number[]; rivers: number[]; shores: number[]; lakes: (readonly XY[])[] }
 
 const STRIDE = 5;
 /** `whole`: from the middle of the line, and not from its edge. */
@@ -31,12 +31,12 @@ function within(ring: readonly XY[], x: number, y: number): boolean {
 type Look = (p: XY, into: Room) => Room;
 const looks = new WeakMap<object, Look>();
 /** Reads the roads, rivers and lakes of a world, once. What it returns fills `into` and gives it back. */
-export function roomOf(world: Pick<World, 'meta'> & Partial<Pick<World, 'lines' | 'regions'>>): Look {
+export function roomOf(world: Pick<World, 'meta'> & Partial<Pick<World, 'lines' | 'regions' | 'clearings'>>): Look {
   let look = looks.get(world);
   if (!look) looks.set(world, (look = read(world)));
   return look;
 }
-function read({ meta, lines = [], regions = [] }: Pick<World, 'meta'> & Partial<Pick<World, 'lines' | 'regions'>>): Look {
+function read({ meta, lines = [], regions = [], clearings = [] }: Pick<World, 'meta'> & Partial<Pick<World, 'lines' | 'regions' | 'clearings'>>): Look {
   const lap = meta.xMax - meta.xMin, squares = new Map<number, Square>();
   const key = (i: number, j: number) => (i + 65536) * 131072 + j + 65536, wrap = (x: number) => x - Math.floor((x - meta.xMin) / lap) * lap;
   /** Every square that a box reaches, and again a lap further on where it crosses the edge of the map. */
@@ -45,7 +45,7 @@ function read({ meta, lines = [], regions = [] }: Pick<World, 'meta'> & Partial<
       if (x1 + off < meta.xMin - MARGIN || x0 + off > meta.xMax + MARGIN) continue;
       for (let i = Math.floor((x0 + off - MARGIN) / SIDE); i <= Math.floor((x1 + off + MARGIN) / SIDE); i++) for (let j = Math.floor((y0 - MARGIN) / SIDE); j <= Math.floor((y1 + MARGIN) / SIDE); j++) {
         let s = squares.get(key(i, j));
-        if (!s) squares.set(key(i, j), (s = { roads: [], rivers: [], shores: [], lakes: [] }));
+        if (!s) squares.set(key(i, j), (s = { fields: [], roads: [], rivers: [], shores: [], lakes: [] }));
         put(s, off);
       }
     }
@@ -70,6 +70,7 @@ function read({ meta, lines = [], regions = [] }: Pick<World, 'meta'> & Partial<
     const [ax, ay, , wide] = points[i - 1], [bx, by] = points[i];
     segment('rivers', [ax, ay], [bx, by], Math.max(wide, points[i][3]) / 2);
   }
+  for (const [x, y, r] of clearings) reach(x - r, y - r, x + r, y + r, (s, off) => s.fields.push(x + off, y, r));
   for (const { type, rings } of regions) if (type === 'lake') for (const raw of rings) {
     if (raw.length < 3) continue;
     const ring = raw.map(([x, y]): XY => [x - Math.round((x - raw[0][0]) / lap) * lap, y]), xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
@@ -84,6 +85,7 @@ function read({ meta, lines = [], regions = [] }: Pick<World, 'meta'> & Partial<
     const shore = nearest(s.shores, x, y);
     into.road = nearest(s.roads, x, y) * FEET_PER_MILE;
     into.middle = nearest(s.roads, x, y, true) * FEET_PER_MILE;
+    for (let i = 0; i < s.fields.length; i += 3) if (Math.hypot(x - s.fields[i], y - s.fields[i + 1]) < s.fields[i + 2]) into.middle = 0;
     into.water = Math.min(nearest(s.rivers, x, y), s.lakes.some((ring) => within(ring, x, y)) ? -shore : shore) * FEET_PER_MILE;
     return into;
   };

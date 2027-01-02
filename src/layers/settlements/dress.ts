@@ -25,6 +25,7 @@ const KIT: Partial<Record<Culture, { kit: string; town?: Quarter }>> = {
   'two-rivers': { kit: 'two-rivers' }, andoran: { kit: 'andor' }, shienaran: { kit: 'shienar' }, arafellin: { kit: 'arafellin' }, kandori: { kit: 'kandori', town: 'city' }, saldaean: { kit: 'saldaean' },
   cairhienin: { kit: 'cairhien', town: 'city' }, 'tar-valon': { kit: 'tar-valon' }, domani: { kit: 'domani', town: 'city' }, taraboner: { kit: 'taraboner' }, amadician: { kit: 'amadician' }, ghealdanin: { kit: 'ghealdanin', town: 'city' },
   altaran: { kit: 'altaran-inland', town: 'city' }, murandian: { kit: 'murandian' }, illianer: { kit: 'illianer' }, tairen: { kit: 'tear' }, mayener: { kit: 'mayener', town: 'city' }, 'toman-head': { kit: 'toman-head' },
+  seanchan: { kit: 'seanchan-home' },
 };
 /** Places that the books describe otherwise than their people's habit, by the houses that come nearest. null: none do. */
 const PLACE: Record<string, Partial<Dress> | null> = {
