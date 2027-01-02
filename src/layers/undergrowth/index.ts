@@ -18,6 +18,7 @@ import { roomOf, type Room } from '../../trees/clear';
 import { dyeTrees, grownTree, herbShapes, levelAt, LUSH, wind } from '../../trees/grow';
 import { HERBS, sizeOfHerb } from '../../trees/herbs';
 import { meadowOf, type Ground, type Meadow } from '../../trees/meadow';
+import { gardenWood } from '../../trees/woods';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { isWorked } from '../../farmland/plots';
 import { fieldsOf, inwards, tuftAt, type Fields } from '../../farmland/standing';
@@ -111,7 +112,7 @@ function grow(c: Patch) {
     room(p, near);
     if (near.road < VERGE || near.water < 0) continue;
     const bank = near.water < BANK || (cover.biome !== Biome.Beach && cover.shore * FEET_PER_MILE < BANK && cover.shore > 0);
-    if (towns.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
+    if (towns.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy, true) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const ground: Ground = bank ? 'Bank' : cover.biome === Biome.Conifer || cover.biome === Biome.Jungle ? cover.biome : cover.trees >= WOOD ? 'Wood' : cover.trees >= EDGE && cover.biome !== Biome.Farmland ? 'Edge' : cover.biome === Biome.Forest ? 'Edge' : cover.biome;
     const kind = crop ? HERBS.indexOf(crop.herb) : meadow(p, ground, dice(i, j, 23), dice(i, j, 24));
     if (kind < 0) continue;
@@ -150,7 +151,7 @@ const undergrowth: Layer = {
     ctx = c;
     const { tier } = c.quality;
     pads = [...padsOf(c.world).values()];
-    meadow = meadowOf(c.world.regions);
+    meadow = meadowOf([...c.world.regions, ...gardenWood(c.world.places)]);
     room = roomOf(c.world);
     fields = fieldsOf(c.world);
     shapes = HERBS.flatMap((h) => herbShapes(h, LUSH[tier]));

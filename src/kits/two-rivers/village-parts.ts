@@ -85,6 +85,12 @@ const sack = (m: Model, x: number, y: number, z: number, k: number, lying: boole
   for (const [d, s, t] of [[0, 1, 1], [0.35, 0.72, 1.1]] as const) m.at(0.95 * t).beam([x - 1.35 * k * s, y + 0.45 + d, z], [x + 1.35 * k * s, y + 0.5 + d, z], 0.75, 1.5 * k * s);
 };
 
+/** Half a loaf of earth, `nu` by `nv`, its edge a little under the ground. */
+function mound(m: Model, nu: number, nv: number, rough: number) {
+  const at = (i: number, j: number): V => { const u = (i / nu) * 2 - 1, v = (j / nv) * 2 - 1, edge = i === 0 || i === nu || j === 0 || j === nv; return [1.5 * u * Math.sqrt(1 - v * v * 0.3), edge ? -0.4 : Math.sqrt(Math.max(0, (1 - u * u) * (1 - v ** 4))) + rough * (chance(i, j + 70) - 0.5), 3.5 * v]; };
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) m.at(0.92 + 0.16 * chance(i, j + 80)).quad(at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j));
+}
+
 export const villageParts: Forms = {
   'wagon-deck': { size: [54, 8.5, 22], stretch: [1.35, 1.2, 1.25], fine: (m) => planked(m, { long: 54, wide: 21.4, hump: 4.2, planks: 62, bents: [-8.5, 8.5], rail: 3.5 }, true), plain: (m) => planked(m, { long: 54, wide: 21.4, hump: 4.2, planks: 0, bents: [-8.5, 8.5], rail: 3.5 }, false) },
   'foot-deck': { size: [34, 7, 6.6], stretch: [1.35, 1.2, 1.3], fine: (m) => planked(m, { long: 34, wide: 6, hump: 2.9, planks: 46, bents: [-5, 5], rail: 3.2 }, true), plain: (m) => planked(m, { long: 34, wide: 6, hump: 2.9, planks: 0, bents: [-5, 5], rail: 3.2 }, false) },
@@ -243,6 +249,17 @@ export const villageParts: Forms = {
       m.at(0.9).beam(tip(-6.45, 3.9, -2.1), tip(-6.45, 3.9, 2.1), 1.5, 0.16).at(0.6).beam([-1.5, 2.3, -3.2], [-1.5, 2.3, 3.2], 0.5, 0.5);
     },
     plain: (m) => { const tip = (x: number, y: number, z: number): V => [x, y - x * 0.13, z]; m.at(1).beam(tip(-6.5, 2.9, 0), tip(3, 2.9, 0), 0.2, 4.4); for (const s of [-1, 1]) { m.at(0.92).beam(tip(-6.5, 3.9, s * 2.2), tip(3, 3.9, s * 2.2), 1.5, 0.16, false).at(0.8).beam(tip(3, 2.6, s * 1.45), [9, 0.5, s * 1.3], 0.4, 0.34, false); for (let i = 0; i < 7; i++) { const p = (t: number): V => { const q = spin(t, 2.3, 2.3, s * 2.8); return [q[0] - 1.5, q[1], q[2]]; }, a = p(i / 7), b = p((i + 1) / 7), c: V = [-1.5, 2.3, s * 2.8]; m.at(0.72).tri(c, a, b).tri(c, b, a); } } m.at(0.9).beam(tip(-6.45, 3.9, -2.1), tip(-6.45, 3.9, 2.1), 1.5, 0.16); },
+  },
+  /** A grave, its length along z: a low mound, higher in the middle. */
+  grave: {
+    size: [3, 1, 7], stretch: [1.4, 5, 1.6],
+    fine: (m) => mound(m, 8, 9, 0.1), plain: (m) => mound(m, 4, 3, 0),
+  },
+  /** A board at the head of a grave, with a round top and a few carved lines. */
+  headpiece: {
+    size: [2.1, 3.6, 0.3], stretch: [1.2, 1.7, 1.4],
+    fine: (m) => { m.at(1).plate([[-1, -0.6], [1, -0.6], [1, 2.9], [0.75, 3.35], [0.3, 3.58], [-0.3, 3.6], [-0.75, 3.35], [-1, 2.9]], -0.14, 0.14, true).at(0.55); for (const [y, w] of [[2.7, 0.5], [2.15, 0.7], [1.7, 0.62], [1.25, 0.4]]) m.box(-w, y, 0.14, w, y + 0.14, 0.155, 'k'); },
+    plain: (m) => m.at(0.98).plate([[-1, -0.6], [1, -0.6], [1, 2.9], [0, 3.6], [-1, 2.9]], -0.14, 0.14, true),
   },
   /** What the smith's sign shows: a horseshoe over an anvil. */
   'emblem-anvil': { size: [2.4, 1.05, 0.16], stretch: 1.2, fine: (m) => m.at(1).plate([[-0.55, 0], [0.55, 0], [0.3, 0.3], [-0.3, 0.3]], 0, 0.12).plate([[-0.75, 0.3], [0.7, 0.3], [0.75, 0.9], [-1.2, 0.9]], 0, 0.14), plain: (m) => m.at(1).plate([[-0.5, 0], [0.5, 0], [0.75, 0.9], [-1.2, 0.9]], 0, 0.12) },

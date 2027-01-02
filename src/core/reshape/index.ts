@@ -8,6 +8,7 @@ import type { State } from '../../story/when';
 import { tileSize, type TileId } from '../tiles';
 import { emondsField } from './emonds-field';
 import { natrinsBarrow } from './natrins-barrow';
+import { eyeOfTheWorld } from './eye-of-the-world';
 import { rhuidean } from './rhuidean';
 
 /** What a form is asked at one point, and answers in place. */
@@ -16,7 +17,7 @@ export interface Ground {
   ft: number;
   /** The kind of ground (Biome), or -1 to leave it. Set it only where the form alone makes the land. */
   biome: number;
-  /** With `biome`: how thick the wood stands, 0 to 255. None, if not given. */
+  /** What share of that ground is wood, 0 to 1. Without it nothing grows there. */
   trees?: number;
 }
 export interface Form {
@@ -37,7 +38,7 @@ export interface Basin {
   levelFt: number; bedFt: number;
   full(state: State): boolean;
 }
-export const FORMS: Record<string, Form> = { rhuidean, 'emonds-field': emondsField, 'natrins-barrow': natrinsBarrow };
+export const FORMS: Record<string, Form> = { rhuidean, 'emonds-field': emondsField, 'natrins-barrow': natrinsBarrow, 'eye-of-the-world': eyeOfTheWorld };
 
 /** A form on the map, in miles, as a worker can be told of it. */
 export interface Shaped { place: string; x: number; y: number; baseFt: number; state: State }

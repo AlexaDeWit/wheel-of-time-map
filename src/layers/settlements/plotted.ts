@@ -23,7 +23,7 @@ export class Plotted<T extends Box> {
   /** Those that reach more than `more` feet into it. */
   under(o: Box, more = 1): Map<T, number> {
     const out = new Map<T, number>();
-    for (const k of this.keys(o)) for (const p of this.cells.get(k) ?? []) if (!out.has(p)) { const feet = into(p, o); if (feet > more) out.set(p, feet); }
+    for (const k of this.keys(o)) for (const p of this.cells.get(k) ?? []) if (!out.has(p) && (p.x - o.x) ** 2 + (p.z - o.z) ** 2 < (Math.hypot(p.w, p.d) + Math.hypot(o.w, o.d)) ** 2 / 4) { const feet = into(p, o); if (feet > more) out.set(p, feet); }
     return out;
   }
 }

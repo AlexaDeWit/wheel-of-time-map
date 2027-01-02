@@ -286,7 +286,7 @@ export function shape(job: Job): Grown {
       at.ft = raw[n]; at.biome = -1; at.trees = 0;
       reshape(job.shaped, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, at);
       out[n] = at.ft;
-      if (at.biome >= 0) { d.biome[n] = at.biome; d.trees[n] = at.trees ?? 0; }
+      if (at.biome >= 0) { d.biome[n] = at.biome; d.trees[n] = byte(255 * (at.trees ?? 0)); }
     }
     d.rawFt ??= raw;
   }

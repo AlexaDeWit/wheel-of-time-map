@@ -36,6 +36,7 @@ const FATES: Record<string, Partial<Record<State, Fate>>> = {
   'natrins-barrow': { gone: { is: 'destroyed' } },
   chachin: { rubble: { burnt: 0.95, is: 'destroyed' } },
   'fal-dara': { burning: torched, burnt: gutted }, 'fal-moran': { burning: torched, burnt: gutted }, 'ankor-dail': { burning: torched, burnt: gutted },
+  'al-seen-farm': { empty: { is: 'abandoned' } },
   medo: { burning: { ...torched, smoke: [1, 40] }, burnt: gutted },
 };
 /** Country that an army has burned its way through, along a line from one place to another: how many miles to either side, and the

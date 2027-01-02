@@ -20,6 +20,7 @@ import { Picked, type Thing } from '../../core/picked';
 import { Instances, instance, sceneUniforms, turned, warm, type F, type V3, type V4 } from '../../core/shader';
 import { coverAt, isWet } from '../settlements/site';
 import { DYES, plantShapes, spark } from './plants';
+import { makeGarden, type Garden } from './garden';
 import { makeLurker, type Lurker } from './lurker';
 import { makeStorm, type Storm } from './storm';
 
@@ -58,7 +59,7 @@ export function plantAt(x: number, y: number, biome: Biome, trees: number, r: nu
 }
 
 interface Square { key: number; x: number; y: number; slot: number; away: number; stale: boolean; /** 0..1, as it comes up. */ up: number; low: number; high: number; bare: boolean }
-let ctx: Ctx, storm: Storm | null = null, lurker: Lurker | null = null, pool: Picked, material: Material | undefined, glow: Material | undefined, lights: Instances, pads: Pad[] = [], stop = () => {}, foul = 0, reach = 0, asked = 0, wanted = 0, some = false, rings: readonly (readonly XY[])[] = [], first = true;
+let ctx: Ctx, storm: Storm | null = null, lurker: Lurker | null = null, garden: Garden | null = null, pool: Picked, material: Material | undefined, glow: Material | undefined, lights: Instances, pads: Pad[] = [], stop = () => {}, foul = 0, reach = 0, asked = 0, wanted = 0, some = false, rings: readonly (readonly XY[])[] = [], first = true;
 const squares = new Map<number, Square>(), out = new Float32Array(SIDE * SIDE * FIELDS);
 const uFar = uniform(0.1).setGroup(renderGroup), uNight = uniform(0).setGroup(renderGroup);
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
@@ -131,7 +132,7 @@ function plant(s: Square) {
   if (sick) for (let a = 0; a < SIDE; a++) for (let b = 0; b < SIDE; b++) {
     const i = i0 + a, j = j0 + b, p: XY = [(i + 0.5 + 0.9 * (dice(i, j, 11) - 0.5)) * STEP, (j + 0.5 + 0.9 * (dice(i, j, 12) - 0.5)) * STEP];
     const c = mixed ? coverAt(ctx.terrain, [p[0] + (dice(i, j, 19) * 2 - 1) * STRAY, p[1] + (dice(i, j, 20) * 2 - 1) * STRAY]) : mid, kind = c ? plantAt(p[0], p[1], c.biome, c.trees, dice(i, j, 13), dice(i, j, 14)) : -1;
-    if (kind < 0 || isWet(ctx.terrain, p) || isFilled(pads, wrapNear(p[0]), p[1])) continue;
+    if (kind < 0 || (garden && !garden.overrun(...p)) || isWet(ctx.terrain, p) || isFilled(pads, wrapNear(p[0]), p[1])) continue;
     const ft = ctx.terrain.elevFt(p);
     s.low = Math.min(s.low, ft); s.high = Math.max(s.high, ft);
     out.set([p[0] - s.x, ft / MILE, s.y - p[1], 0.7 + 0.75 * dice(i, j, 15) ** 1.5, dice(i, j, 16) * TAU, kind, 0.82 + 0.4 * dice(i, j, 17), Math.max(1e-4, dice(i, j, 18))], (a * SIDE + b) * FIELDS);
@@ -169,7 +170,7 @@ function breathe() {
   if (up > 5) return 0;
   let sick = 0;
   for (let k = 0; k < 9; k++) { const r = k ? (k % 2 ? 0.6 : 1.6) : 0, a = (k / 8) * TAU; if (coverAt(ctx.terrain, [px + r * Math.cos(a), py + r * Math.sin(a)])?.biome === Biome.Blight) sick += 1 / 9; }
-  return sick * (1 - ease(1, 5, up));
+  return sick * (1 - ease(1, 5, up)) * (1 - (garden?.clean(px, py) ?? 0));
 }
 
 const blight: Layer = {
@@ -193,6 +194,7 @@ const blight: Layer = {
     pool.rest();
     storm = makeStorm(c);
     lurker = makeLurker(c);
+    garden = makeGarden(c);
   },
   update(f) {
     storm?.update(f);
@@ -204,6 +206,7 @@ const blight: Layer = {
     if (u.uFoul) u.uFoul.value = foul;
     uNight.value = u.uWheelDir ? 1 - ease(-0.12, 0.04, u.uWheelDir.value.y) : 0;
     lurker?.update(f, uNight.value);
+    garden?.update(f, uNight.value);
     const over = camera.position.y - terrain.elevFt([px, py]) / MILE;
     lights.visible = uNight.value > 0 && over < FAR && foul > 0.001;
     if (lights.visible) drift(f.time, over);
@@ -237,10 +240,10 @@ const blight: Layer = {
     frustum.planes.forEach(({ normal: m, constant }, i) => sides[i].set(m.x, m.y, m.z, constant + m.dot(camera.position)));
     if (some) pool.flush(renderer); else pool.rest();
   },
-  restyle(style) { dress(style); storm?.restyle(style); lurker?.restyle(style); },
+  restyle(style) { dress(style); storm?.restyle(style); lurker?.restyle(style); garden?.restyle(style); },
   dispose() {
     stop();
-    storm?.dispose(); lurker?.dispose(); storm = lurker = null;
+    storm?.dispose(); lurker?.dispose(); garden?.dispose(); storm = lurker = garden = null;
     pool.dispose(ctx.renderer);
     lights.removeFromParent(); lights.geometry.dispose();
     material?.dispose(); glow?.dispose();

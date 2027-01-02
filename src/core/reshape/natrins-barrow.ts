@@ -52,6 +52,6 @@ export const natrinsBarrow: Form = {
     const edge = (r - NEAR + 1900) / 3900 + 0.55 * noise(x / 1300, z / 1300, 67) + 0.3 * noise(x / 380, z / 380, 68);
     if (edge > 0.62) return;
     out.biome = ashore(x, z) < 0 ? Biome.Lake : rock ? Biome.Rock : Biome.Conifer;
-    out.trees = rock || ashore(x, z) < 40 ? 0 : (190 + 40 * noise(x / 900, z / 900, 66)) * (1 - ss(edge / 0.62) * 0.6);
+    out.trees = rock || ashore(x, z) < 40 ? 0 : (0.75 + 0.16 * noise(x / 900, z / 900, 66)) * (1 - ss(edge / 0.62) * 0.6);
   },
 };
