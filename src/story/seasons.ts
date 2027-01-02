@@ -33,6 +33,7 @@ const ROUND: Record<string, { is: State; kind: Patch['kind']; miles: number }> =
   'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 }, 'falme-sky': { is: 'gray', kind: 'gray', miles: 30 },
   'storm-four-kings': { is: 'storm', kind: 'storm', miles: 40 }, 'storm-toman-head': { is: 'storm', kind: 'storm', miles: 120 }, 'storm-illian': { is: 'storm', kind: 'storm', miles: 45 },
   'storm-tear': { is: 'storm', kind: 'storm', miles: 60 }, 'storm-two-rivers': { is: 'storm', kind: 'storm', miles: 45 },
+  'thakandar-war': { is: 'bloom', kind: 'green', miles: 11 },
 };
 export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number }[] =>
   Object.entries(ROUND).filter(([id, r]) => stateOf(id, now) === r.is).map(([id, { kind, miles }]) => ({ place: SUBJECTS[id].place, kind, miles }));
