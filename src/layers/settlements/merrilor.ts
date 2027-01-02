@@ -1,9 +1,9 @@
 // The Field of Merrilor. Feet from the middle of the field, where the pavilion is, x east and z south, as in
 // core/reshape/merrilor.ts, which shapes the Heights, the Knob and the bogs.
 //
-// From Towers of Midnight 53 and 56 and A Memory of Light 5 to 7, 36, 37 and 48. The White Tower's army is in the east behind a palisade,
-// with the Dragonsworn below the ruins; the Illianers are in the west, and far from them the Tairens. Rand camps in the west with
-// the Borderlanders, Elayne in the south, and the Murandians come from the north-west. For the last battle the Seanchan
+// From Towers of Midnight 53, 56 and the epilogue, and A Memory of Light, the prologue, 5 to 9, 36, 37 and 48. The White Tower's army is in the east behind a palisade,
+// with the Dragonsworn below the ruins; the Illianers are in the west, and far from them the Tairens, until both stand close together in the south-west. The Aiel are near the middle.
+// Rand camps in the west with the Borderlanders, and later in the north, Elayne in the south, and the Murandians come from the north-west. For the last battle the Seanchan
 // have their camp and the house of command under the Knob. Afterwards they camp in the south (epilogue). Where a book is silent
 // the place is ours, and so is the size of every camp.
 import { Way } from '../../core/ways';
@@ -33,22 +33,22 @@ const raise = (seed: number) => Raise.from(war.id, war.parts, common, seed);
 
 /** Who camped where, and in which states of 'merrilor-camps'. `turn` is the way their rows run. */
 interface Ground extends Camp { at: P2; turn?: number; on: readonly string[] }
-const ALL = ['gathering', 'meeting', 'host', 'battle', 'won', 'after'], FIRST = ['gathering', 'meeting'], WAR = ['host', 'battle', 'won', 'after'];
+const APART = ['gathering', 'arrived', 'crowded'], FIRST = [...APART, 'meeting'], WAR = ['host', 'battle', 'won', 'after'], ALL = [...FIRST, ...WAR];
 export const CAMPS_AT: Readonly<Record<string, Ground>> = {
   // Behind the palisade: the army that Bryne leads, and Egwene's tents on a rise in the middle of it.
   'tower-nw': { at: [6350, -10_450], long: 48, rows: 12, on: ALL }, 'tower-ne': { at: [7350, -10_450], long: 48, rows: 12, on: ALL }, 'tower-sw': { at: [6350, -8000], long: 48, rows: 12, on: ALL }, 'tower-se': { at: [7350, -8000], long: 48, rows: 12, on: ALL },
   sisters: { at: [6850, -9250], long: 18, rows: 2, manner: 'rows', dye: WHITE, chiefs: 9, horses: false, on: ALL },
   dragonsworn: { at: [3000, -13_200], long: 17, rows: 9, manner: 'loose', chiefs: 0, on: FIRST }, stakers: { at: [3900, -6500], long: 15, rows: 7, manner: 'loose', chiefs: 0, on: WAR },
-  illian: { at: [-9300, 700], turn: 0.3, long: 32, rows: 8, flies: ['illian'], dye: GREEN, stripes: YELLOW, chiefs: 4, on: FIRST },
-  tear: { at: [5200, 800], turn: -0.25, long: 34, rows: 8, flies: ['tear'], dye: RED, stripes: YELLOW, chiefs: 5, on: ALL },
+  illian: { at: [-9300, 700], turn: 0.3, long: 32, rows: 8, flies: ['illian'], dye: GREEN, stripes: YELLOW, chiefs: 4, on: APART }, 'illian-near': { at: [-3700, 2900], turn: 0.3, long: 32, rows: 8, flies: ['illian'], dye: GREEN, stripes: YELLOW, chiefs: 4, on: ['meeting'] },
+  tear: { at: [5200, 800], turn: -0.25, long: 34, rows: 8, flies: ['tear'], dye: RED, stripes: YELLOW, chiefs: 5, on: APART }, 'tear-near': { at: [-2200, 3500], turn: 0.25, long: 34, rows: 8, flies: ['tear'], dye: RED, stripes: YELLOW, chiefs: 5, on: ['meeting', ...WAR] },
   cairhien: { at: [-400, 6500], turn: 0.1, long: 34, rows: 8, flies: ['cairhien'], dye: BLUE, stripes: YELLOW, chiefs: 5, on: ALL },
   andor: { at: [2500, 5300], turn: -0.15, long: 44, rows: 10, flies: ['andor'], dye: RED, stripes: WHITE, chiefs: 4, on: ALL },
   band: { at: [5300, 4700], turn: -0.3, long: 32, rows: 8, chiefs: 2, on: ALL },
   'two-rivers': { at: [-3900, 5300], turn: 0.2, long: 34, rows: 8, flies: ['wolfhead', 'ghealdan', 'mayene'], chiefs: 4, on: ALL }, children: { at: [-6000, 4100], turn: 0.35, long: 28, rows: 7, flies: ['children'], dye: WHITE, chiefs: 2, on: ALL },
-  rand: { at: [-6500, -1000], turn: 0.5, long: 24, rows: 5, flies: ['dragon', 'light'], chiefs: 3, on: ['meeting', 'few'] },
-  borderlands: { at: [-4700, -2500], turn: 0.45, long: 44, rows: 8, flies: ['saldaea', 'shienar', 'arafel', 'kandor'], chiefs: 5, on: ['meeting', ...WAR] },
+  rand: { at: [-6500, -1000], turn: 0.5, long: 24, rows: 5, flies: ['dragon', 'light'], chiefs: 3, on: ['arrived', 'crowded', 'meeting'] }, 'rand-north': { at: [-1900, -4700], turn: 0.5, long: 24, rows: 5, flies: ['dragon', 'light'], chiefs: 3, on: ['few'] },
+  borderlands: { at: [-4700, -2500], turn: 0.45, long: 44, rows: 8, flies: ['saldaea', 'shienar', 'arafel', 'kandor'], chiefs: 5, on: ['arrived', 'crowded', 'meeting', ...WAR] },
   murandy: { at: [-2500, -5200], turn: 0.6, long: 26, rows: 5, flies: ['murandy'], dye: SKY, stripes: WHITE, chiefs: 3, on: ['meeting'] },
-  aiel: { at: [7000, -3300], long: 16, rows: 10, manner: 'aiel', chiefs: 0, on: [...ALL, 'few'] },
+  aiel: { at: [2200, -1900], long: 26, rows: 16, manner: 'aiel', chiefs: 0, on: ['crowded', 'meeting', ...WAR, 'few'] }, 'aiel-west': { at: [-2000, 1200], long: 24, rows: 16, manner: 'aiel', chiefs: 0, on: ['crowded', 'meeting', ...WAR, 'few'] },
 };
 /** The middle of the Seanchan's camp, before the battle and after it. */
 export const SEANCHAN: readonly [war: P2, after: P2] = [[1150, -7400], [300, 3000]];
@@ -102,7 +102,7 @@ export function* merrilor(b: Builder): Generator<void, Found> {
     put(r); lane([[4640, -9380], [4640, -9020]], 170);
     yield;
   }
-  if (is === 'host' || battled) yield* seanchanAt(b, is === 'after' ? SEANCHAN[1] : SEANCHAN[0], [east, south]);
+  if (is === 'host' || battled) yield* seanchanAt(b, is === 'after' ? SEANCHAN[1] : SEANCHAN[0], [east, south], fight || is === 'won');
   if (is === 'host' || battled) {
     const r = raise(33);
     if (is === 'host') { const at = r.apart(KNOB.x - 30, KNOB.z + KNOB.deep - 210); commandPost(at, false); } else if (fight) commandPost(r.apart(KNOB.x - 30, KNOB.z + KNOB.deep - 210), true);
@@ -134,12 +134,12 @@ function bogs(b: Builder, east: number, south: number) {
   }
 }
 
-function* seanchanAt(b: Builder, [x, z]: P2, [east, south]: P2): Generator<void> {
+function* seanchanAt(b: Builder, [x, z]: P2, [east, south]: P2, left: boolean): Generator<void> {
   const r = Raise.from(seanchan.id, seanchan.parts, common, 5);
   seanchanCamp.build(r);
   yield;
   // Its rows keep to the ground each by itself: the field is not as level as a parade ground.
-  b.build(r.parts.map((p) => ({ ...p, foot: { x: Math.round(p.x / 90) * 90, z: Math.round(p.z / 90) * 90 }, ...(p.shape.includes(':beast-horse') && { seen: 5 }) })).filter((p) => !/:yard/.test(p.shape)), x - east, z - south, 0);
+  b.build(r.parts.map((p) => ({ ...p, foot: { x: Math.round(p.x / 90) * 90, z: Math.round(p.z / 90) * 90 }, ...(p.shape.includes(':beast-horse') && { seen: 5 }) })).filter((p) => !(left ? /:yard|:beast/ : /:yard/).test(p.shape)), x - east, z - south, 0);
   b.lane([[x - 115 - east, z - 250 - south], [x - 115 - east, z + 250 - south]], 440, Way.Trodden);
   b.lane([[x + 272 - east, z - 260 - south], [x + 272 - east, z + 280 - south]], 170, Way.Trodden);
   yield;
@@ -169,10 +169,10 @@ function* torn(put: Put, lane: Lane, burning: boolean): Generator<void> {
   put(r);
   yield;
 }
-/** Rows of them, by the camps. */
+/** Rows of them, by the camps. Many of the dead are still unburied in the epilogue, so these are few. */
 function graves(put: Put, lane: Lane) {
   const r = raise(61);
-  for (let k = 0; k < 4; k++) for (let i = 0; i < 12; i++) for (let j = 0; j < 15; j++) { const x = -3300 + k * 230 + i * 12, z = -3000 - (k % 2) * 60 + j * 8; if (r.rng() < 0.97) lay(r.apart(x, z, r.between(-0.06, 0.06)), 'earth-grave', LOAM, 0, 0, 0, { shade: r.between(0.88, 1.14), seen: 0 }); }
-  for (let k = 0; k < 4; k++) lane([[-3234 + k * 230, -3000 - (k % 2) * 60], [-3234 + k * 230, -2885 - (k % 2) * 60]], 160, Way.Dirt);
+  for (let k = 0; k < 2; k++) for (let i = 0; i < 12; i++) for (let j = 0; j < 15; j++) { const x = -3300 + k * 230 + i * 12, z = -3000 - (k % 2) * 60 + j * 8; if (r.rng() < 0.97) lay(r.apart(x, z, r.between(-0.06, 0.06)), 'earth-grave', LOAM, 0, 0, 0, { shade: r.between(0.88, 1.14), seen: 0 }); }
+  for (let k = 0; k < 2; k++) lane([[-3234 + k * 230, -3000 - (k % 2) * 60], [-3234 + k * 230, -2885 - (k % 2) * 60]], 160, Way.Dirt);
   put(r);
 }

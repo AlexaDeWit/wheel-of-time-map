@@ -121,7 +121,7 @@ export const hall: Building = {
   id: 'merrilor-pavilion', name: 'The pavilion at Merrilor', place: 'field-of-merrilor', ground: [230, 170], sign: null,
   says: [
     { what: 'A huge pavilion of canvas, in the very middle of the field, where nobody else was allowed to pitch a tent.', basis: 'book', src: src(5) },
-    { what: 'The Dragon banner flies from one end and the old sign of the Aes Sedai from the other.', basis: 'book', src: src(5) },
+    { what: 'Two banners fly over it, Rand’s Dragon and the old black and white emblem of the Aes Sedai.', basis: 'book', src: src(5) },
     { what: 'Thirteen globes of light hang inside. There is one small table and not a single chair.', basis: 'book', src: src(5) },
     { what: 'Its three peaks, how large it is, and how its edge is cut.', basis: 'guess', why: 'It has to hold the rulers of a dozen lands with five followers each.' },
   ],

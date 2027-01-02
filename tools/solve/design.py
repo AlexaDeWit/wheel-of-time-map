@@ -727,7 +727,7 @@ FILLS = {
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
     ],
     "field-of-merrilor": [
-        ("How far apart its hill, its rock, its ford and its ruins are, to the last few hundred paces, and the shape of each.", "The last book says on which side of each other they lie and how high they are, and its battle map has a scale. The outlines are ours.", None),
+        ("How far apart its hill, its rock, its ford and its ruins are, to the last few hundred paces, and the shape of each.", "The books say on which side of each other they lie, and roughly how high they are. The outlines are ours.", None),
     ],
     "dumais-wells": [
         ("Which trees grow in the copse, how the wells lie among them, and the heights of the hills round about.", "The books give three wells with low stone copings in a small copse, and ridges that are long and low.", None),

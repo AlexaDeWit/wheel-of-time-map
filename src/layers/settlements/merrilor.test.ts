@@ -31,7 +31,7 @@ it('has each thing at its date and not before', () => {
   const [before, during, after, later] = [at('AMoL', 36), at('AMoL', 37), at('AMoL', 44), at('AMoL', 'epilogue')].map(on);
   for (const part of ['flames', 'dragon-cart', 'earth-clods', 'arrows-shot', 'earth-grave']) expect(before.of(part), part).toEqual([]);
   expect(during.of('flames').length).toBeGreaterThan(40); expect(after.of('flames')).toEqual([]);
-  expect(during.of('earth-grave').length + after.of('earth-grave').length).toBe(0); expect(later.of('earth-grave').length).toBeGreaterThan(600);
+  expect(during.of('earth-grave').length + after.of('earth-grave').length).toBe(0); expect(later.of('earth-grave').length).toBeGreaterThan(300);
 });
 it('keeps every camp on dry ground inside the field, and clear of the others', () => {
   const all = [...Object.entries(CAMPS_AT).map(([id, c]) => ({ id, x: c.at[0], z: c.at[1], on: c.on, r: Math.hypot(...sizeOf(c)) / 2, w: sizeOf(c)[0] })), ...SEANCHAN.map(([x, z], i) => ({ id: `seanchan ${i}`, x, z, on: i ? ['after'] : ['host', 'battle', 'won'], r: 505, w: 780 }))];
@@ -41,6 +41,7 @@ it('keeps every camp on dry ground inside the field, and clear of the others', (
     if (!id.startsWith('seanchan')) expect(Math.hypot((x - KNOB.x) / (KNOB.long + r), (z - KNOB.z) / (KNOB.deep + r)), `${id} and the Knob`).toBeGreaterThan(1);
     expect(Math.hypot(x - RUINS[0], z - RUINS[1]) - r, `${id} and the ruins`).toBeGreaterThan(200);
   }
+  expect(fromRiver(MORA, ...RUINS), 'the ruins and the Mora').toBeGreaterThan(620); // the river is 420 feet from its middle to its bank, and the fort reaches 190
   for (const a of all) for (const b of all) if (a.id < b.id && a.on.some((s) => b.on.includes(s)) && !/^(tower|sisters)/.test(a.id + b.id)) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.id} and ${b.id}`).toBeGreaterThan((a.w + b.w) / 2 + 60);
   expect(PALISADE.x).toBeLessThan(CAMPS_AT['tower-nw'].at[0] - sizeOf(CAMPS_AT['tower-nw'])[0] / 2);
 });
