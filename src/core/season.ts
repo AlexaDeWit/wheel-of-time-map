@@ -1,9 +1,9 @@
 // What the weather of the story's date does to the land. The season layer sets it once a frame. Shaders of the ground ask for
 // it by place, and plants and roofs, which only show near the eye, take what holds at the camera.
 import { Vector3, Vector4 } from 'three/webgpu';
-import { max, min, mix, renderGroup, smoothstep, uniform, vec2, vec4 } from 'three/tsl';
+import { max, min, mix, renderGroup, select, smoothstep, uniform, vec2, vec4 } from 'three/tsl';
 import type { XY } from '../contracts';
-import type { F, V2, V4 } from './shader';
+import type { F, V2, V3, V4 } from './shader';
 
 /** How the land fares, each from 0 to 1. All 0 is an ordinary summer. */
 export interface Weather {
@@ -35,8 +35,8 @@ export interface Weather {
   mild: number;
 }
 export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, caps: 0, parch: 0, gold: 0, dry: 0, gloom: 0, fall: 0, thunder: 0, gale: 0, mild: 0 };
-/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its leaves have fallen, its sky is open, clouds hang over it, a storm with rain and lightning does, or somebody has dammed its river. */
-export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'fallen' | 'open' | 'gray' | 'storm' | 'drained' }
+/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its leaves have fallen, its sky is open, clouds hang over it, a storm with rain and lightning does, or somebody has dammed its river. `tended` is a garden on a height, kept green in the middle of a town that isn't: what stands over `above` miles from the sea there, and nothing below it. */
+export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'fallen' | 'open' | 'gray' | 'storm' | 'drained' | 'tended'; above?: number }
 /** What a place looks like whose leaves have come down in a night. */
 const FALLEN = { dead: 0.55, bare: 0.9, gold: 0.8 } as const;
 
@@ -57,6 +57,10 @@ const uFrom = uniform(new Vector3()).setGroup(renderGroup);
 const uLand = v4(), uMore = v4(), uIdle = [v4(), v4(), v4()], uGreen = v4(), uDrained = v4(), uFallen = v4();
 /** The same at the camera: dead, bare, fields, snow; and parch, gold, gale, and 1 over the height in feet where snow lies. */
 export const uHere = v4(), uHereToo = v4();
+/** The tended garden: east and south of the eye, how far round, all in miles, and the height over which things belong to it. */
+const uTended = v4();
+/** 1 for what belongs to the tended garden, and 0 elsewhere. `fromEye` is where it stands, unbent, and `height` how high above the sea, in miles. */
+export const tended = (fromEye: V3, height: F): F => select(vec2(fromEye.x, fromEye.z).sub(uTended.xy).length().lessThan(uTended.z).and(height.greaterThan(uTended.w)), 1, 0) as F;
 
 const step = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** How much of the weather a place gets, how much of a winter that is mild in the south, and how much of its snow stays snow. */
@@ -112,6 +116,8 @@ export function setWeather(w: Weather, origin: XY, eye: XY, patches: readonly Pa
   uLand.value.set(w.dead, w.bare, w.fields, w.snow); uMore.value.set(w.parch, w.gold, w.dry, w.mild);
   const idle = patches.filter((p) => p.kind === 'idle'), put = (u: typeof uGreen, p?: Patch) => u.value.set(p?.pos[0] ?? 1e6, p?.pos[1] ?? 1e6, p?.miles ?? 0, 0);
   uIdle.forEach((u, i) => put(u, idle[i])); put(uGreen, patches.find((p) => p.kind === 'green')); put(uFallen, patches.find((p) => p.kind === 'fallen')); put(uDrained, patches.find((p) => p.kind === 'drained'));
+  const kept = patches.find((p) => p.kind === 'tended');
+  uTended.value.set((kept?.pos[0] ?? 1e6) - eye[0], eye[1] - (kept?.pos[1] ?? 1e6), kept?.miles ?? 0, kept?.above ?? 0);
   last = [w, patches];
   const here = weatherOver(w, eye, patches);
   uHere.value.set(here.dead, here.bare, here.fields, here.snow); uHereToo.value.set(here.parch, here.gold, here.gale, 1 / (snowLineFt(eye[1]) * (1 - here.caps * LOWER + here.dry * HIGHER)));

@@ -21,6 +21,7 @@ import { Names, numberSteps, type Numbers } from './stock';
 import { formOf, shaped, type Shaped } from '../../kits/shapes';
 import { allKits } from '../../kits/found';
 import { THINGS } from '../../kits/streets/things';
+import { waysInto } from './dress';
 import { drawRooms, insideOf, type RoomsDrawn } from '../../kits/rooms-drawn';
 import { gistOf } from './gist';
 import type { When } from '../../story/when';
@@ -86,6 +87,8 @@ export class Draughtsman {
     if (!it) throw new Error(`${id} has no inside`);
     return yield* drawRooms(it.kit, it.building, now);
   }
+
+  doors(now: number) { return waysInto(now); }
 
   has(key: number) { return this.kept.has(key); }
   drop(key: number) { this.kept.delete(key); }

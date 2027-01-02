@@ -78,8 +78,19 @@
 .map-ui .basis.guess > p:not(.quiet), .map-ui .basis.guess li, .map-ui .basis.history li { font-style: italic; }
 .map-ui .basis li > .quiet { font-style: normal; }
 .map-ui .body ul { display: flex; flex-direction: column; gap: 10px; }
+.map-ui .body .scene { padding: 0; color: var(--ui-accent); text-align: left; }
 .map-ui .via { display: block; font-size: 13px; font-style: normal; color: var(--ui-muted); overflow-wrap: anywhere; }
 .map-ui .via a { display: inline-block; padding: 4px 0; }
+/* A door that stands ajar: the mark of everything that one can go into, here and beside names on the map. */
+.door::before {
+  content: ''; display: inline-block; width: 0.72em; height: 0.95em; margin-right: 0.35em; vertical-align: -0.1em; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24'%3E%3Cpath d='M0 24V9a9 9 0 0 1 18 0v15h-2.6V9A6.4 6.4 0 0 0 2.6 9v15zM5 7.5l6.5 3V24L5 21.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.map-ui .top .more { padding: 0; text-align: left; color: var(--ui-accent); }
+.map-ui .inside ul { margin-top: 6px; }
+.map-ui .inside li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.map-ui .inside .quiet { flex-basis: 100%; order: 3; }
+.map-ui .inside .door { flex: 1; }
 /* How a people lives: a line above, so that it reads as theirs and not as this one place's. */
 .map-ui .ways { border-top: 1px solid var(--ui-border); }
 .map-ui .ways summary { font-size: 16px; }

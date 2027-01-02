@@ -1,7 +1,9 @@
 // Andor's own parts. From the books: red brick, gray stone and white plaster, red tile, tall windows up to the eaves,
 // dormers, squat warehouses without windows, long open markets of brick. How they are put together follows common old
 // practice. What a village shares with the Two Rivers, such as thatch, comes from that kit.
+import { climbingTree } from './climbing-tree';
 import { gardenParts } from './garden-parts';
+import { palaceRoomParts } from './palace-room-parts';
 import { palaceParts } from './palace-parts';
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
@@ -77,7 +79,7 @@ const ashlar = (w: number, rows: number, deep = 0.05): Form => ({
 });
 
 export const parts: Forms = {
-  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_SOUTH.filter((k) => k in south).map((k) => [k, south[k]])), ...emblems, ...moreEmblems, ...gateParts, ...moreParts, ...ownParts, ...baerlonParts, ...palaceParts, ...gardenParts,
+  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_SOUTH.filter((k) => k in south).map((k) => [k, south[k]])), ...emblems, ...moreEmblems, ...gateParts, ...moreParts, ...ownParts, ...baerlonParts, ...palaceParts, ...palaceRoomParts, ...gardenParts, ...climbingTree,
   tiles: tile.bay, 'tiles-end': tile.end, slates: slate.bay, 'slates-end': slate.end,
   'tile-hip': hipped(PANTILE, [44, 16, 30]), 'slate-hip': hipped(SLATES, [44, 16, 30]),
   // Houses are higher here than in the Two Rivers, and a fallen stack can stand 23 high.

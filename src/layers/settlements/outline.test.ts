@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { allKits } from '../../kits/found';
 import { raiseBuilding } from '../../kits/plots';
 import { formOf, modelled } from '../../kits/shapes';
+import { OUTLINE } from '../../kits/andor/palace-hill';
 import { outlineOf } from './outline';
 import type { Part, Town } from './plan';
 import { Walkable, walkOf } from './spot';
@@ -13,7 +14,10 @@ it("leaves the lawns beside the Royal Palace's hill open, and the plaza before i
   const parts = built('royal-palace-caemlyn'), hill = parts.find((p) => p.shape === 'andor:terrace-hill')!, on = new Walkable(alone(parts));
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) expect(on.solid(hill.x + x * 0.46 * hill.w, hill.z + z * 0.46 * hill.d), `corner ${x}, ${z}`).toBe(false);
   for (const x of [-150, 150]) expect(on.solid(hill.x + x, hill.z + 480), `plaza at ${x}`).toBe(false);
-  for (const [x, z] of [[0, 0], [400, 0], [-400, 0], [0, -400], [0, 300]]) expect(on.solid(hill.x + x, hill.z + z), `palace at ${x}, ${z}`).toBe(true);
+  // The hill is ground to stand on (decks.ts), so what stops people is the palace on it, and the wall all the way round but for its gates.
+  for (const [x, z] of [[0, 0], [0, -100]]) expect(on.solid(hill.x + x, hill.z + z), `palace at ${x}, ${z}`).toBe(true);
+  const open = OUTLINE.flatMap(([ax, az, kind], i) => { const [bx, bz] = OUTLINE[(i + 1) % OUTLINE.length]; return (kind === 'wall' || kind === 'rough') && [0.2, 0.4, 0.6, 0.8].some((t) => !on.solid(hill.x + ax + (bx - ax) * t, hill.z + az + (bz - az) * t, 3)) ? [`${i}: ${kind}`] : []; });
+  expect(open).toEqual([]);
 });
 
 /** Feet between an edge that stops people and the nearest thing that is drawn there. A round tower in its box comes to 20. */

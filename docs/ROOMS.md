@@ -31,6 +31,14 @@ Then give the recipe `inside`, as in `winespring-inn.ts`. Everything is in feet,
 
 Write in `says` what the books tell and what is ours, as for any building. The gallery shows it.
 
+## How visitors find it
+
+Nobody has to announce a building. Once its recipe has an `inside`, its name stands over its nearest door with the mark of a small open door, the card of its place lists it under "Step inside" with a button that goes in, and the search offers it. The name of its town carries the same mark, so one sees from high up that there is something to go into. All of that reads one list, `src/core/doors.ts`, which the towns' worker makes from the kits for the story's date: a building that has burned or isn't there yet is left out (where a town decides that in its own layout, give the `inside` the date in `opens`), and so is one in a place that the story hasn't named.
+
+So give the building and its rooms names that say what somebody will see. The card shows the first four rooms with a `spot`, so put the best ones first. The first door with `out` that isn't high up is the one that the button goes to. If all of them are high up, as in a keep with a raised court, it goes to the lowest. At a door with steps or a court before it, one arrives level with the sill.
+
+A cave has a line in `mouths` of its landmark instead. There the button stops outside, and the visitor walks in. A gate that opens by itself, as a Waygate does, calls `addCave()` with `opens`, and the button goes right through it.
+
 ## Great buildings
 
 The White Tower has more than thirty rooms in `src/kits/tar-valon/tower-rooms.ts`, and needed more than an inn does.
@@ -114,6 +122,7 @@ The numbers are where the eye is in the recipe's own feet, which way it looks (0
 |---|---|
 | `src/kits/rooms.ts` | The format, and `footing()`: what one stands on at a point, what hangs over it and whether the way is free |
 | `src/kits/rooms-drawn.ts` | Turns an `inside` into triangles with light in them. The towns' worker does this when somebody comes near |
+| `src/core/doors.ts` | All that one can go into, for names, cards and the search |
 | `src/kits/rooms-people.ts` | Works out the way of each person, the floor under it and the light on it, also in the worker |
 | `src/core/rooms.ts` | `layRooms()`: who has rooms and where. `open`: the building whose rooms are there now |
 | `src/layers/rooms/` | Draws them, and swings the doors. `people.ts` has the people: who shows now, and where each one is |

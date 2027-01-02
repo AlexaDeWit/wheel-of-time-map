@@ -176,8 +176,11 @@ export interface Flight {
   /** look: end with p in the middle of the screen, not straight below. Heading is kept. */
   flyTo(p: XY, opts?: { altitudeMiles?: number; seconds?: number; look?: boolean }): Promise<void>;
   /** Comes down to eye height in the nearest street to p, or below the middle of the screen. Resolves on arrival
-   *  or when a hand takes over. */
-  land(p?: XY): Promise<void>;
+   *  or when a hand takes over. With a heading, in degrees, it is that very spot, facing that way. */
+  land(p?: XY, headingDeg?: number): Promise<void>;
+  /** Goes to the door of something in core/doors.ts, by its id, and in. Resolves in there, or when a hand takes over.
+   *  Before a cave it stops and leaves the rest to the visitor. */
+  goInside(id: string): Promise<void>;
   enabled: boolean;                     // panels switch it off while open
 }
 export interface Quality {

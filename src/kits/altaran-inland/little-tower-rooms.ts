@@ -21,7 +21,7 @@ const LOW: Span = [1, 11.6], TALL: Span = [1, 24], UP: Span = [13, 24], BACK = 6
 const AJAHS: readonly (readonly [Mat, number])[] = [[`leaf|${Biome.Steppe}`, 1.3], ['sail|blue', 1], ['sail|green', 1], [LINEN, 1], [`stone|${Biome.Ice}`, 0.9], [`wood|${Biome.Rock}`, 0.8], ['sail|red', 1]];
 
 export const inside: Inside = {
-  turns: [MENDED, HALL, RAISED, LEFT],
+  opens: MENDED, turns: [MENDED, HALL, RAISED, LEFT],
   says: [
     { what: 'What was the common room is full of tables, none like the next, in careful rows. Sisters read and write at them and send people running.', basis: 'book', src: [{ book: 'TFoH', ch: 50 }, { book: 'LoC', ch: 29 }] },
     { what: 'The plaster has holes that show the laths, and stones are missing from the cold hearths.', basis: 'book', src: [{ book: 'TFoH', ch: 26 }, { book: 'LoC', ch: 29 }] },

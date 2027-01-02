@@ -6,12 +6,15 @@ import { capital, subtitle, type Feature } from './feature';
 import { goTo, hasStreets, visitOf } from './goto';
 import { CAMPS } from '../settlements/camps';
 import { newsOf } from './news';
+import { stepInside } from './inside';
 import { goneOf, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
 import { statusOf } from '../../story/towns';
 import { heldOf } from '../../story/held';
 import { mayRead, NOVELS, openOnly, readUpTo } from './reading';
 import type { People } from './peoples';
+import { openScene } from './open';
+import { headingOf, onMap, scenesAt, type Scene } from '../../story/scenes';
 
 const block = (basis: Basis | 'unsorted', heading: string, ...body: (Node | string | null | false)[]) =>
   h('section', { class: `basis ${basis}` }, h('h3', {}, heading), ...body);
@@ -66,7 +69,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
   const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
   const now = place && statusOf(place, story.now), state = now && !['inhabited', 'unknown'].includes(now) ? now : '';
   const news = place && mayTell(place.id, story.limit) ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
-  const gone = place && goneOf(place.id, story.now);
+  const gone = place && goneOf(place.id, story.now), scenes = place ? scenesAt(place.id, story.now) : [];
   return [
     h('header', {},
       h('div', {}, h('h2', { tabindex: '-1' }, f.data.name), h('p', { class: 'quiet' }, [subtitle(f, ctx.world), state].filter(Boolean).join(', '))),
@@ -77,6 +80,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         // The card goes, so that it doesn't hide the street.
         place && !gone && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
           place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : place.id in CAMPS ? 'Stand by the fires' : visitOf(place.id) ?? 'Stand in the streets')),
+      place && !gone && stepInside(ctx, place, close),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       gone && block(gone.basis, HEADINGS[gone.basis], h('p', {}, gone.what!), !!gone.why && h('p', { class: 'quiet' }, gone.why), sources(gone.src)),
       block(basis ?? 'unsorted', `${gone ? 'Before that. ' : ''}${basis ? HEADINGS[basis] : 'What we know'}`,
@@ -91,8 +95,22 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('p', { class: 'quiet' }, 'The books are silent here, so we made something up that fits, and took real places for a model.'), fillList(history)),
       guesses.length > 0 && block('guess', guesses.length > 1 ? 'Our own guesses' : HEADINGS.guess,
         h('p', { class: 'quiet' }, 'The books are silent here, and this is only what seems likely to us.'), fillList(guesses.map(why))),
+      scenes.length > 0 && h('div', {}, h('h3', {}, 'Scenes from the story'), h('ul', {}, ...scenes.map((s) => h('li', {}, h('button', { class: 'scene', onclick: () => openScene(ctx, s) }, s.name))))),
       waysOfLife(f),
       place && h('p', { class: 'quiet' }, positionNote(place)),
       news.length > 0 && h('div', {}, h('h3', {}, 'What we have done here'), h('ul', {}, ...news.map((n) => h('li', {}, n.note))))),
+  ];
+}
+
+/** The card of a scene that has a mark on the map. */
+export function drawScene(ctx: Ctx, s: Scene, close: () => void): HTMLElement[] {
+  const place = ctx.world.places.find((p) => p.id === s.place)!;
+  return [
+    h('header', {}, h('div', {}, h('h2', { tabindex: '-1' }, s.name), h('p', { class: 'quiet' }, place.name)),
+      h('button', { class: 'icon', 'aria-label': 'Close', onclick: close }, '\u2715')),
+    h('div', { class: 'body' },
+      h('div', { class: 'actions' }, h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(onMap(place.pos, s.stand), headingOf(s)); } }, s.visit)),
+      block('book', HEADINGS.book, h('p', {}, s.what), sources(s.src)),
+      block('guess', HEADINGS.guess, h('p', {}, s.ours))),
   ];
 }

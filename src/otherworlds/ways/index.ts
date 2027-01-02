@@ -7,6 +7,7 @@
 import { AlwaysDepth, BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, NodeMaterial, Vector3 } from 'three/webgpu';
 import { attribute, dot, length, positionGeometry, sin, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
+import { addCave } from '../../core/doors';
 import { late } from '../../core/motion';
 import { into, open, past, type Open } from '../../core/rooms';
 import { inMesh, Instances, sceneUniforms, still, warm, warmth, type F, type V2, type V3 } from '../../core/shader';
@@ -17,7 +18,7 @@ import { SLABS } from '../../layers/settlements/waygate-folds';
 import { stateOf } from '../../story/changes';
 import { story } from '../../story/date';
 import { at as when } from '../../story/when';
-import { hang, opensAt, type Gate as OnMap } from './hang';
+import { hang, LEADS_IN, opensAt, type Gate as OnMap } from './hang';
 import { GATES, regions, whereIs } from './net';
 import { spread, type Piece } from './spread';
 
@@ -201,6 +202,17 @@ function drop() { if (!making) return; for (const s of Object.values(making.shap
 const mine = () => hung !== null && open.now === hung.open;
 function leave() { if (mine()) { open.now = null; open.indoors = false; } open.next = null; open.thrown = false; hung = null; if (made) made.ways.visible = made.world.visible = false; }
 
+/** Gates in the list of what one can go into, for as long as they open at the map's date. */
+const listed = new Map<string, () => void>();
+let unhear = () => {};
+function tell() {
+  for (const { place, pos, turn, h, elevFt } of gates) {
+    const is = LEADS_IN.includes(place) && opens(place, 'outside'), shut = listed.get(place);
+    if (is === !!shut) continue;
+    if (shut) { shut(); listed.delete(place); } else listed.set(place, addCave({ id: `ways-${place}`, name: 'The Ways', place, rooms: [], fronts: [], mouth: { pos, elevFt: () => elevFt() + h + 2, opens: { turn, house: 'ways' } } }));
+  }
+}
+
 const layer: Layer = {
   name: 'ways',
   init(c) {
@@ -209,6 +221,7 @@ const layer: Layer = {
     gates = Object.entries(SLABS).flatMap(([place, { turn, k, y }]) => { const p = places.get(place); return p?.pos ? [{ place, pos: p.pos, turn, k, front: (1.1 + FORE) * k[2], w: 11 * k[0] - 0.5, h: 12 * k[1] + y - 0.3, elevFt: () => c.terrain.elevFt(p.pos) }] : []; });
     nameOf = (place) => SHORT[place] ?? place;
     named = regions(nameOf);
+    tell(); unhear = story.on((_, settled) => { if (settled) tell(); });
   },
   update({ dt }) {
     time += dt;
@@ -257,7 +270,7 @@ const layer: Layer = {
     }
   },
   restyle(style) { made?.dress(style); },
-  dispose() { leave(); drop(); made?.dispose(); made = null; },
+  dispose() { unhear(); for (const shut of listed.values()) shut(); listed.clear(); leave(); drop(); made?.dispose(); made = null; },
 };
 /** What a signpost calls each gate. */
 const SHORT: Record<string, string> = {

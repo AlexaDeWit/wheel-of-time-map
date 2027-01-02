@@ -1,17 +1,19 @@
 // Search along the top, the card for whatever is picked, and "what's new since your last visit".
 import type { Ctx, Layer, Region } from '../../contracts';
 import { books } from './books';
-import { drawCard } from './card';
+import { drawCard, drawScene } from './card';
 import { h } from './dom';
 import { featuresOf, inRing, subtitle, type Feature } from './feature';
-import { find, indexOf, type Entry } from './find';
+import { entryOf, find, indexOf, type Entry, type Match } from './find';
+import { allInside, sorted } from './inside';
 import { goTo, goToTarget } from './goto';
 import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
-import { onOpenOther, openFeature } from './open';
+import { onOpenOther, onOpenScene, openFeature } from './open';
 import { closeOthers, onOthersOpen, slots, topButton } from './slots';
 import { goneOf, isNamed, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
+import { isTold, type Scene } from '../../story/scenes';
 import './ui.css';
 
 let ctx: Ctx;
@@ -20,13 +22,13 @@ let features: Feature[] = [];
 let allNews: News[] = [];
 /** What is new about a place that the story has yet to name would give it away. */
 const newsNow = () => allNews.filter((n) => n.targets.every((t) => !t.placeId || mayTell(t.placeId, story.limit)));
-let shownCard: Feature | null = null;
+let shownCard: Feature | null = null, shownScene: Scene | null = null;
 const goneNow = (f: Feature) => (f.kind === 'place' ? goneOf(f.data.id, story.now) : null);
 /** What the card says has become of its place. */
 let shownGone: ReturnType<typeof goneNow> = null;
 const named = (f: Feature) => f.kind !== 'place' || isNamed(f.data.id, story.now);
 let since = 0;
-let results: Feature[] = [];
+let results: Match[] = [];
 let active = -1;
 let stop = () => {};
 let untilWhere = 0;
@@ -47,15 +49,19 @@ const card = h('section', { class: 'place-card', 'aria-label': 'About this place
 const panel = h('section', { class: 'news-panel', role: 'dialog', 'aria-label': 'What\u2019s new', hidden: true });
 
 function closeCard() { ctx.bus.emit('select', { placeId: null }); }
-function showCard(f: Feature | null) {
-  shownCard = f;
-  shownGone = f && goneNow(f);
-  card.hidden = !f;
-  root.classList.toggle('has-card', !!f);
-  if (!f) { card.replaceChildren(); return; }
-  card.replaceChildren(...drawCard(ctx, f, closeCard));
+function fill(what: HTMLElement[] | null) {
+  card.hidden = !what;
+  root.classList.toggle('has-card', !!what);
+  card.replaceChildren(...what ?? []);
   card.scrollTop = 0;
 }
+function showCard(f: Feature | null) {
+  shownCard = f;
+  shownScene = null;
+  shownGone = f && goneNow(f);
+  fill(f && drawCard(ctx, f, closeCard));
+}
+function showScene(s: Scene) { showCard(null); shownScene = s; fill(drawScene(ctx, s, closeCard)); }
 
 // ---------- Search
 function visit(f: Feature) {
@@ -63,17 +69,35 @@ function visit(f: Feature) {
   openFeature(ctx, f);
   void goTo(ctx, f);
 }
+/** Somewhere to go in: straight there, and in by the door. A cave is left to the visitor's own feet. */
+function pick({ feature, way }: Match) {
+  if (!way) { visit(feature); return; }
+  endSearch();
+  closeCard();
+  void ctx.flight.goInside(way.id);
+}
+/** How many ways in are listed before somebody asks for all of them. */
+const SOME = 5;
+let unfolded = false;
+/** The White Tower, in White Tower. */
+const sameName = ({ feature, way }: Match) => way?.name.replace(/^The /, '') === feature.data.name.replace(/^The /, '');
 function drawResults() {
   const asked = input.value.trim();
-  const matches = asked ? find(index, asked).filter((m) => named(m.feature)) : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature, alias: undefined }));
-  results = matches.map((m) => m.feature);
+  const inside = sorted(allInside(ctx), ctx).map(({ way, place: data }) => entryOf({ kind: 'place', data }, way));
+  const begin: Match[] = asked ? [] : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature }));
+  const open: Match[] = asked ? [] : inside.slice(0, unfolded ? undefined : SOME).map(({ feature, way }) => ({ feature, way })), rest = asked ? 0 : inside.length - open.length;
+  const matches = asked ? find([...index, ...inside], asked).filter((m) => named(m.feature)) : [...open, ...begin];
+  results = matches;
   active = asked && results.length ? 0 : -1;
+  const line = (m: Match, i: number) => h('li', { id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => pick(m) },
+    h('span', m.way ? { class: 'door' } : {}, m.way?.name ?? m.feature.data.name),
+    h('span', { class: 'quiet' }, m.way && !sameName(m) ? m.feature.data.name : [m.alias && `also ${m.alias}`, subtitle(m.feature, ctx.world)].filter(Boolean).join(' \u00b7 ')));
+  const heading = (text: string) => h('li', { class: 'quiet', role: 'presentation' }, text);
   list.replaceChildren(
-    ...(asked ? [] : [h('li', { class: 'quiet', role: 'presentation' }, 'Good places to begin')]),
-    ...matches.map(({ feature, alias }, i) => h('li', {
-      id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => visit(feature),
-    }, h('span', {}, feature.data.name), h('span', { class: 'quiet' }, [alias && `also ${alias}`, subtitle(feature, ctx.world)].filter(Boolean).join(' \u00b7 ')))),
-    ...(asked && !results.length ? [h('li', { class: 'quiet', role: 'presentation' }, 'Nothing by that name. Try fewer letters.')] : []),
+    ...(open.length ? [heading('Doors that are open to you')] : []), ...matches.slice(0, open.length).map(line),
+    ...(rest ? [h('li', { role: 'presentation' }, h('button', { class: 'more', onclick: () => { unfolded = true; drawResults(); input.focus(); } }, `Show all ${inside.length} doors`))] : []),
+    ...(asked ? [] : [heading('Good places to begin')]), ...matches.slice(open.length).map((m, i) => line(m, i + open.length)),
+    ...(asked && !results.length ? [heading('Nothing by that name. Try fewer letters.')] : []),
   );
   list.scrollTop = 0;
   mark();
@@ -90,6 +114,7 @@ function startSearch() {
   ctx.flight.enabled = false;
   root.classList.add('searching');
   list.hidden = clear.hidden = false;
+  unfolded = false;
   input.setAttribute('aria-expanded', 'true');
   drawResults();
 }
@@ -107,7 +132,7 @@ input.addEventListener('input', () => { if (list.hidden) startSearch(); else dra
 input.addEventListener('keydown', (e) => {
   e.stopPropagation(); // typing never flies the map
   if (e.key === 'Escape') endSearch();
-  else if (e.key === 'Enter') { if (results[active]) visit(results[active]); }
+  else if (e.key === 'Enter') { if (results[active]) pick(results[active]); }
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     if (results.length) active = (active + (e.key === 'ArrowDown' ? 1 : active < 0 ? 0 : -1) + results.length) % results.length;
@@ -138,6 +163,7 @@ function openNews() {
       older.length > 0 && h('details', {}, h('summary', {}, 'Older news'), h('ul', {}, ...older.map(newsItem))),
       h('h3', {}, 'How to read the map'),
       h('p', {}, 'Where you see a filled dot, we are fairly sure of the spot. A ring means that the place is somewhere about there.'),
+      h('p', {}, h('span', { class: 'door' }, 'A little open door'), ' beside a name means that you can go inside. By the name of a town, it means that some building there is open to you.'),
       h('p', {}, 'The card for a place keeps four kinds of things apart. Some the books tell us, and some we worked out from what they tell. Others we imagined with the help of real history, and the rest we guessed.'),
       h('p', {}, 'The books seldom say what day it is. A few feasts have dates, and so the timeline is right about those. The days between them we reckoned from journeys and seasons, so take them as rough.'),
       h('p', {}, `You are looking at release ${ctx.world.meta.release} of the map.`)),
@@ -201,11 +227,12 @@ const ui: Layer = {
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
     offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close), onOthersOpen(books.close), books.start((on) => { ctx.flight.enabled = on; }));
-    offs.push(story.on(() => { if (shownCard && !named(shownCard)) closeCard(); else if (shownCard && shownGone !== goneNow(shownCard)) showCard(shownCard); }));
+    offs.push(story.on(() => { if ((shownCard && !named(shownCard)) || (shownScene && !isTold(shownScene, story.now))) closeCard(); else if (shownCard && shownGone !== goneNow(shownCard)) showCard(shownCard); }));
     onOpenOther(showCard);
+    onOpenScene(showScene);
     addEventListener('keydown', onEscape);
     addEventListener('pointerdown', onPress, true);
-    stop = () => { for (const o of offs) o(); onOpenOther(null); removeEventListener('keydown', onEscape); removeEventListener('pointerdown', onPress, true); };
+    stop = () => { for (const o of offs) o(); onOpenOther(null); onOpenScene(null); removeEventListener('keydown', onEscape); removeEventListener('pointerdown', onPress, true); };
     announce();
   },
   update({ dt }) {

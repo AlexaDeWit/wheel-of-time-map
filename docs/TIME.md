@@ -56,6 +56,8 @@ Each subject in `changes.ts` with `weather: true` is about the weather, and `src
 
 A place can go its own way. `ROUND` in `seasons.ts` lists such patches, whether their fields lie idle, their land stays green or their sky is open. The Green Man's garden is green all through the opening winter, and on its own last morning its leaves have fallen in the middle of everybody else's spring: that is the kind `fallen`. The shader has room for two places with idle fields at one date, and for one each of the green and the fallen.
 
+A garden on a height can be kept green by itself, as a `tended` patch in `TENDED` of `seasons.ts`. What stands higher than `over` feet above the town there stays in leaf, and the slope and the streets below it follow the weather. The Queen's garden in Caemlyn is one until spring comes, because an Aes Sedai has made it bloom (EotW 40). In the drought it wilts like any other (LoC 9).
+
 Woven keeps its dyes for all this in `src/styles/woven/winter.ts`. A style without `winter` and `weather` stays as it is, and one without the uniform `uGloom` keeps its clear sky. Trees that drop their leaves and crops that aren't sown yet are listed in `WEARS` in `src/trees/grow.ts`. A bare tree has the same triangles as a green one: one corner of each stays, and two draw back to the trunk.
 
 What the books say, in order:
@@ -87,6 +89,15 @@ Lightning comes with it wherever a state has `thunder`, and `src/layers/season/t
 
 Single storms last a chapter or two round one place, as `storm` patches: Four Kings (EotW 32), Toman Head (TGH 41), Illian (TDR 43), Tear (TDR 49) and the Two Rivers (TSR 40). How far each reaches is ours. Left out are the thunder with snow at Tar Valon (WH prologue), the short storm when the heat breaks (TPoD 10), and all storms that the Power made.
 
+## Marks for scenes
+
+A few scenes have a mark at the very spot, such as the place in the palace garden where Rand meets Elayne. They are the list `SCENES` in `src/story/scenes.ts`. A mark is a small slanted name that shows from a few hundred feet away at most, and only once the date has come to its chapter. A tap opens its card, which tells the scene in our own words, says what is our guess, and has a button to stand there. The place's own card lists its scenes under "Scenes from the story".
+
+- Keep them few. A mark is for a scene that people will go looking for.
+- Tie the spot to what it belongs to, not to numbers. This one is measured from Rand's seat on the wall (`src/kits/andor/palace-hill.ts`), so it moves along if the wall does.
+- Give `on` where a kit has raised the ground. Without it the name counts as lying under the hill, and vanishes when one stands beside it.
+- A test checks that nothing stands where the visitor is set down, and that they look at the right thing. Look at it yourself as well.
+
 ## Towns that burn or empty
 
 Give the place a subject of its own id in `changes.ts`, and say in `FATES` in `src/story/towns.ts` what each of its states does:
@@ -111,7 +122,7 @@ Chapters are from `changes` in `research/`. Read them in the novel first.
 - **Ground:** the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** the Stag and Lion at twice its size, the other towns of Kandor (ToM epilogue, AMoL 9).
 - **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
-- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`), Perrin's (`perrins-camps.ts`), Luca's show (`show.ts`) and the Shaido's round Malden (`malden.ts`), which leaves trampled ground and litter behind. The log huts in the Mountains of Mist stay when their people go, because a hut does. Still to do: the two Aiel camps on Chaendaer, which its card tells of once The Shadow Rising is open (TSR 23).
+- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`), Perrin's (`perrins-camps.ts`), Luca's show (`show.ts`) and the Shaido's round Malden (`malden.ts`), which leaves trampled ground and litter behind. The eight camps round Caemlyn (`siege-camps.ts`) come and go together, and their horse lines stand empty on the day of the attack. The log huts in the Mountains of Mist stay when their people go, because a hut does. Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Waygates:** Fal Dara, Tear and Manetheren have theirs (`src/layers/settlements/waygates.ts`). The one in Caemlyn, when it breaks open (AMoL prologue), is still to do. Which of them opens depends on the date as well: [WAYS.md](WAYS.md).
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.

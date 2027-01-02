@@ -1,6 +1,7 @@
 // Where people can stand in a town, and what they can't walk through. Pure, like plan.ts. Feet from the town's centre.
 import type { XY } from '../../contracts';
 import { Use, walk } from './basics';
+import { deckIn } from './decks';
 import { rounded, thinned, Way } from '../../core/ways';
 import type { Town } from './plan';
 import { BOLE, treeOf } from './trees';
@@ -54,9 +55,13 @@ export function* walkSteps(town: Town, outline: OutlineOf = () => null): Generat
     list.push({ x: h.x - v * Math.sin(h.turn), z: h.z + v * Math.cos(h.turn), turn: h.turn, w: h.w, d: deep });
   }
   for (const s of town.solid ?? []) list.push(s);
+  const deck = deckIn(town.parts);
   for (const p of town.parts) {
     if (/:(ramp|street-stair|wild-great-root)$/.test(p.shape)) continue; // paths go over a Great Tree's roots, and up stairs
-    if (p.up > 14 || p.up + p.h < 1 || p.home || p.h < 5 || p.use === Use.Ground || p.shape === 'field' || p.shape === 'strip' || p.shape === 'floor' || p.shape === 'bridge') continue;
+    // On a hill of its own a garden has walls and trunks too, and one walks under its boughs and arbours.
+    const lift = deck ? deck.ft(p.x, p.z) : 0;
+    if (lift && (/:(terrace|terrace-hill|climb-limbs|climb-leaves|crown-bloom|hoops|hoop-leaves|hoop-roses)$/.test(p.shape) || p.up + p.h < lift + 5)) continue;
+    if (p.up > lift + 14 || p.up + p.h < 1 || p.home || p.h < 5 || p.use === Use.Ground || p.shape === 'field' || p.shape === 'strip' || p.shape === 'floor' || p.shape === 'bridge') continue;
     if (treeOf(p.shape)) list.push({ ...p, w: p.w * BOLE, d: p.d * BOLE }); else {
       const own = outline(p.shape), c = Math.cos(p.turn), s = Math.sin(p.turn);
       if (!own) list.push(p); else for (const o of own) { const u = o.x * p.w, v = o.z * p.d; list.push({ x: p.x + u * c - v * s, z: p.z + u * s + v * c, turn: p.turn, w: o.w * p.w, d: o.d * p.d }); }

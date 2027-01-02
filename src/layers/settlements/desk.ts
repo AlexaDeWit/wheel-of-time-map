@@ -5,7 +5,7 @@
 // worker gets its next pieces only as it finishes the last, so that whatever matters most goes next. A district can be
 // drawn up only where its town's plan is, so a second worker lays the town out for itself once the first can't keep up.
 import type { CloseNumbers, CloseOrder, Draughtsman, Named, QuietNumbers, TownNumbers, TownOrder } from './draft';
-import { carryOut, type Done, type FromWorker, type Order, type ToWorker } from './orders';
+import { carryOut, type Done, type DoorList, type FromWorker, type Order, type ToWorker } from './orders';
 import { drawable } from '../../kits/geometry';
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import type { Shaped } from '../../kits/shapes';
@@ -77,6 +77,8 @@ export class Desk {
   close(close: CloseOrder): Job<CloseNumbers> { return this.ask({ close }, Rank.Near) as Job<CloseNumbers>; }
   /** What is inside a building of a kit. */
   rooms(id: string, now: number): Job<RoomsDrawn> { return this.ask({ rooms: id, now }, Rank.Near) as Job<RoomsDrawn>; }
+  /** Which buildings one can walk into at a date. */
+  doors(now: number): Job<DoorList> { return this.ask({ doors: now }, Rank.Near) as Job<DoorList>; }
   /** Done once all of these shapes have arrived. Names that no kit brings are left out. They stay until taken() is called with this job. */
   shapes(names: readonly string[]): Job<true> {
     const job = this.opened({ shapes: [] }, Rank.TownShapes);

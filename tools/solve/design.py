@@ -88,6 +88,14 @@ MOVE = {
     "bethal-camp": ([-1096.6, -1145.2], "North of Bethal, about a league past the ridge that looks down on the town, and well back from the road. The exact spot is ours.", 4),
     "abila-camp": ([-1085.5, -1300.6], "In the forest outside Abila, near enough to ride there and back in a morning. Which way it lies is ours.", 10),
     "brytan-camp": ([-926.78, -1228.95], "In the fields of Brytan, with the village's few houses close by on the far side from the Aiel. Which fields they are is ours.", 50),
+    "siege-tar-valon-road": ([-236.14, -732.44], "Astride the road to Tar Valon, a couple of miles from Caemlyn and behind a fold of the land that hides it from the walls. How far off that is exactly is ours.", 2),
+    "siege-erinin-road": ([-231.3, -739.3], "Astride the road to the Erinin, on the far side of the ridge that crosses it east of the city (KoD 32). How far beyond the ridge is ours.", 6),
+    "siege-far-madding-road": ([-236.26, -745.8], "Astride the road to Far Madding, since the book says that the camps cover every road and every gate. How far down the road it lies is ours.", 6),
+    "siege-caemlyn-road": ([-244.18, -735.31], "Astride the Caemlyn Road, which comes in from Whitebridge. The book says that the camps cover every road and every gate. Which of them lies where is ours.", 6),
+    "siege-west": ([-245.3, -738.9], "Before the western gate. The book says that the camps cover every road and every gate. Which of them lies where is ours.", 6),
+    "siege-north": ([-240.7, -732.52], "Before the northern wall, which was attacked again and again. Where the men who did it had their camp is ours.", 6),
+    "siege-south-east": ([-232.7, -743.3], "Between the camps on the roads to the east and south. The book counts eight and doesn't place them one by one, so this spot is ours.", 6),
+    "siege-south-west": ([-242.6, -744.6], "On the longest stretch of wall without a road. The book counts eight camps and doesn't place them one by one, so this spot is ours.", 6),
     "jehannah-road-camp": ([-918, -1040.5], "A short way from the Jehannah Road, a week out of Malden. The exact spot is ours.", 50),
     "sword-arm-camp": ([-1084.753, -977.947], "Beside the stone arm with the sword.", 60),
     "malden-camp": ([-900.39, -1200.15], "All round Malden, a mile and more from its walls on every side. Which side of the town Sevanna's tent is on is ours.", 50),
@@ -699,7 +707,7 @@ CULTURE = {  # region -> building kit
     "tear": "tairen", "toman-head": "toman-head", "aiel-waste": "aiel", "shara": "sharan", "seanchan": "seanchan", "seanchan-north": "seanchan", "seanchan-south": "seanchan",
     "sea-folk-islands": "seafolk", "aile-somera": "seafolk", "aile-jafar": "seafolk", "aile-dashar": "seafolk", "great-blight": "shadow", "blasted-lands": "shadow",
 }
-CULTURE_OF = {"show-sienda": "amadician", "show-samara": "ghealdanin", "show-ebou-dar": "altaran", "show-jurador": "altaran", "show-runnien-crossing": "altaran", "show-maderin": "altaran", "mist-camp": "shienaran", "bethal-camp": "two-rivers", "abila-camp": "two-rivers", "brytan-camp": "two-rivers", "jehannah-road-camp": "two-rivers", "sword-arm-camp": "two-rivers", "malden-camp": "aiel", "malden-windmills": "altaran", "rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
+CULTURE_OF = {"siege-tar-valon-road": "andoran", "siege-erinin-road": "andoran", "siege-far-madding-road": "andoran", "siege-caemlyn-road": "andoran", "siege-west": "andoran", "siege-north": "andoran", "siege-south-east": "andoran", "siege-south-west": "andoran", "show-sienda": "amadician", "show-samara": "ghealdanin", "show-ebou-dar": "altaran", "show-jurador": "altaran", "show-runnien-crossing": "altaran", "show-maderin": "altaran", "mist-camp": "shienaran", "bethal-camp": "two-rivers", "abila-camp": "two-rivers", "brytan-camp": "two-rivers", "jehannah-road-camp": "two-rivers", "sword-arm-camp": "two-rivers", "malden-camp": "aiel", "malden-windmills": "altaran", "rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
 LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount": "dragonmount", "stone-of-tear": "stone-of-tear", "whitebridge": "white-bridge", "shayol-ghul": "shayol-ghul",
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
@@ -853,6 +861,30 @@ FILLS = {
     ],
     "brytan-camp": [
         ("How wide the ring is, and how many huts, tents and carts are in it.", "The book gives the order of its parts and the depth of the stakes. Several thousand animals and the men who came with them have to fit.", None),
+    ],
+    "siege-tar-valon-road": [
+        ("Where each noble's clump of tents is, and how many tents there are.", "The book gives about five thousand soldiers and as many others, in clumps of every size. We show some of the tents.", None),
+    ],
+    "siege-erinin-road": [
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
+    ],
+    "siege-far-madding-road": [
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
+    ],
+    "siege-caemlyn-road": [
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
+    ],
+    "siege-west": [
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
+    ],
+    "siege-north": [
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
+    ],
+    "siege-south-east": [
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
+    ],
+    "siege-south-west": [
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "jehannah-road-camp": [
         ("How many tents there are, and where each people has its own.", "The book has a huge gathering in several camps, with the food wagons in the middle. We show some of the tents.", None),

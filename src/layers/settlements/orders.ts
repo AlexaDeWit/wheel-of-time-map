@@ -1,20 +1,23 @@
 // What the page and the worker that draws up towns say to each other.
+import type { WayIn } from '../../core/doors';
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import type { Shaped } from '../../kits/shapes';
 import type { CloseNumbers, CloseOrder, Draughtsman, QuietNumbers, TownNumbers, TownOrder } from './draft';
 
-type Only<K extends string> = { [O in Exclude<'town' | 'close' | 'rooms' | 'shapes', K>]?: undefined };
-/** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. `shapes` are names of parts from kits. */
-export type Order = ({ town: TownOrder } & Only<'town'>) | ({ close: CloseOrder } & Only<'close'>) | ({ rooms: string; now: number } & Only<'rooms'>) | ({ shapes: string[] } & Only<'shapes'>);
+type Only<K extends string> = { [O in Exclude<'town' | 'close' | 'rooms' | 'shapes' | 'doors', K>]?: undefined };
+/** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. `shapes` are names of parts from kits. `doors` is a date too, and asks which buildings one can walk into then. */
+export type Order = ({ town: TownOrder } & Only<'town'>) | ({ close: CloseOrder } & Only<'close'>) | ({ rooms: string; now: number } & Only<'rooms'>) | ({ shapes: string[] } & Only<'shapes'>) | ({ doors: number } & Only<'doors'>);
+export interface DoorList { doors: WayIn[] }
 export type ToWorker = { n: number; order: Order } | { cancel: number } | { first: number } | { drop: number };
 export type FromWorker = { n: number; done: unknown; /** How long it took. */ ms: number } | { n: number; error: string };
 
 /** What came of an order, and the shapes of one that asked for them. */
-export type Done = TownNumbers | QuietNumbers | CloseNumbers | RoomsDrawn | { shapes: Record<string, Shaped> };
+export type Done = TownNumbers | QuietNumbers | CloseNumbers | RoomsDrawn | DoorList | { shapes: Record<string, Shaped> };
 /** The steps of an order. A town that this draughtsman doesn't know, because another one laid it out, comes first. */
 export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, TownOrder>): Generator<void, Done> {
   if (order.shapes) return { shapes: yield* by.shapes(order.shapes) };
   if (order.rooms !== undefined) return yield* by.rooms(order.rooms, order.now);
+  if (order.doors !== undefined) return { doors: yield* by.doors(order.doors) };
   const { town, close } = order;
   if (town) return yield* by.town(town);
   const again = by.has(close.key) ? undefined : known?.get(close.key);

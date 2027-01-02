@@ -65,6 +65,7 @@ const pit: Part = {
 
 const shayolGhul: PlacedLandmark = {
   id: 'shayol-ghul', placeId: 'shayol-ghul', sizeFt: 2 * REACH, isGround: true,
+  mouths: [{ id: 'pit-of-doom', name: 'The Pit of Doom', x: MOUTH_AT[0] + 12, z: MOUTH_AT[1], up: 20 }],
   dated: ['shayol-sky', 'thakandar-war', 'thakandar-forge'],
   parts: [...grounds, pit, ...living, ...skies],
   ways: { reach: 5.5, shapes: pathShapes },

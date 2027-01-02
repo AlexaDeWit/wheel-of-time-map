@@ -96,7 +96,7 @@ export interface Figure {
 export type FigureMore = Partial<Pick<Figure, 'seat' | 'when' | 'hours' | 'round' | 'dyes'>> & { /** The height of what they stand on, if it isn't the room's floor, such as a gallery. */ y?: number };
 
 /** What a building is like within. What is in there may depend on the story's date: then `turns` has each date at which something changes, in order. */
-export interface Inside { says: readonly Say[]; turns?: readonly When[]; build(r: Rooms, now: When): void }
+export interface Inside { says: readonly Say[]; turns?: readonly When[]; /** Nobody can go in before this date, though something of the building may stand. Until then no list tells of it. */ opens?: When; build(r: Rooms, now: When): void }
 /** Between which dates it is as it is at one. */
 export function spell({ turns = [] }: Pick<Inside, 'turns'>, now: When): [from: When, until: When] {
   const i = turns.filter((t) => t <= now).length;

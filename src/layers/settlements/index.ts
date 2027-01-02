@@ -12,7 +12,8 @@ import { bound, fromThere } from '../../core/bound';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
-import { digGround, standingFt } from '../../core/ground';
+import { digGround, layGround, standingFt } from '../../core/ground';
+import { deckOf } from './decks';
 import { dugAt } from './dig';
 import { padsOf } from '../../core/pads';
 import { terracedAt, terracesOf } from '../../core/hills';
@@ -22,6 +23,7 @@ import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, STONES_SEEN, Use } from './basics';
 import type { Neighbour } from './country';
 import { drawer, layRooms } from '../../core/rooms';
+import { setWaysIn } from '../../core/doors';
 import { dropFootprint, planned, setFootprint, setWays } from './footprint';
 import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
@@ -88,7 +90,7 @@ interface TownState {
 
 const everywhere = (): Box => [-Infinity, -Infinity, Infinity, Infinity], nowhere = (): Box => [Infinity, Infinity, -Infinity, -Infinity];
 
-let ctx: Ctx, pool: Pool, desk: Desk, keys = 0, towns: TownState[] = [], stop: (() => void) | undefined;
+let ctx: Ctx, pool: Pool, desk: Desk, asking: ReturnType<Desk['doors']> | null = null, keys = 0, towns: TownState[] = [], stop: (() => void) | undefined;
 const at = new Vector3(), frustum = new Frustum(), ball = new Sphere();
 
 const models = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
@@ -205,6 +207,8 @@ function* layOut(t: TownState): Generator<boolean, void> {
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
   const lifts = paint.length ? [laying(t, paint)] : [], { pos } = t;
+  const deck = deckOf(t.place.id);
+  if (deck) lifts.push(layGround((p) => { const [x, z] = from(p), ft = Math.hypot(x, z) < deck.reach ? deck.ft(x, z) : 0; return ft > 0 ? ctx.terrain.elevFt(pos) + ft : null; }));
   for (const { id, x, z, turn, up, ground } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, ground, elevFt: () => ctx.terrain.elevFt(at) + up })); }
   t.laid = { key, distant: far, urban, drowned: site.drowned, lift: () => { for (const lift of lifts) lift(); } };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);
@@ -587,6 +591,7 @@ const settlements: Layer = {
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
     desk = new Desk(c.quality.tier === 'low' ? 2 : 3);
     drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
+    asking = desk.doors(story.now);
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
     pool.forget = (names) => pool.forgot(desk.forget(names));
@@ -594,6 +599,8 @@ const settlements: Layer = {
     readLines(c);
     const offDate = story.on((now, settled) => {
       if (!settled) return; // time may run past a hundred chapters to get there
+      if (asking) desk.cancel(asking);
+      asking = desk.doors(now);
       for (const t of towns) {
         const look = lookAt(t.place, now);
         if (look === t.look) continue;
@@ -623,6 +630,7 @@ const settlements: Layer = {
   },
   update(f) {
     const { camera, space, quality } = ctx, k = pixels(), round = lap();
+    if (asking && !desk.waits(asking) && asking.done) { setWaysIn(asking.done.doors); asking = null; }
     roam();
     sightOf(camera, frustum);
     camera.getWorldDirection(aim);

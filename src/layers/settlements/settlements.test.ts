@@ -1,3 +1,6 @@
+import { LEAVES, PERCH } from '../../kits/andor/climbing-tree';
+import { inCaemlyn, RANDS_SEAT } from '../../kits/andor/palace-hill';
+import type { V } from '../../kits/model';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { type Part, type Town } from './plan';
@@ -159,7 +162,8 @@ describe('recorded city plans', () => {
   // EotW 39: Rand sits on the garden wall when Logain is brought in round the last curve before the gates.
   it('let one on the garden wall of the Royal Palace see the last curve of the main street, the plaza and the gate', () => {
     const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id: 'caemlyn' })), parts = city('caemlyn', 'andoran', { ...open, roads }), hills = hillsOf('caemlyn'), land = (x: number, z: number) => riseFt(hills, x, z), { avenues, inner } = laid(charts.caemlyn, roads);
-    const seats = parts.filter((p) => p.shape.endsWith(':cliff-wall') && Math.hypot(p.x - 470, p.z + 330) < 120);
+    const [sx, sz] = inCaemlyn(RANDS_SEAT), seats = parts.filter((p) => p.shape.endsWith(':cliff-wall') && Math.hypot(p.x - sx, p.z - sz) < 24);
+    expect(seats.length).toBeGreaterThan(0);
     const great = avenues.filter((v) => !v.planted && !v.gate).sort((p, q) => q.width - p.width)[0].pts.map(([x, z]): P2 => [x * R, z * R]);
     const seen = (seat: Part, x: number, z: number, up: number) => {
       const eye = land(0, 0) + seat.up + seat.h + 2.5, dx = x - seat.x, dz = z - seat.z, far = Math.hypot(dx, dz), top = land(x, z) + up, line = (t: number) => eye + (top - eye) * t;
@@ -178,6 +182,16 @@ describe('recorded city plans', () => {
     const hidden = (seat: Part, pts: P2[], up: number) => pts.flatMap(([x, z]) => { const by = seen(seat, x, z, up); return by === 'nothing' ? [] : [`${by} hides ${x.toFixed()}, ${z.toFixed()}`]; });
     const best = seats.map((seat) => [...hidden(seat, [...last, [0, -560]], 6), ...hidden(seat, last.filter(([x]) => x > 700), 0.5)]).sort((a, b) => a.length - b.length); // riders all the way, and the very paving of the curve
     expect(best[0]).toEqual([]);
+    // Elayne climbed for the same sight (EotW 40). From her limb nothing hides it either, not even the leaves of her own tree.
+    const tree = parts.find((p) => p.shape.endsWith(':climb-trunk'))!, c = Math.cos(tree.turn), s = Math.sin(tree.turn), inTown = ([x, y, z]: V): V => [tree.x + x * c - z * s, tree.up + y, tree.z + x * s + z * c];
+    expect(Math.hypot(tree.x - sx, tree.z - sz)).toBeLessThan(16);
+    const [ex, ey, ez] = inTown(PERCH), perch = { ...tree, x: ex, z: ez, up: ey - 2.5, h: 0 };
+    expect([...hidden(perch, [...last, [0, -560]], 6), ...hidden(perch, last.filter(([x]) => x > 700), 0.5)]).toEqual([]);
+    for (const [x, z] of [...last, [0, -560] as P2]) for (const [at, r, h] of LEAVES) {
+      const [lx, ly, lz] = inTown(at), d = [x - ex, land(x, z) + 6 - land(0, 0) - ey, z - ez], o = [ex - lx, ey - ly, ez - lz], k = [1 / r, 1 / h, 1 / r];
+      const A = d.reduce((n, v, i) => n + (v * k[i]) ** 2, 0), B = d.reduce((n, v, i) => n + v * o[i] * k[i] ** 2, 0), C = o.reduce((n, v, i) => n + (v * k[i]) ** 2, 0) - 1;
+      expect(C > 0 && (B > 0 || B * B < A * C), `leaves at ${at} before ${x.toFixed()}, ${z.toFixed()}`).toBe(true);
+    }
     // And it is a street that one could be brought in by: from a gate of the city to the one round the Inner City, and in by the gate there.
     const [bx, bz] = avenues[0].pts.at(-1)!, wallAt = great.findIndex(([x, z]) => Math.hypot(x / R / inner!.rx, z / R / inner!.rz) < 1);
     expect(Math.hypot(great[0][0] - bx * R, great[0][1] - bz * R)).toBeLessThan(80);
