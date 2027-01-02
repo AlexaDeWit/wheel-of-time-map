@@ -803,7 +803,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     for (const st of made.streets) laidOut.push(...(inner0.length && st.width !== main ? apart(st, (x, z) => inner0.some((w) => Math.abs(rimAt(x, z) - w) * R < 34)) : [st]));
     for (const m of markets.slice(1)) for (const [x, z] of over(m.ring, 14)) b.ground.take(x, z, 20, 20, 0);
     // A market hall stands off the road and clear of the doors, and leaves the best of the ground to the stalls.
-    if (chief && kit.dress && !village && !fort && !ruined && !HALLS_NOT.has(cultureOf(place)) && !BARE_MARKETS.has(place.id)) {
+    if (chief && kit.dress && LIVES.has(place.status) && !village && !fort && !ruined && !HALLS_NOT.has(cultureOf(place)) && !BARE_MARKETS.has(place.id)) {
       const roads = roadways.ways.flatMap((w) => [...walk(w, () => 20)]), at = [...over(chief.ring, 12)].filter(([x, z]) => { const room = toRing(chief.ring, x, z); return room > 36 && room < 62 && !set.blocked(x, z) && !plots.some((p) => { const c = Math.cos(p.turn), s = Math.sin(p.turn), u = x - p.x, v = z - p.z; return Math.abs(u * c + v * s) < p.w / 2 + 34 && Math.abs(v * c - u * s) < p.d / 2 + 34; }) && roads.every(([u, v]) => Math.hypot(u - x, v - z) > main / 2 + 34); });
       if (at.length) hallOf(b, kit.dress, ...b.pick(at), chief.turn);
     }
