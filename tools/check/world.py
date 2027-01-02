@@ -190,6 +190,20 @@ def check_banks(world, say, banks=None):
             say(f"{b['place']} stands in {b['river']}")
 
 
+def sample(key, x, y):
+    """Where the sample of a tile that is nearest a point lies."""
+    step = ROOT / 2 ** int(key.split("/")[0]) / 256
+    return round(x / step) * step, round(y / step) * step
+
+
+def within(p, ring):
+    hit = False
+    for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]]):
+        if (ay > p[1]) != (by > p[1]) and p[0] < (bx - ax) * (p[1] - ay) / (by - ay) + ax:
+            hit = not hit
+    return hit
+
+
 def check_valleys(world, tiles, say):
     """Water lies lowest: on the finest baked tiles, no river or lake stands above the land beside it. Nor does a lake lie in a pit."""
     meta = world["meta"]
@@ -222,9 +236,11 @@ def check_valleys(world, tiles, say):
             continue
         for ring, level in zip(r["rings"], r.get("levelsFt", [])) if r["type"] == "lake" else ():
             x, y = np.mean(ring, axis=0)
-            # Tiles of depth 4 hold heights in steps of 8 ft.
-            spots = [at(x + (px - x) * k, y + (py - y) * k) for px, py in ring[::5] for k in (0, 0.5, 0.8)]
-            off = [s[1] - level for s in spots if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and abs(s[1] - level) > 5]
+            places = [(x + (px - x) * k, y + (py - y) * k) for px, py in ring[::5] for k in (0, 0.5, 0.8)]
+            # Tiles of depth 4 hold heights in steps of 8 ft. Their samples lie so far apart that the one nearest a small lake may be in
+            # the next of its chain, which has a level of its own.
+            off = [s[1] - level for p, s in ((p, at(*p)) for p in places) if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and abs(s[1] - level) > 5
+                   and not any(other is not ring and within(sample(s[0], *p), other) for other in r["rings"])]
             if off:
                 say(f"lake {r['id']} is not level: {max(off, key=abs):.0f} ft off at {round(x)}, {round(y)}")
             shore = []

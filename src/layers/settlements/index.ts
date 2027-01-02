@@ -35,7 +35,7 @@ import { liftAt, WORKS } from './works';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, RISES, ROW, useIn } from './stock';
-import { isWet, readLines, shoresMoved, shoresOf, survey, surveyCountry, surveyPort, wetNow, type Shores, type Clear } from './site';
+import { alongBridge, isWet, readLines, shoresMoved, shoresOf, survey, surveyCountry, surveyPort, wetNow, type Shores, type Clear } from './site';
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
 /** Triangles drawn at once. Over this, details come in later. */
@@ -98,12 +98,7 @@ async function clearCircles({ places, lines, meta }: World): Promise<Map<string,
     try {
       const model = (await load()).default as PlacedLandmark, { sizeFt } = model;
       if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, land: model.isGround, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
-      // A bridge: a line across the river, with room for a square at either end.
-      const { pos, turn, grow } = standAt(model, p.pos, rivers, meta.xMax - meta.xMin), half = (sizeFt / 2) * grow, n = Math.ceil(half / 250);
-      out.set(p.id, { sizeFt, whole: false, circles: Array.from({ length: 2 * n + 1 }, (_, k) => {
-        const along = ((k / n - 1) * half) / FEET_PER_MILE;
-        return { pos: [pos[0] + along * Math.cos(turn), pos[1] + along * Math.sin(turn)] as XY, r: k === 0 || k === 2 * n ? 440 * grow : 260 };
-      }) });
+      out.set(p.id, { sizeFt, whole: false, circles: alongBridge(standAt(model, p.pos, rivers, meta.xMax - meta.xMin), sizeFt) });
     } catch { /* the landmarks layer reports it */ }
   }));
   return out;
