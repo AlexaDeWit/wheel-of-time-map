@@ -49,6 +49,9 @@ const SOUTH = [-1650, -950] as const;
  *  Madding (WH 35). In Illian, Tear and Ebou Dar it rains (TPoD 13 and 21, WH 29, CoT 23), and in southern Altara too (CoT 28). */
 const SNOW = [-1460, -1180] as const;
 
+/** Miles north, where the Blight begins. */
+const BLIGHT = [682, 692] as const;
+
 /** Summer until someone sets a season, as in the gallery: a bare Vector4 would have w at 1, and that is deep snow. */
 const v4 = () => uniform(new Vector4(0, 0, 0, 0)).setGroup(renderGroup);
 /** The scene's origin in miles, and in z how far snow has come down the mountains. */
@@ -86,15 +89,16 @@ const lineAt = (y: F, caps: F, dry: F): F => { const north = y.add(3040).div(60.
 export const cappedAt = (footFt: F, own: F): F => smoothstep(-0.12, 0.12, footFt.mul(uHereToo.w).sub(own.mul(0.2).add(0.9))) as F;
 
 /** The same in a shader. `part` is Surface.part. `land` holds dead, bare, fields, snow, and `more` parch, gold, dry, and how empty the rivers are.
- *  `line` is how high snow lies in feet, and `caps` whether that is lower than usual. */
-export function weatherAt(part: V2): { land: V4; more: V4; line: F; caps: F } {
+ *  `line` is how high snow lies in feet, and `caps` whether that is lower than usual.
+ *  `cool` is 0 in the Blight, whose heat no winter reaches (EotW 48), so that its lakes never freeze. */
+export function weatherAt(part: V2): { land: V4; more: V4; line: F; caps: F; cool: F } {
   const at = vec2(uFrom.x, uFrom.y).add(part).toVar(), { x, y } = at, round = (u: V4) => smoothstep(u.z.mul(0.6), u.z.add(0.001), at.sub(u.xy).length()).oneMinus();
   const share = smoothstep(...WEST, x).mul(smoothstep(...EAST, x).oneMinus()).mul(smoothstep(...SEA, y)).mul(mix(1, smoothstep(...SOUTH, y), uMore.w)).mul(round(uGreen as any).oneMinus()).toVar();
   const idle = max(max(round(uIdle[0] as any), round(uIdle[1] as any)), round(uIdle[2] as any));
   const land = uLand.mul(share).toVar(), fell = round(uFallen as any).toVar();
   const emptied = smoothstep(uDrained.z.mul(0.93), uDrained.z.add(0.001), at.sub(uDrained.xy).length()).oneMinus(); // it ends within half a mile, as another river may be near
   const caps = uFrom.z.mul(share).toVar(), line = lineAt(y, caps, uMore.z.mul(share));
-  return { line, caps, land: vec4(max(land.x, fell.mul(FALLEN.dead)), max(land.y, fell.mul(FALLEN.bare)), max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.x.mul(share), max(uMore.y.mul(share), fell.mul(FALLEN.gold)), uMore.z.mul(share), emptied).toVar() as V4 };
+  return { line, caps, cool: smoothstep(...BLIGHT, y).oneMinus(), land: vec4(max(land.x, fell.mul(FALLEN.dead)), max(land.y, fell.mul(FALLEN.bare)), max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.x.mul(share), max(uMore.y.mul(share), fell.mul(FALLEN.gold)), uMore.z.mul(share), emptied).toVar() as V4 };
 }
 let last: readonly [Weather, readonly Patch[]] = [SUMMER, []];
 /** How hard the gale blows at a place, as things stand on the map this moment. */

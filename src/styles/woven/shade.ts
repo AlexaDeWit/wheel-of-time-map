@@ -23,8 +23,8 @@ const biomes = Object.values(ground);
 const { uTime } = sceneUniforms;
 const SUN = (() => { const d = new Vector3(...sun.dir).normalize(); return vec3(d.x, d.y, d.z); })();
 /** How the land fares at the thread being drawn: see weatherAt(). Whatever picks a dye goes by these, but a shader function of its own can't see
- *  them and has to be given them. `cold` is how brown the grass is, `bared` how bare the woods, `unsown` the fields, and `turning` how far the leaves have turned. */
-const cold = property('float', 'wvCold') as F, bared = property('float', 'wvBared') as F, unsown = property('float', 'wvUnsown') as F, turning = property('float', 'wvTurning') as F;
+ *  them and has to be given them. `cold` is how brown the grass is, `bared` how bare the woods, `unsown` the fields, `turning` how far the leaves have turned, and `clung` how much is left of an old snow. */
+const cold = property('float', 'wvCold') as F, bared = property('float', 'wvBared') as F, unsown = property('float', 'wvUnsown') as F, turning = property('float', 'wvTurning') as F, clung = property('float', 'wvClung') as F;
 /** Dyes of which each has another for the winter. They lie in one list, so that it costs no further binding. */
 const seasoned = (warm: readonly string[], bare: readonly string[]) => { const of = dyes([...warm, ...bare]); return (i: Node<'int'> | number, chill = cold): V3 => mix(of(i), of(typeof i === 'number' ? i + warm.length : (i as any).add(warm.length)), chill) as V3; };
 const winters = Object.values(coldGround), light = seasoned(biomes.map((d) => d[0]), winters.map((d) => d[0])), dark = seasoned(biomes.map((d) => d[1]), winters.map((d) => d[1]));
@@ -202,7 +202,7 @@ const quilt = typedHere('wvQuilt', (whole: V2, p: V2, level: F, tilled: F, chill
 const strips = (crop: Node<'int'>, dark: F, chill: F): V3 => mix(cropLight(crop, chill), cropDark(crop, chill), dark);
 /** Single fields, as src/farmland/plots.ts cuts them: what grows, in strips and ridges as the plough leaves them, and the
  *  hedge, wall or lane round it. Alpha: is it worked? */
-const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F, chill: F) => {
+const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F, chill: F, clings: F) => {
   const all = whole.add(floor(p)).toVar(), within = fract(p).toVar() as V2, cell = mod(all, 1024).toVar() as V2, seed = farmland.seedOf(cell).toVar() as any;
   const f = farmland.plotAt(within, seed, farmland.FIELD), FT = 1 / 6000, out = vec4(0).toVar(), balk = balkDye(chill).toVar(), hedge = hedgeDye(chill).toVar();
   If(tilled.greaterThan(farmland.threshold(seed, f.node, f.parcel)), () => {
@@ -221,15 +221,23 @@ const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F
     const kind = farmland.fenced(seed, f.by, land).toVar(), line = select(kind.equal(1), hedge, select(kind.equal(2), wall, rail)), half = select(kind.equal(1), 3.5, select(kind.equal(2), 1.3, 0.4));
     If(kind.greaterThan(0).and(edge.lessThan(max(half, least))), () => { out.rgb.assign(mix(out.rgb, line, select(kind.equal(3), plain(4), float(1).sub(smoothstep(0.012, 0.04, ideal)).mul(0.8)))); });
     If(edge.lessThan(0), () => { out.rgb.assign(mix(balk, earth, smoothstep(0.5, 2.5, from.sub(3).sub(abs(near.sub(0)))).mul(0.85).mul(select(near.lessThan(1.4), 0.55, 1)).mul(plain(20)))); });
+    // Old snow lies in a drift along the north side of a hedge or a wall, which keeps the noon sun off, and here and there it has melted through.
+    If(clings.greaterThan(0.001).and(kind.equal(1).or(kind.equal(2))), () => {
+      const g = grid(whole, p, float(1 / 128)).toVar(), h = grid(whole, p, float(1 / 1024)).toVar(), thick = noise(g.xy as V2, g.zw as V2, round(float(1 / 128))).mul(0.75).add(noise(h.xy as V2, h.zw as V2, round(float(1 / 1024))).mul(0.25)).sub(0.36).mul(34).toVar();
+      const north = f.inside.y.mul(f.size.y).mul(6000).sub(from).sub(half).toVar(); // feet from the hedge or wall to the south of it
+      out.rgb.assign(mix(out.rgb, mix(snowDye[0], snowDye[1], own.mul(0.6)), smoothstep(-0.5, 1, north).mul(float(1).sub(smoothstep(-1.5, 1.5, north.sub(thick)))).mul(plain(14)).mul(clings).mul(0.92)));
+    });
   });
   return out;
-}, { whole: 'vec2', p: 'vec2', size: 'float', ideal: 'float', tilled: 'float', own: 'float', chill: 'float' }, 'vec4') as (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F, chill: F) => V4;
+}, { whole: 'vec2', p: 'vec2', size: 'float', ideal: 'float', tilled: 'float', own: 'float', chill: 'float', clings: 'float' }, 'vec4') as (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F, chill: F, clings: F) => V4;
 /** A little higher up, the pieces of land that lanes run round, each as one. */
 const parcels = typedHere('wvParcels', (p: V2, tilled: F, chill: F) => {
   const seed = farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2).toVar() as any, f = farmland.plotAt(fract(p) as V2, seed, farmland.PARCEL), much = farmland.thresholdOf(farmland.lot(seed, f.parcel, 1));
   const crop = farmland.cropOf(farmland.landAt(floor(p).add(0.5) as V2, seed), farmland.lot(seed, f.parcel, 3)).toVar() as unknown as Node<'int'>;
   return vec4(strips(crop, mod(floor(select(f.along, f.inside.y, f.inside.x).mul(4)), 2).mul(0.6) as F, chill), smoothstep(much.sub(0.3), much.add(0.3), tilled));
 }, { p: 'vec2', tilled: 'float', chill: 'float' }, 'vec4') as (p: V2, tilled: F, chill: F) => V4;
+/** How much is left of a snow that has nearly gone: most at a tenth, and none once it lies deep. */
+const lingering = (snow: F): F => smoothstep(0.02, 0.12, snow).mul(float(1).sub(smoothstep(0.16, 0.45, snow))) as F;
 /** Lays the fields over a ground's colour. */
 function farm(s: Surface, w: Weave, c: V3, much: F) {
   const here = clamp(w.mid(s.tilled!(float(0), float(0))), 0, 1).toVar();
@@ -242,7 +250,7 @@ function farm(s: Surface, w: Weave, c: V3, much: F) {
       // What holds a little way into the field holds for all of it: see Tilth.raster().
       const f = farmland.plotAt(fract(p) as V2, farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2), farmland.FIELD), to = vec2(0.5).sub(f.inside).mul(f.size).toVar();
       to.mulAssign(min(1, float(0.018).div(max(length(to), 1e-6))));
-      lay(plot(farmland.uWhole, p, w.size, w.ideal, s.tilled!(to.x, to.y), w.hatch, unsown), float(1).sub(t));
+      lay(plot(farmland.uWhole, p, w.size, w.ideal, s.tilled!(to.x, to.y), w.hatch, unsown, clung), float(1).sub(t));
     }).Else(() => { at(k, float(1).sub(t)); });
     If(t.greaterThan(0), () => { at(k.add(1), t); });
     c.assign(mix(c, out.rgb.div(max(out.a, 1e-4)), out.a.mul(much)));
@@ -316,8 +324,8 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
 
 function terrain(s: Surface): V4 {
   const w = weave(s);
-  const fares = s.part ? weatherAt(s.part) : { land: vec4(0), more: vec4(0), line: float(1e6), caps: float(0) }, snow = fares.land.w, parch = fares.more.x, dry = fares.more.z;
-  cold.assign(fares.land.x); bared.assign(fares.land.y); unsown.assign(fares.land.z); turning.assign(fares.more.y.mul(float(1).sub(bared.mul(0.4))));
+  const fares = s.part ? weatherAt(s.part) : { land: vec4(0), more: vec4(0), line: float(1e6), caps: float(0), cool: float(1) }, snow = fares.land.w, parch = fares.more.x, dry = fares.more.z;
+  cold.assign(fares.land.x); bared.assign(fares.land.y); unsown.assign(fares.land.z); turning.assign(fares.more.y.mul(float(1).sub(bared.mul(0.4)))); clung.assign(lingering(snow));
   const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.broad)), steep = w.steep(s.shore);
   const drift = swell(w, 32), ruffle = swell(w, 8).sub(0.5).add(w.row.sub(0.5).mul(0.10)).toVar();
   // Two grounds meet along one soft, stepped edge. The rule looks the same from either side of it.
@@ -348,13 +356,28 @@ function terrain(s: Surface): V4 {
   // What the land wears over its dyes. Towns are swept, and where nothing grows the weather changes little.
   const open = b.greaterThan(Biome.Beach).and(is(b, Biome.Desert, Biome.Blight, Biome.BlastedLands, Biome.Snow, Biome.Ice).not()).toVar();
   If(open.and(b.notEqual(Biome.City)), () => { c.assign(mix(c, c.mul(one(land.parched)).mul(1.06), parch.mul(0.9))); });
-  // The last snow hangs on where tight clumps of trees keep deep shade (EotW 1, 13). On slopes that the noon sun never reaches it
-  // is our guess. From higher up the crowns hide it. Its patches are of one size from any height, some 50 ft across.
-  const close = float(1).sub(smoothstep(0.4, 1.6, s.viewMiles)).mul(smoothstep(0.02, 0.12, snow)).toVar();
-  If(close.greaterThan(0).and(open).and(b.notEqual(Biome.City)), () => {
-    const shady = clamp(n.z.negate().mul(2.2), 0, 1).add(trees.mul(1.6)).toVar(), patch = (size: number): F => { const g = grid(w.whole, w.at, float(size)).toVar(); return noise(g.xy as V2, g.zw as V2, round(float(size))); };
-    const lie = patch(1 / 64).mul(0.7).add(patch(1 / 256).mul(0.3)).add(w.hatch.sub(0.5).mul(0.05)).add(min(shady, 1).sub(1).mul(0.3));
-    c.assign(mix(c, light(Biome.Snow), smoothstep(0.64, 0.67, lie).mul(smoothstep(0.1, 0.25, shady)).mul(0.85).mul(close)));
+  // The last of an old snow (EotW 1, 13, 23), where trees or a slope to the north keep the sun off, and in hollows too small for the land to show.
+  // Its patches are of fixed sizes, from drifts of 20 ft to folds a mile wide. Each size gives out where threads grow too wide for it,
+  // and the edge softens by as much, so that from high up the same snow is a pale cast over the same ground.
+  If(clung.greaterThan(0.001).and(open).and(b.notEqual(Biome.City)), () => {
+    const shady = clamp(n.z.negate().mul(3.2), 0, 1).mul(0.2).add(clamp(n.z.mul(3.2), 0, 1).mul(-0.14)).add(smoothstep(0.05, 0.6, trees).mul(0.1)).toVar();
+    const lie = float(0).toVar(), lost = float(0.012).toVar();
+    for (const [size, share] of [[2, 0.14], [1 / 2, 0.3], [1 / 16, 0.28], [1 / 64, 0.2], [1 / 256, 0.12]]) {
+      const part = float(1).sub(smoothstep(0.2, 0.5, w.ideal.div(size))).toVar();
+      If(part.greaterThan(0), () => { const g = grid(w.whole, w.at, float(size)).toVar(); lie.addAssign(noise(g.xy as V2, g.zw as V2, round(float(size))).sub(0.5).mul(share).mul(part)); });
+      lost.addAssign(float(1).sub(part).mul(share * 0.13));
+    }
+    // From above, crowns hide some of what lies under them, and evergreens most of it.
+    const crowned = mix(1, select(is(b, Biome.Conifer), 0.35, 0.65), smoothstep(0.1, 0.6, s.viewMiles).mul(select(wooded(b), 1, smoothstep(0, 0.1, cover))));
+    const lies = smoothstep(lost.negate(), lost, lie.add(shady).add(w.hatch.sub(0.5).mul(0.03)).sub(0.2)).toVar();
+    // Here and there a scrap of it is left in the open, 30 to 80 ft across.
+    const near = float(1).sub(smoothstep(0.15, 0.4, w.ideal.mul(128))).toVar();
+    If(near.greaterThan(0), () => {
+      const g = grid(w.whole, w.at, float(1 / 64)).toVar(), h = grid(w.whole, w.at, float(1 / 512)).toVar();
+      const scrap = noise(g.xy as V2, g.zw as V2, round(float(1 / 64))).mul(0.78).add(noise(h.xy as V2, h.zw as V2, round(float(1 / 512))).mul(0.22));
+      lies.assign(max(lies, smoothstep(0.7, 0.715, scrap.add(shady.mul(0.5))).mul(near)));
+    });
+    c.assign(mix(c, mix(snowDye[0], snowDye[1], w.hatch.mul(0.5).add(drift.mul(0.3))), lies.mul(clung).mul(0.9).mul(crowned)));
   });
   // A deep winter. Under leafless crowns half of it shows from above, and the wind keeps steep slopes bare. Hollows and furrows come through.
   const deep = max(smoothstep(0.14, 0.6, snow), capped).toVar();
@@ -383,6 +406,8 @@ function terrain(s: Surface): V4 {
       const sheet = sin(swell(w, 24, uTime.mul(0.03)).mul(22).sub(uTime.mul(0.5))).mul(0.5).add(0.5), stream = mix(dark(Biome.Shallows), light(Biome.Shallows), sheet.mul(0.6).mul(smoothstep(0.5, 1, wet)).add(0.1)).toVar();
       // In the long heat small streams dry out, and in the deep winter they freeze.
       stream.assign(mix(mix(stream, mix(mud[0], mud[1], sheet.mul(0.5)), dry.mul(0.9)), mix(iceDye[0], iceDye[1], sheet), deep.mul(0.85)));
+      // At the end of a winter the ice has broken, and a torn rim of it clings to either bank.
+      stream.assign(mix(stream, mix(iceDye[0], snowDye[0], w.hatch.mul(0.5)), float(1).sub(smoothstep(0.5, 0.75, wet.add(swell(w, 8).sub(0.5).mul(0.9)))).mul(clung).mul(float(1).sub(blight)).mul(0.85)));
       // Each yard keeps to the dye of what grows in it.
       const row = (n: Grows, of: Biome, rest: V3, more = of) => select(garden.y.lessThan(n + 0.5), mix(light(more), dark(of), drift.mul(0.5).add(0.15)), rest) as unknown as V3;
       const beds = mix(row(Grows.Grass, Biome.Grassland, row(Grows.Crops, Biome.Farmland, row(Grows.Greens, Biome.Forest, row(Grows.Herbs, Biome.Steppe, row(Grows.Roots, Biome.Hills, select(garden.y.lessThan(Grows.Bare + 0.5), trodden.mul(0.9), trodden.mul(0.3)) as unknown as V3)), Biome.Grassland))).mul(garden.z.mul(0.18).add(0.84)), fallen, deep.mul(0.84));
@@ -437,13 +462,20 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
     c.assign(mix(c, mix(down, up, mix(rows(w.id.y), rows(floor(w.id.y.div(2))), w.next)), calm.mul(out)));
   });
   if (s.part) {
-    const { land: cover, more } = weatherAt(s.part), away = off.sub(w.hatch.sub(0.5).mul(w.size)).toVar();
+    const { land: cover, more, cool } = weatherAt(s.part), cold = cover.w.mul(cool).toVar(), away = off.sub(w.hatch.sub(0.5).mul(w.size)).toVar();
     // A river shrinks between banks of mud (TFoH 49, LoC 1). How wide they are is ours: the farther from its source, the wider.
     // Where the river has been dammed (AMoL 37) the mud reaches nearly to its middle, 0.07 miles from either bank.
     const bank = max(more.z.mul(mix(0.005, 0.045, smoothstep(20, 600, run))), more.w.mul(0.058)).toVar();
     If(flows.and(away.lessThan(bank)), () => { c.assign(mix(mud[0], mud[1], smoothstep(0.1, 1, away.div(bank)))); });
+    // At the end of a winter a rim of ragged ice is left along their shores, and in the north along the banks of rivers (EotW 18, 20).
+    const rim = lingering(cold).toVar();
+    If(rim.greaterThan(0.001).and(s.biomeA.equal(Biome.Lake).or(flows)), () => {
+      const g = grid(w.whole, w.at, float(1 / 32)).toVar(), h = grid(w.whole, w.at, float(1 / 256)).toVar(), torn = noise(g.xy as V2, g.zw as V2, round(float(1 / 32))).mul(0.7).add(noise(h.xy as V2, h.zw as V2, round(float(1 / 256))).mul(0.3));
+      const reach = torn.sub(0.3).mul(select(flows, 0.014, 0.07)).toVar();
+      c.assign(mix(c, mix(iceDye[0], snowDye[0], w.hatch.mul(0.6)), float(1).sub(smoothstep(-0.0008, 0.0008, off.sub(reach))).mul(w.seen(float(0.02))).mul(rim).mul(0.9)));
+    });
     // Lakes freeze from their shores (TPoD 17).
-    If(s.biomeA.equal(Biome.Lake).and(flows.not()).and(cover.w.greaterThan(0.14)), () => { c.assign(mix(c, mix(iceDye[0], iceDye[1], w.hatch), smoothstep(0.14, 0.6, cover.w).mul(float(1).sub(smoothstep(0.4, 1.2, off))).mul(0.9))); });
+    If(s.biomeA.equal(Biome.Lake).and(flows.not()).and(cold.greaterThan(0.14)), () => { c.assign(mix(c, mix(iceDye[0], iceDye[1], w.hatch), smoothstep(0.14, 0.6, cold).mul(float(1).sub(smoothstep(0.4, 1.2, off))).mul(0.9))); });
   }
   shine.assign(0);
   c.mulAssign(float(1).sub(clamp(depthFt.div(9000), 0, 1).mul(0.22)));
@@ -643,6 +675,8 @@ function roomLight({ x: day, y: lamp }: { x: F; y: F }, high: F, id: V2): V3 {
   const sheet = floor(seen.mul(14).add(hash(mod(id, 512).add(23)).mul(0.8).add(0.1))).div(14);
   return pow(light.div(max(most, 1e-4)), vec3(0.4545)).mul(mix(seen, sheet, 0.6)) as V3;
 }
+/** Patches of old snow to a mile of roof: they are some four feet across. */
+const ROOFED = 1400;
 /** Cloth for buildings, trees and landmarks. Threads follow the object's own axes. */
 export function solid(first: Color, second: Color, share: number, glow: boolean, snowy = false) {
   // As uniforms, so that every dye shares one shader.
@@ -653,6 +687,8 @@ export function solid(first: Color, second: Color, share: number, glow: boolean,
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     // Snow lies on what slopes. Flat things are floors, steps and streets, and those are swept.
     if (snowy) c.assign(mix(c, snowDye[0], smoothstep(0.14, 0.6, uHere.w).mul(smoothstep(0.3, 0.5, p.normal.y)).mul(float(1).sub(smoothstep(0.985, 0.998, p.normal.y))).mul(hash(mod(id, 512).add(41)).mul(0.25).add(0.72))));
+    // The last of it lies in torn patches where a roof faces north.
+    if (snowy) c.assign(mix(c, snowDye[0], lingering(uHere.w).mul(smoothstep(0.3, 0.45, p.normal.y)).mul(smoothstep(-0.05, 0.25, p.normal.z.negate())).mul(smoothstep(0.46, 0.5, noise(floor(p.local.mul(ROOFED).xz.add(p.seed.mul(97))) as V2, fract(p.local.mul(ROOFED).xz.add(p.seed.mul(97))) as V2, float(256)))).mul(0.88)));
     if (p.indoors) return lin(c.mul(glow ? vec3(1.15) : roomLight(p.indoors as unknown as { x: F; y: F }, wheelOver(miles, p.eye.div(miles)), id)).mul(lastThread).mul(1.05)) as V3;
     shine.assign(glow ? 1 : 0);
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, uniforms.uWvLight), 0))).mul(lastThread).mul(1.05)), miles, p.eye.div(miles));
