@@ -7,7 +7,7 @@ import { attribute, cameraPosition, cos, modelWorldMatrix, sin, smoothstep, vec3
 import { Biome, FEET_PER_MILE as MILE, type Role, type StylePack } from '../../contracts';
 import { columnOf, modelAt, sceneUniforms } from '../../core/shader';
 import { stateOf } from '../../story/changes';
-import { bank, billowRing, groundData, noise, riding, smooth, type Billow, type Part, type Steps } from '../kit';
+import { bank, billowRing, groundData, madeOf, noise, riding, smooth, type Billow, type Part, type Steps } from '../kit';
 import { FOOT, risesFt, SUMMIT_FT } from './shape';
 
 const wild = (i: number, k: number) => noise(i * 7.31 + 0.5, k * 3.17 + 0.5);
@@ -30,7 +30,7 @@ export function columns(style: StylePack, role: Role, tint: string, list: readon
     return { fromEye: modelAt(to).sub(cameraPosition), axes: [columnOf(modelWorldMatrix, 0), columnOf(modelWorldMatrix, 1), columnOf(modelWorldMatrix, 2)], seed: k.mul(0), local: vec3(p.x, climbed, p.z) };
   } });
   const mesh = new Mesh(g, material);
-  groundData(mesh).own = true;
+  groundData(mesh).own = groundData(mesh).soft = true;
   return mesh;
 }
 const onFoot = <T extends Mesh>(o: T) => riding(o, () => FOOT);
@@ -78,7 +78,7 @@ export const skies: readonly Part[] = [
     }
     const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
     g.computeVertexNormals();
-    return out.add(onFoot(light), onFoot(new Mesh(g, style.material('glow'))));
+    return out.add(onFoot(light), onFoot(madeOf('glow', new Mesh(g, style.material('glow')))));
   } },
 ];
 /** Where the mountain ends once its tip has melted away. */

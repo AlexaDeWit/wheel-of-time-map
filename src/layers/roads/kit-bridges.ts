@@ -1,7 +1,7 @@
 // Bridges that the kits bring: the long ones onto an island, and those over a river where the books describe one. The harbours stand them
 // up (src/layers/settlements/works.ts). Here they get ground for whoever goes over, and the road gives way to their own roadway.
 import { FEET_PER_MILE, type Ctx, type XY } from '../../contracts';
-import type { Laid } from '../../core/ground';
+import { spans as over, type Laid } from '../../core/ground';
 import { isleOf } from '../../core/isles';
 import { roadwayFt, WORKS, type Works } from '../settlements/works';
 import type { Course } from '../water/course';
@@ -13,7 +13,7 @@ const HALF = 15, NEAR = 60;
 interface Span { at(p: XY): [out: number, aside: number]; back: number; front: number; of: Works; waterFt: number | null }
 export interface KitBridges { deckFt: Laid; /** The stretches of a road on them, in miles along it. */ over(road: Course): [number, number][]; carries(c: Crossing): boolean }
 
-export function kitBridges({ world }: Pick<Ctx, 'world'>, met: readonly Crossing[]): KitBridges {
+export function kitBridges({ world, terrain }: Pick<Ctx, 'world'> & Partial<Pick<Ctx, 'terrain'>>, met: readonly Crossing[]): KitBridges {
   const lap = world.meta.xMax - world.meta.xMin, spans = (world.harbours ?? []).flatMap(({ place, works = [] }) => works.flatMap(([id, x, z, turn]): Span[] => {
     const { back, front, over } = WORKS[id], pos = world.places.find((p) => p.id === place)?.pos;
     if (over === undefined || !pos) return [];
@@ -24,7 +24,7 @@ export function kitBridges({ world }: Pick<Ctx, 'world'>, met: readonly Crossing
     return [{ at, back, front, of: WORKS[id], waterFt: level ?? null }];
   })), on = (p: XY, wide: number) => spans.find(({ at, back, front }) => { const [u, v] = at(p); return u > back && u < front && Math.abs(v) < wide; });
   return {
-    deckFt: (p) => { const s = on(p, HALF); return s && s.waterFt !== null ? s.waterFt + roadwayFt(s.of, s.at(p)[0]) : null; },
+    deckFt: (p, eyeFt) => { const s = on(p, HALF); return s && s.waterFt !== null ? over(s.waterFt + roadwayFt(s.of, s.at(p)[0]), () => Math.max(s.waterFt!, terrain?.elevFt(p) ?? -Infinity), eyeFt) : null; },
     carries: (c) => !!on([c.x, c.y], NEAR),
     over(road) {
       const out: [number, number][] = [], box = ({ minX, minY, maxX, maxY }: ReturnType<Course['pieces']>[number]) => spans.some(({ at, front }) => Math.hypot(...at([(minX + maxX) / 2, (minY + maxY) / 2])) < front + (Math.hypot(maxX - minX, maxY - minY) / 2) * FEET_PER_MILE + NEAR);

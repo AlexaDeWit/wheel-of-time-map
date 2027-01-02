@@ -10,7 +10,7 @@ import { Model, type V } from '../../kits/model';
 import { facing } from '../../kits/shapes';
 import { tents } from '../../kits/travelers/tents';
 import { stateOf } from '../../story/changes';
-import { at, noise, riding, type Part, type Steps } from '../kit';
+import { at, madeOf, noise, riding, type Part, type Steps } from '../kit';
 import { boulder, passSheet, slopeSheet } from './ground';
 import { bend, FOOT, FORGE, half } from './shape';
 
@@ -35,7 +35,7 @@ class Things {
     const out = new Group();
     for (const { role, model, tint, puts } of this.all) {
       const pos = new Float32Array(model.pos), g = new BufferGeometry().setAttribute('position', new BufferAttribute(pos, 3)).setAttribute('normal', new BufferAttribute(facing(pos), 3));
-      const mesh: Mesh = new Instances(g, style.material(role, { tint, place: (p) => ({ ...inMesh(p), tint: vec3(attribute<'float'>('aTone', 'float')) }) }), puts.length);
+      const mesh: Mesh = madeOf(role, new Instances(g, style.material(role, { tint, place: (p) => ({ ...inMesh(p), tint: vec3(attribute<'float'>('aTone', 'float')) }) }), puts.length));
       mesh.geometry.setAttribute('aTone', new BufferAttribute(new Float32Array(model.shade), 1));
       for (const [i, m] of puts.entries()) { (mesh as Instances).setMatrixAt(i, m); if (i % 400 === 399) yield; }
       (mesh as Instances).show(puts.length);
