@@ -1,6 +1,7 @@
 // Plain stand-in pack: lit colour, soft haze, no texture. Real packs replace it.
 import { Color, Vector3, type Material } from 'three/webgpu';
-import { clamp, dot, exp, float, length, max, mix, renderGroup, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { clamp, dot, exp, float, length, max, mix, renderGroup, select, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { Grows } from '../../core/ways';
 import { Biome, type Role, type Shade, type StylePack } from '../../contracts';
 import { solidMaterial, type F, type V3 } from '../../core/shader';
 
@@ -29,7 +30,7 @@ export function shades(hazeColor: string, skyColor: string): Shade {
   return {
     terrain: (s) => {
       const land = mix(s.baseColor, s.baseColor.mul(0.75), s.trees), ways = s.ways?.(vec2(0), float(0)), lie = ways?.lie;
-      const c = lie ? land.mul(float(1).sub(dot(lie, vec4(1))).sub(ways!.wet).sub(ways!.stone.x).sub(ways!.garden.x)).add(flat(biomeColor[Biome.Grassland]).mul(ways!.garden.z.mul(0.2).add(0.8)).mul(ways!.garden.x)).add(flat(biomeColor[Biome.Shallows]).mul(ways!.wet)).add(flat(biomeColor[Biome.Grassland]).mul(lie.x)).add(flat(biomeColor[Biome.City]).mul(lie.y)).add(flat(roleColor.road).mul(lie.z)).add(flat(roleColor.road).mul(1.08).mul(lie.w)).add(flat(biomeColor[Biome.Ice]).mul(ways!.stone.y)) : land;
+      const c = lie ? land.mul(float(1).sub(dot(lie, vec4(1))).sub(ways!.wet).sub(ways!.stone.x).sub(ways!.garden.x)).add(flat(biomeColor[Biome.Grassland]).mul(ways!.garden.z.mul(0.2).add(0.8).mul(select(ways!.garden.y.greaterThan(Grows.Bare + 0.5), 0.4, 1))).mul(ways!.garden.x)).add(flat(biomeColor[Biome.Shallows]).mul(ways!.wet)).add(flat(biomeColor[Biome.Grassland]).mul(lie.x)).add(flat(biomeColor[Biome.City]).mul(lie.y)).add(flat(roleColor.road).mul(lie.z)).add(flat(roleColor.road).mul(1.08).mul(lie.w)).add(flat(biomeColor[Biome.Ice]).mul(ways!.stone.y)) : land;
       return vec4(c.mul(lit(s.normal)), 1);
     },
     water: (s, depthFt) => vec4(s.baseColor.mul(mix(1.15, 0.85, clamp(depthFt.div(3000), 0, 1))), 1),

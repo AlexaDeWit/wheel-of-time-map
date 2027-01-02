@@ -22,6 +22,9 @@ export const codeOf = (way: Way, { square = false, over = false, stone = 0 } = {
 export const enum Grows { Grass, Crops, Greens, Herbs, Roots, Bare, Ash }
 /** Added to the code of trodden ground: it has garden beds wherever nothing else lies. */
 export const BEDDED = 0.25;
+/** Added to the code of trodden ground that is there only so that no beds are. */
+export const SWEPT = 1 / 16;
+export const isBedded = (code: number) => code < PIT && Math.floor(code % 8) === Way.Trodden && code % 1 > 0.1;
 /** Yards along a line, each with something of its own growing in it. `own` is 0 to 1. None at all: it all burned. */
 export const plotsOf = (count: number, own: number) => Way.Trodden * 16 + 8 + Way.Plots + (Math.min(31, count) * 256 + Math.min(255, Math.floor(own * 256))) / 16384;
 /** What grows in the nth yard: grass below LAWN, then beds, and bare earth from BARE. The ground's shader does the same sum. */
@@ -49,7 +52,7 @@ export const MADE = 8;
 /** Miles over which narrow ways give out. Country roads come in as lines before that: see roads/index.ts. */
 export const GONE = [1.9, 2.25] as const;
 /** The most shapes in a cell that count. A phone would stall on more. */
-export const MOST = 64;
+export const MOST = 96;
 const FT = 1 / FEET_PER_MILE;
 export const sheets = new Set<Sheet>();
 /** Goes up with every change. */
@@ -76,7 +79,7 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
     for (let i = 0; i < list.length; i += SHAPE) {
       if (++seen % 2000 === 0) yield;
       const half = list[i + 4], r = half + fringe;
-      if (half * 2 < least || (least && isPlots(list[i + 5]))) continue;
+      if (half * 2 < least || (least && isNear(list[i + 5]))) continue;
       const ax = x0 + list[i], az = z0 + list[i + 1], bx = x0 + list[i + 2], bz = z0 + list[i + 3];
       if (Math.max(ax, bx) < -r || Math.max(az, bz) < -r || Math.min(ax, bx) > side + r || Math.min(az, bz) > side + r) continue;
       found[list[i + 5] >> 4].push(ax, az, bx, bz, half, list[i + 5]);
@@ -120,10 +123,11 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
   for (let i = 0, o = 0; i < all.length; i += SHAPE, o += MADE) {
     if (o % (4000 * MADE) === 0) yield;
     for (let k = 0; k < 5; k++) out.shapes[o + k] = all[i + k] * FT;
-    out.shapes[o + 5] = all[i + 5] >= PIT ? HOLE : all[i + 5] % 8; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least && !isPlots(all[i + 5]));
+    out.shapes[o + 5] = all[i + 5] >= PIT ? HOLE : all[i + 5] % 8; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least && !isNear(all[i + 5]));
   }
 }
-const isPlots = (code: number) => code < PIT && Math.floor(code % 8) === Way.Plots;
+/** Yards, and ground swept of beds, are only there for an eye close by. */
+const isNear = (code: number) => code < PIT && (Math.floor(code % 8) === Way.Plots || (Math.floor(code % 8) === Way.Trodden && code % 1 > 0 && !isBedded(code)));
 /** Room for what `fill` makes. */
 export const emptied = (window: (typeof WINDOWS)[number]): Filled => ({ lists: new Uint32Array(LISTS + window.refs), shapes: new Float32Array(window.room * MADE), n: 0, refs: 0, most: 0 });
 /** A curve as few stretches as keep within half a foot of it. `pts` are close together. */

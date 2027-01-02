@@ -97,7 +97,8 @@ export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4
             open.y.assign(mix(open.y, more.mul(2), cover.mul(green)));
             street.assign(max(street, select(trodden.add(green).add(plots).greaterThan(0.5), -1, within)));
             garden.x.assign(mix(garden.x, plots, over));
-            If(plots.mul(cover).greaterThan(0.5), () => {
+            // Where two yards meet, each has its half. Where one runs out into something else, it stays what it is to the last.
+            If(plots.mul(over).greaterThan(max(garden.x.mul(0.5), 0.001)), () => {
               const told = floor(more.mul(16384).add(0.5)).toVar(), count = floor(told.div(256)).toVar(), nth = clamp(floor(t.div(len).mul(count)), 0, max(count.sub(1), 0)).toVar();
               const dice = mod(mod(told, 256).mul(37).add(nth.mul(101)).add(nth.mul(nth).mul(29)), 251).toVar();
               garden.yz.assign(vec2(select(count.lessThan(0.5), Grows.Ash, grows(dice.div(251), dice)), mod(dice.mul(7), 17).div(16)));

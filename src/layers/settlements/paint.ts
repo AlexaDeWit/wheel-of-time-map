@@ -1,7 +1,7 @@
 // What a town makes of the ground: streets, squares, trodden earth and village grass. None of it is a part that stands on the
 // land. It goes to core/ways.ts as plain shapes, and the ground's own shader draws it. Pure, like plan.ts.
 import type { XY } from '../../contracts';
-import { BEDDED, codeOf, greenOf, PIT, plotsOf, rounded, thinned, Way } from '../../core/ways';
+import { BEDDED, codeOf, greenOf, isBedded, PIT, plotsOf, rounded, SHAPE, SWEPT, thinned, Way } from '../../core/ways';
 import { Use, YARD, type P2 } from './basics';
 import { EARTH, GRASS, GROUND, LANE, PAVING, WOODLAND, WORN, type Mat } from './kits';
 import type { Quarter } from '../../kits/format';
@@ -53,7 +53,26 @@ function* gardens({ homes, parts, beds, free, blocked, floored }: Pick<Town, 'ho
     if (!of || !clear(i) || (level(k - 1) === of && clear(i - 1))) continue;
     let to = i + 1;
     while (level(k + to - i) === of && clear(to)) to++;
-    out.push(i * PIECE, z, to * PIECE, z, PIECE / 2, greenOf(of / 8));
+    out.push(i * PIECE - LAP, z, to * PIECE + LAP, z, PIECE / 2 + LAP, greenOf(of / 8));
+  }
+}
+/** Would there be beds here, going by these shapes? 1 if so, -1 on a lawn, and 0 where neither is. */
+function bedded(all: readonly number[]): (x: number, z: number) => number {
+  const beds: number[] = [], lawns: number[] = [];
+  for (let i = 0; i < all.length; i += SHAPE) if (isBedded(all[i + 5])) beds.push(i); else if (all[i + 5] < 16) lawns.push(i);
+  const on = (list: number[], x: number, z: number) => list.some((i) => {
+    const dx = all[i + 2] - all[i], dz = all[i + 3] - all[i + 1], t = ((x - all[i]) * dx + (z - all[i + 1]) * dz) / (dx * dx + dz * dz || 1);
+    return t >= 0 && t <= 1 && Math.hypot(x - all[i] - t * dx, z - all[i + 1] - t * dz) <= all[i + 4];
+  });
+  return (x, z) => (on(beds, x, z) ? 1 : on(lawns, x, z) ? -1 : 0);
+}
+/** Clears the beds from under a thing and 12 ft round it. A lawn that it stands on stays. */
+function swept({ x, z, w, d, turn }: { x: number; z: number; w: number; d: number; turn: number }, grows: (x: number, z: number) => number, out: number[]) {
+  const c = Math.cos(turn), s = Math.sin(turn), run = w / 2 + 12, half = d / 2 + 12, n = Math.ceil(run / 32), at = (u: number, v = 0): P2 => [x + u * c - v * s, z + u * s + v * c];
+  for (let i = 0, from = -1; i <= n; i++) {
+    const on = i < n ? [-1, 0, 1].map((v) => grows(...at((((i + 0.5) / n) * 2 - 1) * run, v * half))) : [0], bare = Math.max(...on) > 0 && Math.min(...on) >= 0;
+    if (bare && from < 0) from = i;
+    if (!bare && from >= 0) { out.push(...at(((from / n) * 2 - 1) * run), ...at(((i / n) * 2 - 1) * run), half, codeOf(Way.Trodden, { square: true }) + SWEPT); from = -1; }
   }
 }
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
@@ -93,6 +112,6 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free
   yield* gardens(town, out); // after the trodden ground, which lies as high
   for (const l of town.lanes) if (l.worn) lay(l);
   // Nothing grows round a named building, or along the foot of a wall.
-  if (town.beds) for (const { x, z, w, d, turn } of [...town.named ?? [], ...town.parts.filter((p) => p.shape === 'curtain')]) { const run = w / 2 + 12; out.push(x - run * Math.cos(turn), z - run * Math.sin(turn), x + run * Math.cos(turn), z + run * Math.sin(turn), d / 2 + 12, codeOf(Way.Trodden, { square: true })); }
+  if (town.beds) { const grows = bedded(out); for (const p of [...town.named ?? [], ...town.parts.filter((p) => p.shape === 'curtain')]) swept(p, grows, out); }
   return new Float32Array(out);
 }
