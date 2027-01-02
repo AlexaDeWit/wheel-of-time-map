@@ -1,5 +1,5 @@
 // Streets to look at in the gallery: a stretch for each people, or a square. None of them stands for one place on the map.
-import { GROUND } from '../../layers/settlements/kits';
+import { GRASS, GROUND } from '../../layers/settlements/kits';
 import type { Building, Raise, Say } from '../format';
 import { field, pave, rim, type P2 } from './lay';
 import { KINDS, type Paving } from './paving';
@@ -139,4 +139,11 @@ const wells = scene('water', 'Three wells and a washing place', [110, 40], [
   ground(b, 0, 0, 108, 38);
   at(b, 'well', 'andoran', -42, 0, 0.1); at(b, 'bow-well', 'altaran', -20, 0, 0); at(b, 'sweep-well', 'murandian', 3, 0, 0); at(b, 'washing', 'andoran', 36, 0, 0);
 });
-export const scenes: Building[] = [board, wells, tarValon, caemlyn, market, cairhien, tear, illian, falme, tanchico, bandarEban, ebouDar, rahad, falDara, farMadding, silkPath, pines];
+const graves = scene('graves', 'Three graveyards', [260, 62], [
+  { what: 'Carved wooden boards stand at the old graves of the Two Rivers. They have cracked, and the dates on them are hard to read.', basis: 'book', src: [{ book: 'TSR', ch: 40 }] },
+  { what: 'Shienarans lie in bare earth, with no coffin and no shroud. Nothing is set up over them here.', basis: 'inferred', src: [{ book: 'TGH', ch: 10 }], why: 'The book tells how they are buried and mentions no stones.' },
+  { what: 'Towns further south have gravestones and a wall round them.', basis: 'guess', why: 'Ebou Dar has graveyards (CoT 1), and nobody describes one. The fence, the wall and the shape of the boards are ours too.' }, SPOT], (b) => {
+  b.put('strip', GRASS, 0, -0.02, 0, { size: [258, 0.05, 60], seen: 0 });
+  at(b, 'graves', 'two-rivers', -86, 0, 0); at(b, 'stone-graves', 'altaran', 0, 0, 0); at(b, 'bare-graves', 'shienaran', 86, 0, 0);
+});
+export const scenes: Building[] = [board, graves, wells, tarValon, caemlyn, market, cairhien, tear, illian, falme, tanchico, bandarEban, ebouDar, rahad, falDara, farMadding, silkPath, pines];

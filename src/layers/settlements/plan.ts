@@ -1022,7 +1022,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     yield* rahad(b, kit, chart.across.look, [chart.across.at[0] * R, chart.across.at[1] * R], hashText('rahad'));
   }
   const people = ruined || WATERED.has(place.id) ? undefined : peopleOf(place);
-  const shared = people && (yield* commons({ streets, lanes: b.lanes, homes: b.homes, markets, parts: b.parts, blocked: set.blocked, free: (...at) => b.ground.free(...at) }, R, people, village, hashText(`${place.id} wells`), ({ x, z, turn }, long, deep) => b.ground.take(x, z, long, deep, turn)));
+  const shared = people && (yield* commons({ streets, lanes: b.lanes, homes: b.homes, markets, parts: b.parts, blocked: set.blocked, free: (...at) => b.ground.free(...at) }, R, gates, people, village, hashText(`${place.id} wells`), ({ x, z, turn }, long, deep) => b.ground.take(x, z, long, deep, turn)));
   return { commons: shared, ...done(streets, !village, undefined, (x, z) => !!mine.inner && (oval ? inward(x, z) < 1 : Math.hypot(x, z) < R * edge(Math.atan2(z, x)) * mine.inner.radius), markets) };
 }
 

@@ -18,6 +18,7 @@ import { Walkable, walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
 import { formOf, shaped, type Shaped } from '../../kits/shapes';
 import { allKits } from '../../kits/found';
+import { THINGS } from '../../kits/streets/things';
 import { drawRooms, insideOf, type RoomsDrawn } from '../../kits/rooms-drawn';
 import { isBrought } from './brought';
 import type { When } from '../../story/when';
@@ -105,6 +106,8 @@ export class Draughtsman {
       for (const u of [-1, 1]) { const k = sector(Math.atan2(-p.z, p.x) + (u * p.w) / 2 / Math.max(p.w, far)); toward[k] = Math.max(toward[k], far / FEET_PER_MILE); }
       if (p.use !== Use.Field) built = Math.max(built, far);
     }
+    // Graveyards lie past the last houses, and nothing may be sown or grow wild on them.
+    for (const c of plan.commons ?? []) { const far = Math.hypot(c.x, c.z) + THINGS[c.name].long / 2 + 6; built = Math.max(built, far); reach = Math.max(reach, far); for (const u of [-1, 0, 1]) { const k = sector(Math.atan2(-c.z, c.x) + (u * THINGS[c.name].long) / 2 / far); toward[k] = Math.max(toward[k], far / FEET_PER_MILE); } }
     let walk = yield* walkSteps(plan);
     yield;
     const open = new Walkable(walk), laying = country || distant ? undefined : yield* laySteps(place, plan, (x, z, room) => open.solid(x, z, room), !LIVES.has(statusOf(place, now)));
