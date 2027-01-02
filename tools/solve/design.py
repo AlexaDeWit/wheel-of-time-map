@@ -905,7 +905,7 @@ FILLS = {
         ("Which trees grow in the copse, how the wells lie among them, and the heights of the hills round about.", "The books give three wells with low stone copings in a small copse, and ridges that are long and low.", None),
     ],
     "tremonsien-statue": [
-        ("How far the digging has come when the story opens. The pit is as deep and as wide as Rand finds it some months later.", "The books never say when the digging began. We take it to be under way already, because so large a thing takes long to uncover.", None),
+        ("How far the digging has come when the story opens. The pit is as deep and as wide as the book has it some months later.", "The books never say when the digging began. We take it to be under way already, because so large a thing takes long to uncover.", None),
     ],
     "tar-valon": [
         ("The lanes between the avenues, every ordinary house, and the yards behind them. Lanes follow the shore and houses stand in rows.",
