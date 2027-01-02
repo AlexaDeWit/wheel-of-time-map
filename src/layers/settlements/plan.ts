@@ -80,7 +80,7 @@ export interface Root { readonly x: number; readonly z: number }
 /** A stretch of houses under one roof from afar. Its front looks along +z before turning, at the street. */
 export interface Home { x: number; z: number; turn: number; w: number; d: number; h: number; storeys: number; kind: Kit['shape'][number]; body: Mat; roof: Mat; pitch: number; shade: number;
   /** How many houses stand side by side in it, how deep they are, and how high the roof is. Yards take the rest. */
-  count: number; deep: number; rise: number; seed: number; yard: number; /** Brightness of its roof. */ tone: number;
+  count: number; deep: number; rise: number; seed: number; /** Says what grows behind each of its houses, 0 to 1: see plotsOf in core/ways.ts. */ yard: number; /** Brightness of its roof. */ tone: number;
   /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
   /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean } }
 /** A road from the middle of town outwards, and its direction where it leaves. */
@@ -109,6 +109,8 @@ export interface Town {
   free(x: number, z: number, w: number, d: number, turn: number): boolean;
   /** Is its ground paved or trodden, rather than grass? */
   urban: boolean;
+  /** Are there garden beds wherever nothing else lies? */
+  beds: boolean;
   /** How light the stones of its squares are, if it is known. */
   stone?: number;
   /** Its market places, and the greens of villages, where no house stands. */
@@ -185,7 +187,7 @@ export class Builder {
     this.parts.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...(this.home && { home: true, seed: this.seed }) });
   }
   /** Lays a way along a smooth line through these points, as part of the ground. It takes no room by itself. */
-  lane(pts: P2[], width: number, way = Way.Dirt, over = false) { this.lanes.push({ pts, width, way, over }); }
+  lane(pts: P2[], width: number, way = Way.Dirt, over = false, worn = false) { this.lanes.push({ pts, width, way, over, worn }); }
   /** Plants a tree with so much room, in feet. It is as tall as its kind grows, or younger where it is cramped. */
   tree(use: Use, x: number, z: number, room: number, sort: Sort | Species = 'wild') {
     const kind = sort === 'wild' || sort === 'fruit' || sort === 'water' ? kindFor(sort, this.set.trees, this.rng()) : sort, [w, h] = grownTo(kind, room, this.rng());
@@ -310,9 +312,8 @@ export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: nu
   const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
   b.seed = seed;
-  const was = seed < b.burning ? { h, rise, storeys, body, roof, ash: b.burning === 1 } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.between(0.84, 1), tone, dress, house: id };
-  b.homes.push(was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, yard: home.yard * (was.ash ? 0.3 : 1), was } : home);
-  if (yard >= YARD) b.add('strip', was?.ash ? GROUND : GRASS, Use.House, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
+  const was = seed < b.burning ? { h, rise, storeys, body, roof, ash: b.burning === 1 } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.rng(), tone, dress, house: id };
+  b.homes.push(was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, was } : home);
   x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn);
   if (was) b.add('block', SOOT, Use.House, x, z, turn, w, 2.4, deep, 0, 0.09);
   else b.add(kind === 'flat' ? 'block' : kind === 'stack' ? 'stack' : 'body', body, Use.House, x, z, turn, w, h, deep, 0, shade);
@@ -334,9 +335,8 @@ export function house(b: Builder, kit: Kit, look: Look, x: number, z: number, tu
   const deep = town && d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, yard = d - deep, count = Math.max(1, Math.round(w / (town && w > 52 ? b.between(25, 33) : 60))), rise = kit.pitch * Math.min(w, deep) * 0.66;
   b.home = town;
   b.seed = b.rng();
-  if (b.home) b.homes.push({ x, z, turn, w, d, h, storeys, kind, body, roof, pitch: kit.pitch, shade, count, deep, rise, seed: b.seed, yard: b.between(0.84, 1), tone: b.between(0.88, 1.1) });
+  if (b.home) b.homes.push({ x, z, turn, w, d, h, storeys, kind, body, roof, pitch: kit.pitch, shade, count, deep, rise, seed: b.seed, yard: b.rng(), tone: b.between(0.88, 1.1) });
   if (town && yard > 0) {
-    if (yard >= YARD) b.add('strip', GRASS, use, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
     x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn); d = deep;
   }
   if (kind === 'flat') b.add('block', body, use, x, z, turn, w, h, d, 0, shade);
@@ -544,8 +544,6 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-/** Height of a yard from afar, when it lies on the floor. */
-const YARD_FT = THICK + 0.6;
 /** Side of a town's districts, which index.ts draws each in its own detail. Floor tiles fit them exactly. */
 export const districtFt = (R: number) => Math.min(1100, Math.max(800, R / 9));
 /** Trodden ground under the streets, or grass in a village, in rings of alternating tone. From far off it holds the houses together
@@ -675,12 +673,12 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place, set.now) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
+  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
 
   if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
-  if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
+  if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, beds: false, blocked: () => false }; }
   if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();
-  if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false }; } // no gardens between the houses
+  if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false, beds: false }; } // no gardens between the houses
   if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
   if (place.id in LONE) { const { stand, clear } = yield* lone(b, place.id); return { ...done([], false, stand), clear }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
