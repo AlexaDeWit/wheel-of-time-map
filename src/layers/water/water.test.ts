@@ -41,6 +41,12 @@ describe('a course', () => {
     const c = new Course(bent, LAP, flat(0));
     for (const i of [0, 1, 2]) { const n = c.node(1, i); expect(Math.hypot(n.nx, n.ny)).toBeCloseTo(1); }
   });
+  it('knows how long a river lies level with the sea', () => {
+    const c = new Course(line([[0, 0, 9, 1], [10, 0, 0, 1], [13, 4, 0, 1]]), LAP, flat(0));
+    expect(c.mouth).toBeCloseTo(5);
+    expect(new Course(bent, LAP, flat(0)).mouth).toBe(0);
+    expect(new Course(line([[0, 0, 9, 1], [10, 0, 2, 1]]), LAP, flat(0)).mouth).toBe(0); // it joins another river
+  });
   it('is finer near the eye', () => {
     const pts = walk(new Course(bent, LAP, flat(0)), 0), step = (i: number) => pts[i].along - pts[i - 1].along;
     expect(step(1)).toBeLessThan(0.05);

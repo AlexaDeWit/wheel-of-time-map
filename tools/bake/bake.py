@@ -29,6 +29,7 @@ N = 259
 OFFSET = 20000
 WHOLE_WORLD = 3   # every tile exists down to here
 ALL_LAND = 4      # and every tile with land in it down to here
+MOUTHS = 6        # and those round the mouths of great rivers, whose banks come closer than that
 ISLES = 6         # and those with the small islands of the open sea, which are a few miles wide, down to here
 
 
@@ -300,7 +301,7 @@ def main(argv=None):
             "start": m.get("start", {"pos": [0, -90], "altitudeMiles": 30, "headingDeg": 0, "pitchDeg": -18})}
     print(f"Geometry ready in {time.time() - t0:.0f} s", flush=True)
     at = {p["id"]: p["pos"] for p in w["places"]}
-    spots = [(*at[s["placeId"]], s["radiusMiles"], s["maxZoom"]) for s, _ in w["spots"]]
+    spots = [(*at[s["placeId"]], s["radiusMiles"], s["maxZoom"]) for s, _ in w["spots"]] + [(*m.at, m.length + 4, MOUTHS) for m in base.mouths.values()]
     todo = [(0, tx, ty, True) for tx in range(-4, 4) for ty in range(-4, 4)]
     tiles, size, z = {}, 0, 0
     with mp.get_context("fork").Pool(a.jobs) as pool:

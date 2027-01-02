@@ -1,10 +1,12 @@
 // The ruins, statues and stones of the books that stand by themselves, on the map's own ground: which and where is in
-// lone-places.ts. They are shown as the story opens. What changes later is in `changes` in research/structures/ruins.json.
+// lone-places.ts. What of it comes or goes with the story is in story/changes.ts.
 import kit from '../../kits/old-stones';
 import { Raise, type Placed } from '../../kits/format';
 import { common } from '../../kits/common';
 import { BARE, BRUSH, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Biome } from '../../contracts';
+import { stateOf } from '../../story/changes';
+import { digPit } from './dig';
 import { standing } from './dress';
 import { LONE } from './lone-places';
 import type { Builder, P2 } from './plan';
@@ -23,20 +25,30 @@ export function settled(parts: readonly Placed[]): Placed[] {
 /** What a scene has for the gallery only: a river, where the map has one, and the door of a tower that has none until somebody draws it (ToM 53). */
 const only = (p: Placed) => p.shape !== 'strip' && !/:wild-door/.test(p.shape);
 
+/** At the bottom of a pit, where no tree grows yet. */
+const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
+
 /** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
 interface Found { stand: P2; clear?: { x: number; z: number; r: number }[] }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
-  const { stands, radius } = LONE[place], clear: Found['clear'] = [];
+  const { stands, radius, dig } = LONE[place], clear: Found['clear'] = [], open = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   for (const [k, [id, x, z, turn]] of stands.entries()) {
     yield;
-    if (b.set.blocked(x, z) || k && b.set.roads.some((a) => Math.abs(x * Math.sin(a) - z * Math.cos(a)) < 190 && x * Math.cos(a) + z * Math.sin(a) > 0)) continue; // copies keep off the road
-    const parts = id === 'waygate' ? slab(hashText(place)) : settled(standing(id).filter(only));
+    const again = k > 0 && id === stands[0][0];
+    if (b.set.blocked(x, z) || again && b.set.roads.some((a) => Math.abs(x * Math.sin(a) - z * Math.cos(a)) < 190 && x * Math.cos(a) + z * Math.sin(a) > 0)) continue; // copies keep off the road
+    const parts = id === 'waygate' ? slab(hashText(place)) : settled(standing(id, b.set.now).filter(only));
     // One sword and one Waygate. The rest of the ground is like it, without them.
-    b.build(k ? parts.filter((p) => !/:(waygate|wild-stone-sword)$/.test(p.shape)) : parts, x, z, turn);
+    const mine = again ? parts.filter((p) => !/:(waygate|wild-stone-sword)$/.test(p.shape)) : parts;
+    b.build(open && !dig.after ? sunk(mine, dig.deep) : mine, x, z, turn);
     clear.push({ x, z, r: 190 });
+  }
+  if (open) {
+    yield* digPit(b, dig);
+    clear.push({ x: 0, z: 0, r: dig.radius + 90 });
+    return { stand: [0, -dig.radius - 40], clear };
   }
   return { stand: [0, Math.min(radius * 0.8, 320)], ...(stands.length > 1 && { clear }) }; // the wood goes on between them
 }
