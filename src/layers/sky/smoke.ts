@@ -8,7 +8,7 @@ import { columnOf, styledMaterial, toView, unview, warm } from '../../core/shade
 
 export const PUFFS = 20;
 const DRIFT = 0.003;     // lives a second
-const MOST = 3;          // plumes at once: one draw call each
+const MOST = 8;          // plumes at once, the nearest: one draw call each. Enough for a burning harbour
 const FADES = 600, SEEN = 1000; // vent radii from the camera between which a plume draws in to nothing: beyond, it is a few loose threads
 const LOOK_EVERY = 0.5;  // seconds between looks through the scene, as models swap levels
 

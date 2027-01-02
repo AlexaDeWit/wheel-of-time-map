@@ -67,7 +67,7 @@ export const mended = (c: Cut, many: number): Form => {
   return { size: [c.w, c.h, c.d], stretch: 1.5, keep: 0.8, fine: (m) => draw(m, true), plain: (m) => draw(m, false) };
 };
 const pitch = (c: Cut, stretch: Form['stretch'] = 1.3): Form => ({ size: [c.w, c.h, c.d], stretch, fine: (m) => tent(m, c, true), plain: (m) => tent(m, c, false) });
-const striped = (c: Cut): Form => ({ size: [c.w, c.h, c.d], stretch: 1.3, keep: 1, fine: (m) => stripes(m, c, true), plain: (m) => stripes(m, c, false) });
+export const striped = (c: Cut): Form => ({ size: [c.w, c.h, c.d], stretch: 1.3, keep: 1, fine: (m) => stripes(m, c, true), plain: (m) => stripes(m, c, false) });
 
 export const SMALL: Cut = { w: 8, h: 6.8, d: 11, wall: 0.9, flare: 0.1, bays: 1, sag: 0.35, panels: 4, door: [1.5, 5.4], ropes: 3 };
 export const WALLED: Cut = { w: 15, h: 12, d: 19, wall: 6.2, flare: 0.3, bays: 1, sag: 0.5, panels: 8, edge: 0.7, door: [2.2, 8.4], ropes: 5 };
