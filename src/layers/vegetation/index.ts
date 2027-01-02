@@ -16,6 +16,7 @@ import { padsOf } from '../../core/pads';
 import { changedSpots, footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
 import { roomOf } from '../../trees/clear';
+import { VERGE } from '../traffic/rounds';
 import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind, writhe } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
 import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
@@ -149,7 +150,7 @@ function drop(c: Chunk) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; c.squ
 function forget() { for (const s of squares.values()) { hide(s); for (const c of s.chunks.values()) drop(c); } squares.clear(); news = []; }
 function hide(s: Square) { for (const c of s.shown) if (c.slot >= 0) pool.rows[c.slot * 4 + 3] = 0; s.shown = []; s.wanted = []; }
 
-const out = new Float32Array(CELLS * CELLS * FIELDS), edges = { road: 0, water: 0 };
+const out = new Float32Array(CELLS * CELLS * FIELDS), edges = { road: 0, water: 0, middle: 0 };
 function grow(c: Chunk) {
   const slot = c.slot < 0 ? room() : c.slot;
   if (slot < 0) return; // all in use: a coarser chunk stands in
@@ -165,7 +166,7 @@ function grow(c: Chunk) {
     if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
     // None on a road or in the water.
     clearing(p, edges);
-    if (edges.road < 2 || edges.water < 1) continue;
+    if (edges.road < 2 || edges.middle < VERGE || edges.water < 1) continue;
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = woods(p, cover.biome, elev, dice(i, j, 4));

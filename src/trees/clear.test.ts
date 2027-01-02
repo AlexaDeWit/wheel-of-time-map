@@ -8,7 +8,7 @@ const world = {
   lines: [line('road', [[0, 0, 0, 0.01], [30, 0, 0, 0.01]]), line('river', [[5, -20, 0, 0.02], [5, 20, 0, 0.02]]), line('border', [[0, 10, 0, 1], [30, 10, 0, 1]])],
   regions: [{ id: 'lake', type: 'lake', rings: [[[98, 30], [103, 30], [103, 34], [98, 34]]] }, { id: 'wood', type: 'nation', rings: [[[10, 10], [20, 10], [20, 20]]] }],
 } as unknown as World;
-const room = roomOf(world), at = (...p: [number, number]) => ({ ...room(p as XY, { road: 0, water: 0 }) });
+const room = roomOf(world), at = (...p: [number, number]) => ({ ...room(p as XY, { road: 0, water: 0, middle: 0 }) });
 
 it('tells how far a plant is from the edge of a road, a river or a lake', () => {
   const ft = 1 / FEET_PER_MILE;
