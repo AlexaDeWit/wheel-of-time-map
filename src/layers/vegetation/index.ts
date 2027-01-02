@@ -166,7 +166,7 @@ function grow(c: Chunk) {
     if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
     // None on a road or in the water.
     clearing(p, edges);
-    if (edges.road < 2 || edges.middle < VERGE || edges.water < 1) continue;
+    if (edges.road < 2 || edges.middle < VERGE + 6 || edges.water < 1) continue;
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = woods(p, cover.biome, elev, dice(i, j, 4));
