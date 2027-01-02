@@ -97,6 +97,8 @@
       "src": [{"book": "TFoH", "ch": 11, "note": "Lugard is full of the wagon trains of many lands"}]},
     {"id": "tar-valon-road", "wagons": [6, 14], "guards": 6, "basis": "inferred",
       "src": [{"book": "TDR", "ch": 45, "note": "wagon trains and people on foot make for Caemlyn"}]},
+    {"id": "cairhien-tar-valon-road", "wagons": [6, 12], "guards": 8, "basis": "inferred",
+      "src": [{"book": "LoC", "ch": 54, "note": "the road is wide and packed hard, and joins two of the greatest cities"}]},
     {"id": "silver-road", "wagons": [6, 16], "guards": 6, "basis": "told",
       "src": [{"book": "TFoH", "ch": 11, "note": "trains from Illian and elsewhere meet at Lugard"}, {"book": "ACoS", "ch": 41, "note": "trains of wagons leave Illian"}, {"book": "TPoD", "ch": 21, "note": "the road from Illian to Lugard carries the inland trade for the west"}]},
     {"id": "maradon-road", "wagons": [6, 12], "guards": 8, "basis": "inferred"},

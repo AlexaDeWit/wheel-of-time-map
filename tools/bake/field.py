@@ -725,11 +725,11 @@ class Field:
                 on = k[(d < 2 * edge) & (pock[k] > 0.15 + 0.3 * np.maximum(d, 0) / edge) & firm[k] & (biome[k] != B.BlastedLands)]
                 biome[on] = b
                 known[on] = trees
-        # No country is all one thing: thin forests have clearings, open country has thickets.
+        # No country is all one thing: thin forests have clearings, open country has thickets, unless it is given next to no trees.
         share = np.where(np.isnan(known), 0.5, known)
         woods, open_land = np.isin(biome, [B.Forest, B.Conifer]) & firm, np.isin(biome, [B.Grassland, B.Farmland]) & firm
         biome[woods & (patch < 0.75 - 1.35 * share - 0.25)] = B.Grassland
-        thicket = open_land & (patch > 0.52 - 0.7 * np.minimum(share, 0.5))
+        thicket = open_land & (share > 0.03) & (patch > 0.52 - 0.7 * np.minimum(share, 0.5))
         biome[(biome == B.Farmland) & (fbm(x, y, 26, step, 81, floor=small) > 0.12)] = B.Grassland
         biome[thicket] = np.where(lat[thicket] > 57, int(B.Conifer), int(B.Forest))
         known[thicket] = 0.75
