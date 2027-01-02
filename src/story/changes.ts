@@ -18,7 +18,7 @@ export const SUBJECTS: Record<string, Subject> = {
   // ---------- The land
   // Spring is first seen on the way out of the Blight, and then at Fal Dara.
   winter: { place: 'fal-dara', first: 'deep', turns: [
-    { from: at('EotW', 53), is: 'gone', what: 'The winter has broken, and spring is making up for its lost weeks. In Fal Dara men in armour go singing through the streets with flowers in their topknots.', basis: 'book', why: 'The book sees it happen in Shienar. That the rest of the Westlands turned green on the same day is our reading.', src: book('EotW', 53) },
+    { from: at('EotW', 53), is: 'gone', what: 'The winter has let go, and the trees are in leaf again. Every bell in Fal Dara is ringing, and even the soldiers wear flowers.', basis: 'book', why: 'The book sees it happen in Shienar. That the rest of the Westlands turned green on the same day is our reading.', src: book('EotW', 53) },
   ] },
 
   // ---------- The Two Rivers
