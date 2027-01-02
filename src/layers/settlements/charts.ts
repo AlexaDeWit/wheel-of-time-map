@@ -51,8 +51,8 @@ const round = (rx: number, rz: number): P2[] => Array.from({ length: 49 }, (_, i
 export const charts: Record<string, Chart> = {
   // A great circle of wall with five gates, and in its middle, on the hills, the Inner City (EotW 35, LoC 1, AMoL prologue).
   // The boulevards all lead there (TDR 45). Inside, the streets curve with the hills and wind in on the Palace (EotW 39).
-  // The widest comes up from the gate in the northwest, goes round by the north and east, and turns into the Queen's Plaza
-  // below the garden wall: there Rand sat and saw Logain brought in round the last curve. Its course is ours. The plan of 1997
+  // The widest comes up from the gate in the northwest, goes round by the north and east, and passes below the garden wall on its way into the
+  // Queen's Plaza: there Rand sat and saw Logain brought in round the last curve. Its course is ours. The plan of 1997
   // has the Inner City south of the middle, where the novels do not.
   caemlyn: {
     outline: Array.from({ length: 40 }, (_, i): P2 => { const a = (i / 40) * 2 * Math.PI, r = 0.985 + 0.014 * Math.sin(3 * a + 1) + 0.009 * Math.sin(5 * a + 4); return [0.945 * r * Math.cos(a), 0.99 * r * Math.sin(a)]; }),
@@ -64,7 +64,7 @@ export const charts: Record<string, Chart> = {
       // Round the wall of the Inner City.
       { pts: round(0.325, 0.313), width: 110, planted: true },
       // Up to the Palace.
-      { pts: feet([[-6020, -5815], [-5500, -5480], [-4300, -5250], [-2400, -5650], [-300, -5500], [1700, -4750], [3200, -3500], [3700, -2200], [3100, -1250], [2200, -950], [1400, -1120], [900, -1130], [540, -990], [260, -800], [0, -640]]), width: 90 },
+      { pts: feet([[-6020, -5815], [-5500, -5480], [-4300, -5250], [-2400, -5650], [-300, -5500], [1700, -4750], [3200, -3500], [3700, -2200], [3100, -1250], [2250, -620], [1600, -310], [1200, -400], [960, -760], [580, -1010], [260, -820], [0, -640]]), width: 90 },
       { pts: feet([[8490, 850], [7900, 810], [6200, 1500], [4700, 1000], [4000, -300], [3700, -1300], [3500, -1700]]), width: 60 },
       { pts: feet([[250, 8200], [200, 7600], [-1400, 6000], [-3100, 4300], [-3600, 2000], [-3100, 0], [-2300, -1300], [-1200, -1350], [-500, -950], [-200, -720]]), width: 60 },
     ],
@@ -74,7 +74,7 @@ export const charts: Record<string, Chart> = {
       [[-5600, 1900], [-4300, 2700], 620], [[4200, 3900], [5400, 3200], 600], [[700, 5600], [2300, 5200], 620], [[-1100, -3900], [500, -3500], 620], [[-5700, -1700], [-5000, -3100], 560],
       [[5900, -2600], [4900, -4300], 560], [[-1700, 3000], [0, 3500], 560], [[1900, 1900], [2900, 700], 430], [[-2300, 900], [-2000, 2000], 330], [[-4700, 4900], [-4100, 5500], 380], [[3600, 6000], [4300, 5500], 330],
     ] as [P2, P2, number][]).map(([a, b, r]) => ({ a, b, r })),
-    views: [{ eye: [470, -330], up: 37, over: [[1000, -1135], [750, -1090], [540, -990], [260, -800], [0, -640], [20, -420]] }],
+    views: [{ eye: [470, -330], up: 37, over: [[1600, -310], [1200, -400], [1050, -560], [960, -760], [780, -930], [580, -1010], [260, -820], [0, -640], [20, -420]] }],
   },
   // A walled oblong on the west bank, its fourth side open to the docks. Roads come to gates in the three
   // walls. The great square of Mol Hara is in the middle, with the Tarasin Palace on its water side.
@@ -122,8 +122,11 @@ export function rim(pts: P2[]): (a: number) => number {
 
 const apart = (a: number, b: number) => Math.abs(((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
 
+/** Roads that arrive side by side come in by one gate: the heading of the first of them. */
+export const sharedGate = (roads: readonly number[], road: number) => roads.find((r) => apart(r, road) < 0.12) ?? road;
 /** The plan as it stands on the map: turned, with its gates where the map's roads arrive. */
-export function laid(c: Chart, roads: number[]): Chart {
+export function laid(c: Chart, all: number[]): Chart {
+  const roads = all.filter((r) => sharedGate(all, r) === r);
   const by = c.turn ?? 0, cos = Math.cos(by), sin = Math.sin(by), spin = ([x, z]: P2): P2 => [x * cos - z * sin, x * sin + z * cos];
   const outline = c.outline.map(spin), edge = rim(outline), avenues = c.avenues.map((a) => ({ ...a, pts: a.pts.map(spin) }));
   const free = new Set(avenues.filter((a) => a.gate)), bearing = (a: Avenue) => Math.atan2(a.pts[0][1], a.pts[0][0]);

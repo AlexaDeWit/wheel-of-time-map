@@ -3,7 +3,7 @@
     "why": "The city rises on low hills like steps to its middle, the Inner City stands on the highest of them, and the Palace on the highest of all (EotW 35 and 39, LoC 1, WH 7). How high they are, and where the lesser ones lie, is ours.",
     "level": [900, 7000],
     "hills": [
-      {"at": [0, 0], "rise": [[900, 230], [2700, 165], [3400, 160], [5200, 100], [6200, 95], [8600, 50], [10500, 45], [15000, 12], [20000, 0]]},
+      {"at": [0, 0], "rise": [[700, 250], [1250, 195], [2700, 165], [3400, 160], [5200, 100], [6200, 95], [8600, 50], [10500, 45], [15000, 12], [20000, 0]]},
       {"at": [-4700, 2300], "rise": [[250, 45], [1700, 0]]},
       {"at": [4600, 3300], "rise": [[300, 50], [1900, 0]]},
       {"at": [1500, 5300], "rise": [[200, 40], [1500, 0]]},

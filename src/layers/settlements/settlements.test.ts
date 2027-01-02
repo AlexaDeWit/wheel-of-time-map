@@ -124,6 +124,11 @@ describe('recorded city plans', () => {
       expect(town.lanes.filter((l) => l.way === Way.Grass && l.over && l.pts.some(([u, v]) => near({ x: u, z: v }) < 200))).toEqual([]);
     }
   });
+  it('bring roads that arrive side by side in by one gate', () => {
+    const gates = (roads: number[]) => laid(charts.caemlyn, roads).avenues.filter((a) => a.gate);
+    expect(gates([-2.38, -2.36, -1.19, 0.03])).toHaveLength(5);
+    expect(gates([-2.38, -2.36, -1.19, 0.03])[0].pts).toEqual(gates([-2.38, -1.19, 0.03])[0].pts);
+  });
   // EotW 39: Rand sits on the garden wall when Logain is brought in round the last curve before the gates.
   it('let one on the garden wall of the Royal Palace see the last curve of the main street, the plaza and the gate', () => {
     const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id: 'caemlyn' })), parts = city('caemlyn', 'andoran', { ...open, roads }), hills = hillsOf('caemlyn'), land = (x: number, z: number) => riseFt(hills, x, z), { avenues, inner } = laid(charts.caemlyn, roads);
@@ -143,8 +148,9 @@ describe('recorded city plans', () => {
     };
     const last = great.filter(([x, z]) => Math.hypot(x, z) < 1500);
     expect(last.length).toBeGreaterThan(6);
-    const hidden = seats.map((seat) => [...last, [0, -560] as P2].map(([x, z]) => seen(seat, x, z, 6)).filter((by) => by !== 'nothing')); // down to a rider's shoulders
-    expect(hidden.sort((a, b) => a.length - b.length)[0]).toEqual([]);
+    const hidden = (seat: Part, pts: P2[], up: number) => pts.flatMap(([x, z]) => { const by = seen(seat, x, z, up); return by === 'nothing' ? [] : [`${by} hides ${x.toFixed()}, ${z.toFixed()}`]; });
+    const best = seats.map((seat) => [...hidden(seat, [...last, [0, -560]], 6), ...hidden(seat, last.filter(([x]) => x > 700), 0.5)]).sort((a, b) => a.length - b.length); // riders all the way, and the very paving of the curve
+    expect(best[0]).toEqual([]);
     // And it is a street that one could be brought in by: from a gate of the city to the one round the Inner City, and in by the gate there.
     const [bx, bz] = avenues[0].pts.at(-1)!, wallAt = great.findIndex(([x, z]) => Math.hypot(x / R / inner!.rx, z / R / inner!.rz) < 1);
     expect(Math.hypot(great[0][0] - bx * R, great[0][1] - bz * R)).toBeLessThan(80);

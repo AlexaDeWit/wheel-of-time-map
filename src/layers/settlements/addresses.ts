@@ -15,7 +15,7 @@ export const ADDRESS: Record<string, Address> = {
   // Caemlyn. Its palace was modelled with north to the front.
   // Its front gate looks over the plaza where the great streets end.
   'royal-palace-caemlyn': { at: [0, -0.00378], turn: Math.PI, instead: 'palace' }, 'queens-blessing': { at: [-0.45, -0.3], seat: false }, 'crown-and-lion': { at: [0.52, 0.1] }, 'crown-of-roses': { at: [-0.3, -0.36], seat: false },
-  'culains-hound': { at: [-0.78, 0.06] }, 'seven-striped-lass': { at: [-0.6, 0.15] }, 'dead-mans-breath': { at: [-0.7, 0.3] }, 'two-apples': { at: [-0.72, -0.14] }, 'silver-swan': { at: [0.34, 0.25], seat: false },
+  'dusty-wheel': { at: [-0.3, 0.42] }, 'hoop-and-arrow': { at: [-0.2, 0.5] }, 'culains-hound': { at: [-0.78, 0.06] }, 'seven-striped-lass': { at: [-0.6, 0.15] }, 'dead-mans-breath': { at: [-0.7, 0.3] }, 'two-apples': { at: [-0.72, -0.14] }, 'silver-swan': { at: [0.34, 0.25], seat: false },
   'red-bull': { at: [0.55, -0.1] }, 'caemlyn-waygate-cellar': { at: [0.206, -0.298], seat: false }, 'lady-shiaines-house': { at: [0.5, -0.32] }, 'caemlyn-road-market': { at: [-0.8, -0.72] },
   // Cairhien: the palace on the hill in the middle, the Foregate outside three walls.
   'sun-palace': { at: [0, 0], turn: 0, instead: 'sun-palace' }, 'barthanes-manor': { at: [0.3, -0.3], turn: 0 }, 'the-long-man': { at: [0.05, 0.14] }, 'topless-towers': { at: [-0.35, 0.3], turn: 0, times: 4 }, 'arilyns-palace': { turn: 0 }, 'cairhien-royal-library': { turn: 0 },

@@ -6,7 +6,7 @@
 // the streets with their ends to them, and the space behind fills last. The fields round it are the land's own:
 // see src/farmland/.
 import type { Place } from '../../contracts';
-import { charts, laid, rim, type Chart } from './charts';
+import { charts, laid, rim, sharedGate, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import type { Species } from '../../trees/species';
 import { grownTo, kindFor, type Sort } from './trees';
@@ -687,14 +687,16 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   yield;
   if (village) yield* floor(b, R, edge, 1, GRASS, 1.6);
-  else if (chart?.quilt && oval) { // the Inner City is all gardens, and trodden ground begins outside its wall
+  else if (chart?.quilt && oval) { // the Inner City lies among lawns
     const within = (x: number, z: number) => inward(x, z) < 1.1;
-    yield* floor(b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || within(x, z) }), R, edge, built + 0.01 - 420 / R, GRASS);
+    yield* floor(b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || within(x, z) }), R, edge, built + 0.01 - 420 / R);
+    yield* floor(b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || inward(x, z) > 1 }), R, edge, built, GRASS);
     b.lane(Array.from({ length: 73 }, (_, i): P2 => [oval.x + 1.09 * oval.rx * Math.cos((i / 72) * TAU), oval.z + 1.09 * oval.rz * Math.sin((i / 72) * TAU)]), 0.18 * oval.rx, Way.Trodden);
   } else yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside ? 1 + skirt : walled ? 0.96 : 1.02);
   if (chart?.quilt) { // the last houses, and those outside the wall, end along a line and not in steps
     const ring = (share: number): P2[] => Array.from({ length: 145 }, (_, i) => { const a = (i / 144) * TAU, r = R * share * edge(a); return [r * Math.cos(a), r * Math.sin(a)]; });
-    b.lane(ring(built - 420 / R), 840, Way.Grass);
+    b.lane(ring(built - 420 / R), 840, Way.Trodden);
+    b.lane(ring((built + 0.99) / 2 + 0.002), (0.984 - built) * R, Way.Grass); // the green belt
     if (mine.outside) b.lane(ring(1.005 + skirt / 2), skirt * R, Way.Trodden);
   } else if (chart && mine.outside) yield* floor(b, R, edge, 1 + skirt, GROUND, THICK, 1.01);
   const tiles = b.parts.filter((p) => p.shape === 'floor');
@@ -703,8 +705,9 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     || chart !== undefined && chart.avenues.some((v) => v.pts.some(([bx, bz], i) => i > 0 && off(x / R, z / R, v.pts[i - 1], [bx, bz]) * R < v.width / 2 + 30));
   // A planned town keeps its own streets, so a country road ends at its edge, and is led from there to the gate.
   if (chart || square) for (const g of set.roads) {
-    const to: P2 = chart ? [R * edge(g) * Math.cos(g), R * edge(g) * Math.sin(g)] : Math.abs(Math.cos(g)) > Math.SQRT1_2 ? [Math.sign(Math.cos(g)) * R * 0.86, 0] : [0, Math.sign(Math.sin(g)) * R * 0.86];
+    const way = sharedGate(set.roads, g), to: P2 = chart ? [R * edge(way) * Math.cos(way), R * edge(way) * Math.sin(way)] : Math.abs(Math.cos(g)) > Math.SQRT1_2 ? [Math.sign(Math.cos(g)) * R * 0.86, 0] : [0, Math.sign(Math.sin(g)) * R * 0.86];
     b.lane([to, [R * Math.cos(g), R * Math.sin(g)]], chart?.quilt ? 56 : 30);
+    if (chart) for (const [x, z, turn] of walk([to, [R * 1.15 * Math.cos(g), R * 1.15 * Math.sin(g)]], () => 60)) b.ground.take(x, z, 76, 60, turn);
   }
   for (const st of laidOut) if (st.canal || st.width >= 30) for (const [x, z, turn] of walk(st.pts, () => 30)) b.ground.take(x, z, 30, st.width * 0.8, turn);
   yield* seatOnStreets(b, known, around, laidOut, plots);
@@ -760,10 +763,20 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     }
   }
 
-  if (chart?.quilt) for (let i = 0; i < 15_000; i++) { // orchards and garden trees behind the houses
+  // Gardens behind the houses of the New City, wherever there is room.
+  if (chart?.quilt && oval) for (const [size, tries] of [[330, 3000], [210, 5000], [130, 8000]]) for (let i = 0; i < tries; i++) {
     if (i % 200 === 0) yield;
-    const a = rng() * TAU, r = R * edge(a) * built * Math.sqrt(rng()), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(24, 46);
-    if (set.blocked(x, z) || sight(x, z) < 60 || !b.ground.free(x, z, w * 1.5, w * 1.5, 0)) continue;
+    const a = rng() * TAU, r = R * edge(a) * built * Math.sqrt(rng()), x = r * Math.cos(a), z = r * Math.sin(a), long = size * b.between(1, 1.6), wide = size * b.between(0.7, 1), turn = rng() * Math.PI || 0.01;
+    if (inward(x, z) < 1.1 || !b.ground.free(x, z, long + 16, wide + 16, turn) || parks.some((p) => inPark(p, x, z, size / 2))) continue;
+    b.ground.take(x, z, long, wide, turn);
+    const run = (long - wide * 0.5) / 2, c = Math.cos(turn), s = Math.sin(turn);
+    b.lane([[x - run * c, z - run * s], [x + run * c, z + run * s]], wide, Way.Grass, true);
+    for (let n = Math.round((long * wide) / 14_000) + 1; n > 0; n--) { const u = b.between(-0.42, 0.42) * long, v = b.between(-0.36, 0.36) * wide, tx = x + u * c - v * s, tz = z + u * s + v * c; if (sight(tx, tz) > 60) b.tree(Use.Field, tx, tz, b.between(24, 46), rng() < 0.45 ? 'fruit' : 'wild'); }
+  }
+  if (chart?.quilt) for (let i = 0; i < 9000; i++) { // orchards and garden trees behind the houses
+    if (i % 200 === 0) yield;
+    const a = rng() * TAU, r = (i % 3 ? oval ? oval.rx : 0 : R * edge(a) * built) * Math.sqrt(rng()), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(24, 46);
+    if (Math.hypot(x, z) < 1230 || set.blocked(x, z) || sight(x, z) < 60 || !b.ground.free(x, z, w * 1.5, w * 1.5, 0)) continue;
     b.ground.take(x, z, w, w, 0);
     b.tree(Use.Field, x, z, w, rng() < 0.45 ? 'fruit' : 'wild');
   }

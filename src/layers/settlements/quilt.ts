@@ -91,12 +91,12 @@ export function* spiral(b: Builder, out: number, top: number, squash: number, wi
     yield;
     const from = (k + b.between(-0.2, 0.2)) / ARMS * TAU, pts: P2[] = [];
     for (let r = out, a = from; r > top; ) { pts.push(at(r, a)); const step = 110; a += (step * 0.86) / r; r -= step * 0.51; }
-    cut(pts, 30, 140, 11);
+    cut(pts, 30, 140, 8);
   }
   for (let r = top + 120; r < out; r += b.between(430, 620)) {
     yield;
     const n = Math.round((r * TAU) / 110), ring = Array.from({ length: n + 1 }, (_, i) => at(r, (i / n) * TAU + p[1]));
-    for (let i = 0; i < n;) { const run = Math.round(b.between(0.08, 0.24) * n); cut(ring.slice(i, i + run + 1), 20, 140, 11); i += run + Math.round(b.between(0, 0.08) * n); }
+    for (let i = 0; i < n;) { const run = Math.round(b.between(0.08, 0.24) * n); cut(ring.slice(i, i + run + 1), 20, 140, 8); i += run + Math.round(b.between(0, 0.08) * n); }
   }
   return streets;
 }
