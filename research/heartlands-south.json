@@ -6106,8 +6106,8 @@
      "how": "in"
     }
    ],
-   "terrain": "High valleys between peaks with snow that never melts.",
-   "look": "Half-buried buildings and broken monuments. Whoever raised them is forgotten.",
+   "terrain": "These are high valleys, between peaks where the snow never melts.",
+   "look": "Buildings lie half buried here among broken monuments, and whoever raised them is forgotten.",
    "src": [
     {
      "book": "TDR",
@@ -6131,8 +6131,8 @@
      "how": "in"
     }
    ],
-   "terrain": "Bare stone and boulders below a mountain pass.",
-   "look": "Pieces of a huge statue among the boulders: a hand with rings grips a broken sword, and a cracked head wears a crown of daggers.",
+   "terrain": "Below a mountain pass there is only bare stone, with boulders.",
+   "look": "A huge statue lies in pieces among the boulders. One hand, with rings on it, still holds a broken sword, and the cracked head wears a crown made of daggers.",
    "src": [
     {
      "book": "TPoD",
@@ -6156,8 +6156,8 @@
      "how": "near"
     }
    ],
-   "terrain": "Wooded hills.",
-   "look": "The stumps of a whole forest of thick fluted columns among the trees. Farmers have cut nearly all of them down for the stone. Boulders close by were once the toes of a warrior queen's statue.",
+   "terrain": "The hills here are wooded.",
+   "look": "Thick fluted columns once stood here, a whole forest of them. Farmers wanted the stone and cut nearly all of them down, so mostly stumps are left among the trees. Some boulders close by were once the toes of a warrior queen's statue.",
    "src": [
     {
      "book": "TPoD",
@@ -6182,8 +6182,8 @@
      "note": "our reading: the book says only that it comes between Caemlyn and Salidar"
     }
    ],
-   "terrain": "Forested hills.",
-   "look": "The head and shoulders of a huge figure come up out of the ground, with a worn grimace.",
+   "terrain": "Forest covers the hills here.",
+   "look": "The head and shoulders of a huge figure rise out of the ground. Its face is twisted in a grimace, much worn.",
    "src": [
     {
      "book": "LoC",
@@ -6207,8 +6207,8 @@
      "how": "near"
     }
    ],
-   "terrain": "A mound in the hills past the marsh.",
-   "look": "A worn stone face two paces long, a woman's by the hair. Many of the stones on the hill have corners too square to be natural.",
+   "terrain": "This mound is in the hills past the marsh.",
+   "look": "The stone face is two paces long and worn. By its hair it is a woman's. Many stones on the hill have corners so square that nature can't have made them.",
    "src": [
     {
      "book": "TDR",

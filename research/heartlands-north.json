@@ -22,8 +22,8 @@
      "how": "near"
     }
    ],
-   "terrain": "In sight of the Tar Valon Road.",
-   "look": "An arch of huge, finely worked stones. Its carving has worn until nobody can read it. Some say it was the gate of a great city, others a monument to a battle.",
+   "terrain": "The arch is in sight of the Tar Valon Road.",
+   "look": "The arch is built of huge stones, finely worked, and the carving on it is now too worn for anyone to read. Some say it was the gate of a great city, others a monument to a battle.",
    "src": [
     {
      "book": "ACoS",
@@ -47,8 +47,8 @@
      "how": "near"
     }
    ],
-   "terrain": "A great pit that the king’s diggers have cut into the hills.",
-   "look": "A bearded man of stone as big as a hill, under the ground but for his face and the hand that holds a crystal ball twenty paces across.",
+   "terrain": "The king’s diggers have cut a great pit into the hills here.",
+   "look": "A bearded man of stone, as big as a hill, lies under the ground. Only his face shows, along with the hand that holds a crystal ball twenty paces across.",
    "src": [
     {
      "book": "TGH",
@@ -76,8 +76,8 @@
      "how": "in"
     }
    ],
-   "terrain": "A deep, nearly round hollow.",
-   "look": "A fallen stone column, half buried, with worn marks on it. Rand, Loial and Hurin fall asleep beside it and wake in another world.",
+   "terrain": "The hollow is deep, and nearly round.",
+   "look": "A stone column has fallen here and is half buried. The marks on it are worn.",
    "src": [
     {
      "book": "TGH",
@@ -105,8 +105,8 @@
      "how": "in"
     }
    ],
-   "terrain": "Open, rolling grassland that was once farms.",
-   "look": "A square of plastered brick round courtyards, two storeys at the most. Most of the plaster has gone, and brush grows inside.",
+   "terrain": "This open, rolling grassland was once farms.",
+   "look": "The house is of plastered brick, built in a square round its courtyards, and no part of it is higher than two storeys. Most of the plaster has gone, and brush grows inside.",
    "src": [
     {
      "book": "TGH",
@@ -131,8 +131,8 @@
      "dir": "E"
     }
    ],
-   "terrain": "Thick forest.",
-   "look": "A lone stone tower with a broken top, brown with moss. The roots of the huge oak it leans on are slowly pushing it over.",
+   "terrain": "The forest is thick here.",
+   "look": "This stone tower stands all alone. Its top is broken, and moss has turned it brown. It leans on a huge oak, whose roots are slowly pushing it over.",
    "src": [
     {
      "book": "EotW",
@@ -157,8 +157,8 @@
      "dir": "E"
     }
    ],
-   "terrain": "A hilltop under thick forest.",
-   "look": "Stone ramparts round the top of a hill, and roofless stone houses inside. Trees and old creeper have all of it. Nobody says who built it.",
+   "terrain": "The fort is on a hilltop, under thick forest.",
+   "look": "Ramparts of stone ring the top of the hill, and the stone houses inside have lost their roofs. Trees and old creeper have taken all of it. Nobody says who built it.",
    "src": [
     {
      "book": "EotW",

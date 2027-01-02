@@ -1749,8 +1749,8 @@
    "region": "altara",
    "importance": 5,
    "status": "ruined",
-   "terrain": "Wooded hills.",
-   "look": "The stumps of a whole forest of thick fluted columns among the trees. Farmers have cut nearly all of them down for the stone. Boulders close by were once the toes of a warrior queen's statue.",
+   "terrain": "The hills here are wooded.",
+   "look": "Thick fluted columns once stood here, a whole forest of them. Farmers wanted the stone and cut nearly all of them down, so mostly stumps are left among the trees. Some boulders close by were once the toes of a warrior queen's statue.",
    "src": [
     {
      "book": "TPoD",
@@ -1786,8 +1786,8 @@
    "region": "altara",
    "importance": 5,
    "status": "ruined",
-   "terrain": "Forested hills.",
-   "look": "The head and shoulders of a huge figure come up out of the ground, with a worn grimace.",
+   "terrain": "Forest covers the hills here.",
+   "look": "The head and shoulders of a huge figure rise out of the ground. Its face is twisted in a grimace, much worn.",
    "src": [
     {
      "book": "LoC",
@@ -5374,8 +5374,8 @@
    "region": "andor",
    "importance": 4,
    "status": "ruined",
-   "terrain": "A hilltop under thick forest.",
-   "look": "Stone ramparts round the top of a hill, and roofless stone houses inside. Trees and old creeper have all of it. Nobody says who built it.",
+   "terrain": "The fort is on a hilltop, under thick forest.",
+   "look": "Ramparts of stone ring the top of the hill, and the stone houses inside have lost their roofs. Trees and old creeper have taken all of it. Nobody says who built it.",
    "src": [
     {
      "book": "EotW",
@@ -7386,8 +7386,8 @@
    "region": "andor",
    "importance": 4,
    "status": "ruined",
-   "terrain": "In sight of the Tar Valon Road.",
-   "look": "An arch of huge, finely worked stones. Its carving has worn until nobody can read it. Some say it was the gate of a great city, others a monument to a battle.",
+   "terrain": "The arch is in sight of the Tar Valon Road.",
+   "look": "The arch is built of huge stones, finely worked, and the carving on it is now too worn for anyone to read. Some say it was the gate of a great city, others a monument to a battle.",
    "src": [
     {
      "book": "ACoS",
@@ -12744,8 +12744,8 @@
    "region": "hardan",
    "importance": 5,
    "status": "abandoned",
-   "terrain": "Open, rolling grassland that was once farms.",
-   "look": "A square of plastered brick round courtyards, two storeys at the most. Most of the plaster has gone, and brush grows inside.",
+   "terrain": "This open, rolling grassland was once farms.",
+   "look": "The house is of plastered brick, built in a square round its courtyards, and no part of it is higher than two storeys. Most of the plaster has gone, and brush grows inside.",
    "src": [
     {
      "book": "TGH",
@@ -16533,8 +16533,8 @@
    "region": "andor",
    "importance": 5,
    "status": "ruined",
-   "terrain": "Thick forest.",
-   "look": "A lone stone tower with a broken top, brown with moss. The roots of the huge oak it leans on are slowly pushing it over.",
+   "terrain": "The forest is thick here.",
+   "look": "This stone tower stands all alone. Its top is broken, and moss has turned it brown. It leans on a huge oak, whose roots are slowly pushing it over.",
    "src": [
     {
      "book": "EotW",
@@ -18264,8 +18264,8 @@
    "region": "illian",
    "importance": 5,
    "status": "ruined",
-   "terrain": "A mound in the hills past the marsh.",
-   "look": "A worn stone face two paces long, a woman's by the hair. Many of the stones on the hill have corners too square to be natural.",
+   "terrain": "This mound is in the hills past the marsh.",
+   "look": "The stone face is two paces long and worn. By its hair it is a woman's. Many stones on the hill have corners so square that nature can't have made them.",
    "src": [
     {
      "book": "TDR",
@@ -19599,8 +19599,8 @@
    "region": "mountains-of-mist",
    "importance": 5,
    "status": "ruined",
-   "terrain": "High valleys between peaks with snow that never melts.",
-   "look": "Half-buried buildings and broken monuments. Whoever raised them is forgotten.",
+   "terrain": "These are high valleys, between peaks where the snow never melts.",
+   "look": "Buildings lie half buried here among broken monuments, and whoever raised them is forgotten.",
    "src": [
     {
      "book": "TDR",
@@ -20898,8 +20898,8 @@
    "region": "hardan",
    "importance": 4,
    "status": "unknown",
-   "terrain": "A deep, nearly round hollow.",
-   "look": "A fallen stone column, half buried, with worn marks on it. Rand, Loial and Hurin fall asleep beside it and wake in another world.",
+   "terrain": "The hollow is deep, and nearly round.",
+   "look": "A stone column has fallen here and is half buried. The marks on it are worn.",
    "src": [
     {
      "book": "TGH",
@@ -27678,8 +27678,8 @@
    "region": "venir-mountains",
    "importance": 4,
    "status": "ruined",
-   "terrain": "Bare stone and boulders below a mountain pass.",
-   "look": "Pieces of a huge statue among the boulders: a hand with rings grips a broken sword, and a cracked head wears a crown of daggers.",
+   "terrain": "Below a mountain pass there is only bare stone, with boulders.",
+   "look": "A huge statue lies in pieces among the boulders. One hand, with rings on it, still holds a broken sword, and the cracked head wears a crown made of daggers.",
    "src": [
     {
      "book": "TPoD",
@@ -34186,8 +34186,8 @@
    "region": "cairhien",
    "importance": 3,
    "status": "unknown",
-   "terrain": "A great pit that the king’s diggers have cut into the hills.",
-   "look": "A bearded man of stone as big as a hill, under the ground but for his face and the hand that holds a crystal ball twenty paces across.",
+   "terrain": "The king’s diggers have cut a great pit into the hills here.",
+   "look": "A bearded man of stone, as big as a hill, lies under the ground. Only his face shows, along with the hand that holds a crystal ball twenty paces across.",
    "src": [
     {
      "book": "TGH",
