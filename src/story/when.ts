@@ -40,4 +40,6 @@ export interface Turn {
   basis: Basis; src: Source[];
   /** What is inferred or guessed about it. */
   why?: string;
+  /** The place where this is seen, if it isn't the subject's own. */
+  place?: string;
 }
