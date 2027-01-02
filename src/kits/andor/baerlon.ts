@@ -4,10 +4,10 @@ import { Biome } from '../../contracts';
 import { DARK, GROUND as YARD, WATER, type Mat } from '../../layers/settlements/kits';
 import type { Building, House, Plot, Raise, Say } from '../format';
 import { book, chimneys, hang, house, SIZES, unsigned, type Main } from './inns';
-import { BRICK, SLATE, SLATED, TILE } from './mats';
+import { OLD, BRICK, SLATE, SLATED, TILE } from './mats';
 import { clad, lamp, line, SIDES, type Side, type Walls } from './shell';
 
-const PLASTER: Mat = 'whitestone', COPPER: Mat = `wall|${Biome.Desert}`, /** Boards gone gray with age. */ OLD: Mat = `wood|${Biome.Ice}`, IRON = { mat: DARK, shade: 0.55 };
+const PLASTER: Mat = 'whitestone', COPPER: Mat = `wall|${Biome.Desert}`, IRON = { mat: DARK, shade: 0.55 };
 const spread = (n: number, wide: number) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * wide);
 
 interface Hole { x: number; w: number; y: number; h: number }

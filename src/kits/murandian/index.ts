@@ -4,8 +4,10 @@ import { inTheHills } from './hills';
 import { houses } from './houses';
 import { inLugard } from './lugard';
 import { gateParts, moreOfMurandy } from './more';
+import { ownParts } from './own/parts';
+import { range } from './own/range';
 import { parts } from './parts';
 import { STONE } from './stuffs';
 
-const kit: CultureKit = { id: 'murandian', name: 'Murandy', people: 'murandian', lasts: [STONE, 'stone', 'whitestone'], parts: { ...parts, ...gateParts }, houses, buildings: [...inLugard, ...inTheHills, ...moreOfMurandy] };
+const kit: CultureKit = { id: 'murandian', name: 'Murandy', people: 'murandian', lasts: [STONE, 'stone', 'whitestone'], parts: { ...parts, ...gateParts, ...ownParts }, houses: [...houses, ...range], buildings: [...inLugard, ...inTheHills, ...moreOfMurandy] };
 export default kit;

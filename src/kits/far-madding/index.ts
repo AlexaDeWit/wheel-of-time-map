@@ -6,9 +6,11 @@ import { bridge, bridgeFort } from './bridge';
 import { MARBLE, STONE } from './build';
 import { barsalla, theHall } from './counsels';
 import { houses } from './houses';
+import { ownParts } from './own/parts';
+import { range } from './own/range';
 import { inns } from './inns';
 import { stand, statue } from './market';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'far-madding', name: 'Far Madding', people: 'far-madding', lasts: [STONE, MARBLE, 'stone'], parts: { ...parts, ...avharinParts }, houses, buildings: [...inns, bootShop, theHall, barsalla, statue, stand, bridge, bridgeFort, ...onTheSquares] };
+const kit: CultureKit = { id: 'far-madding', name: 'Far Madding', people: 'far-madding', lasts: [STONE, MARBLE, 'stone'], parts: { ...parts, ...avharinParts, ...ownParts }, houses: [...houses, ...range], buildings: [...inns, bootShop, theHall, barsalla, statue, stand, bridge, bridgeFort, ...onTheSquares] };
 export default kit;

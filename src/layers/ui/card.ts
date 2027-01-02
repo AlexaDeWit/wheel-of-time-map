@@ -3,12 +3,12 @@ import type { Basis, Ctx, Fill, HistorySource, Source } from '../../contracts';
 import { h } from './dom';
 import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink } from './facts';
 import { capital, subtitle, type Feature } from './feature';
-import { goTo, hasStreets } from './goto';
+import { goTo, hasStreets, visitOf } from './goto';
 import { CAMPS } from '../settlements/camps';
-import { LONE } from '../settlements/lone-places';
 import { newsOf } from './news';
 import { goneOf, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
+import { statusOf } from '../../story/towns';
 import { mayRead, NOVELS, readUpTo, titleOf as novel } from './reading';
 import type { People } from './peoples';
 
@@ -63,7 +63,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
   const fills = (f.kind === 'line' ? null : f.data.fills) ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
   const shut = place && shutBy(src), why = (f: Fill): Fill => (shut && f.what === 'Its exact spot' ? { ...f, why: `Our reasons would give away some of the story. You can read them here once you have opened ${novel(shut)}.` } : f);
   const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
-  const state = place && !['inhabited', 'unknown'].includes(place.status) ? place.status : '';
+  const now = place && statusOf(place, story.now), state = now && !['inhabited', 'unknown'].includes(now) ? now : '';
   const news = place && mayTell(place.id, story.limit) ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
   const gone = place && goneOf(place.id, story.now);
   return [
@@ -75,7 +75,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
         // The card goes, so that it doesn't hide the street.
         place && !gone && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
-          place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : place.id in CAMPS ? 'Stand by the fires' : LONE[place.id]?.visit ?? 'Stand in the streets')),
+          place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : place.id in CAMPS ? 'Stand by the fires' : visitOf(place.id) ?? 'Stand in the streets')),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       gone && block(gone.basis, HEADINGS[gone.basis], h('p', {}, gone.what!), !!gone.why && h('p', { class: 'quiet' }, gone.why), sources(gone.src)),
       block(basis ?? 'unsorted', `${gone ? 'Before that. ' : ''}${basis ? HEADINGS[basis] : 'What we know'}`,

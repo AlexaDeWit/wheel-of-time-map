@@ -5,20 +5,20 @@ import { SAYS, face, shell, type Sides } from './build';
 import { BLUE, BROWN, CLAY, EARTH, POT, ROCK, SCARLET, WOOD, tone } from './mats';
 
 const jars = (b: Raise, wall: Raise, x: number, many: number) => { for (let i = 0; i < many; i++) wall.put('jar', POT, x + i * 2.5, 0, 1.7 + 0.4 * (i % 2), { size: [undefined, b.between(3.4, 4.8), undefined], shade: b.between(1.05, 1.35) }); };
-function hold(b: Raise, p: Plot): { s: Sides; door: number } {
+export function hold(b: Raise, p: Plot): { s: Sides; door: number } {
   const s = shell(b, p, { body: p.body, place: p.place, plot: true }), door = face(b, s, p, p.body, { place: p.place });
   s.front.bays('flags', ROCK, Math.min(p.w, 30), 0, { z: 2.6, shade: tone(ROCK) * 1.15 });
   return { s, door };
 }
 /** A way up to the garden. */
-const up = (b: Raise, s: Sides, p: Plot, x: number) => { s.front.put('ladder', WOOD, x, 0, 0.2, { size: [undefined, p.h + 2.6, undefined], shade: 1.1 }); };
-const away = (p: Plot, door: number, by = 0.36) => (door > 0 ? -1 : 1) * p.w * by;
+export const up = (b: Raise, s: Sides, p: Plot, x: number) => { s.front.put('ladder', WOOD, x, 0, 0.2, { size: [undefined, p.h + 2.6, undefined], shade: 1.1 }); };
+export const away = (p: Plot, door: number, by = 0.36) => (door > 0 ? -1 : 1) * p.w * by;
 const CARPETS: readonly Mat[] = [SCARLET, BLUE, BROWN];
 
-const SHARED = { shape: 'flat', roofs: [EARTH], storeys: [1, 1], pitch: [0.3, 0.3] } as const;
-const SAID: Say[] = [SAYS.walls, SAYS.roof, SAYS.strange, SAYS.water, SAYS.windows, SAYS.cells, SAYS.back, SAYS.door, SAYS.ours];
-const LADDER: Say = { what: 'A ladder leads up to the garden.', basis: 'guess', why: 'People climb up among the rows, and the book doesn’t say how.' };
-const PLENTY = { w: [28, 46], deep: [22, 28] } as const;
+export const SHARED = { shape: 'flat', roofs: [EARTH], storeys: [1, 1], pitch: [0.3, 0.3] } as const;
+export const SAID: Say[] = [SAYS.walls, SAYS.roof, SAYS.strange, SAYS.water, SAYS.windows, SAYS.cells, SAYS.back, SAYS.door, SAYS.ours];
+export const LADDER: Say = { what: 'A ladder leads up to the garden.', basis: 'guess', why: 'People climb up among the rows, and the book doesn’t say how.' };
+export const PLENTY = { w: [28, 46], deep: [22, 28] } as const;
 export const houses: House[] = [
   { id: 'cold-rocks-house', name: 'A roof of yellow clay', weight: 5, ...SHARED, ...PLENTY, bodies: [CLAY], says: [...SAID, LADDER], build(b, p) { const { s, door } = hold(b, p), x = away(p, door); if (b.rng() < 0.6) up(b, s, p, x); else jars(b, s.front, x - 2, 2); } },
   { id: 'gray-stone-house', name: 'A roof of gray stone', weight: 4, ...SHARED, ...PLENTY, bodies: [ROCK], says: [...SAID, LADDER], build(b, p) { const { s, door } = hold(b, p), x = away(p, door); if (b.rng() < 0.5) up(b, s, p, x); else jars(b, s.front, x - 2, 1 + Math.floor(b.rng() * 3)); } },

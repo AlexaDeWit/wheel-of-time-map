@@ -46,6 +46,6 @@ const sky: Layer = {
   },
   update(f) { clock.step(f.dt); hangSky(); fires.update(); smoke.update(f); },
   restyle(style) { backdrop.material.dispose(); apply(style); smoke.restyle(style); },
-  dispose() { smoke.dispose(); fires.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop); },
+  dispose() { fires.dispose(); smoke.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop); },
 };
 export default sky;
