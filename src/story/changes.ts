@@ -147,6 +147,17 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 3), is: 'walled', what: 'The black wall runs all the way round the Black Tower.', basis: 'book', why: 'The date is a guess. Later in the book the wall is finished.', src: book('AMoL', 3, 21) },
   ] },
 
+  // ---------- Houses, posts and villages by themselves
+  'borderpost-wildrose': { place: 'blight-border-towers', first: 'gone', turns: [
+    { from: at('EotW', 53), is: 'as-drawn', what: 'A wild rose is climbing the post on the border with Malkier, where there was bare stone.', basis: 'book', why: 'How far up it has grown is a guess.', src: book('EotW', 53) },
+  ] },
+  'star-juggler-village': { place: 'star-juggler-village', turns: [
+    { from: at('TGH', 41), is: 'emptied', what: 'On Toman Head stands a village without a soul in it. The three largest houses on its square are heaps of black rubble.', basis: 'book', why: 'It happened earlier, and nobody saw it. The map shows it when the story comes through.', src: book('TGH', 41) },
+  ] },
+  'tellaens-door': { place: 'tellaens-manor', turns: [
+    { from: at('TGS', 11), is: 'gone', what: 'A fire has taken the front door of Lord Tellaen’s log house and a good piece of the wall with it.', basis: 'book', src: book('TGS', 11) },
+  ] },
+
   'shadar-logoth': { place: 'shadar-logoth', turns: [
     { from: at('WH', 35), is: 'gone', what: 'Shadar Logoth is gone, the whole of it. Where the city was, the forest opens on a hole perfectly round, and so wide that its far side is a slope in the distance.', basis: 'book', why: 'How its sides and its bottom look is a guess.', src: book('WH', 35) },
     { from: at('CoT', 19), is: 'gone', what: 'People have gone to look at the hole that was Shadar Logoth. It is about three miles across and perhaps half as deep, though there is water and ice at the bottom and nobody could be certain. Here and there its sides have fallen in.', basis: 'book', why: 'Where they have fallen, and how much of the water is frozen, are guesses.', src: book('CoT', 19) },

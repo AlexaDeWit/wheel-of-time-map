@@ -24,6 +24,7 @@ const FATES: Record<string, Partial<Record<State, Fate>>> = {
   samara: { burning: { burnt: 0.3, walls: true, smoke: [3, 45] }, scarred: { burnt: 0.3, walls: true } },
   whitebridge: { scarred: { burnt: 1, where: 'square', walls: true } },
   salidar: { lived: { is: 'inhabited' } },
+  'star-juggler-village': { emptied: { is: 'abandoned' } }, // three of its houses are rubble: src/kits/toman-head/village-inn.ts
   malden: { taken: { burnt: 0.95, where: 'south', walls: true, is: 'ruined' } },
   maradon: { emptied: { is: 'abandoned' }, burning: { burnt: 0.6, walls: true, is: 'ruined', smoke: [3, 90] }, ruined: { burnt: 0.6, walls: true, is: 'ruined' } },
   'heeth-tower': { burning: { ...torched, smoke: [2, 50] }, burnt: gutted },

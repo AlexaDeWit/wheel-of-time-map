@@ -70,6 +70,8 @@ it('dresses everybody in something that is worn there', () => {
   // Sidon burns in TDR 33.
   expect(folkOf({ ...place('village', 'altaran'), id: 'sidon' }, when('TDR', 32))).toBe('altara');
   expect(folkOf({ ...place('village', 'altaran'), id: 'sidon' }, when('TDR', 33))).toBeUndefined();
+  // The story comes to a village on Toman Head and finds nobody there.
+  expect([when('TGH', 40), when('TGH', 41)].map((now) => !!folkOf({ ...place('village', 'toman-head'), id: 'star-juggler-village' }, now))).toEqual([true, false]);
   for (const folk of allFolk) for (const size of ['city', 'town', 'village'] as const) {
     const looks = folk.looks.filter((l) => meets(l, size));
     expect(looks.some((l) => l.moves.includes('walk')) && looks.some((l) => l.moves.includes('stand')), `${folk.id} in a ${size}`).toBe(true);
