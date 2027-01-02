@@ -69,11 +69,10 @@ const bunches = (k: number) => (m: Model, rich: boolean) => {
 function wreck(m: Model, rich: boolean) {
   const tip = (x: number, y: number, z: number): V => [x, Math.max(-0.4, y + x * 0.05), z], n = rich ? 8 : 2;
   for (let i = 0; i < n; i++) { const a = -LONG / 2 + (i * LONG) / n, b = a + LONG / n - (rich ? 0.3 : 0), end = HALF * (0.55 + 0.45 * chance(i, 31)); m.at(0.7 + 0.5 * chance(i, 30)).beam(tip(a, 0.5, -HALF + (HALF - end) * 0.5), tip(a, 0.5, end), 0.5, b - a); }
-  for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const a = -LONG / 2 + (i * LONG) / n, b = a + LONG / n, h = 0.9 + 2.1 * chance(i, 33 + s); m.at(0.75 + 0.4 * chance(i, 35)).beam(tip((a + b) / 2, h / 2 + 0.3, s * HALF), tip((a + b) / 2 + 0.01, h / 2 + 0.3, s * (HALF + 0.2)), h, b - a - (rich ? 0.12 : 0)); }
+  const k = rich ? n : 1; for (const s of [-1, 1]) for (let i = 0; i < k; i++) { const a = -LONG / 2 + (i * LONG) / k, b = a + LONG / k, h = 0.9 + 2.1 * chance(i, 33 + s); m.at(0.75 + 0.4 * chance(i, 35)).beam(tip((a + b) / 2, h / 2 + 0.3, s * HALF), tip((a + b) / 2 + 0.01, h / 2 + 0.3, s * (HALF + 0.2)), h, b - a - (rich ? 0.12 : 0)); }
   for (const [x, lean] of [[-4, 0.5], [0.5, 0.62], [5.5, 0.44]] as const) { // three of the iron tires, leaning on it
-    if (!rich && x > 0 && x < 1) continue;
-    const k = rich ? 22 : 6, c = Math.cos(lean), t = Math.sin(lean), p = (i: number): V => { const a = (i / k) * TAU, y = WHEEL + WHEEL * Math.sin(a); return [x + WHEEL * Math.cos(a), y * c, HALF + 0.4 + WHEEL * 2 * t - y * t + 0.3]; };
-    for (let i = 0; i < k; i++) if (rich || i < 3) m.at(0.9 + 0.2 * (i % 2)).beam(p(i), p(i + 1), 0.16, 0.34, false);
+    const k = rich ? 22 : 6, c = Math.cos(lean), t = Math.sin(lean), p = (i: number, r = WHEEL): V => { const a = (i / k) * TAU, y = WHEEL + r * Math.sin(a); return [x + r * Math.cos(a), y * c, HALF + 0.4 + WHEEL * 2 * t - y * t + 0.3]; };
+    for (let i = 0; i < k; i++) if (rich) m.at(0.9 + 0.2 * (i % 2)).beam(p(i), p(i + 1), 0.16, 0.34, false); else m.at(1).lined((n) => n.quad(p(i, WHEEL - 0.3), p(i), p(i + 1), p(i + 1, WHEEL - 0.3)));
   }
 }
 
