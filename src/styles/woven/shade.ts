@@ -349,7 +349,7 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
   If(flows, () => {
     /** Lines along the banks, a few threads across, that the current bends. */
     const stream = (wide: F): V3 => {
-      const bend = sin(run.div(max(wide, 0.004)).mul(1.1).sub(uTime.mul(0.9))); // miles from the source are only known to a foot
+      const bend = sin(run.div(max(wide, 0.001)).mul(1.1).sub(uTime.mul(0.9))); // miles from the source are only known to a foot
       const f = fract(off.div(wide).add(bend.mul(0.3))).toVar();
       return select(f.lessThan(0.45), down, select(f.lessThan(0.88), up, mix(up, foam, 0.6))) as unknown as V3;
     };
