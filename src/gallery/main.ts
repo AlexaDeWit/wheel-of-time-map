@@ -71,7 +71,7 @@ async function start() {
     buttons.set(item.id, b);
   }
   let state: Decay | null = (params.get('ruin') as Decay | null) ?? null;
-  const standing = (item: Item) => (state && !item.tags ? ruin(item.kit, item.parts(), state) : item.parts());
+  const standing = (item: Item) => (state && !item.tags && !item.kit.borrows ? ruin(item.kit, item.parts(), state) : item.parts());
   function show(item: Item, keep = false) {
     now = item;
     if (stock) pool.drop(stock);
