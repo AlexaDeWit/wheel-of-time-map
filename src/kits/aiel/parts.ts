@@ -147,7 +147,7 @@ const own: Forms = {
   'terrace-cliff': { size: [CW, CH, CD], stretch: [2, 2.2, 2], fine: (m) => cliff(m, 20, 1), plain: (m) => cliff(m, 5, 3) },
   'terrace-butte': { size: [BW, BH, BD], stretch: [2, 3, 2.2], fine: (m) => butte(m, 42, 12, 1), plain: (m) => butte(m, 16, 12, 3) },
   /** Solid rock of any size behind a cliff or under its steps. */
-  'terrace-rock': walls.terrace,
+  'terrace-rock': { ...walls.terrace, fine: (m) => m.box(-0.5, -0.2, -0.5, 0.5, 1, 0.5), plain: (m) => m.box(-0.5, -0.2, -0.5, 0.5, 1, 0.5) },
   boulder: { size: [12, 6, 9], stretch: 3, fine: (m) => boulder(m, 18), plain: (m) => boulder(m, 8) },
   'steps-carved': { size: [5, 13, 13], stretch: [1.6, 1.6, 1.8], fine: (m) => carved(m, 14), plain: (m) => carved(m, 7) },
   /** A round pool under two paces across, in the rock. Its water is apart. */

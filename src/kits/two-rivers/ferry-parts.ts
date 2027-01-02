@@ -20,7 +20,7 @@ function bank(m: Model, rich: boolean) {
 /** Ten feet of the landing, along x: planks on beams on piles. y = 0 is the water. */
 function stage(m: Model, rich: boolean) {
   const e = 5, w = 11;
-  if (!rich) { m.at(0.97).box(-e, 4.5, -w, e, 5.2, w, 'lrb').at(0.7).box(-e, 3.6, -w + 0.6, e, 4.5, w - 0.6, 'lrtb'); for (const z of [-9.4, -3.2, 3.2, 9.4]) m.at(0.72).box(-0.6, -2, z - 0.6, 0.6, 4.4, z + 0.6, 'tb'); return; }
+  if (!rich) { m.at(0.97).box(-e, 4.5, -w, e, 5.2, w, 'lr').at(0.7).box(-e, 3.6, -w + 0.6, e, 4.5, w - 0.6, 'lrt'); for (const z of [-9.4, -3.2, 3.2, 9.4]) m.at(0.72).box(-0.6, -2, z - 0.6, 0.6, 4.4, z + 0.6, 'tb'); return; }
   for (let i = 0; i < 10; i++) { const a = -e + i, s = 0.5 * (chance(i, 60) - 0.5); m.at(0.9 + 0.2 * chance(i, 61)).box(a + 0.04, 4.72, -w + s, a + 0.96, 5.12 + 0.1 * chance(i, 62), w + s * 0.7); }
   for (const z of [-9.4, -3.2, 3.2, 9.4]) { m.at(0.68).box(-e, 3.7, z - 0.45, e, 4.7, z + 0.45, 'lrt'); m.at(0.78).lathe([[0.72, -2], [0.66, 3.9]], 9, undefined, 0, z).at(0.5).lathe([[0.74, -0.2], [0.75, 0.9]], 9, undefined, 0, z); }
   m.at(0.72).box(-0.5, 3, -w + 0.4, 0.5, 3.8, w - 0.4); for (const s of [-1, 1]) m.at(0.66).beam([0.6, 0.6, s * 9.2], [0.6, 3.4, s * 3.4], 0.5, 0.35);

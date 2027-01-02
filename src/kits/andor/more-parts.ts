@@ -23,8 +23,8 @@ function sprig(m: Model, at: (t: number) => P, leaves: number) {
 function origan(m: Model, rich: boolean) {
   const { W, H, D } = ORIGAN, e = W / 2;
   arched(m, rich ? 21 : 6, rich, WAY);
-  m.at(1.02).box(-e + 2, 50, -D / 2 + 1, e - 2, H - 1.4, D / 2 - 1, 'bt'); m.at(1.08).box(-e + 1, H - 1.4, -D / 2, e - 1, H, D / 2, rich ? '' : 'b');
-  m.at(1.06).box(-e - 1, 47.6, -D / 2 - 1.6, e + 1, 50, D / 2 + 1.6, rich ? '' : 'b');
+  m.at(1.02).box(-e + 2, 50, -D / 2 + 1, e - 2, H - 1.4, D / 2 - 1, 'bt'); m.at(1.08).box(-e + 1, H - 1.4, -D / 2, e - 1, H, D / 2);
+  m.at(1.06).box(-e - 1, 47.6, -D / 2 - 1.6, e + 1, 50, D / 2 + 1.6);
   twice(m, D, (on) => {
     for (const s of [-1, 1]) {
       const x = s * 32;
@@ -51,7 +51,7 @@ function leaf(m: Model, rich: boolean) {
 function planks(m: Model, rich: boolean) {
   const e = 7, w = 8;
   for (const z of rich ? [-6.6, -2.2, 2.2, 6.6] : [-6.6, 6.6]) m.at(0.68).box(-e, 0, z - 0.6, e, 1.5, z + 0.6, rich ? 'lr' : 'lrt');
-  if (!rich) { m.at(0.95).box(-e, 1.5, -w, e, 2, w, 'lrb'); return; }
+  if (!rich) { m.at(0.95).box(-e, 1.5, -w, e, 2, w, 'lr'); return; }
   for (let i = 0; i < 12; i++) { const one = (2 * e) / 12, a = -e + i * one, slip = 1.3 * (chance(i, 5) - 0.5), up = 0.12 * chance(i, 6), skew = i === 0 || i === 11 ? 0 : 0.2 * (chance(i, 8) - 0.5); m.at(0.84 + 0.28 * chance(i, 7)).beam([a + one / 2 - skew, 1.77 + up, -w + slip], [a + one / 2 + skew, 1.77 + up * 0.3, w + slip], 0.5, one - 0.14); }
 }
 /** The stone end of that bridge, its face towards +z: big old blocks with their edges gone, and a low wall up each side. */

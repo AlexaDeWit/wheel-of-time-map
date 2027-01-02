@@ -48,7 +48,7 @@ const R = 16, DH = 50;
 /** The shaft of a round tower, wider at its foot. */
 const drum = (m: Model, rich: boolean) => {
   const n = rich ? 24 : 12, course = 2.5;
-  m.at(1).lathe([[R + 2, -6], [R + 2, 0], [R, 8], [R, DH], [0, DH]], n, [0.9, 0.95, 1, 1.05]);
+  m.at(1).lathe([[0, -6], [R + 2, -6], [R + 2, 0], [R, 8], [R, DH], [0, DH]], n, [0.6, 0.9, 0.95, 1, 1.05]);
   if (!rich) return;
   for (let j = 0; j < (DH - 8) / course; j++) for (let i = 0; i < n; i++) {
     if (chance(i, j + 31) > 0.21) continue;
