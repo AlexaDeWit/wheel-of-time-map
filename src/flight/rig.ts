@@ -221,6 +221,8 @@ export class Rig {
   }
   /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon, nor in a room. */
   holds(sx: number, sy: number) { return !this.within && ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
+  /** Forgets the ground that the camera kept its height over. */
+  letGo() { this.hold = this.keep = null; }
   /** Moves the map by a drag at a screen point, in radians of view to the right and down, without holding the ground.
    *  Where the ground can't be held, the map moves as fast as at the furthest point where it can. */
   slide(sx: number, sy: number, right: number, down: number) {
@@ -352,7 +354,7 @@ export class Rig {
 
   /** A step on foot. The walls between rooms are thin, so there it is made of shorter ones. */
   private stride(dx: number, dy: number) {
-    const n = this.quarters ? Math.min(12, Math.max(1, Math.ceil(Math.hypot(dx, dy) / (this.arm * 0.25)))) : 1;
+    const n = this.quarters ? Math.min(36, Math.max(1, Math.ceil(Math.hypot(dx, dy) / (this.arm * 0.25)))) : 1;
     for (let i = 0; i < n; i++) this.walk(dx / n, dy / n);
   }
   /** The push and the last step of someone on foot, and how much they were just sent back near `at`. */

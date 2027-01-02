@@ -22,7 +22,7 @@ type P = readonly [number, number];
 const arch = (half: number, spring: number, n: number): P[] => [[-half, 0], [half, 0], ...Array.from({ length: n + 1 }, (_, i): P => { const a = (i / n) * Math.PI; return [half * Math.cos(a), spring + half * Math.sin(a)]; })];
 const move = (p: readonly P[], x: number, y: number): P[] => p.map(([a, b]) => [a + x, b + y]);
 
-interface Bay { w: number; h: number; floors: number; /** Middles of its windows, half their width, their sill above the floor and the height where the arch springs. */ at: readonly number[]; half: number; sill: number; spring: number; rib: number; /** How far it leans back over its height, and how much narrower it gets. */ lean?: number }
+interface Bay { w: number; h: number; floors: number; /** Middles of its windows, half their width, their sill above the floor and the height where the arch springs. */ at: readonly number[]; half: number; sill: number; spring: number; rib: number; /** How far it leans back over its height, and how much narrower it gets. */ lean?: number; /** One of its windows is a door down to the floor, to a balcony that stands before it: its floor, and which of `at`. */ door?: readonly [floor: number, which: number] }
 /** What `draw` makes of an upright bay, leant back and narrowed as the shaft is. */
 function leant(m: Model, { h, lean = 0 }: Bay, draw: (m: Model) => void) {
   const t = new Model(), k = lean ? (1 - SHAFT.less) / h : 0; draw(t);
@@ -40,11 +40,12 @@ const bay = (b: Bay, rich: boolean) => (m: Model) => leant(m, b, (t) => {
   if (!rich) { for (let k = 1; k < floors; k++) t.at(0.92).slab(-X + rib, k * one + sill - 1, 0, X - rib, k * one + sill - 0.4, rib * 0.45); return; }
   for (let i = 0, n = Math.round(w / 2); i < n; i++) { const x = -X + ((i + 0.5) * w) / n; t.at(0.85).slab(x - 0.45, h - 3.5, 0, x + 0.45, h - 2.6, rib * 0.85); }
   for (let k = 0; k < floors; k++) {
-    const y = k * one + sill; t.at(1.02).slab(-X + rib, y - 1, 0, X - rib, y - 0.45, rib * 0.45);
-    for (const x of at) {
+    const y = k * one + sill; if (b.door?.[0] !== k) t.at(1.02).slab(-X + rib, y - 1, 0, X - rib, y - 0.45, rib * 0.45);
+    for (const [j, x] of at.entries()) {
+      const down = b.door?.[0] === k && b.door[1] === j, foot = down ? k * one : y;
       const o = half + 0.75, N = 6, p = (i: number, r: number, z: number): V => { const a = (i / N) * Math.PI; return [x + r * Math.cos(a), y + spring + r * Math.sin(a), z]; };
-      t.at(1.06).slab(x - o - 0.3, y - 0.45, 0, x + o + 0.3, y, rib * 0.6);
-      for (const s of [-1, 1]) { const a = s < 0 ? x - o : x + half; t.at(1).slab(a, y, 0, a + 0.75, y + spring, rib * 0.35); }
+      if (!down) t.at(1.06).slab(x - o - 0.3, y - 0.45, 0, x + o + 0.3, y, rib * 0.6);
+      for (const s of [-1, 1]) { const a = s < 0 ? x - o : x + half; t.at(1).slab(a, foot, 0, a + 0.75, y + spring, rib * 0.35); }
       for (let i = 0; i < N; i++) t.at(1.05).quad(p(i, half, 0.5), p(i, o + 0.25, 0.5), p(i + 1, o + 0.25, 0.5), p(i + 1, half, 0.5)).at(0.72).quad(p(i + 1, half, 0), p(i, half, 0), p(i, half, 0.5), p(i + 1, half, 0.5)).at(0.95).quad(p(i, o + 0.25, 0), p(i + 1, o + 0.25, 0), p(i + 1, o + 0.25, 0.5), p(i, o + 0.25, 0.5));
     }
   }
@@ -52,8 +53,8 @@ const bay = (b: Bay, rich: boolean) => (m: Model) => leant(m, b, (t) => {
 /** The dark of its windows, with lead between the panes: a part of its own, as it is not of stone. */
 const panes = (b: Bay, rich: boolean) => (m: Model) => leant(m, b, (t) => {
   const one = b.h / b.floors;
-  for (let k = 0; k < b.floors; k++) for (const x of b.at) {
-    const y = k * one + b.sill; t.at(rich ? 0.24 : 0.3).plate(move(arch(b.half, b.spring, rich ? 6 : 2), x, y), 0.1, 0.1);
+  for (let k = 0; k < b.floors; k++) for (const [j, x] of b.at.entries()) {
+    const y = k * one + b.sill; if (b.door?.[0] === k && b.door[1] === j) face(t.at(rich ? 0.24 : 0.3), x - b.half, k * one, x + b.half, y, 0.1); t.at(rich ? 0.24 : 0.3).plate(move(arch(b.half, b.spring, rich ? 6 : 2), x, y), 0.1, 0.1);
     if (rich) { t.at(0.7); face(t, x - 0.1, y, x + 0.1, y + b.spring + b.half * 0.9, 0.16); for (const u of [0.36, 0.72]) face(t, x - b.half * 0.95, y + b.spring * u, x + b.half * 0.95, y + b.spring * u + 0.16, 0.16); }
   }
 });
@@ -61,8 +62,11 @@ const SHAFT_BAY: Bay = { w: wide(SHAFT.foot), h: SHAFT.ring, floors: SHAFT.floor
 export const WING = { bay: 24, tier: 50, storeys: 5 } as const;
 const WING_BAY: Bay = { w: WING.bay, h: WING.tier, floors: WING.storeys, at: [-4.6, 4.6], half: 1.35, sill: 2.9, spring: 4.1, rib: 1.5 };
 const HALL_BAY: Bay = { w: 24, h: 50, floors: 2, at: [0], half: 4.2, sill: 4, spring: 12, rib: 1.5 };
+/** Where the Amyrlin lives: two bays' height of taller windows, in pairs. See tower-rooms.ts. */
+export const PAIR = { off: 5.6, half: 2.4, sill: 3, spring: 8.5, bays: 5, floor: 20 } as const;
+const HIGH_BAY: Bay = { w: 24, h: 100, floors: 5, at: [-PAIR.off, PAIR.off], half: PAIR.half, sill: PAIR.sill, spring: PAIR.spring, rib: 1.5 };
 const pair = (b: Bay): [Form, Form] => { const size = [b.w, b.h, (b.lean ?? 0) + b.rib * 1.5] as const; return [{ size, stretch: 1.5, fine: bay(b, true), plain: bay(b, false) }, { size, stretch: 1.5, fine: panes(b, true), plain: panes(b, false) }]; };
-const [shaftBay, shaftPanes] = pair(SHAFT_BAY), [wingBay, wingPanes] = pair(WING_BAY), [hallBay, hallPanes] = pair(HALL_BAY);
+const [shaftBay, shaftPanes] = pair(SHAFT_BAY), [wingBay, wingPanes] = pair(WING_BAY), [hallBay, hallPanes] = pair(HALL_BAY), [highBay, highPanes] = pair(HIGH_BAY), [leftBay, leftPanes] = pair({ ...HIGH_BAY, door: [2, 0] }), [rightBay, rightPanes] = pair({ ...HIGH_BAY, door: [2, 1] });
 
 /** A side of something round, `w` wide at its foot and standing `r` out: its floor and its faces run on into the next. */
 const sector = (m: Model, r0: number, r1: number, y: number, r: number, up = true) => { const k = Math.tan(Math.PI / SIDES), q: V[] = [[-r1 * k, y, r1 - r], [r1 * k, y, r1 - r], [r0 * k, y, r0 - r], [-r0 * k, y, r0 - r]]; if (up) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); };
@@ -124,8 +128,23 @@ function porch(m: Model, rich: boolean) {
   m.at(0.95).box(-X, 0, -8, X, h - 8, deep, 'fb').at(1.05).box(-X - 1.5, h - 8, -8, X + 1.5, h - 5.5, deep + 1.5).at(1).box(-X, h - 5.5, -8, X, h - 1.6, deep, 'b').at(1.07).box(-X - 1, h - 1.6, -8, X + 1, h, deep + 1);
   for (let i = 0; i <= N; i++) if (rich && i < N) { const t = i + 0.5; m.at(1.06).beam(ring(R + 0.8, t - 0.5, deep + 0.3), ring(R + 0.8, t + 0.5, deep + 0.3), 1.3, 1.3, false); }
 }
-/** The dark hall behind the doors, and the two leaves thrown back against the walls of the porch. */
+/** What fills the round of the great doorway over its leaves: the Flame on rays. */
+const tympanum = (m: Model, rich: boolean) => { const R = PORCH.half, n = rich ? 14 : 6, p = (i: number, r: number, z: number): V => [r * Math.cos((i / n) * Math.PI), r * Math.sin((i / n) * Math.PI), z]; for (let i = 0; i < n; i++) m.at(i % 2 ? 0.9 : 1).tri([0, 0, 0.1], p(i, R, 0.1), p(i + 1, R, 0.1)); m.at(1.06).slab(-R, 0, 0, R, 1, 0.6); if (rich) { for (let i = 1; i < n; i++) m.at(1.05).beam(p(i, 8, 0.2), p(i, R, 0.2), 0.35, 0.3, false); m.at(1.15).plate([[0, 1.6], [2.2, 4.2], [2.5, 6.6], [1.4, 9.4], [0, 13], [-1.3, 9.8], [-2.5, 6.6], [-2.2, 4.2]], 0.3, 0.9); } };
+/** Two bays of the west wing's end, with the rose window of the Hall in them, or the hole that the raid left there. */
+export const ROSE_BAY = { w: 47.5, h: 100, y: 51.6, r: 13.6 } as const;
+const roseBay = (hole: boolean) => (rich: boolean) => (m: Model) => {
+  const { w, h, y, r } = ROSE_BAY, X = w / 2, rib = 1.5, n = rich ? 48 : 10, at = (i: number, k: number, z: number): V => { const a = (i / n) * TAU, q = hole ? r * 1.35 * (1 + 0.3 * (chance(Math.floor(i % n), 81) - 0.35)) : r; return [q * k * Math.cos(a), y + q * k * Math.sin(a), z]; };
+  const edge = (i: number): V => { const a = (i / n) * TAU, c = Math.cos(a), s = Math.sin(a), k = Math.min(X / Math.max(1e-6, Math.abs(c)), (s > 0 ? h - y : y) / Math.max(1e-6, Math.abs(s))); return [k * c, y + k * s, 0]; };
+  for (let i = 0; i < n; i++) { const A = edge(i), B = edge(i + 1), soot = hole ? 0.55 : 1; m.at(0.96).quad(at(i, 1.25, 0), A, B, at(i + 1, 1.25, 0)).at(0.96 * soot).quad(at(i, 1, 0), at(i, 1.25, 0), at(i + 1, 1.25, 0), at(i + 1, 1, 0)); if (Math.abs(Math.abs(A[0]) - X) < 0.01 !== Math.abs(Math.abs(B[0]) - X) < 0.01) m.at(0.96).tri(A, [Math.sign(A[0] + B[0]) * X, A[1] + B[1] > 2 * y ? h : 0, 0], B); m.at(0.1).tri([0, y, 0.05], at(i, 1, 0.05), at(i + 1, 1, 0.05)); }
+  for (const s of [-1, 1]) m.at(1.05).slab(s > 0 ? X - rib : -X, 0, 0, s > 0 ? X : -X + rib, h, rib); m.at(1.06).slab(-X, h - 2.6, 0, X, h - 1.4, rib * 1.1).at(1.02).slab(-X, h - 1.4, 0, X, h, rib * 1.5).slab(-X, 17, 0, X, 18.2, rib);
+  if (hole || !rich) return;
+  for (let i = 0; i < n; i++) m.at(1.05).quad(at(i, 1, 0.9), at(i, 1.16, 0.9), at(i + 1, 1.16, 0.9), at(i + 1, 1, 0.9)).at(0.75).quad(at(i + 1, 1, 0), at(i, 1, 0), at(i, 1, 0.9), at(i + 1, 1, 0.9)).at(0.95).quad(at(i, 1.16, 0), at(i + 1, 1.16, 0), at(i + 1, 1.16, 0.9), at(i, 1.16, 0.9));
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; m.at(0.98).beam([0.32 * r * Math.cos(a), y + 0.32 * r * Math.sin(a), 0.3], [r * Math.cos(a), y + r * Math.sin(a), 0.3], 0.5, 0.5, false); }
+  for (const q of [0.32, 0.62]) for (let i = 0; i < n; i++) m.at(1).quad(at(i, q - 0.02, 0.5), at(i, q + 0.02, 0.5), at(i + 1, q + 0.02, 0.5), at(i + 1, q - 0.02, 0.5));
+};
+/** The dark hall behind the doors, which stand open. */
 const hall = (n: number) => (m: Model) => { m.at(0.16).plate(arch(PORCH.half - 0.02, PORCH.spring, n), 0, 0.15); };
+/** A leaf of a great door, for a doorway such as the porch's. */
 function leaf(m: Model, rich: boolean) {
   const W = PORCH.half, H = PORCH.spring + PORCH.half, top = (x: number) => PORCH.spring + Math.sqrt(Math.max(0, W * W - (W - x) ** 2)), n = rich ? 8 : 3;
   for (let i = 0; i < n; i++) { const a = (i * W) / n, b = a + W / n; for (const s of [0, 1]) { const z = s ? 0.6 : -0.6, q: V[] = [[a, 0, z], [b, 0, z], [b, top(b), z], [a, top(a), z]]; m.at(0.95); if (s) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } m.at(0.9).quad([a, top(a), 0.6], [b, top(b), 0.6], [b, top(b), -0.6], [a, top(a), -0.6]); }
@@ -221,7 +240,8 @@ const both = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more:
 export const towerParts: Forms = {
   'shaft-bay': shaftBay, 'shaft-panes': { ...shaftPanes, keep: 4 }, 'wing-bay': wingBay, 'wing-panes': { ...wingPanes, keep: 3.4 }, 'hall-bay': hallBay, 'hall-panes': { ...hallPanes, keep: 6 },
   'podium-bay': both([wide(SHAFT.podium), 22, 36], podium), 'crown-bay': both([wide(SHAFT.lip), SHAFT.crown, 14], crown), 'tower-roof': two([226, 0.6, 226], roof, { stretch: 1.3 }),
-  'tower-balcony': both([18.6, 10, 6.6], balcony), 'great-stairs': both([STAIRS.w + 20, 22, 78], stairs, { stretch: 2.6 }), 'great-porch': both([PORCH.w + 3, PORCH.h, PORCH.deep + 10], porch, { stretch: 2.1 }), 'great-hall': { size: [32, 50, 0.2], stretch: 2.1, fine: hall(14), plain: hall(6) }, 'great-door': both([16, 50, 1.9], leaf, { stretch: 2.1 }),
+  'tower-balcony': both([18.6, 10, 6.6], balcony), 'great-stairs': both([STAIRS.w + 20, 22, 78], stairs, { stretch: 2.6 }), 'great-porch': both([PORCH.w + 3, PORCH.h, PORCH.deep + 10], porch, { stretch: 2.1 }), 'great-hall': { size: [32, 50, 0.2], stretch: 2.1, fine: hall(14), plain: hall(6) }, 'great-door': both([16, 50, 1.9], leaf, { stretch: 2.1 }), 'great-tympanum': both([32, 16, 0.9], tympanum, { stretch: 2.1 }),
+  'high-bay': highBay, 'high-panes': { ...highPanes, keep: 4 }, 'high-bay-left': leftBay, 'high-panes-left': { ...leftPanes, keep: 4 }, 'high-bay-right': rightBay, 'high-panes-right': { ...rightPanes, keep: 4 }, 'rose-bay': two([ROSE_BAY.w, 100, 2.3], roseBay(false)), 'rose-bay-broken': two([ROSE_BAY.w, 100, 2.3], roseBay(true)),
   'gallery-bay': both([12, 30, 5.1], gallery), 'gallery-doors': { size: [12, 30, 0.2], stretch: 1.5, fine: doors, plain: doors },
   'bell-dome': two([122, 88, 122], bell, { stretch: 3 }), 'bell-dome-broken': two([104, 64, 104], shell, { stretch: 3 }), 'bell-drum': two([109, 28, 109], drumWall, { stretch: 3 }),
   'wing-turret': two([56, 181, 56], turret, { stretch: 1.9 }), 'turret-tiles': two([62, 62, 62], turretRoof, { stretch: 1.9 }), 'turret-tip': { size: [4.2, 20, 4.2], stretch: 2, fine: (m) => finial(m, 10), plain: (m) => finial(m, 4) },
