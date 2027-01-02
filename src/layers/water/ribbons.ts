@@ -35,7 +35,8 @@ export interface RibbonLook {
 /** One pixel of a river or road. */
 export interface RibbonPoint {
   at: V3; miles: F; normal: V3;
-  /** Miles from the middle, half the width, from the source, and to the end. */
+  /** Miles from the middle, half the width, from the source, and to the end. In the mouth of a river `left` is below 0:
+   *  it goes from -1, where the tide begins, to 0, where the river is lost in the sea. */
   across: F; half: F; along: F; left: F;
   /** Half the width on screen and the screen's own pixel size, in device pixels; and device pixels to a mile here. */
   halfPx: F; pixel: F; mile: F;
@@ -79,7 +80,7 @@ export class Ribbons {
     const look = this.look(style);
     this.mesh.material?.dispose?.();
     const at = attribute<'vec4'>('aAt', 'vec4');     // x, height, z, miles along
-    const side = attribute<'vec4'>('aSide', 'vec4'); // sideways x, z; half width in miles, below 0 for the right-hand edge; miles left to the end
+    const side = attribute<'vec4'>('aSide', 'vec4'); // sideways x, z; half width in miles, below 0 for the right-hand edge; RibbonPoint.left
     const form = attribute<'vec4'>('aLook', 'vec4'); // slope x, slope z, how faint it may grow, reach
     const { uExaggeration } = sceneUniforms, view = this.view, flat = modelAt(vec3(at.x, 0, at.z)), p = vec3(flat.x, at.y.mul(uExaggeration), flat.z);
     const mid = toClip(p), halfWidth = abs(side.z), edge = select(side.z.lessThan(0), -1, 1), out = vec3(side.x, 0, side.y);
@@ -168,7 +169,7 @@ export class Ribbons {
     for (let tries = 0; tries < 12; tries++, this.coarser *= 1.4) {
       n = k = 0;
       for (const c of this.courses) {
-        const reach = this.reach[c.importance], faint = this.faint[c.importance];
+        const reach = this.reach[c.importance], faint = this.faint[c.importance], mouth = c.mouth;
         let shift = 0;
         c.walk(eye, DETAIL[quality.tier] * this.coarser, Math.min(reach, far), (p: Node, starts) => {
           if (n >= limit) { n++; return; }
@@ -178,7 +179,7 @@ export class Ribbons {
           for (const s of [0, 1]) {
             const o = (n * 2 + s) * 4;
             A[o] = p.x - shift; A[o + 1] = p.h; A[o + 2] = eye.pos[1] - p.y; A[o + 3] = p.along;
-            S[o] = p.nx; S[o + 1] = -p.ny; S[o + 2] = (s ? -1 : 1) * Math.max(1e-6, p.halfWidth); S[o + 3] = c.length - p.along;
+            S[o] = p.nx; S[o + 1] = -p.ny; S[o + 2] = (s ? -1 : 1) * Math.max(1e-6, p.halfWidth); S[o + 3] = mouth ? -Math.min(1, (c.length - p.along) / mouth) : c.length - p.along;
             L[o] = p.gx; L[o + 1] = -p.gy; L[o + 2] = faint; L[o + 3] = c.type === this.near ? -reach : reach;
           }
           if (!starts) {
