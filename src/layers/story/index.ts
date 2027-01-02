@@ -22,7 +22,7 @@ import './story.css';
 const icon = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 const BACK = icon('<path d="M7 5v14M19 5l-9 7 9 7z"/>'), ON = icon('<path d="M17 5v14M5 5l9 7-9 7z"/>'), UP = icon('<path d="M6 15l6-6 6 6"/>'), DOWN = icon('<path d="M6 9l6 6 6-6"/>'), LOCK = icon('<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
 const OPENING = 'Tomorrow is Bel Tine, and by rights it ought to be spring, yet the winter won\u2019t let go. Rand and Tam are taking the cart to Emond\u2019s Field.';
-const WIDE: Room = { gap: 20, push: 130, tail: 36, weight: 3 }, NARROW: Room = { gap: 18, push: 90, tail: 34, weight: 1 };
+const WIDE: Room = { gap: 20, push: 130, tail: 56, weight: 3 }, MIDDLE: Room = { gap: 22, push: 60, tail: 64, weight: 2 }, NARROW: Room = { gap: 18, push: 90, tail: 34, weight: 1 };
 
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const keep = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* blocked: it is forgotten */ } };
@@ -104,7 +104,7 @@ function weave() {
   cloth.classList.toggle('whole', all);
   cloth.innerHTML = `<svg aria-hidden="true"><path class="one" d="${odd}"/><path class="two" d="${even}"/></svg>`;
   if (!shut) cloth.append(...spans(limit, width).map((b) => { const el = h('span', { class: 'book', 'aria-hidden': 'true' }, b.wide > 15 && String(b.number)); el.style.left = `${b.x}px`; return el; }));
-  const list = shut ? [] : names(limit, width, narrow.matches ? NARROW : WIDE);
+  const list = shut ? [] : names(limit, width, narrow.matches ? NARROW : width < 640 ? MIDDLE : WIDE);
   above.innerHTML = `<svg aria-hidden="true"><path d="${list.map((n) => `M${n.x} 16V10L${n.at} 0`).join('')}"/></svg>`;
   above.append(...list.map((n) => {
     const b = h('button', { 'aria-label': `${n.moment.name}: ${titleOf(bookAt(n.moment.when))}, ${chapterName(n.moment.when).toLowerCase()}`, onclick: (e: MouseEvent) => { if (e.detail) b.blur(); travel(n.moment.when); } }, n.moment.name);
@@ -112,7 +112,7 @@ function weave() {
     b.dataset.when = String(n.moment.when);
     return b;
   }));
-  below.replaceChildren(...(shut ? [] : seasons(width).map((s, i) => { const el = h('span', {}, s.wide > 56 && s.name, (i === 0 || s.name === 'Spring') && s.wide > (narrow.matches ? 30 : 100) && h('strong', {}, `${s.year} NE`)); el.style.left = `${s.x}px`; return el; })));
+  below.replaceChildren(...(shut ? [] : seasons(width).map((s, i) => { const el = h('span', {}, s.wide > 56 && s.name, (i === 0 || s.name === 'Spring') && s.wide > (width < 640 ? 30 : 100) && h('strong', {}, `${s.year} NE`)); el.style.left = `${s.x}px`; return el; })));
   // Where the way on is shut: a sign on the bare warp if it has the room, or a lock alone. A narrow screen has it underneath.
   const next = TOLD[limit === START ? 0 : TOLD.indexOf(bookAt(limit)) + 1];
   more.hidden = shut || all;

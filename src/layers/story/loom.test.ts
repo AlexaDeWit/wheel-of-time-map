@@ -3,7 +3,7 @@ import { dayOf, nearest } from '../../story/calendar';
 import { ALL, at, endOf, START, TOLD } from '../../story/when';
 import { books, dayAt, names, reach, threads, xOf } from './loom';
 
-const WIDE = { gap: 20, push: 130, tail: 30, weight: 3 }, PHONE = { gap: 18, push: 90, tail: 32, weight: 1 };
+const WIDE = { gap: 20, push: 130, tail: 56, weight: 3 }, MIDDLE = { gap: 22, push: 60, tail: 64, weight: 2 }, PHONE = { gap: 18, push: 90, tail: 32, weight: 1 };
 it('gives every open chapter a thread, and a shut one none', () => {
   const count = (limit: number) => threads(limit, 1000, 30).join('').split('M').length - 1;
   expect(count(endOf('AMoL'))).toBe(ALL.length);
@@ -21,7 +21,7 @@ it('numbers the open books alone', () => {
   expect(books(endOf('TDR'), 1000).map((b) => b.number)).toEqual([1, 2, 3]);
 });
 it('keeps names apart, near their day and inside the band, whatever is open', () => {
-  for (const [width, room] of [[1000, WIDE], [350, PHONE]] as const) for (const book of TOLD) {
+  for (const [width, room] of [[1000, WIDE], [470, MIDDLE], [350, PHONE]] as const) for (const book of TOLD) {
     const list = names(endOf(book), width, room);
     expect(list.length, book).toBeGreaterThan(0);
     list.forEach((n, i) => {
