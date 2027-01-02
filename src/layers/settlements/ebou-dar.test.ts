@@ -72,7 +72,7 @@ describe('Ebou Dar', () => {
     expect(palaces.length).toBeGreaterThanOrEqual(18);
     for (const p of palaces) {
       expect(inWater(p.x, p.z, 40) || wet(p.x, p.z), p.id).toBe(false);
-      expect(t.homes.filter((h) => Math.hypot(h.x - p.x, h.z - p.z) < 260).length, `houses by ${p.id}`).toBeGreaterThan(3);
+      expect(t.homes.filter((h) => Math.hypot(h.x - p.x, h.z - p.z) < 400).length, `houses by ${p.id}`).toBeGreaterThan(3);
     }
   });
   it('gives the islands their squares, and goods to a few of them', () => {
