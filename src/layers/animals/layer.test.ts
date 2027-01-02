@@ -51,6 +51,8 @@ it('brings the beasts of the fields near by to life, and lets them go with their
   expect(was).toBeGreaterThan(2);
   herds.set('a', flock(5, 0.1)); await a.look([7.5, 7.5], 60); // the same again
   expect(a.there.has(first)).toBe(true); expect(a.there.size).toBe(was);
+  // Other sheep in the same field, as when its ground comes in finer, and each time with a dog of their own.
+  for (const seed of [0.6, 0.7]) { herds.set('a', flock(5, seed)); await a.look([7.5, 7.5], 60); expect([...a.there].filter((p) => p.model === 'sheepdog')).toHaveLength(1); }
   herds.clear(); await a.look([7.5, 7.5], 60);
   expect(a.there.size).toBe(0);
 });

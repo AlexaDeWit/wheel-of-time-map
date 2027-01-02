@@ -1,10 +1,10 @@
 // How hilly low country is: feet from valley floor to crest, on a coarse grid that the bake writes into world.json.
 // Grown hills take their height from it, so that land the books call flat stays flat however close one comes.
-import type { World } from '../../contracts';
+import type { World, XY } from '../../contracts';
 import { tileSize, type TileId } from '../../core/tiles';
 
 /** The part of the grid round a tile. Row 0 is the southern one. */
-export interface Relief { x: number; y: number; cell: number; cols: number; ft: Float32Array; towns?: Town[] }
+export interface Relief { x: number; y: number; cell: number; cols: number; ft: Float32Array; towns?: Town[]; /** Near these, sea and land part along a smooth line. */ quays?: XY[] }
 /** People build where the land is easiest, so hills are low within `r` miles of a place, and back to their full height at `out`. */
 interface Town { x: number; y: number; r: number; out: number }
 /** Miles by type of place. Great cities have their own size. */
@@ -26,6 +26,12 @@ export class ReliefMap {
     });
   }
 
+  /** Where the shore runs smooth near a tile. */
+  private quaysBy(near: (at: number, lo: number, out: number) => boolean, x: number, y: number): XY[] | undefined {
+    const { quays } = this.world.meta.relief!, lap = this.world.meta.xMax - this.world.meta.xMin;
+    const found = quays?.flatMap(([a, b]) => [-lap, 0, lap].map((dx): XY => [a + dx, b])).filter(([a, b]) => near(a, x, QUAY) && near(b, y, QUAY));
+    return found?.length ? found : undefined;
+  }
   near({ z, tx, ty }: TileId): Relief | undefined {
     const { meta } = this.world, { bytes } = this;
     if (!bytes || !meta.relief) return undefined;
@@ -39,10 +45,14 @@ export class ReliefMap {
     const near = (at: number, lo: number, out: number) => at > lo - more - out && at < lo + s + more + out;
     return {
       x: meta.xMin + i0 * cell, y: meta.yMin + j0 * cell, cell, cols, ft,
-      towns: this.towns.filter((t) => near(t.x, tx * s, t.out) && near(t.y, ty * s, t.out)),
+      towns: this.towns.filter((t) => near(t.x, tx * s, t.out) && near(t.y, ty * s, t.out)), quays: this.quaysBy(near, tx * s, ty * s),
     };
   }
 }
+
+/** Miles round a point of a quay within which the shore runs smooth. */
+const QUAY = 0.8;
+export const byQuay = (r: Relief | undefined, x: number, y: number) => !!r?.quays?.some(([a, b]) => Math.hypot(x - a, y - b) < QUAY);
 
 export function reliefAt(r: Relief | undefined, x: number, y: number): number {
   if (!r) return USUAL_FT;

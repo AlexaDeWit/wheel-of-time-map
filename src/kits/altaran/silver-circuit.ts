@@ -22,6 +22,11 @@ export const circuit: Building = {
     { what: 'In the open beyond wait lacquered coaches, sedan chairs, and scores of horses minded by the stablemen’s guild.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }] },
     { what: 'The banks are fifteen feet high and round off at their ends. There are benches, and lines to tie the horses to. The coaches stand at the end towards the city.', basis: 'guess', why: 'The book gives neither their height nor the plan.' },
   ],
+  // Most stand above the ropes, and those with money sit or stand below them.
+  crowd: [-1, 1].flatMap((s) => Array.from({ length: 84 }, (_, i) => {
+    const z = i % 4 === 3 ? 12 + ((i * 7) % 9) : 29 + ((i * 11) % 30), x = 740 - 1480 * (((i * 37) % 84) / 84) ** 1.25;
+    return [MID + x, s * (FLAT + z), up(z), s > 0 ? Math.PI : 0, 16] as const;
+  })),
   build(b) {
     b.put('strip', `road|${Biome.Rock}`, MID, 0, 0, { size: [1680, 0.2, FLAT * 2], seen: 0, shade: 1.15 }).put('yard', YARD, 870, 0, 0, { size: [310, 0.1, 380], seen: 0 });
     for (const s of [-1, 1]) {
@@ -30,11 +35,11 @@ export const circuit: Building = {
       for (let i = 0, n = 124; i < n; i++) side.put('crowd-rope', 'wood', ((i + 0.5) / n - 0.5) * 1560, up(25) - 0.2, 46 - 25, { size: [1560 / n, undefined, undefined], shade: 1.1 });
       // Below the ropes: parasols over benches with cushions, thickest near the finish.
       for (let i = 0; i < 84; i++) {
-        const t = b.rng(), x = 740 - 1480 * t ** 1.5 + b.between(-9, 9), z = b.between(7, 18);
+        const t = b.rng(), x = -s * (740 - 1480 * t ** 1.5 + b.between(-9, 9)), z = b.between(7, 18);
         side.put('parasol', b.pick(BRIGHT), x, up(z), 46 - z, { size: [b.between(6, 8), b.between(8, 9.6), b.between(6, 8)], turn: b.between(0, 6), shade: b.between(0.95, 1.25) });
         if (i % 2) side.put('bench', 'wood', x, up(z) - 0.1, 46 - z - 1, { size: [6, undefined, undefined], shade: 1.1 });
       }
-      for (const x of [700, 655, 610, 400, 60]) side.put('booker-chest', 'wood', x, 0.1, 50, { turn: b.between(-0.3, 0.3), shade: b.between(0.9, 1.2) });
+      for (const x of [700, 655, 610, 400, 60]) side.put('booker-chest', 'wood', -s * x, 0.1, 50, { turn: b.between(-0.3, 0.3), shade: b.between(0.9, 1.2) });
       // The poles, a row at each end.
       for (let i = 0; i < 5; i++) for (const e of [-1, 1]) {
         const x = MID + e * RUN, z = s * (7.6 + i * 15.2);

@@ -47,7 +47,7 @@ def find(river, shore, towns):
                            track=Track([np.column_stack([line[part, :2], half[part], line[part, 2] / 2])], REACH))
 
 
-def wash(mouths, x, y, step, s):
+def wash(mouths, x, y, step, s, wild=lambda x, y: 1.0):
     """Miles to the shore, once the sea has come into the mouths."""
     for m in mouths:
         q = m.track.query(x, y)
@@ -56,7 +56,7 @@ def wash(mouths, x, y, step, s):
         idx, d, cols, *_ = q
         half, least = cols[:, 0], cols[:, 1]
         d = d + 3 * np.maximum(d - 10, 0)  # land farther off keeps its own distance
-        wave = 0.45 * fbm(x[idx], y[idx], 4.5, step, 83) * np.minimum(half - least, 1.5)  # no bank is ruled with a line
+        wave = 0.45 * fbm(x[idx], y[idx], 4.5, step, 83) * np.minimum(half - least, 1.5) * wild(x[idx], y[idx])  # no bank is ruled with a line
         off, was = d - half - wave, s[idx]
         melt = np.maximum(JOIN * smooth((half - least) / 0.6) - np.abs(off - was), 0)
         s[idx] = np.where(off < was + JOIN, np.minimum(was, off) - melt ** 2 / (4 * JOIN), was)
