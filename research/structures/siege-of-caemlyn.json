@@ -1,0 +1,51 @@
+{
+ "title": "The camps round Caemlyn in the siege",
+ "structures": [
+  {
+   "id": "arymillas-tent",
+   "name": "Arymilla Marne’s tent",
+   "kind": "camp",
+   "place": "siege-tar-valon-road",
+   "people": "andoran",
+   "where": "In the middle of the camp on the Tar Valon Road. In which of the eight camps she sleeps is our guess.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A tent with room for a table where her allies eat with her, and mud before its door.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 17
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Over the camp fly the White Lion and the four silver moons of House Marne, both at least twice as large as any other banner.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": "prologue"
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The blue canvas and the lamps by the door.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book doesn't describe the tent from outside."
+    }
+   ],
+   "make": {
+    "how": "kit",
+    "unique": [
+     "none beyond the banners of the Houses"
+    ]
+   },
+   "worth": 4
+  }
+ ]
+}

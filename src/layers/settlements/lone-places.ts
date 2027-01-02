@@ -61,6 +61,15 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // Just off the road, on the right of whoever goes to Tar Valon (LoC 55): the map's road runs through the place itself. What
   // stands round the wells, and when, is in fields-of-battle.ts.
   'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
+  // The eight camps round Caemlyn: see siege-camps.ts.
+  'siege-tar-valon-road': { radius: 2250, stands: [], visit: 'Stand before Arymilla’s tent' },
+  'siege-erinin-road': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
+  'siege-far-madding-road': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
+  'siege-caemlyn-road': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
+  'siege-west': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
+  'siege-north': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
+  'siege-south-east': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
+  'siege-south-west': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
   // Perrin and those who followed him: see perrins-camps.ts.
   'mist-camp': { radius: 1100, stands: [], visit: 'Stand by the cook fires' },
   'bethal-camp': { radius: 1650, stands: [], visit: 'Stand by Perrin’s tent' },

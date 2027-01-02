@@ -46,6 +46,12 @@ const folk: Folk = {
       says: [book('A red coat and cloak, a bright breastplate with a long white collar laid over it, and a conical helmet with bars before the face.', 'EotW 33', 'EotW 40', 'TFoH 55', 'LoC 5')],
     },
     {
+      id: 'armsman', name: 'A noble’s armsman', build: { frame: 'man', girth: 1.05 }, tall: [5.6, 6.2], weight: 0, moves: ['guard', 'walk', 'stand', 'talk'],
+      dyes: { a: ['navy', 'darkgreen', 'russet', 'graybrown', 'plum'], c: ['charcoal', 'darkbrown', 'graybrown'], d: ['brown', 'charcoal', 'darkgreen', 'russet'] },
+      wear: (t) => t.flesh({ fists: true }).breeches('c', { to: 0.62 }).boots('leather').coat({ hem: 0.36, split: 10, sleeves: {} }).plate('steel').cloak('d', { hem: 0.16, open: 44, hood: 'none' }).hair('short').helmet('conical').sword(),
+      says: [book('Armsmen wear the sign of their House on the chest or the cloak.', 'CoT 15', 'KoD 17'), guess('The breastplate, the helmet and the colors of the coat. We leave the signs off.', 'Each House dresses its own men, and the books give no more than the signs.')],
+    },
+    {
       id: 'grandmother', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 1, moves: ['sit', 'stand'],
       dyes: { a: ['graybrown', 'plum', 'charcoal'], b: ['cream'], d: ['russet', 'gray', 'blue'] },
       wear: (t) => t.flesh().shoes('darkleather').dress({ hem: 0.055 }).apron('b').hair('back').bun().shawl('d', { fringe: 'b' }),

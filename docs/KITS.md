@@ -295,6 +295,12 @@ The hollow in the Mountains of Mist is a form in `src/core/reshape`. `hollowFt` 
 
 It also has the aqueduct. `length()` lays 36 feet of it for any height you ask, from a roofed channel on the ground to arches of 150 feet, and `windmill()` sets a mill beside it. Hardan's mills in cloth and Jurador's salt pumps could use the same parts. `settlements/malden.ts` lays out both places.
 
+## The siege of Caemlyn
+
+`src/kits/camp-siege` has no shapes of its own apart from banners. Its army pitches what the other camps pitch, and what sets it apart is the lack of any plan. `grounds()` in `settlements/siege-camps.ts` scatters a few dozen lords' clumps, each with a fire, a banner and a muddle of tents round it, and keeps the long horse lines well away from all of them. Call it with another seed for another camp. It also leaves a road free if one passes through, as it does in four of the eight camps.
+
+The signs of eight Houses of Andor are in `heraldry/arms.ts`. Where the books tell of a sign without its colors, the entry says so.
+
 ## Luca's show
 
 `src/kits/lucas-show` has the show at two ages: `early.ts` while it was one menagerie among others, and `show.ts` once it had grown to the size of a village. `settlements/show.ts` pitches it in six places, each for its own chapters, with its way in towards the road. A scene takes a `Cast`, where it writes down who belongs where: a beast, a performer, or somebody who came to watch. Those become a place's `posts`, and the layers of people and animals read them back through `settlements/acts.ts`. To give another place somebody with a fixed task, add an act there and a look in `src/people/folk/`.

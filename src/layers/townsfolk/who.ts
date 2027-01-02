@@ -7,6 +7,7 @@ import { statusOf } from '../../story/towns';
 import { START, type State, type When } from '../../story/when';
 import { cultureOf, type Culture } from '../settlements/kits';
 import { CAMPS } from '../settlements/camps';
+import { SIEGE } from '../settlements/siege';
 
 /** The dress of each people: the file in src/people/folk. Where nobody is dressed yet, the streets stay empty. */
 const DRESS: Partial<Record<Culture, string>> = {
@@ -70,6 +71,8 @@ const CAMPERS: Record<string, Held> = {
   'brytan-camp': { folk: 'perrins-camp', looks: { guardsman: 0.27, lancer: 0.27, bowman: 0.28, servant: 0.14, maiden: 0.02, gaishain: 0.02 }, share: 1, locals: 0 },
   // Far more now are people who were prisoners in Malden than are soldiers (TGS 17, ToM 29).
   'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
+  // As many people who live off the soldiers as there are soldiers (CoT prologue).
+  ...Object.fromEntries(Object.keys(SIEGE).map((id): [string, Held] => [id, { folk: 'andor', looks: { armsman: 0.5, bonnet: 0.16, villager: 0.14, hawker: 0.07, farmer: 0.08, grandmother: 0.02, child: 0.03 }, share: 1, locals: 0 }])),
   // As many captives in white as Shaido, and it is those in white who are out and busy (KoD 5).
   'malden-camp': { folk: 'aiel', looks: { gaishain: 0.58, woman: 0.13, warrior: 0.09, maiden: 0.08, craftsman: 0.04, elder: 0.03, girl: 0.03, boy: 0.02 }, share: 1, locals: 0 },
   'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },

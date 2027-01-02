@@ -621,6 +621,16 @@ SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ fr
 for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.filter((t) => t.is === 'burnt').map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
+// The eight camps round Caemlyn. All of them come and go together, and readers are told of it once, where the first one is.
+for (const id of ['siege-tar-valon-road', 'siege-erinin-road', 'siege-far-madding-road', 'siege-caemlyn-road', 'siege-west', 'siege-north', 'siege-south-east', 'siege-south-west']) {
+  const first = id === 'siege-tar-valon-road';
+  SUBJECTS[id] = { place: id, first: 'gone', turns: [
+    { from: at('CoT', 0), is: 'as-drawn', what: first ? 'Caemlyn is under siege. Arymilla Marne wants the throne of Andor, and eight camps of her soldiers lie across the roads to the city.' : undefined, basis: 'book', src: book('CoT', 'prologue') },
+    { from: at('KoD', 32), is: 'stripped', what: first ? 'Hardly a soldier is left in the camps round Caemlyn. Arymilla has sent all she has against the walls.' : undefined, basis: 'book', src: book('KoD', 32, 33) },
+    { from: at('KoD', 34), is: 'gone', what: first ? 'The siege of Caemlyn is over, and the camps before its gates are empty.' : undefined, basis: 'book', why: 'Some of her men left later than others, and the book doesn’t say what became of the tents. We take them all away at once.', src: book('KoD', 33, 35) },
+  ] };
+}
+
 // The Stone of Tear: where the crystal sword is, and what else changes in its rooms. One thing each, as a room shows what is there at a date.
 SUBJECTS['stone-held-by-aiel'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TDR', 56), is: 'as-drawn', basis: 'book', src: book('TDR', 56) }, { from: at('TSR', 21), is: 'gone', basis: 'inferred', why: 'They go with Rand.', src: book('TSR', 21) }] };
 SUBJECTS['stone-card-game'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 2), is: 'as-drawn', what: 'A hundred feet below Rand’s rooms in the Stone, young lords of Tear play cards with Mat, night after night. Most of their silver ends up with him.', basis: 'book', src: book('TSR', 2) }, { from: at('TSR', 21), is: 'gone', basis: 'inferred', why: 'Mat leaves the Stone with Rand.', src: book('TSR', 21) }] };
@@ -672,7 +682,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { co
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('TGS', 44), 'malden-camp': at('CoT', 8), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'siege-tar-valon-road': at('CoT', 0), 'siege-erinin-road': at('CoT', 0), 'siege-far-madding-road': at('CoT', 0), 'siege-caemlyn-road': at('CoT', 0), 'siege-west': at('CoT', 0), 'siege-north': at('CoT', 0), 'siege-south-east': at('CoT', 0), 'siege-south-west': at('CoT', 0), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('TGS', 44), 'malden-camp': at('CoT', 8), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
 /** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
 const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');

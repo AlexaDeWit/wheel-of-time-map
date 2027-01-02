@@ -9676,6 +9676,222 @@
    ],
    "confidence": "high",
    "stated": true
+  },
+  {
+   "id": "siege-tar-valon-road",
+   "name": "The siege camp on the Tar Valon Road",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "Nobody planned this camp. Five thousand soldiers have stopped wherever their own lord did, and their tents stand in muddles across the Tar Valon Road, with a lean-to of branches for whoever has none. As many people again have come to live off them. Over it all hang two banners far larger than the rest, the White Lion and the four silver moons of Arymilla Marne.",
+   "terrain": "Scattered trees, with a rise to the south that hides the city.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "siege-erinin-road",
+   "name": "The siege camp on the road to the Erinin",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "This is one of the eight camps that Arymilla Marne has laid round Caemlyn. Each lord’s men have pitched their tents in a muddle round his banner, and the horses stand on long lines well away from one another. Round the edge the army has grown a village, where people wash and mend for the soldiers, or sell them something.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "siege-far-madding-road",
+   "name": "The siege camp on the road to Far Madding",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "This is one of the eight camps that Arymilla Marne has laid round Caemlyn. Each lord’s men have pitched their tents in a muddle round his banner, and the horses stand on long lines well away from one another. Round the edge the army has grown a village, where people wash and mend for the soldiers, or sell them something.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "siege-caemlyn-road",
+   "name": "The siege camp on the Caemlyn Road",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "This is one of the eight camps that Arymilla Marne has laid round Caemlyn. Each lord’s men have pitched their tents in a muddle round his banner, and the horses stand on long lines well away from one another. Round the edge the army has grown a village, where people wash and mend for the soldiers, or sell them something.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "siege-west",
+   "name": "The siege camp west of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "This is one of the eight camps that Arymilla Marne has laid round Caemlyn. Each lord’s men have pitched their tents in a muddle round his banner, and the horses stand on long lines well away from one another. Round the edge the army has grown a village, where people wash and mend for the soldiers, or sell them something.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "siege-north",
+   "name": "The siege camp north of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "This is one of the eight camps that Arymilla Marne has laid round Caemlyn. Each lord’s men have pitched their tents in a muddle round his banner, and the horses stand on long lines well away from one another. Round the edge the army has grown a village, where people wash and mend for the soldiers, or sell them something.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "siege-south-east",
+   "name": "The siege camp south-east of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "This is one of the eight camps that Arymilla Marne has laid round Caemlyn. Each lord’s men have pitched their tents in a muddle round his banner, and the horses stand on long lines well away from one another. Round the edge the army has grown a village, where people wash and mend for the soldiers, or sell them something.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "siege-south-west",
+   "name": "The siege camp south-west of Caemlyn",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "This is one of the eight camps that Arymilla Marne has laid round Caemlyn. Each lord’s men have pitched their tents in a muddle round his banner, and the horses stand on long lines well away from one another. Round the edge the army has grown a village, where people wash and mend for the soldiers, or sell them something.",
+   "terrain": "Open country with trees here and there.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    },
+    {
+     "book": "CoT",
+     "ch": 15
+    },
+    {
+     "book": "KoD",
+     "ch": 17
+    }
+   ],
+   "confidence": "low",
+   "stated": false
   }
  ],
  "distances": [
