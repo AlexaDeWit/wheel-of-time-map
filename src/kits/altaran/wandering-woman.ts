@@ -57,7 +57,7 @@ export const inn: Building = {
 
     // The roof: where the maids hang linen and the chimneys of the ovens come out.
     b.put('hatch', 'wood', 20, H + 0.2, -8).put('chimney', PLASTER, 33, H, -18, { size: [4.4, 9, 4.4], seen: 0 }).put('chimney', PLASTER, -33, H, -18, { size: [3.6, 7.5, 3.6], seen: 0 });
-    for (const z of [-4, 3]) b.from(-20, H + 0.3, z).put('laundry', 'sail', 0, 2, -1.9, { size: [9, undefined, undefined] }).put('laundry', 'sail', 9.4, 2, -1.9, { size: [9, undefined, undefined], shade: 0.95 });
+    for (const z of [-4, 3]) b.from(-20, H + 0.3, z).put('laundry', 'sail', 0, 2, -1.9, { size: [9, undefined, undefined] }).put('laundry-poles', 'wood', 0, 2, -1.9, { size: [9, undefined, undefined] }).put('laundry', 'sail', 9.4, 2, -1.9, { size: [9, undefined, undefined], shade: 0.95 }).put('laundry-poles', 'wood', 9.4, 2, -1.9, { size: [9, undefined, undefined] });
     for (const [x, z] of [[-4, 18], [0, 18], [30, 12]]) b.put('jar', BRICK, x, H + 0.2, z, { shade: b.between(1, 1.3) });
     b.put('table', 'wood', 8, H + 0.2, 12).put('bench', 'wood', 8, H + 0.2, 15).put('bench', 'wood', 8, H + 0.2, 9);
 

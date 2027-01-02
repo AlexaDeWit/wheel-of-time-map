@@ -52,7 +52,7 @@ export function banner(b: Raise, x: number, y: number, z: number) {
 }
 /** A slender tower from the ground, `high` to the floor of its open top, under a white needle or a small gilded dome. */
 export function towered(b: Raise, x: number, z: number, high: number, k: number, { top = 'needle' as 'needle' | 'dome', flag = true, gong = false } = {}) {
-  b.put('palace-tower', WHITE, x, 0, z, { size: [18 * k, high, 18 * k], seen: 0 }).put('belvedere', WHITE, x, high - 1, z, { size: [17.4 * k, undefined, 17.4 * k], seen: 0 });
+  b.put('palace-tower', WHITE, x, 0, z, { size: [18 * k, high * 1.021, 18 * k], seen: 0 }).put('belvedere', WHITE, x, high - 1, z, { size: [17.4 * k, undefined, 17.4 * k], seen: 0 });
   if (gong) b.put('great-gong', GOLD, x, high - 1, z, { seen: 4, shade: 0.75 });
   const up = high + 13.8;
   if (top === 'needle') { const h = 46 * Math.min(1.8, k * 1.1); b.put('needle', WHITE, x, up, z, { size: [16 * k, h, 16 * k], seen: 0 }); if (flag) banner(b, x, up + h - 6, z); }

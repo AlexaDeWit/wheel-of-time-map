@@ -24,7 +24,7 @@ export function aloft(b: Raise, p: Plot, s: Sides, shaft: boolean, rugAt?: numbe
   b.put('hatch', 'wood', p.w * (b.rng() < 0.5 ? -0.34 : 0.34), p.h + 0.2, p.deep * b.between(-0.3, 0.1));
   if (b.rng() < 0.5) for (const k of [0, 1]) b.put('jar', BRICK, p.w * 0.3 - k * 2.6, p.h + 0.2, p.deep * 0.3, { shade: b.between(0.95, 1.25) });
   if (rugAt !== undefined && b.rng() < 0.4) { const [cloth, figure] = b.pick(CLOTHS); rug(s.front, rugAt, p.h - 5.6, cloth, figure, 0.1, 1); }
-  else if (b.rng() < 0.35) b.from(-p.w * 0.2, p.h + 0.2, p.deep * 0.28).put('laundry', 'sail', 0, 2, -1.9);
+  else if (b.rng() < 0.35) b.from(-p.w * 0.2, p.h + 0.2, p.deep * 0.28).put('laundry', 'sail', 0, 2, -1.9).put('laundry-poles', 'wood', 0, 2, -1.9);
 }
 export function entry(wall: Raise, x: number, one: number, shade = 1) { wall.put('door', 'wood', x, 0.2, 0.1, { size: [undefined, Math.min(9.4, one - 0.7), undefined], shade }).put('steps', PLASTER, x, -0.9, 0.1, { size: [5.6, undefined, 2], shade: 0.9 }); }
 /** The back gives on a yard, and may have openings. */

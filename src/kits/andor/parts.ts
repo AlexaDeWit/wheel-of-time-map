@@ -18,7 +18,7 @@ import { gateParts } from './gate-parts';
 const tile = pitched(PANTILE, [8, 18, 37]), slate = pitched(SLATES, [8, 18, 37]);
 const FROM_WEST = ['thatch', 'thatch-end', 'boards', 'footing', 'door', 'barn-door', 'window', 'window-small', 'terrace-bank', 'wild-river'] as const;
 /** What the palace has like the great houses of Tarabon: basins, lilies, balustrades, paving in two colours. */
-const FROM_SOUTH = ['basin', 'basin-broken', 'water', 'lilies', 'lily-flowers', 'balustrade', 'checks', 'flight', 'laundry', 'jar'] as const;
+const FROM_SOUTH = ['basin', 'basin-broken', 'water', 'lilies', 'lily-flowers', 'balustrade', 'checks', 'flight', 'laundry', 'laundry-poles', 'jar'] as const;
 
 /** An arch of cut stones from angle 0 to half a turn, standing on (cx ± r, cy). */
 function arch(m: Model, cy: number, r: number, thick: number, z: number, n: number, back = 0) {
@@ -240,11 +240,11 @@ export const parts: Forms = {
       m.at(0.9).box(-5, -0.9, 5.2, 5, 0, 5.9, 'lr').at(0.95).quad([-5, 0, 5.9], [5, 0, 5.9], [5, 0, 0], [-5, 0, 0]).at(0.5).quad([-5, -0.25, 0], [5, -0.25, 0], [5, -0.25, 5.9], [-5, -0.25, 5.9]);
       for (let i = 0; i < 5; i++) m.at(0.72).box(-4.6 + i * 2.2, -0.75, 0, -4.2 + i * 2.2, -0.25, 5.3, 'kt');
       m.at(0.9).lathe([[0.42, 0], [0.42, 0.5], [0.3, 0.6], [0.34, 3.4], [0.24, 3.6], [0.24, 7.6], [0.42, 8], [0.42, 8.4]], 8, undefined, -5 + 0.45, 5.5).box(-4.95, 8.4, 5.1, -4.15, 9.1, 5.9);
-      for (const s of [[-4.2, -2.6], [5, 4]]) m.beam([s[0], 7.6, 5.5], [s[1], 9, 5.5], 0.35, 0.3, false);
+      m.beam([-4.4, 7.4, 5.5], [-2.6, 9, 5.5], 0.35, 0.3, false);
       m.at(1.08).box(-4.3, 3.2, 5.3, 5, 3.5, 5.8, 'lr').box(-4.3, 0.35, 5.4, 5, 0.6, 5.7, 'lr');
       for (let i = 0; i < 11; i++) m.at(0.95).lathe([[0.1, 0.6], [0.2, 1.3], [0.09, 2], [0.14, 2.7], [0.1, 3.2]], 5, undefined, -3.8 + i * 0.83, 5.55);
     },
-    plain: (m) => { m.at(0.88).box(-5, -0.9, 5.2, 5, 0, 5.9, 'lr').at(0.9).quad([-5, 0, 5.9], [5, 0, 5.9], [5, 0, 0], [-5, 0, 0]).at(0.5).quad([-5, -0.25, 0], [5, -0.25, 0], [5, -0.25, 5.9], [-5, -0.25, 5.9]).at(0.9).box(-4.85, 0, 5.2, -4.25, 9.1, 5.8, 'tb').at(1).box(-4.3, 3.2, 5.3, 5, 3.5, 5.8, 'lr'); m.at(0.9).beam([5, 7.6, 5.5], [4, 9, 5.5], 0.35, 0.3, false); for (let i = 0; i < 4; i++) m.beam([-3.4 + i * 2.5, 0.3, 5.55], [-3.4 + i * 2.5, 3.2, 5.55], 0.2, 0.2, false); },
+    plain: (m) => { m.at(0.88).box(-5, -0.9, 5.2, 5, 0, 5.9, 'lr').at(0.9).quad([-5, 0, 5.9], [5, 0, 5.9], [5, 0, 0], [-5, 0, 0]).at(0.5).quad([-5, -0.25, 0], [5, -0.25, 0], [5, -0.25, 5.9], [-5, -0.25, 5.9]).at(0.9).box(-4.85, 0, 5.2, -4.25, 9.1, 5.8, 'tb').at(1).box(-4.3, 3.2, 5.3, 5, 3.5, 5.8, 'lr'); m.at(0.9).beam([-4.4, 7.4, 5.5], [-2.6, 9, 5.5], 0.35, 0.3, false); for (let i = 0; i < 4; i++) m.beam([-3.4 + i * 2.5, 0.3, 5.55], [-3.4 + i * 2.5, 3.2, 5.55], 0.2, 0.2, false); },
   },
   /** A round arch high enough for a coach, of dressed stone. For a pair of `barn-door`. */
   'coach-arch': {
@@ -270,10 +270,10 @@ export const parts: Forms = {
     size: [6, 11, 5], stretch: 1.3,
     fine: (m) => {
       m.at(0.6); frame(m, -2.6, 0, 2.6, 7.4, 0.4, 0.4); for (let i = 0; i < 6; i++) m.at(0.92 + 0.14 * chance(i, 77)).slab(-2.2 + i * 0.735 + 0.02, 0.4, 0, -1.465 + i * 0.735 - 0.02, 7, 0.16); for (const y of [1.2, 5.6]) m.at(0.72).slab(-2.2, y, 0.16, 2.2, y + 0.45, 0.28);
-      m.at(0.75).beam([0, 9.6, -0.5], [0, 9.6, 4.8], 0.75, 0.6).beam([0, 7.6, 0.2], [0, 9.3, 2.4], 0.4).at(0.45).lathe([[0, 8.5], [0.4, 8.6], [0.4, 8.85], [0, 8.95]], 8, undefined, 0, 4.2).beam([0.25, 8.7, 4.2], [0.25, 3.4, 4.2], 0.1, 0.1, false).beam([0, 8.6, 4.2], [0, 9.3, 4.2], 0.14).lathe([[0, 2.9], [0.2, 3], [0.2, 3.3], [0, 3.5]], 6, undefined, 0.25, 4.2);
+      m.at(0.75).beam([0, 9.6, -0.5], [0, 9.6, 4.8], 0.75, 0.6).beam([0, 7.6, 0.2], [0, 9.3, 2.4], 0.4); for (const z of [0.4, 4.5]) m.beam([-1.6, 9.8, z], [1.6, 9.8, z], 0.2, 0.2); m.at(0.45).lathe([[0, 8.5], [0.4, 8.6], [0.4, 8.85], [0, 8.95]], 8, undefined, 0, 4.2).beam([0.25, 8.7, 4.2], [0.25, 3.4, 4.2], 0.1, 0.1, false).beam([0, 8.6, 4.2], [0, 9.3, 4.2], 0.14).lathe([[0, 2.9], [0.2, 3], [0.2, 3.3], [0, 3.5]], 6, undefined, 0.25, 4.2);
       for (const s of [-1, 1]) { const q: V[] = [[s * 1.6, 9.7, 5], [s * 1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]]; m.at(0.85); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); m.at(0.5); if (s > 0) m.quad(q[2], q[1], q[0], q[3]); else m.quad(q[0], q[1], q[2], q[3]); }
     },
-    plain: (m) => { m.at(0.84).box(-2.5, 0, 0, 2.5, 7.3, 0.2).at(0.75).beam([0, 9.6, 0], [0, 9.6, 4.8], 0.75, 0.6).at(0.8).quad([1.6, 9.7, 5], [1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]).quad([0, 11, 5], [0, 11, 0], [-1.6, 9.7, 0], [-1.6, 9.7, 5]).at(0.45).beam([0.25, 8.9, 4.2], [0.25, 3, 4.2], 0.14, 0.14, false); },
+    plain: (m) => { m.at(0.84).box(-2.5, 0, 0, 2.5, 7.3, 0.2).at(0.75).beam([0, 9.6, -0.5], [0, 9.6, 4.8], 0.75, 0.6).beam([-1.6, 9.8, 2.4], [1.6, 9.8, 2.4], 0.2, 0.2).beam([0, 7.1, 0.1], [0, 9.4, 2.4], 0.4, 0.4, false).at(0.8).quad([1.6, 9.7, 5], [1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]).quad([0, 11, 5], [0, 11, 0], [-1.6, 9.7, 0], [-1.6, 9.7, 5]).at(0.45).beam([0.25, 8.9, 4.2], [0.25, 3, 4.2], 0.14, 0.14, false); },
   },
   /** One bay of an open market hall: brick piers that carry an arch, the same from both sides. */
   'market-arch': {
@@ -318,7 +318,7 @@ export const parts: Forms = {
   tarp: {
     size: [16, 8, 16], stretch: 1.4,
     fine: (m) => { const s = 18, prof: [number, number][] = [[8.15, 0.3], [6.9, 2.1], [4.7, 4.3], [2.2, 6.3], [0, 7.5]]; for (let k = 1; k < prof.length; k++) for (let i = 0; i < s; i++) { const p = (j: number, c: number): V => { const q = c % s, a = (q / s) * 6.28319, r = prof[j][0] * (1 + 0.035 * Math.sin(q * 2.3 + j)) + 0.15; return [r * Math.cos(a), prof[j][1] + (j ? 0 : 0.5 * (q % 2)), r * Math.sin(a)]; }, a = p(k - 1, i), b = p(k - 1, i + 1), c = p(k, i + 1), d = p(k, i); m.at(0.9 + 0.08 * (i % 2)).tri(a, d, c); m.tri(a, c, b); } for (let i = 0; i < 6; i++) { const a = i * 1.047; m.at(0.5).beam([8.3 * Math.cos(a), 0.8, 8.3 * Math.sin(a)], [8 * Math.cos(a), -5.5, 8 * Math.sin(a)], 0.14, 0.14, false); } },
-    plain: (m) => { m.lathe([[8.2, 0.4], [4.8, 4.4], [0, 7.5]], 7, [0.92, 0.95]); for (let i = 0; i < 6; i++) { const a = i * 1.047, c = Math.cos(a), s = Math.sin(a); m.at(0.6).quad([8.1 * c + 0.07 * s, -5.5, 8.1 * s - 0.07 * c], [8.3 * c + 0.07 * s, 0.8, 8.3 * s - 0.07 * c], [8.3 * c - 0.07 * s, 0.8, 8.3 * s + 0.07 * c], [8.1 * c - 0.07 * s, -5.5, 8.1 * s + 0.07 * c]); } },
+    plain: (m) => { m.lathe([[8.2, 0.4], [4.8, 4.4], [0, 7.5]], 6, [0.92, 0.95]); for (let i = 0; i < 6; i++) { const a = i * 1.0472, c = Math.cos(a), s = Math.sin(a); m.at(0.6).quad([8.1 * c + 0.07 * s, -5.5, 8.1 * s - 0.07 * c], [8.3 * c + 0.07 * s, 0.8, 8.3 * s - 0.07 * c], [8.3 * c - 0.07 * s, 0.8, 8.3 * s + 0.07 * c], [8.1 * c - 0.07 * s, -5.5, 8.1 * s + 0.07 * c]); } },
   },
   /** A bay of hedge, clipped flat on top and sides. */
   hedge: {

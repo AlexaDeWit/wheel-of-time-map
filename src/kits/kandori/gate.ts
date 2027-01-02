@@ -13,7 +13,7 @@ const X = 205, DEEP = 30, MOAT = 150, WALK = 52, FACE = -38, LIP = FACE + MOAT, 
 
 /** The Red Stag on white, hung down a wall. `y` is the foot of the cloth. */
 function stagBanner(wall: Raise, x: number, y: number, z: number, big: number) {
-  wall.put('banner', LINEN, x, y, z, { size: [8 * big, 16 * big, undefined], seen: 8 }).put('stag', SCARLET, x, y + 5.2 * big, z + 0.55, { size: [5.6 * big, 6 * big, undefined], seen: 5, shade: 1.35 });
+  wall.put('banner', LINEN, x, y, z, { size: [8 * big, 16 * big, undefined], seen: 8 }).put('stag', SCARLET, x, y + 5.2 * big, z + 0.3, { size: [5.6 * big, 6 * big, undefined], seen: 5, shade: 1.35 });
 }
 export function flag(b: Raise, x: number, y: number, z: number, turn: number) { fly(b, 'kandor', x, y, z, 10, { turn, staff: 28 }); }
 /** A round tower with battlements, and inside those a watch room under a cone of green tile. */
@@ -67,7 +67,7 @@ export const gate: Building = {
       from(g.w / 2 + 30, 152); from(176, X);
       for (const s of [-1, 1]) {
         tower(w, s * (g.w / 2 + 16), -12, 38, 84, 0); w.put('block', 'stone', s * (g.w / 2 + 14), 0, -22, { size: [28, 64, 24], seen: 0 });
-        tower(w, s * 164, -6, 34, 80, 0); stagBanner(w, s * (g.w / 2 + 16), 34, 7.2, 1.2);
+        tower(w, s * 164, -6, 34, 80, 0); stagBanner(w, s * (g.w / 2 + 16), 34, 6.8, 1.2);
         for (const x of [70, 130]) w.put('arrowslit', 'stone', s * x, 24, 0.3);
         lamp(w, s * (g.clear + 3.4), 10, 0.3); lamp(w.from(0, 0, -34, Math.PI), s * (g.clear + 3.4), 10, 0.3);
       }
@@ -81,7 +81,7 @@ export const gate: Building = {
     // The guardhouse, and what a guard needs.
     const at = city.from(56, 0, -128), m: Main = { w: 54, deep: 28, h: 21, storeys: 2, rise: 21, body: STONE, shade: GRAY * 1.08, roof: GREEN }, back = house(at, m).back, walls = at.walls(m.w, m.deep);
     rows(walls, m, 'back', 5, 'wood', 1.1, { skip: (k, i) => !k && i === 2, slits: true }); rows(walls, m, 'front', 5, 'wood', 1.1, { slits: true }); for (const k of ['left', 'right'] as const) rows(walls, m, k, 2, 'wood', 1.1, { slits: true });
-    strongDoor(back, 0); lamp(back, 5, 7, 0.3); at.put('chimney-stack', STONE, 18, 33, 0, { size: [6, 15, undefined], turn: Math.PI / 2, shade: GRAY, seen: 0 }); stagBanner(walls.left, 0, 9, 0.5, 0.75);
+    strongDoor(back, 0); lamp(back, 5, 7, 0.3); at.put('chimney-stack', STONE, 18, 33, 0, { size: [6, 15, undefined], turn: Math.PI / 2, shade: GRAY, seen: 0 }); stagBanner(walls.left, 0, 9, 0.15, 0.75);
     city.put('hitchrail', 'wood', 60, 0, -104).put('trough', STONE, 36, 0, -104, { shade: GRAY * 1.1 }).put('brazier', 'stone', 20, 0, -78, { shade: 0.5 }).put('brazier', 'stone', -20, 0, LIP + 42, { shade: 0.5 });
     for (const s of [-1, 1]) city.put('lamp-post', 'wood', s * 20, 0, -134, { seen: 5, shade: 0.8 }).put('lamplight', 'glow', s * 20, 10.3, -134, { size: [0.55, 1, 0.55], seen: 1.5 });
     city.put('barrel', 'wood', -24, 0, -76).put('barrel', 'wood', -26.4, 0, -75.4);

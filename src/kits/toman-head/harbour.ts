@@ -18,7 +18,7 @@ const CLIFF = 120;
 function watch(b: Raise, x: number, z: number, high: number, wide: number, door: number) {
   const at = b.from(x, 0, z, door), k = wide / 36;
   at.put('drum', STONE, 0, 0, 0, { size: [wide, high, wide], seen: 0, shade: WALL * 1.15 }).put('drum-top', STONE, 0, high - 5, 0, { size: [42 * k, 12, 42 * k], seen: 0, shade: WALL * 1.3 });
-  for (let i = 0; i < Math.round(high / 11); i++) { const a = i * 2.1 + 1, r = wide / 2 - 0.35; at.from(r * Math.sin(a), 6 + i * 10, r * Math.cos(a), -a).put('arrowslit', STONE, 0, 0, 0, { shade: WALL * 1.3 }); }
+  for (let i = 0; i < Math.round(high / 11); i++) { const a = i * 2.1 + 1, r = wide / 2 - 0.78; at.from(r * Math.sin(a), 6 + i * 10, r * Math.cos(a), -a).put('arrowslit', STONE, 0, 0, 0, { shade: WALL * 1.3 }); }
   entry(at.from(0, 0, wide / 2 - 0.5), 0, WOOD, { foot: 1.2, high: 7.4, wide: 4.6 });
   return at;
 }
@@ -46,7 +46,7 @@ export const towers: Building = {
     for (const [x, z, s] of [[182, 78, 20], [158, 104, 13], [60, 96, 17], [-60, 112, 22], [-176, 60, 16], [190, -60, 14]]) b.put('mound', STONE, x, -1, z, { size: [s * 1.3, s * 0.7, s], seen: 0, shade: WALL * 1.2 });
     const top = b.from(-12, CLIFF, -42); top.put('yard', GRASS, 0, 0.1, 0, { size: [296, 0.3, 176], seen: 0, shade: 0.9 }); top.put('strip', DIRT, 20, 0.2, 2, { size: [150, 0.3, 8], seen: 0 });
     // The tallest stands at the edge over the ships' way, with the fire and the cage.
-    watch(top, 92, 68, 62, 38, Math.PI * 0.8); top.put('brazier', DARK, 92, 69.5, 68, { size: [4.6, 6, 4.6], seen: 0 }).put('embers', 'glow', 92, 74.4, 68, { seen: 1 });
+    watch(top, 92, 68, 62, 38, Math.PI * 0.8); top.put('box', STONE, 92, 61.5, 68, { size: [3, 8.2, 3], seen: 0, shade: WALL * 1.2 }).put('brazier', DARK, 92, 69.5, 68, { size: [4.6, 6, 4.6], seen: 0 }).put('embers', 'glow', 92, 74.4, 68, { seen: 1 });
     const hung = b.parts.length; // the Seanchan put it there
     const arm = top.from(92, 0, 68); arm.put('box', WOOD, 0, 63.4, 24, { size: [1.3, 1.5, 34], seen: 0 }); arm.from(0, 48, 20.4, 0).put('strut', WOOD, 0, 0, 0, { seen: 3 }); arm.put('cage', DARK, 0, 47.6, 38.6, { seen: 0, shade: 0.9 });
     for (const p of b.parts.slice(hung)) p.when = 'falme-fleet';

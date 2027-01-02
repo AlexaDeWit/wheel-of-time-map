@@ -182,7 +182,8 @@ export const docks: Building = {
     windows(p, s.front, p.w, 6, 'wood', (k, i) => !k && (i === 2 || i === 3), 1.25); windows(p, s.back, p.w, 6, 'wood', undefined, 1.25); for (const e of [s.left, s.right]) windows(p, e, p.deep, 3, 'wood', undefined, 1.25);
     boardwalk(p, s, 'wood', 10);
     for (let i = 0; i < 12; i++) s.front.put('pennant', i % 2 ? ORANGE : BLUE, (i - 5.5) * 5.6, 18.6, 2.2, { size: [4.4, 8.4, undefined], seen: 3, shade: 1.1 }); // one for each letter
-    for (const x of [-26, 26]) at.from(x, 40, 20, 0.5).put('mast', WOOD, 0, 0, 0, { size: [1, 30, 1], seen: 0 }).from(4.6, 27, 0, 0).put('pennant', x < 0 ? ORANGE : BLUE, 0, -4.4, 0, { turn: 0, size: [5.6, 13, undefined], seen: 0 });
+    s.front.put('box', WOOD, 0, 26.6, 2.4, { size: [68, 0.3, 0.3], seen: 2 }); for (const x of [-31, 0, 31]) s.front.put('box', WOOD, x, 26.6, 0.9, { size: [0.3, 0.3, 3.2], seen: 2 });
+    for (const x of [-26, 26]) at.from(x, 40, 20, 0.5).put('mast', WOOD, 0, 0, 0, { size: [1, 30, 1], seen: 0 }).put('box', WOOD, 3.6, 28.5, 0.2, { size: [7.4, 0.4, 0.4], seen: 0 }).from(4.6, 27, 0, 0).put('pennant', x < 0 ? ORANGE : BLUE, 0, -11, 0, { turn: 0, size: [5.6, 13, undefined], seen: 0 });
     at.put('hut', WASH, 14, 40.2, -10, { size: [8, 9, 9], seen: 0 });
     // What people threw up against each other, and left.
     const wall = hall.from(-62, 0, -14, 0.5); for (let i = 0; i < 16; i++) wall.put(i % 3 === 1 ? 'table' : 'box', 'wood', b.between(-13, 13), b.between(0, 2.6), b.between(-2, 2), { size: i % 3 === 1 ? undefined : [b.between(5, 10), b.between(0.3, 0.9), b.between(0.8, 2.4)], turn: b.between(0, 3), shade: b.between(0.8, 1.35), seen: 3 });

@@ -28,7 +28,7 @@ export function bridgeSpan(b: Raise, bays: readonly number[] = BAYS, { far = fal
       x += BAY; y += s * BAY;
     } });
   }
-  for (const s of [-1, 1]) b.put('lamp-post', WHITE, long + 4, 0, s * 42, { seen: 0 }).put('lamplight', 'glow', long + 4, 24.4, s * 42, { size: [0.55, 1.05, 0.55], seen: 2 });
+  for (const s of [-1, 1]) b.put('lamp-post', WHITE, long + 4, 0, s * 42, { seen: 0 }).put('lamplight', 'glow', long + 4, 23.1, s * 42, { size: [0.55, 1.05, 0.55], seen: 2 });
   return { long, high };
 }
 

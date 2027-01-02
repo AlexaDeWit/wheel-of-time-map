@@ -58,7 +58,7 @@ function growing(m: Model, rich: boolean) {
   for (const s of [-1, 1]) for (const z of [-1.5, 1.5]) tube(m, curve(rich ? 6 : 2, (t) => [s * (1.9 + 0.9 * (1 - t) ** 3), -0.3 + 4 * t, z * (1 + 0.3 * (1 - t) ** 3)]), (t) => 0.42 - 0.12 * t, k, 0.95);
   m.at(1.1).box(-2.3, 3.5, -1.9, 2.3, 4, 1.9);
   for (const s of [-1, 0, 1]) tube(m, curve(rich ? 6 : 2, (t) => [s * 1.8 + 0.5 * Math.sin(t * 5 + s), 3.7 + (5.6 - Math.abs(s)) * t, -1.7 - 0.7 * t]), (t) => 0.34 - 0.2 * t, k, 1);
-  if (rich) for (let i = 0; i < 12; i++) { const s = (i % 3) - 1, y = 7 + 2.4 * chance(i, 1), x = s * 1.8 + 0.5 * Math.sin(5 + s), a = chance(i, 2) * TAU, e: V = [x + 0.9 * Math.cos(a), y + 0.7, -2.2 + 0.9 * Math.sin(a)]; m.at(1.15).tri([x - 0.2, y, -2.2], [x + 0.2, y, -2.2], e).tri([x + 0.2, y, -2.2], [x - 0.2, y, -2.2], e); }
+  if (rich) for (let i = 0; i < 12; i++) { const s = (i % 3) - 1, y = 7 + (2.2 - Math.abs(s)) * chance(i, 1), x = s * 1.8 + 0.5 * Math.sin(5 + s), a = chance(i, 2) * TAU, e: V = [x + 0.9 * Math.cos(a), y + 0.7, -2.2 + 0.9 * Math.sin(a)]; m.at(1.15).tri([x - 0.2, y, -2.2], [x + 0.2, y, -2.2], e).tri([x + 0.2, y, -2.2], [x - 0.2, y, -2.2], e); }
 }
 /** A block half worked: rough on one side, and on the other already flowing like water. */
 function begun(m: Model, n: number, rows: number) {

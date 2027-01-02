@@ -20,7 +20,7 @@ function leaf(m: Model, n: number, rich: boolean) {
       if (rich) for (let i = 0; i < 9; i++) { const x = x0 + 1 + (i * (LEAF / 2 - x0 - 2)) / 8; m.at(1.9); q([x - 0.25, y + 0.28, s * 0.95], [x + 0.25, y + 0.28, s * 0.95], [x + 0.25, y + 0.72, s * 0.95], [x - 0.25, y + 0.72, s * 0.95]); }
     }
   }
-  m.at(0.8).quad([LEAF / 2, 0.4, 0.5], [LEAF / 2, 0.4, -0.5], [LEAF / 2, TOP, -0.5], [LEAF / 2, TOP, 0.5]);
+  m.at(0.8).box(-LEAF / 2 - 0.4, -0.3, -0.6, -LEAF / 2 + 0.2, SPRING + 0.4, 0.6, 'b').quad([LEAF / 2, 0.4, 0.5], [LEAF / 2, 0.4, -0.5], [LEAF / 2, TOP, -0.5], [LEAF / 2, TOP, 0.5]);
   for (let i = 0; i < n; i++) { const a = -LEAF / 2 + (i * LEAF) / n, b = a + LEAF / n; m.at(1).quad([a, top(i), 0.5], [b, top(i + 1), 0.5], [b, top(i + 1), -0.5], [a, top(i), -0.5]); }
 }
 
@@ -49,5 +49,5 @@ export const gateParts: Forms = {
   'great-leaf': { size: [LEAF, TOP, 1.5], stretch: 1.3, fine: (m) => leaf(m, 14, true), plain: (m) => leaf(m, 4, false) },
   /** Streaks on a wall 50 high, to lay over `ashlar-great`, and on the shaft of a common `drum`. */
   streaks: { size: [40, 50, 0.1], stretch: [1.5, 1.2, 1.5], fine: (m) => veins(m, 14, 40, 10, (x, y) => [x, y, 0.58]), plain: (m) => veins(m, 14, 40, 3, (x, y) => [x, y, 0.58]) },
-  'streaks-round': { size: [36, 50, 36], stretch: [2, 2.6, 2], fine: (m) => veins(m, 30, 100, 10, roundAt), plain: (m) => veins(m, 30, 100, 1, roundAt) },
+  'streaks-round': { size: [36, 50, 36], stretch: [2, 2.6, 2], fine: (m) => veins(m, 30, 100, 10, roundAt), plain: (m) => veins(m, 30, 100, 1, (x, y) => { const [a, b, c] = roundAt(x, y); return [a * 0.985, b, c * 0.985]; }) },
 };

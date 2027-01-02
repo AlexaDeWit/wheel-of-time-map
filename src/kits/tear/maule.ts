@@ -31,7 +31,7 @@ export const guenna: Building = {
     entry(s.back, 4.4, { side: -1 });
     for (const k of ['left', 'right'] as const) { const xs = spread(5, L); xs.forEach((x, i) => { s[k].put('window', PALE, x, F + 2.3, 0.3); if (i % 2 === 0) { s[k].put('window', PALE, x, 2.8, 0.3); if (k === 'right') s[k].put('herbs', HERB, x, 4.7, 0.52, { seen: 1.4 }); } }); }
     house.put('chimney', 'stone', 2.5, h + 5, -13, { size: [4, 15.5, undefined], seen: 4 }).put('chimney', 'stone', -2.2, h + 7, 9, { size: [3.4, 12.5, undefined], seen: 4 });
-    house.put('lost-tiles', TILE, 7.5, h + 5, 4, { size: [5, 3.9, 3.9], turn: -Math.PI / 2, shade: 0.9 });
+    house.put('lost-tiles', TILE, 7.5, h + 3.2, 4, { size: [5, 3.9, 3.9], turn: -Math.PI / 2, shade: 0.9 });
     // Street and alley.
     b.put('yard', MUD, 0, 0, 34, { size: [66, 0.1, 62], seen: 0, shade: 0.68 });
     s.front.bays('walk', PALE, W, 0, { z: 4.6, size: [undefined, 1, 3.6], shade: 0.9 });

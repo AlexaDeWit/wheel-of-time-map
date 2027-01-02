@@ -33,7 +33,7 @@ const ORDER: readonly Kept[] = ['curing', 'shed', 'pigs', 'privy', 'hens', 'oven
 function put(b: Raise, what: Kept, y: Yard) {
   const wood = b.between(0.85, 1.12), timber = (mat: Mat, shade: number) => [mat, shade * wood] as const, [oak, o] = timber(...(b.rng() < 0.5 ? S.OAK : S.OLD));
   switch (what) {
-    case 'shed': { const w = b.between(9, 12), h = b.between(6.8, 8); b.put('body', oak, 0, 0, 0, { size: [w, h, 9], shade: o, seen: 9 }).put('gable', y.roof, 0, h, 0, { size: [w, 4, 9], shade: 0.9, seen: 9 }); return void b.put('box', DARK, w * 0.15, 0, 4.5, { size: [3.2, 5.6, 0.14], shade: 0.55 }); }
+    case 'shed': { const w = b.between(9, 12), h = b.between(6.8, 8); b.put('body', oak, 0, 0, 0, { size: [w, h + 0.15, 9], shade: o, seen: 9 }).put('gable', y.roof, 0, h, 0, { size: [w, 4, 9], shade: 0.9, seen: 9 }); return void b.put('box', DARK, w * 0.15, 0, 4.5, { size: [3.2, 5.6, 0.14], shade: 0.55 }); }
     case 'curing': return void b.put('curing-shed', oak, 0, 0, 0, { size: [16, b.between(27, 31), 16], shade: o * 1.1, seen: 9 }).put('barn-door', oak, 0, 0, 7.4, { size: [7.7, 7.8, undefined], shade: o * 0.9 });
     case 'privy': return void b.put('privy', oak, 0, 0, 0, { shade: o });
     case 'hens': return void b.put('henhouse', oak, 0, 0, 0, { shade: o });

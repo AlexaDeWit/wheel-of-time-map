@@ -89,7 +89,7 @@ const bird = (rich: boolean) => (m: Model) => {
     // the leading edge goes up and out, and the feathers hang from it in two rows
     const edge = (t: number): V => [s * (2.2 + 12 * t ** 0.9), 13.5 + 16.5 * t ** 1.15, 1.2 - 2.4 * Math.sin(t * Math.PI) - 3 * t], tip = (t: number, k: number): V => { const e = edge(t); return [e[0] + s * (1.2 + 3.4 * t) * k, e[1] - (12 - 8.5 * t) * k, e[2] - (5.5 - 2 * t) * k]; };
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; m.at(0.9 + 0.1 * (i % 2)).beam(edge(t), tip(t, 1), 0.5, rich ? 2.3 : 6.5, true); if (rich) { const e = edge(t), f = tip(t, 0.52); m.at(1.02 + 0.07 * (i % 2)).beam([e[0], e[1], e[2] + 0.5], [f[0], f[1], f[2] + 0.6], 0.5, 1.9, true); } }
-    if (rich) for (let i = 0; i < 8; i++) m.at(1.06).beam(edge(i / 8), edge((i + 1) / 8), 1.3, 1.3, true);
+    if (!rich) m.at(1.06).beam(edge(0), edge(0.9), 1.4, 1.4, false); else for (let i = 0; i < 8; i++) m.at(1.06).beam(edge(i / 8), edge((i + 1) / 8), 1.3, 1.3, true);
   }
   for (let i = 0; i < (rich ? 7 : 1); i++) { const a = rich ? (i - 3) * 0.16 : 0; m.at(0.92 + 0.08 * (i % 2)).beam([a * 2, 6.5, -4], [14 * Math.sin(a), 1.2, -12 * Math.cos(a) - 1], 0.5, rich ? 2 : 6, true); }
   if (rich) { m.at(0.8).beam([0, 22.3, 7.7], [0, 21.6, 10], 0.7, 0.7); for (const s of [-1, 1]) ball(m.at(0.45), [s * 1.25, 22.6, 7.2], [0.25, 0.35, 0.35], 6, 4); for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const a = (i + (r % 2) / 2 - 2.7) * 0.42, y = 8.5 + r * 2.3; ball(m.at(0.9 + 0.05 * (i % 3)), [Math.sin(a) * (3.1 - r * 0.15), y, 1.1 + r * 1.3 - 2.6 + Math.cos(a) * 3.2], [0.85, 1.1, 0.5], 6, 4); } }

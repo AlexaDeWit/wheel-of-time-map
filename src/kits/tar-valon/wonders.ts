@@ -16,7 +16,7 @@ const pool = (b: Raise, x: number, z: number, wide: number) => b.put('basin', WH
 const ring = (n: number, r: number, each: (x: number, z: number, a: number, i: number) => void) => { for (let i = 0; i < n; i++) { const a = (i / n) * TAU; each(r * Math.sin(a), r * Math.cos(a), -a, i); } };
 
 /** A column a hundred and fifty feet high with somebody on top whom few could name. */
-export function pillar(b: Raise) { b.put('great-column', WHITE, 0, 0, 0, { seen: 0 }); statue(b, 0, 146, 0, 1.9); ring(4, 26, (x, z, a) => bench(b, x, z, a)); }
+export function pillar(b: Raise) { b.put('great-column', WHITE, 0, 0, 0, { seen: 0 }); statue(b, 0, 145.2, 0, 1.9); ring(4, 26, (x, z, a) => bench(b, x, z, a)); }
 /** Two queens' worth of water: bowls that run over, with horses coming out of the basin. */
 export function horses(b: Raise) {
   pool(b, 0, 0, 62 / 1.15); b.put('fountain-bowls', WHITE, 0, 0.6, 0, { size: [26, 22, 26], seen: 0 }).put('fountain-falls', WATER, 0, 0.6, 0, { size: [26, 22, 26], seen: 3, shade: 1.2 });
@@ -48,7 +48,7 @@ export function snail(b: Raise, mat: Mat = WHITE) {
   way(b.from(SHELL.R, 0, 0.8), mat, 1.01);
 }
 /** A hall under half of a great scallop. */
-export function scallop(b: Raise, mat: Mat = WHITE) { b.put('fan-house', mat, 0, 0, 0, { seen: 0 }).put('fan-front', WHITE, 0, 0, 0, { seen: 0 }).put('fan-glass', 'wood', 0, 0, 0, { seen: 9 }); way(b.from(0, 0, 24.1), WHITE, 0.8); b.put('strip', PAVING, 0, 0, 38, { size: [120, 0.16, 26], seen: 0 }); for (const s of [-1, 1]) lamp(b.from(s * 7.6, 0, 27), 0, 9); }
+export function scallop(b: Raise, mat: Mat = WHITE) { b.put('fan-house', mat, 0, 0, 0, { seen: 0 }).put('fan-front', WHITE, 0, 0, 0, { seen: 0 }).put('fan-glass', 'wood', 0, 0, 0, { seen: 9 }); way(b.from(0, 0, 24.1), WHITE, 0.8); b.put('strip', PAVING, 0, 0, 38, { size: [120, 0.16, 26], seen: 0 }); for (const s of [-1, 1]) lamp(b.from(s * 3.6, 0, 25.2), 0, 7); }
 /** A house of stone that wind seems to have carved, bed by bed, with its windows in the hollows. */
 export function carved(b: Raise, mat: Mat = SAND) { b.put('terrace-cliff', mat, 0, 0, 0, { seen: 0 }).put('cliff-hollows', 'wood', 0, 0, 0, { seen: 24 }); for (const a of [Math.PI / 2, -Math.PI / 2, 0.3]) { const p = cliff(a, 0.03), q = cliff(a, 0.1); way(b.from((Math.max(Math.abs(p[0]), Math.abs(q[0])) + 0.6) * Math.sign(p[0] || 1) * (Math.abs(Math.cos(a)) < 0.01 ? 0 : 1), 0, (Math.max(Math.abs(p[2]), Math.abs(q[2])) + 0.6) * Math.sign(p[2]), Math.atan2(-Math.cos(a), Math.sin(a))), mat, 1.01); } }
 /** Two waves, one about to break over the other, with people living in them. */

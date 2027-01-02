@@ -36,7 +36,7 @@ const broken = (rich: boolean) => (m: Model) => {
 /** Poles lashed upright and across, with plank walks and ladders. */
 const scaffold = (rich: boolean) => (m: Model) => {
   const W = 24, H = 26, D = 7, lay = (a: V, b: V, t: number) => m.beam(a, b, t, t, false);
-  for (const x of [-9, -3, 3, 9]) for (const z of [0.6, D - 0.6]) { m.at(rich ? 0.9 + 0.25 * chance(x + 20, z) : 1); lay([x, 0, z], [x + (rich ? 0.5 * (chance(x, z) - 0.5) : 0), H, z], rich ? 0.5 : 0.7); }
+  for (const x of [-9, -3, 3, 9]) for (const z of [0.6, D - 0.6]) { m.at(rich ? 0.9 + 0.25 * chance(x + 20, z) : 1); lay([x, 0, z], [x + (rich ? 0.5 * (chance(x, z) - 0.5) : 0), H + (rich && z > 1 ? 3.1 : 0), z], rich ? 0.5 : 0.7); }
   for (const y of [8, 17, 25.6]) {
     if (!rich) { m.at(1.05).box(-W / 2, y, 0.5, W / 2, y + 0.4, D - 0.4, 'lr'); continue; }
     for (const z of [0.6, D - 0.6]) { m.at(0.85); lay([-W / 2, y - 0.3, z], [W / 2, y - 0.3, z], 0.42); }

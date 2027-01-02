@@ -135,7 +135,7 @@ const farm: Building = {
     const barn = b.from(64, 0, -8, Math.PI / 2), s = stable(barn, 78, 36, 'boards', 'wood', true, [-0.2, 0.2]); s.front.put('barn-door', 'wood', 0, 10.5, 0.3, { size: [7.8, 7.5, undefined], shade: 0.95 });
     for (const [u, z] of [[-3, 3], [-0.4, 3.4], [-1.7, 5.6], [2.4, 3]]) s.front.put('barrel', 'wood', u, 0, z); barn.from(0, 0, 26).put('yard-cart', 'wood', 24, 0, 0);
     b.put('yard', YARD, 10, 0, 8, { size: [96, 0.1, 74], seen: 0 }).put('well', 'stone', 4, 0, 14);
-    for (const [x, t] of [[-62, 0], [-54.4, 0]]) b.put('laundry', 'sail', x, 0, 6, { turn: t });
+    for (const [x, t] of [[-62, 0], [-54.4, 0]]) b.put('laundry', 'sail', x, 0, 6, { turn: t }).put('laundry-poles', 'wood', x, 0, 6, { turn: t });
     const fence = (ax: number, az: number, bx: number, bz: number) => b.from((ax + bx) / 2, 0, (az + bz) / 2, Math.atan2(bz - az, bx - ax)).bays('fence', 'wood', Math.hypot(bx - ax, bz - az), 0);
     fence(-112, 84, -40, 84); fence(-26, 84, 112, 84); fence(-112, 84, -112, -100); fence(112, 84, 112, -100); fence(-112, -36, 30, -36); fence(-112, -100, 112, -100);
     b.put('box', LANE, 0, 0, 96, { size: [228, 0.1, 16], seen: 0 }).put('box', YARD, -33, 0, 74, { size: [9, 0.14, 30], seen: 0 });

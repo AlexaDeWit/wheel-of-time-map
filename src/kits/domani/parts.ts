@@ -14,7 +14,7 @@ import { ships } from '../ships/hulls';
 
 const pane = (m: Model, x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
 /** A square frame on a wall. */
-const frame = (m: Model, x0: number, y0: number, x1: number, y1: number, w: number, z: number) => m.slab(x0, y0, 0, x0 + w, y1, z).slab(x1 - w, y0, 0, x1, y1, z).slab(x0 + w, y1 - w, 0, x1 - w, y1, z).slab(x0 + w, y0, 0, x1 - w, y0 + w, z);
+const frame = (m: Model, x0: number, y0: number, x1: number, y1: number, w: number, z: number) => m.slab(x0, y0, -0.35, x0 + w, y1, z).slab(x1 - w, y0, -0.35, x1, y1, z).slab(x0 + w, y1 - w, -0.35, x1 - w, y1, z).slab(x0 + w, y0, -0.35, x1 - w, y0 + w, z);
 /** Dark glass behind bars, nx by ny panes. */
 function glass(m: Model, x0: number, y0: number, x1: number, y1: number, nx: number, ny: number, bar = 0.06) {
   m.at(0.2); pane(m, x0, y0, x1, y1, 0.08); m.at(0.9);
@@ -112,8 +112,8 @@ export const parts: Forms = {
   /** Two lights between shutters, under a carved head. */
   window: {
     size: [6, 6, 0.75], stretch: 1.4,
-    fine: (m) => { glass(m, -1.5, 0.6, -0.08, 5, 2, 3); glass(m, 0.08, 0.6, 1.5, 5, 2, 3); m.at(1.1); frame(m, -1.75, 0.35, 1.75, 5.2, 0.25, 0.34); m.slab(-0.09, 0.6, 0, 0.09, 5, 0.3); for (const s of [-1, 1]) leaf(m, s > 0 ? 1.8 : -2.95, 0.5, s > 0 ? 2.95 : -1.8, 5.05, 0.22); m.at(1.15).slab(-2.1, 0, 0, 2.1, 0.35, 0.7).slab(-2.2, 5.2, 0, 2.2, 5.45, 0.6).at(1.05).plate([[-1.8, 5.45], [1.8, 5.45], [0.9, 5.75], [0, 6], [-0.9, 5.75]], 0, 0.3); },
-    plain: (m) => { m.at(0.98).slab(-2.95, 0.4, 0, 2.95, 5.1, 0.2).at(0.26); pane(m, -1.5, 0.6, 1.5, 5, 0.3); m.at(1.12).slab(-2.1, 0, 0, 2.1, 0.4, 0.6).slab(-2.1, 5.15, 0, 2.1, 5.75, 0.5); },
+    fine: (m) => { glass(m, -1.5, 0.6, -0.08, 5, 2, 3); glass(m, 0.08, 0.6, 1.5, 5, 2, 3); m.at(1.1); frame(m, -1.75, 0.35, 1.75, 5.2, 0.25, 0.34); m.slab(-0.09, 0.6, -0.35, 0.09, 5, 0.3); for (const s of [-1, 1]) leaf(m, s > 0 ? 1.8 : -2.95, 0.5, s > 0 ? 2.95 : -1.8, 5.05, 0.22); m.at(1.15).slab(-2.1, 0, -0.35, 2.1, 0.35, 0.7).slab(-2.2, 5.2, -0.35, 2.2, 5.45, 0.6).at(1.05).plate([[-1.8, 5.45], [1.8, 5.45], [0.9, 5.75], [0, 6], [-0.9, 5.75]], 0, 0.3); },
+    plain: (m) => { m.at(0.98).slab(-2.95, 0.4, -0.35, 2.95, 5.1, 0.2).at(0.26); pane(m, -1.5, 0.6, 1.5, 5, 0.3); m.at(1.12).slab(-2.1, 0, -0.35, 2.1, 0.4, 0.6).slab(-2.1, 5.15, -0.35, 2.1, 5.75, 0.5); },
   },
   /** A window large enough to walk through. */
   'window-door': {
@@ -125,7 +125,7 @@ export const parts: Forms = {
   door: {
     size: [5.4, 8.8, 0.9], stretch: 1.35,
     fine: (m) => { leaf(m, -1.85, 0, -0.03, 3, 0.2); leaf(m, -1.85, 3.05, -0.03, 6.8, 0.2); leaf(m, 0.03, 0, 1.85, 3, 0.2); leaf(m, 0.03, 3.05, 1.85, 6.8, 0.2); glass(m, -1.85, 7.1, 1.85, 8, 5, 1); m.at(1.1); frame(m, -2.3, -0.4, 2.3, 8.3, 0.42, 0.45); m.slab(-1.9, 6.8, 0, 1.9, 7.1, 0.42).at(1.16).slab(-2.7, 8.3, 0, 2.7, 8.75, 0.9).at(0.35).lathe([[0, 3.25], [0.12, 3.35], [0.12, 3.5], [0, 3.6]], 6, undefined, 0.3, 0.35); },
-    plain: (m) => { m.at(1.05).slab(-2.3, -0.2, 0, 2.3, 8.3, 0.3).at(0.85); pane(m, -1.9, 0, 1.9, 6.9, 0.36); m.at(0.28); pane(m, -1.9, 7.1, 1.9, 8, 0.36); m.at(1.15).slab(-2.6, 8.3, 0, 2.6, 8.75, 0.8); },
+    plain: (m) => { m.at(1.05).slab(-2.3, -0.2, -0.4, 2.3, 8.3, 0.3).at(0.85); pane(m, -1.9, 0, 1.9, 6.9, 0.36); m.at(0.28); pane(m, -1.9, 7.1, 1.9, 8, 0.36); m.at(1.15).slab(-2.6, 8.3, 0, 2.6, 8.75, 0.8); },
   },
   balcony: { size: [11.8, 6, 4.3], stretch: [1.6, 1.25, 1.3], fine: balcony(true), plain: balcony(false) },
   /** A bay of boardwalk before a house, with its back to the wall. */

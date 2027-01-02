@@ -57,7 +57,7 @@ export function domed(b: Raise, x: number, y: number, z: number, wide: number, {
   if (drum) b.put('drum', PLASTER, x, y, z, { size: [wide * 0.96, high, wide * 0.96], seen: 0 });
   b.put('dome', PLASTER, x, up, z, { size, seen: 0 });
   if (gold) b.put('dome-cap', GOLD, x, up, z, { size, seen: 0 });
-  crown(b, x, up + 41.6 * k, z, Math.min(1.75, Math.max(0.56, k)), top);
+  crown(b, x, up + 41.1 * k, z, Math.min(1.75, Math.max(0.56, k)), top);
 }
 export function crown(b: Raise, x: number, y: number, z: number, k: number, top: 'spike' | 'vane') {
   if (top === 'spike') b.put('spike', GOLD, x, y, z, { size: [2.4 * k, 14 * k, 2.4 * k] });
@@ -70,7 +70,7 @@ export function towered(b: Raise, x: number, z: number, high: number, wide: numb
   const at = (v: number) => (5.5 - ((v - 4.4) / 61.6) * 0.8) * by;
   for (const v of [10, 27, 44, 59]) b.put('lacing', PLASTER, x, y + v * k, z, { size: [at(v) * 2.16, Math.min(9, 6 * k), at(v) * 2.16], seen: 3 });
   for (let i = 0; i < rings; i++) { const v = [52, 36][i], w = Math.min(25, Math.max(11.5, at(v) * 3)); b.put('ring', PLASTER, x, y + v * k, z, { size: [w, undefined, w], seen: 3 }); }
-  crown(b, x, y + high - 0.4, z, Math.min(1.7, Math.max(0.6, by)), top);
+  crown(b, x, y + high - 1.1, z, Math.min(1.7, Math.max(0.6, by)), top);
 }
 /** A wall round a court, from a to b as one walks with the court on one's left. */
 export function court(b: Raise, [ax, az]: readonly [number, number], [bx, bz]: readonly [number, number], high = 13, shade = 1) {
@@ -99,7 +99,7 @@ export const sedan = (b: Raise, x: number, z: number, turn: number, cloth: Mat) 
 /** A low stable with a flat roof. Its doors stand open. */
 export function stable(b: Raise, w: number, d: number, doors: number): Sides {
   const s = mass(b, w, d, 14, { crest: 2.4 }), one = w / doors;
-  for (const x of spread(doors, w)) { s.front.put('opening', PLASTER, x, 0, 0.1, { size: [Math.min(11, one - 3), 11, undefined], seen: 0 }); for (const e of [-1, 1]) s.front.put('box', 'wood', x + e * Math.min(6.2, one / 2 - 0.9), 0.2, 2.9, { size: [0.35, 8.6, 5], shade: 1 }); }
+  for (const x of spread(doors, w)) { s.front.put('opening', PLASTER, x, 0, 0.1, { size: [Math.min(11, one - 3), 11, undefined], seen: 0 }); for (const e of [-1, 1]) s.front.put('box', 'wood', x + e * Math.min(6.2, one / 2 - 0.9), 0.2, 2.7, { size: [0.35, 8.6, 5], shade: 1 }); }
   worn(b, s.left, d, 13, 1.2); worn(b, s.right, d, 13, 1.2); worn(b, s.back, w, 13, 0.8);
   return s;
 }

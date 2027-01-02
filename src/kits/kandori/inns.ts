@@ -171,7 +171,7 @@ const whiteTower: Building = {
     for (let i = 0; i < 8; i++) b.put('box', 'wood', -50, 0.05 + Math.floor(i / 4) * 0.95, -20 + (i % 4) * 1.3, { size: [26, 0.9, 1], turn: 0.02 * ((i * 3) % 5) - 0.04, seen: 3, shade: 1.2 + 0.06 * (i % 3) });
     b.put('rubble', 'stone', 52, 0, -42, { size: [12, 2.4, 9] }).put('box', WHITE, 40, 0, -44, { size: [7, 0.5, 7], seen: 3 }).put('barrel', 'wood', 35, 0, -40).put('trough', 'wood', 40, 0, -38); // lime and water for mortar
     pedlar(b, -34, 30, 0.35, LINEN); pedlar(b, 36, 36, -0.3, SUN);
-    for (const [x, z, a, c] of [[-4, 62, 0.1, SCARLET], [22, 66, -0.1, SKY], [-30, 66, 0.15, SUN]] as const) b.from(x, 0, z, a).put('stall', 'wood', 0, 0, 0).put('stall-cloth', c, 0, 6.2, 0, { shade: 1.15, seen: 5 });
+    for (const [x, z, a, c] of [[-4, 62, 0.1, SCARLET], [22, 66, -0.1, SKY], [-30, 66, 0.15, SUN]] as const) b.from(x, 0, z, a).put('stall', 'wood', 0, 0, 0).put('stall-cloth', c, 0, 6, 0, { shade: 1.15, seen: 5 });
   },
 };
 

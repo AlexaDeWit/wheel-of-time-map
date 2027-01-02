@@ -87,13 +87,13 @@ const mill = (m: Model, rich: boolean) => {
   m.at(1).lathe([[13, -4], [12.4, 3], [10.2, 20], [8.6, 35], [9, 35.6], [9, 36.6]], rich ? 24 : 8, [0.92, 1, 1.04, 1.1, 1.1]);
   if (rich) for (let j = 0; j < 11; j++) for (let i = 0; i < 12; i++) { if (chance(i, j + 70) > 0.45) continue; const y = 1 + j * 3.1, r = 12.5 - 3.9 * (y / 35) + 0.02, a = ((i + (j % 2) / 2) / 12) * 6.283, b = a + 0.3, q = (t: number, h: number): V => { const o = 12.5 - 3.9 * ((y + h) / 35) + 0.16; return [o * Math.cos(t), y + h, o * Math.sin(t)]; }; if (r > 0) m.at(0.86 + 0.24 * chance(i, j)).quad(q(b, 0), q(a, 0), q(a, 2.6), q(b, 2.6)); }
   m.at(0.12).quad([-2, 0, 12.9], [2, 0, 12.9], [2, 7.4, 12.1], [-2, 7.4, 12.1]); m.at(1.15).beam([-2.5, 0, 12.7], [-2.5, 7.6, 11.9], 0.9, 0.9, false).beam([2.5, 0, 12.7], [2.5, 7.6, 11.9], 0.9, 0.9, false).box(-3.1, 7.4, 11.2, 3.1, 8.6, 12.7);
-  for (const [t, y] of [[1.57, 19], [0.2, 15], [3.4, 23], [4.8, 15]] as const) { const r = 12.5 - 3.9 * (y / 35) + 0.25, c = Math.cos(t), s = Math.sin(t), q = (u: number, h: number): V => [r * c - u * s, y + h, r * s + u * c]; m.at(0.14).quad(q(0.9, 0), q(-0.9, 0), q(-0.9, 2.6), q(0.9, 2.6)); }
+  for (const [t, y] of [[1.57, 19], [0.2, 15], [3.4, 23], [4.8, 15]] as const) { const turn = Math.PI / 8, near = (((t % (2 * turn)) + 2 * turn) % (2 * turn)) - turn, r = (12.5 - 3.9 * (y / 35)) * (rich ? 1 : Math.cos(turn) / Math.cos(near)) + 0.17, c = Math.cos(t), s = Math.sin(t), q = (u: number, h: number): V => [r * c - u * s, y + h, r * s + u * c]; m.at(0.14).quad(q(0.9, 0), q(-0.9, 0), q(-0.9, 2.6), q(0.9, 2.6)); }
 };
 /** The head, of boards, which turns with the wind: the axle comes out of it towards +z. */
 const head = (m: Model, rich: boolean) => {
-  m.at(1).lathe([[9.4, 0], [9.2, 2.2], [7, 6.6], [3.2, 9.6], [0, 10.4]], rich ? 20 : 10, [0.85, 1, 1.1, 1.16]);
+  m.at(1).lathe([[8.4, 0], [9.4, 0], [9.2, 2.2], [7, 6.6], [3.2, 9.6], [0, 10.4]], rich ? 20 : 8, [0.5, 0.85, 1, 1.1, 1.16]);
   m.at(0.9).box(-2.6, 1.4, 4, 2.6, 6, 10.2, 'k').at(0.7).beam([0, 3.4, 8], [0, 3.4, 13], 1.6, 1.6);
-  m.at(0.8).beam([0, 4, -8], [0, -12, -24], 0.9, 0.9); for (const s of [-1, 1]) m.at(0.8).beam([s * 5, 3, -7], [0, -10, -22], 0.5, 0.5, false); // the pole by which it is turned
+  m.at(0.8).beam([0, 4, -8], [0, -12, -24], 0.9, 0.9, rich); for (const s of [-1, 1]) m.at(0.8).beam([s * 5, 3, -7], [0, -10, -22], 0.5, 0.5, false); // the pole by which it is turned
 };
 /** Four arms with their lattices, round an axle as high as they are long. `cloth` draws the sails on them. */
 const sails = (cloth: boolean) => (m: Model, rich: boolean) => {

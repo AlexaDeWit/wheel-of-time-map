@@ -49,7 +49,7 @@ export function palace(whole: Raise, less: number, edge = true) {
     // High balconies, up where the breeze is.
     for (const u of [1, 2]) front.put('balcony', WHITE, s * u * one * 2, 2 * F + F * 0.16 - 1.4, 0, { size: [11, undefined, undefined] });
     // Nine golden bees on green.
-    fly(site, 'illian', s * (L(64) / 2 + 10) - 7, BASE, D / 2 + 22, 15, { staff: 36, of: WHITE });
+    site.put('block', WHITE, s * (L(64) / 2 + 10) - 7, 0, D / 2 + 22, { size: [4, BASE, 4], seen: 0 }); fly(site, 'illian', s * (L(64) / 2 + 10) - 7, BASE, D / 2 + 22, 15, { staff: 36, of: WHITE });
   }
   tower(site, 0, -56, L(50 * PACE), L(19), 'wall'); // fifty paces, the highest point in the city
   if (!edge) return;

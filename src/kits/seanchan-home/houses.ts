@@ -34,7 +34,7 @@ export function house(b: Raise, p: Plot, { row = false, shop, farm = false, fine
   if (fine && !row && storeys > 1) for (let s = 1; s < storeys; s++) skirt(b, w, deep, s * floor - 1.35, 6.6, 3, roof);
   else front.bays('skirt', roof, w, eave, { size: [undefined, 3, shop || work || garden ? 5.2 : 6.6], seen: 4, shade: sheen(roof) });
   const side = at * 2 < many ? 1 : -1;
-  lay(front, 'tally', PALE, xs[at] - side * 3.9, 3.6, 0.45, { seen: 2 });
+  lay(front, 'tally', PALE, xs[at] - side * 3.9, 3.6, 0.12, { seen: 2 });
   if (shop) signs(front, xs[at] + side * 3.6, storeys > 1 ? floor + 2.4 : floor - 3.4, [[shop, shop === 'emblem-bowl' ? RED[0] : GOLD[0], 1.3]], 'whitestone');
   if (fine) for (const s of [-1, 1]) lay(front, 'lantern', BLACK, xs[at] + s * 3.3, 6, 0.5), front.put('lamplight', 'glow', xs[at] + s * 3.3, 6.15, 1.2, { seen: 1 });
   lay(b, 'vent', body === 'wood' ? OAK : ['whitestone', 0.95], (row ? 0.2 : 0.02) * w, h + rise - 1.9, 0, { size: [fine ? 9 : 7.2, undefined, undefined], seen: 4 });

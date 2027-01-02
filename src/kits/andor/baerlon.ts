@@ -85,7 +85,7 @@ const stagAndLion: Building = {
     for (const x of [-42, 0, 42]) { t.front.put('block', 'stone', x, 0, 0.2, { size: [15.5, 15.6, 1], seen: 0 }); t.front.from(x, 0, 0.7).put('coach-arch', 'stone', 0, 0, 0).put('coach-doors', 'wood', 0, 0, 0.1, { shade: 1.1 }); lamp(t.front, x + 9, 7); }
     for (const x of [-59, -25, -17, 17, 25, 59]) t.front.put('window-small', 'wood', x, 6.4, 0.3); for (const k2 of ['left', 'right'] as const) t[k2].put('barn-door', 'wood', 0, 14, 0.1, { size: [7.8, 7.5, undefined] });
     for (const x of [-21, 21]) t.front.put('trough', 'stone', x, 0, 6); t.front.put('haystack', 'roof|4', -58, 0, 10, { size: [12.4, 10.8, 12.4] }).put('hitchrail', 'wood', 62, 0, 9).put('yard-cart', 'wood', 56, 0, 30, { turn: 0.4 });
-    b.put('well', 'stone', 4, 0, -70); k.back.put('laundry', 'sail', -24, 0, 22);
+    b.put('well', 'stone', 4, 0, -70); k.back.put('laundry', 'sail', -24, 0, 22).put('laundry-poles', 'wood', -24, 0, 22);
   },
 };
 

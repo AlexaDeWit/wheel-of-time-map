@@ -79,9 +79,13 @@ const poles = (m: Model, rich: boolean) => {
 
 // ---------- The house in the cleft: one floor, with walls as thin as paper between its posts.
 const HOUSE = { w: 46, d: 28, h: 10.5 } as const;
+/** How high the paper house's roof hangs over a point. */
+const LID = (x: number, z: number) => { const s = Math.min(1, Math.abs(x) / (HOUSE.w / 2 + 4)), t = Math.min(1, Math.abs(z) / (HOUSE.d / 2 + 4)); return HOUSE.h + 0.2 + 7.6 * Math.min((1 - t) ** 1.2, 0.35 + 0.65 * Math.min(1, (1 - s) * 2.6)) * (s === 1 ? 0.25 : 1) + 1.3 * s ** 6 * t ** 3; };
 const walls = (m: Model, rich: boolean) => { // the door is in the middle of the front
-  const w = HOUSE.w / 2 - 0.3, d = HOUSE.d / 2 - 0.3, pane = (x0: number, z0: number, x1: number, z1: number) => m.at(1 + (rich ? 0.05 * (chance(x0 + 90, z0 + 90) - 0.5) : 0)).box(Math.min(x0, x1) - 0.06, 0.6, Math.min(z0, z1) - 0.06, Math.max(x0, x1) + 0.06, HOUSE.h, Math.max(z0, z1) + 0.06);
-  pane(-w, -d, w, -d); pane(-w, -d, -w, d); pane(w, -d, w, d); pane(-w, d, -4, d); pane(4, d, w, d); m.at(0.12).box(-4, 0.6, d - 0.25, 4, 8.6, d - 0.15, 'b'); m.at(1).box(-4, 8.6, d - 0.06, 4, HOUSE.h, d + 0.06);
+  const w = HOUSE.w / 2 - 0.3, d = HOUSE.d / 2 - 0.3, up = HOUSE.h + (rich ? 1.35 : 0.7), pane = (x0: number, z0: number, x1: number, z1: number, top: number = up) => m.at(1 + (rich ? 0.05 * (chance(x0 + 90, z0 + 90) - 0.5) : 0)).box(Math.min(x0, x1) - 0.06, 0.6, Math.min(z0, z1) - 0.06, Math.max(x0, x1) + 0.06, top, Math.max(z0, z1) + 0.06);
+  // The ends reach up under the roof, as high as it bends there.
+  for (const s of [-1, 1]) if (!rich) pane(s * w, -d, s * w, d); else for (let i = 0; i < 14; i++) { const mid = -d + (d * (2 * i + 1)) / 14; pane(s * w, mid - d / 14, s * w, mid + d / 14, LID(s * (w + 0.1), Math.abs(mid) + d / 14) - 0.05); }
+  pane(-w, -d, w, -d); pane(-w, d, -4, d); pane(4, d, w, d); m.at(0.12).box(-4, 0.6, d - 0.25, 4, 8.6, d - 0.15, 'b'); m.at(1).box(-4, 8.6, d - 0.06, 4, up, d + 0.06);
 };
 const frame = (m: Model, rich: boolean) => {
   const w = HOUSE.w / 2, d = HOUSE.d / 2; m.at(0.85).box(-w - 1.6, -1.5, -d - 1.6, w + 1.6, 0.6, d + 3.4);
@@ -93,7 +97,7 @@ const frame = (m: Model, rich: boolean) => {
 };
 const lid = (m: Model, rich: boolean) => { // low, with eaves that turn up a little at their ends
   const w = HOUSE.w / 2 + 4, d = HOUSE.d / 2 + 4, nu = rich ? 16 : 4, nv = rich ? 10 : 4;
-  const at = (u: number, v: number): V => { const s = u * 2 - 1, t = v * 2 - 1, e = Math.max(0, 1 - Math.abs(t)), end = Math.min(1, (1 - Math.abs(s)) * 2.6); return [s * w, HOUSE.h + 0.2 + 7.6 * Math.min(e ** 1.2, 0.35 + 0.65 * end) * (Math.abs(s) === 1 ? 0.25 : 1) + 1.3 * Math.abs(s) ** 6 * Math.abs(t) ** 3, t * d]; };
+  const at = (u: number, v: number): V => { const x = (u * 2 - 1) * w, z = (v * 2 - 1) * d; return [x, LID(x, z), z]; };
   sheet(m, nu, nv, at, (u, v) => (rich ? 0.92 + 0.1 * chance(Math.round(u * 16), Math.round(v * 10)) : 1));
 };
 

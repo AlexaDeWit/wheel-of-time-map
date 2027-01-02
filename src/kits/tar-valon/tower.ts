@@ -102,7 +102,7 @@ export function theTower(b: Raise, hurt: Hurt = 'whole', hall: Hall = hurt) {
   for (const s of [-1, 1]) {
     for (const [zz, y, k] of [[z + 62, SHAFT.base * 0.5 + 3, 1.5], [z + 18, SHAFT.base + 3, 1.5]]) figure(b, s * (STAIRS.w / 2 + 4.5), y, zz, 0, k);
     b.from(0, SHAFT.base, z).from(s * (half - 6), 0, -2).bays('wing-parapet', WHITE, 12, 0, { seen: 9 }); b.from(s * half, SHAFT.base, (z + 168) / 2, s > 0 ? -Math.PI / 2 : Math.PI / 2).bays('wing-parapet', WHITE, z - 168, 0, { seen: 9 });
-    for (const x of [44, 66]) b.put('lamp-post', WHITE, s * x, SHAFT.base, 200, { seen: 6 }).put('lamplight', 'glow', s * x, SHAFT.base + 24.4, 200, { size: [0.55, 1.05, 0.55], seen: 2 });
+    for (const x of [44, 66]) b.put('lamp-post', WHITE, s * x, SHAFT.base, 200, { seen: 6 }).put('lamplight', 'glow', s * x, SHAFT.base + 23.1, 200, { size: [0.55, 1.05, 0.55], seen: 2 });
   }
 
   // The palace at its back, round the Traitor's Court.

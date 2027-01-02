@@ -33,10 +33,11 @@ const shard = (m: Model, rich: boolean) => {
 /** A drum for a dome to stand on, with pointed lights round it. */
 const collar = (m: Model, rich: boolean) => {
   const r = 18, h = 12, many = 16;
-  if (rich) m.at(1).lathe([[r, -1], [r, h - 1.6], [r + 1.3, h - 0.8], [r + 1.3, h], [0, h]], 32, [0.98, 0.8, 1.1, 1]); else m.at(0.98).lathe([[r, -1], [r, h - 1], [r + 1.3, h], [0, h]], 12);
+  if (rich) m.at(1).lathe([[r, -1], [r, h - 1.6], [r + 1.3, h - 0.8], [r + 1.3, h], [0, h]], 32, [0.98, 0.8, 1.1, 1]); else m.at(0.98).lathe([[r, -1], [r, h - 1], [r + 1.3, h], [0, h]], many);
   for (let i = 0; i < many; i++) {
     const a = (i / many) * TAU, at = (u: number, y: number, o: number): V => [(r + o) * Math.cos(a) - u * Math.sin(a), y, -((r + o) * Math.sin(a) + u * Math.cos(a))];
-    if (!rich) { m.at(0.3).tri(at(-1.3, 2, 0.1), at(1.3, 2, 0.1), at(0, 9.4, 0.1)); continue; }
+    if (!rich) { m.at(0.3).tri(at(-1.3, 2, 0.05), at(1.3, 2, 0.05), at(0, 9.4, 0.05)); continue; }
+    for (const u of [-2, 2]) m.at(0.9).lined((n) => n.quad(at(u, 1.4, 0.25), at(u, 1.4, -0.4), at(u, 6.4, -0.4), at(u, 6.4, 0.25)), 1);
     m.at(1.12).quad(at(-2, 1.4, 0.25), at(2, 1.4, 0.25), at(2, 6.4, 0.25), at(-2, 6.4, 0.25)).tri(at(-2, 6.4, 0.25), at(2, 6.4, 0.25), at(0, 10, 0.25)).at(0.2).quad(at(-1.3, 2, 0.35), at(1.3, 2, 0.35), at(1.3, 6.3, 0.35), at(-1.3, 6.3, 0.35)).tri(at(-1.3, 6.3, 0.35), at(1.3, 6.3, 0.35), at(0, 8.9, 0.35));
   }
 };

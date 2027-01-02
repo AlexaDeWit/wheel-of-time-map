@@ -88,7 +88,7 @@ const dome: Make = (m, rich) => {
 };
 /** Cut stones in rings, each raised to a point of its own, and smaller towards the top. */
 const facets: Make = (m, rich) => {
-  const n = 12; for (const [j, v, r] of [[0, 2.1, 1.5], [1, 4.8, 1.55], [2, 7.4, 1.35], [3, 9.6, 1]] as const) for (let i = 0; i < n; i++) { const u = (i + (j % 2) / 2) / n, w = 0.42 / n, p = diamond(u, v, w, r); if (rich) mosaic(m, p, 4, 4, i + j * 13, ([a, b]) => onDome(a, b, 0.35 + 2.3 * (r / 1.5) * Math.max(0, 1 - Math.abs(a - u) / w - Math.abs(b - v) / r), true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.4, false)) as [V, V, V, V])); }
+  const n = 12; for (const [j, v, r] of [[0, 2.1, 1.5], [1, 4.8, 1.55], [2, 7.4, 1.35], [3, 9.6, 1]] as const) for (let i = 0; i < n; i++) { const u = (i + (j % 2) / 2) / n, w = 0.42 / n, p = diamond(u, v, w, r); if (rich) mosaic(m, p, 4, 4, i + j * 13, ([a, b]) => onDome(a, b, -0.4 + 3.05 * (r / 1.5) * Math.max(0, 1 - Math.abs(a - u) / w - Math.abs(b - v) / r), true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.4, false)) as [V, V, V, V])); }
 };
 /** Stripes that wind up round it to the point, like a rope. */
 const twist: Make = (m, rich) => {
@@ -96,7 +96,7 @@ const twist: Make = (m, rich) => {
 };
 /** Broad bands that go round in points, like a hem of braid. */
 const zigzag: Make = (m, rich) => {
-  const n = 10; for (const [j, v, tall] of [[0, 1.2, 1.15], [1, 3.9, 1.15], [2, 6.6, 1.05], [3, 9, 0.8]] as const) for (let i = 0; i < n; i++) for (const s of [0, 1]) { const u = (i + s / 2) / n, h = 0.5 / n, rise = 1.3, y0 = v + (s ? rise : 0), y1 = v + (s ? 0 : rise), p: [P, P, P, P] = [[u, y0], [u + h, y1], [u + h, y1 + tall], [u, y0 + tall]]; if (rich) mosaic(m, p, 5, 2, i * 2 + s + j * 13, ([a, b]) => onDome(a, b, 0.4, true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.4, false)) as [V, V, V, V])); }
+  const n = 10; for (const [j, v, tall] of [[0, 1.2, 1.15], [1, 3.9, 1.15], [2, 6.6, 1.05], [3, 9, 0.8]] as const) for (let i = 0; i < n; i++) for (const s of [0, 1]) { const u = (i + s / 2) / n, h = 0.5 / n, rise = 1.3, y0 = v + (s ? rise : 0), y1 = v + (s ? 0 : rise), p: [P, P, P, P] = [[u, y0], [u + h, y1], [u + h, y1 + tall], [u, y0 + tall]]; if (rich) mosaic(m, p, 5, 2, i * 2 + s + j * 13, ([a, b]) => onDome(a, b, 0.3, true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.4, false)) as [V, V, V, V])); }
 };
 /** The wall under a dome, and its windows. */
 const DH = 15;
@@ -104,6 +104,7 @@ const drumDress: Make = (m, rich) => {
   const n = rich ? 24 : 12, ring = (r: number, y0: number, y1: number, t: number) => m.at(t).lathe(rich ? [[26, y0], [r, y0], [r, y1], [26, y1]] : [[r, y0], [r, y1], [26, y1]], n);
   ring(28.2, DH - 1.6, DH, 1.05); if (rich) { ring(27.8, 0, 1.4, 1); ring(27.5, DH - 2.4, DH - 1.6, 0.88); }
   for (let j = 0; j < 12; j++) { const a = ((j + 0.5) / 12) * TAU, c = Math.cos(a), s = Math.sin(a), at = (u: number, y: number, o: number): V => [(26.4 + o) * c + u * s, y, (26.4 + o) * s - u * c], p = arch(5, 5, 3, rich ? 3 : 1).map(([x, y]): P => [x, y + 2.8]), q = arch(6.6, 5, 3.9, rich ? 3 : 1).map(([x, y]): P => [x, y + 2.4]);
+    const edge = rich ? q : p, lip = rich ? 0.8 : 0.5; m.at(0.8); if (rich) m.lined((l) => { for (let i = 1; i < edge.length; i++) l.quad(at(edge[i - 1][0], edge[i - 1][1], lip), at(edge[i][0], edge[i][1], lip), at(edge[i][0], edge[i][1], -0.5), at(edge[i - 1][0], edge[i - 1][1], -0.5)); }, 1); else m.quad(at(-2.5, 2.8, lip), at(2.5, 2.8, lip), at(2.5, 2.8, -1), at(-2.5, 2.8, -1));
     for (let i = 1; i < p.length - 1; i++) m.at(0.22).tri(at(p[0][0], p[0][1], 0.5), at(p[i][0], p[i][1], 0.5), at(p[i + 1][0], p[i + 1][1], 0.5));
     if (rich) for (let i = 1; i < p.length; i++) m.at(1.05).quad(at(q[i - 1][0], q[i - 1][1], 0.8), at(q[i][0], q[i][1], 0.8), at(p[i][0], p[i][1], 0.8), at(p[i - 1][0], p[i - 1][1], 0.8)); }
 };
@@ -115,7 +116,7 @@ const tiles = pitched(PANTILE, ROOF);
 /** A great lozenge on each slope of a bay of roof, with a border of halves along the eaves. */
 const roofFigure: Make = (m, rich) => {
   const [W, H, D] = ROOF, run = Math.hypot(H, D / 2), ny = D / 2 / run, nz = H / run;
-  for (const s of [1, -1]) { const at = ([u, t]: P): V => { const lift = rich ? 0.75 : 1; return [s * u, H * (1 - t) + lift * ny, s * ((D / 2) * t + lift * nz)]; };
+  for (const s of [1, -1]) { const at = ([u, t]: P): V => { const lift = rich ? 0.6 : 0.7; return [s * u, H * (1 - t) + lift * ny, s * ((D / 2) * t + lift * nz)]; };
     mosaic(m, [[0, 0.8], [W * 0.36, 0.48], [0, 0.16], [-W * 0.36, 0.48]], rich ? 7 : 1, rich ? 7 : 1, s + 5, at);
     for (const e of [-1, 1]) { const x = e * W / 2, c: [V, V, V] = [at([x, 0.98]), at([x - e * W * 0.2, 0.98]), at([x, 0.7])]; m.at(0.98); if (e > 0) m.tri(c[1], c[0], c[2]); else m.tri(c[0], c[1], c[2]); } }
 };
@@ -126,10 +127,10 @@ const SW = 24, SH = 78;
 const spiral: Make = (m, rich) => { const n = rich ? 64 : 14, R = 12, k = rich ? 0.2 : 0.75; for (const o of [0, 0.5]) for (let i = 0; i < n; i++) { const a = (i / n) * 1.5 + o, b = ((i + 1) / n) * 1.5 + o, y0 = (i / n) * (SH - 12) + 1, y1 = ((i + 1) / n) * (SH - 12) + 1, p = (t: number, y: number): V => [(R + k) * Math.cos(-t * TAU), y, (R + k) * Math.sin(-t * TAU)], e = rich ? (y0 + y1) / 2 : 0; m.at(0.98 + 0.1 * (chance(i, 4) - 0.5)); if (rich) m.quad(p(a, e), p(b, e), p(b, e + 9), p(a, e + 9)); else m.quad(p(a, y0), p(b, y1), p(b, y1 + 9), p(a, y0 + 9)); } };
 const towerDress: Make = (m, rich) => {
   const n = rich ? 24 : 8; for (const [y, r] of [[0, 12.9], [SH - 2, 13.2]]) m.at(1.04).lathe(rich ? [[11.8, y - 0.5], [r, y - 0.5], [r, y + 2], [11.8, y + 2]] : [[r, y - 0.5], [r, y + 2], [11.8, y + 2]], n);
-  for (let j = 0; j < 8; j++) { const y = 11 + j * 8, a = j * 1.9, c = Math.cos(a), s = Math.sin(a), at = (u: number, v: number, o: number): V => [(12 + o) * c + u * s, v, (12 + o) * s - u * c]; m.at(0.2).quad(at(-1.1, y, 0.5), at(1.1, y, 0.5), at(1.1, y + 5, 0.5), at(-1.1, y + 5, 0.5)); if (rich) for (const e of [-1, 1]) m.at(1.05).quad(at(e * 1.5 - 0.4, y - 0.5, 0.7), at(e * 1.5 + 0.4, y - 0.5, 0.7), at(e * 1.5 + 0.4, y + 5.6, 0.7), at(e * 1.5 - 0.4, y + 5.6, 0.7)); }
+  for (let j = 0; j < 8; j++) { const y = 11 + j * 8, a = j * 1.9, c = Math.cos(a), s = Math.sin(a), at = (u: number, v: number, o: number): V => [(12 + o) * c + u * s, v, (12 + o) * s - u * c]; m.at(0.2).quad(at(-1.1, y, 0.5), at(1.1, y, 0.5), at(1.1, y + 5, 0.5), at(-1.1, y + 5, 0.5)); m.at(0.8).lined((l) => l.quad(at(-1.9, y - 0.3, 0.7), at(1.9, y - 0.3, 0.7), at(1.9, y - 0.3, rich ? -0.4 : -1), at(-1.9, y - 0.3, rich ? -0.4 : -1)), 1); if (rich) for (const e of [-1, 1]) m.at(1.05).quad(at(e * 1.5 - 0.4, y - 0.5, 0.7), at(e * 1.5 + 0.4, y - 0.5, 0.7), at(e * 1.5 + 0.4, y + 5.6, 0.7), at(e * 1.5 - 0.4, y + 5.6, 0.7)); }
 };
 /** A great mirror in its frame, with a lamp before it, as on the towers along the Blight. It looks along +z. */
-const mirror: Make = (m, rich) => { const n = rich ? 20 : 8, p = (i: number, r: number, z: number): V => [r * Math.cos((i / n) * TAU), 6 + r * Math.sin((i / n) * TAU), z]; for (let i = 0; i < n; i++) { m.at(1.25).tri([0, 6, -0.4], p(i, 4, 0.2), p(i + 1, 4, 0.2)).at(0.8).quad(p(i, 4, 0.5), p(i, 4.7, 0.5), p(i + 1, 4.7, 0.5), p(i + 1, 4, 0.5)).at(0.55).tri([0, 6, -0.7], p(i + 1, 4.7, 0), p(i, 4.7, 0)); } for (const s of [-1, 1]) m.at(0.7).beam([s * 4.9, 0, -0.5], [s * 4.9, 6.6, 0], 0.5); m.at(0.6).beam([-5, 0.3, -0.5], [5, 0.3, -0.5], 0.6).beam([0, 0, 4], [0, 5, 4], 0.35); };
+const mirror: Make = (m, rich) => { const n = rich ? 20 : 8, p = (i: number, r: number, z: number): V => [r * Math.cos((i / n) * TAU), 6 + r * Math.sin((i / n) * TAU), z]; for (let i = 0; i < n; i++) { m.at(1.25).tri([0, 6, -0.4], p(i, 4, 0.2), p(i + 1, 4, 0.2)).at(0.8).quad(p(i, 4, 0.5), p(i, 4.7, 0.5), p(i + 1, 4.7, 0.5), p(i + 1, 4, 0.5)).at(0.55).tri([0, 6, -0.7], p(i + 1, 4.7, 0), p(i, 4.7, 0)); } for (const s of [-1, 1]) m.at(0.7).beam([s * 4.9, 0, -0.5], [s * 4.9, 6.6, 0], 0.5); m.at(0.6).beam([-5, 0.3, -0.5], [5, 0.3, -0.5], 0.6).beam([0, 0.3, -0.5], [0, 0.3, 4.1], 0.35).beam([0, 0, 4], [0, 5, 4], 0.35); };
 
 // ---------- The hall with the painted dome ----------
 const SKY = 60;
@@ -159,7 +160,7 @@ const statue: Make = (m, rich) => {
 /** A lacquered coach, its team towards -x. What it runs on is a part of its own. */
 const coach: Make = (m, rich) => { const s: P[] = [[-3, 3.1], [3, 3.1], [3.9, 5.4], [3.6, 8.4], [-3.6, 8.4], [-3.9, 5.4]]; for (const e of [1, -1]) for (let i = 1; i < 5; i++) { const t = (p: P): V => [p[0], p[1], e * 2.3]; if (e > 0) m.at(1).tri(t(s[0]), t(s[i]), t(s[i + 1])); else m.at(1).tri(t(s[0]), t(s[i + 1]), t(s[i])); } for (let i = 0; i < 6; i++) { const a = s[i], b = s[(i + 1) % 6]; m.at(i === 3 ? 0.9 : 0.97).quad([a[0], a[1], 2.3], [a[0], a[1], -2.3], [b[0], b[1], -2.3], [b[0], b[1], 2.3]); } if (rich) for (const e of [1, -1]) for (const x of [-2.4, 0, 2.4]) m.at(x ? 0.25 : 0.3).box(x - 0.8, 5.6, e > 0 ? 2.3 : -2.36, x + 0.8, 7.6, e > 0 ? 2.36 : -2.3); m.at(1.1).box(-3.8, 8.4, -2.5, 3.8, 8.8, 2.5); };
 const gear: Make = (m, rich) => {
-  const n = rich ? 14 : 6; m.at(0.8).beam([-17, 3, 0], [4.4, 2.7, 0], 0.4).box(-6, 4.6, -1.6, -4.4, 5.2, 1.6);
+  const n = rich ? 14 : 6; m.at(0.8).beam([-17, 3, 0], [4.4, 2.7, 0], 0.4).box(-6, 4.6, -1.6, -4.4, 5.2, 1.6).beam([-5.2, 2.8, 0], [-5.2, 4.7, 0], 0.5);
   for (const [x, r] of [[-4, 1.7], [3.7, 2.2]]) for (const z of [-2.6, 2.6]) {
     const p = (i: number): V => [x + (r - 0.15) * Math.cos((i / n) * TAU), r + (r - 0.15) * Math.sin((i / n) * TAU), z]; m.at(0.85);
     if (!rich) { for (let i = 1; i < 5; i++) m.tri(p(0), p(i), p(i + 1)).tri(p(0), p(i + 1), p(i)); continue; }

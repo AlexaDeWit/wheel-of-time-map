@@ -63,7 +63,7 @@ export const cordamora: Building = {
     }
     for (const x of [-1, 1]) for (const z of [-1, 1]) { const [u, v] = [x * (long / 2 - 2), z * (long / 2 - 2)]; K.put('drum', STONE, u, 0, v, { size: [26, 34, 26], seen: 0, shade: DIM }).put('dome-collar', STONE, u, 34, v, { size: [25, 7, 25], seen: 0, shade: DIM * 1.15 }).put('cone-roof', SLATE, u, 41, v, { size: [26, 27, 26], seen: 0, shade: ROOF }); }
     // Its gate: two square posts under small domes.
-    for (const s of [-1, 1]) { ring.front.put('block', STONE, s * 17, 0, -5, { size: [15, 32, 15], seen: 0, shade: DIM * 1.15 }); ring.front.put('pointed-dome', COPPER, s * 17, 32, -5, { size: [14.5, 19, 14.5], seen: 0 }).put('finial', SILVER, s * 17, 50, -5, { size: [1.1, 5, 1.1], seen: 2 }); fishBanner(ring.front, s * 17, 9, 2.9, 1.05); lamp(ring.front, s * 8, 8, 1); ring.front.from(s * 9.2, 0.1, -9, -Math.PI / 2).put('gateleaves', 'wood', 0, 0, 0, { size: [9, 16, undefined], shade: 0.9, seen: 6 }); }
+    for (const s of [-1, 1]) { ring.front.put('block', STONE, s * 17, 0, -5, { size: [15, 32, 15], seen: 0, shade: DIM * 1.15 }); ring.front.put('pointed-dome', COPPER, s * 17, 32, -5, { size: [14.5, 19, 14.5], seen: 0 }).put('finial', SILVER, s * 17, 50, -5, { size: [1.1, 5, 1.1], seen: 2 }); fishBanner(ring.front, s * 17, 9, 2.9, 1.05); lamp(ring.front, s * 11, 8, 2.8); ring.front.from(s * 9.2, 0.1, -9, -Math.PI / 2).put('gateleaves', 'wood', 0, 0, 0, { size: [9, 16, undefined], shade: 0.9, seen: 6 }); }
 
     // The palace: three floors, and the great dome.
     const at = K.from(0, 0, -30), W = 150, D = 92, H = FLOOR * 3, w = mass(at, W, D, H), f = w.front;

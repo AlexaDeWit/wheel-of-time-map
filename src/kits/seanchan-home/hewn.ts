@@ -14,7 +14,7 @@ function blocks(m: Model, at: Wall, H: number, rows: number, cols: number, out: 
     for (let i = 0; i < cols; i++) {
       const u0 = ends[i], u1 = ends[i + 1], y0 = j * one, y1 = y0 + one; if (chance(i + seed * 7, j + 11) > share || !keep(u0, u1, y0, y1)) continue;
       const c = (a: number, b: number) => chance(i * 5 + a + seed * 3, j * 9 + b), du = (u1 - u0) * 0.16, dy = one * 0.16, o = () => out * (0.35 + 0.65 * c(Math.round(m.pos.length % 97), 4));
-      const A = at(u0 + du * 0.15, y0 + dy * 0.2, 0), B = at(u1 - du * 0.15, y0 + dy * 0.2, 0), C = at(u1 - du * 0.15, y1 - dy * 0.2, 0), D = at(u0 + du * 0.15, y1 - dy * 0.2, 0);
+      const A = at(u0 + du * 0.15, y0 + dy * 0.2, -0.3), B = at(u1 - du * 0.15, y0 + dy * 0.2, -0.3), C = at(u1 - du * 0.15, y1 - dy * 0.2, -0.3), D = at(u0 + du * 0.15, y1 - dy * 0.2, -0.3);
       const a = at(u0 + du * (0.6 + c(1, 1)), y0 + dy * (0.6 + c(2, 1)), o()), b = at(u1 - du * (0.6 + c(3, 1)), y0 + dy * (0.6 + c(4, 1)), o()), e = at(u1 - du * (0.6 + c(5, 1)), y1 - dy * (0.6 + c(6, 1)), o()), d = at(u0 + du * (0.6 + c(7, 1)), y1 - dy * (0.6 + c(8, 1)), o());
       const t = 0.85 + 0.5 * c(9, 2); m.at(t).quad(a, b, e, d).at(t * 1.35).quad(d, e, C, D).at(t * 0.62).quad(A, B, b, a).at(t * 0.9).quad(B, C, e, b).at(t * 1.05).quad(D, A, a, d);
     }
@@ -41,7 +41,7 @@ function slab(m: Model, x: number, y: number, z: number, a: number, w: number, t
 /** The top of a tower: a floor, and round it a crown of raw slabs that lean out a little. */
 function crown(m: Model, [W, H]: V, rich: boolean) {
   const r = W / 2 - 4.5, n = rich ? 5 : 2, each = (2 * r) / n;
-  m.at(1).box(-W / 2 + 1, -1, -W / 2 + 1, W / 2 - 1, 5, W / 2 - 1, 'b');
+  m.at(1).box(-W / 2 + 1, -1, -W / 2 + 1, W / 2 - 1, 5, W / 2 - 1);
   for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) {
     const a = (k * Math.PI) / 2, u = -r + (i + 0.5) * each, h = (j: number) => (H - 5) * (rich ? 0.34 + 0.66 * chance(i + k * 17, 5) + (j ? 0.06 : -0.06) : 0.68), x = u * Math.cos(a) + r * Math.sin(a), z = -u * Math.sin(a) + r * Math.cos(a);
     if (rich) slab(m, x, 5, z, a, each * (0.7 + 0.34 * chance(i, k)), 5, h(0), h(1), 2.2, 0.85 + 0.4 * chance(i + k * 5, 8));

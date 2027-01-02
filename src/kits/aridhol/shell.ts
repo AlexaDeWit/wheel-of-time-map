@@ -27,13 +27,18 @@ export function pierced(m: Model, rich: boolean, { w, h, t, hole, top, seed = 1,
     }
   };
   const lid = (x0: number, y0: number, x1: number, y1: number) => m.at(1.06).quad([x0, y0, z], [x1, y1, z], [x1, y1, -z], [x0, y0, -z]);
+  // What is left over the opening has to hang on to one of its sides.
+  const hung = new Set<number>(), over = hole ? xs.map((_, i) => i).filter((i) => i && Math.abs(xs[i - 1] + xs[i]) < 2 * a) : [];
+  const clear = (x: number) => top === undefined || top(x) > head(x) + 0.3;
+  if (!rich) { let l = -a, r = a; while (l < a && clear(l)) l += 0.1; while (r > -a && clear(r)) r -= 0.1; for (const i of over) { const x = (xs[i - 1] + xs[i]) / 2; if (x < l || x > r) hung.add(i); } } else for (const i of over) { if (tops[i - 1] <= head(xs[i - 1]) + 0.01) break; hung.add(i); }
+  if (rich) for (const i of [...over].reverse()) { if (tops[i] <= head(xs[i]) + 0.01) break; hung.add(i); }
   for (let i = 1; i < xs.length; i++) {
     const x0 = xs[i - 1], x1 = xs[i], t0 = tops[i - 1], t1 = tops[i], open = hole && (x0 + x1) / 2 > -a && (x0 + x1) / 2 < a;
     if (!open) { face(x0, x1, -1, t0, -1, t1, i); lid(x0, t0, x1, t1); continue; }
     const s0 = Math.min(hole.sill, t0), s1 = Math.min(hole.sill, t1);
     if (hole.sill > 0) { face(x0, x1, -1, s0, -1, s1, i); lid(x0, s0, x1, s1); }
     const h0 = head(x0), h1 = head(x1);
-    if (t0 <= h0 && t1 <= h1) continue;
+    if (!hung.has(i)) continue;
     const b0 = Math.min(h0, t0), b1 = Math.min(h1, t1);
     face(x0, x1, b0, t0, b1, t1, i); lid(x0, t0, x1, t1);
     m.at(0.66).quad([x1, b1, z], [x0, b0, z], [x0, b0, -z], [x1, b1, -z]);
@@ -91,7 +96,7 @@ export function dome(m: Model, rich: boolean, { r, curve, lobes = 0, fold = 0.05
       if (!rich && inner) m.at(0.7).quad(at(i + 1, v * b, 0), at(i + 1, u * b, 0), at(i, u * a, 0), at(i, v * a, 0)); // from afar one skin, seen from both sides
       else if (inner) m.at(0.66 + 0.1 * chance(i + k * 31, seed + 9)).quad(at(i + 1, u * b, 1), at(i, u * a, 1), at(i, v * a, 1), at(i + 1, v * b, 1));
     }
-    if (cut && rich) m.at(1.08).quad(at(i, a, 0), at(i + 1, b, 0), at(i + 1, b, 1), at(i, a, 1));
+    if (cut && rich) m.at(1.08).quad(at(i, a, 0), at(i + 1, b, 0), at(i + 1, b, 1), at(i, a, 1)).at(0.5).quad(at(i, 0, 1), at(i + 1, 0, 1), at(i + 1, 0, 0), at(i, 0, 0));
   }
 }
 const wave = (t: number, seed: number) => 0.5 * Math.sin(t * TAU * 2 + seed) + 0.3 * Math.sin(t * TAU * 5 + seed * 2) + 0.2 * Math.sin(t * TAU * 11 + seed * 3);

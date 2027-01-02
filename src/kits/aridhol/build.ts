@@ -58,10 +58,10 @@ export type Top = 'round' | 'onion' | 'tall' | 'melon';
 /** A dome on its ring of windows, `across` wide, over walls that end at y. `state` is the part that is left of it. */
 export function domed(b: Raise, x: number, y: number, z: number, top: Top, across: number, state: '' | '-hacked' | '-half' | '-shard' = '', { shade = PALE, turn = 0, ring = true, mat = MARBLE }: Look & { turn?: number; ring?: boolean } = {}) {
   const k = across / 67, name = `dome-${top}${state}`, [w, h, d] = b.sizeOf(name);
-  b.put('dome-collar', mat, x, y - 2 * k, z, { size: [72 * k, 2 * k, 72 * k], seen: 0, shade: DULL });
+  b.put('dome-collar', mat, x, y - 2 * k, z, { size: [(ring ? 72 : 74) * k, 2 * k, (ring ? 72 : 74) * k], seen: 0, shade: DULL });
   if (ring) b.put('dome-ring', mat, x, y, z, { size: [67 * k, 14 * k, 67 * k], seen: 0, shade: DULL }); const foot = y + (ring ? 13.4 * k : 0);
   b.put(name, mat, x, foot, z, { size: [w * k, h * k, d * k], turn, seen: 0, shade });
-  if (!state) b.put('spire', 'metal', x, foot + h * k - 1.2, z, { size: [2.6 * k ** 0.5, 15 * k ** 0.5, 2.6 * k ** 0.5], seen: 3, shade: 0.9 });
+  if (!state) b.put('spire', 'metal', x, foot + h * k - 2, z, { size: [2.6 * k ** 0.5, 15 * k ** 0.5, 2.6 * k ** 0.5], seen: 3, shade: 0.9 });
 }
 /** A walk lined with columns, n of them on each side, along x. `left` is the share that still stands. */
 export function walk(b: Raise, n: number, left = 1, { rows = 2, gap = 12, across = 22, high = 30, roof = left === 1 } = {}) {
@@ -84,7 +84,7 @@ export function tower(b: Raise, x: number, z: number, tiers: number, across: num
 
 /** A hill that was a palace once, with a few trees on it. */
 export function rubbleHill(b: Raise, w: number, h: number, d: number, trees = 3) {
-  const size: [number, number, number] = [w, h, d]; b.put('terrace-rubble', EARTH, 0, 0, 0, { size, seen: 0, shade: 0.95 }).put('hill-bricks', BRICK, 0, 0, 0, { size, seen: 3, shade: BARE }).put('hill-stones', MARBLE, 0, 0, 0, { size, seen: 4, shade: PALE }).put('hill-stones', MARBLE, 0, -h * 0.03, 0, { size: [w * 0.92, h, d * 0.92], turn: Math.PI, seen: 4, shade: DULL });
+  const size: [number, number, number] = [w, h, d]; b.put('terrace-rubble', EARTH, 0, 0, 0, { size, seen: 0, shade: 0.95 }).put('hill-bricks', BRICK, 0, 0, 0, { size, seen: 3, shade: BARE }).put('hill-stones', MARBLE, 0, 0, 0, { size, seen: 4, shade: PALE }).put('hill-stones-dull', MARBLE, 0, 0, 0, { size, seen: 4, shade: DULL });
   for (let i = 0; i < trees; i++) { const a = b.rng() * 6.28, q = b.between(0.3, 0.62); snag(b, (w / 2) * q * Math.cos(a), (d / 2) * q * Math.sin(a), h * 0.86 * (1 - q ** 1.7) * 0.94 - 1); }
   for (let i = 0; i < trees * 3; i++) { const a = b.rng() * 6.28, q = b.between(0.2, 0.8); b.put('weeds', DEAD, (w / 2) * q * Math.cos(a), h * 0.86 * (1 - q ** 1.7) * 0.92 - 0.4, (d / 2) * q * Math.sin(a), { shade: b.between(0.7, 1) }); }
 }

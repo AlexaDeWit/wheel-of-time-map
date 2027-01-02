@@ -44,7 +44,7 @@ export const tower: Building = {
     // The door.
     face.put('block', STONE, 0, 0, 2, { size: [30, 34, 10], seen: 0, shade: PALE }); const d = face.from(0, 0, 7); d.put('gable-wall', STONE, 0, 34, 0.1, { size: [30, 15, 1], seen: 0, shade: PALE }).put('gable', SLATE, 0, 33.6, -5.4, { size: [30, 16, 13], seen: 0, shade: ROOF }); d.put('ring-arch', STONE, 0, 0, -0.9, { size: [16.4, 30, 5.6], seen: 0, shade: TRIM }); d.put('door-strapped', 'wood', 0, 0.2, -0.6, { size: [6.4, 10.4, undefined], shade: 0.9 }).put('box', 'wood', 0, 10.6, 0.2, { size: [11, 0.9, 0.9], seen: 4, shade: 0.8 }); d; carve(d, 'malkier', 'metal', 0, 35.6, 0.7, 7.4, { seen: 0 });
     for (const s of [-1, 1]) { lamp(d, s * 10.4, 10, 0.4); craneBanner(d, s * 11.3, 15, 0.3, 0.8); }
-    craneFlag(up, 0, top - 4, 0, { tall: 30, k: 1.5 }); for (let i = 0; i < 4; i++) { const a = 0.5 + i * 1.571; craneFlag(up, 43 * Math.sin(a), walk + 3, 43 * Math.cos(a), { tall: 26 }); }
+    craneFlag(up, 0, top - 4, 0, { tall: 30, k: 1.5 }); for (let i = 0; i < 4; i++) { const a = 0.5 + i * 1.571; craneFlag(up, 43 * Math.sin(a), walk, 43 * Math.cos(a), { tall: 29 }); }
     // The garden.
     for (const s of [-1, 1]) {
       t.put('strip', PAVING, s * 76, 0.1, 62, { size: [126, 0.1, 9], seen: 0 }); for (const z of [84, 112]) streetLamp(t, s * 17, z);

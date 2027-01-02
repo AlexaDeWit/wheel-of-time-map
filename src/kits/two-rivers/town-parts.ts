@@ -20,7 +20,7 @@ const stakes = (m: Model, rich: boolean) => {
 /** A beam with a cup at its end, in a skein of rope, held by a heavy frame. It throws towards +z. */
 const catapult = (m: Model, rich: boolean) => {
   for (const s of [-1, 1]) {
-    m.at(0.85).box(s * 3.1 - 0.5, 0.5, -6.5, s * 3.1 + 0.5, 1.7, 5.5, 'b');
+    m.at(0.85).box(s * 3.1 - 0.5, 0, -6.5, s * 3.1 + 0.5, 1.7, 5.5, 'b');
     m.at(0.95).beam([s * 3.1, 1.6, 1.6], [s * 3.1, 9, 1.6], 0.9, 0.9, rich).at(0.9).beam([s * 3.1, 1.4, 5], [s * 3.1, 8, 1.9], 0.6, 0.6, rich);
     if (rich) m.at(0.85).beam([s * 3.1, 1.4, -4.8], [s * 3.1, 6.4, 1.2], 0.5, 0.5);
   }

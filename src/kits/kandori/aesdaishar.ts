@@ -69,7 +69,7 @@ function domed(b: Raise, x: number, y: number, z: number, wide: number, { ground
   b.put('dome-tiled', ground, x, up, z, { size, seen: 0, shade: tone(ground) }).put(`figure-${figure}`, on, x, up, z, { size, seen: wide * 0.7, shade: tone(on) });
   return up + 59 * k;
 }
-const tip = (b: Raise, x: number, y: number, z: number, k: number) => b.put('finial', GILT, x, y, z, { size: [5 * Math.max(0.46, k), 15 * Math.max(0.46, k), 5 * Math.max(0.46, k)], seen: 2 });
+const tip = (b: Raise, x: number, y: number, z: number, k: number) => b.put('finial', GILT, x, y - 0.7 * Math.max(0.46, k), z, { size: [5 * Math.max(0.46, k), 15 * Math.max(0.46, k), 5 * Math.max(0.46, k)], seen: 2 });
 /** The Red Horse on green, flying over whatever is at y. */
 function banner(b: Raise, x: number, y: number, z: number, k = 1) {
   fly(b, 'kandor', x, y, z, 13 * k, { turn: 0.45, staff: 32 * k, of: GILT });
@@ -248,7 +248,7 @@ function gates(p: Raise) {
   const s = stretch(0), at = p.from(s.x, 0, s.z), out = at.from(0, 0, 0);
   // The arch, red all over, under a red roof, and the wings that it joins.
   const gate = at.from(0, 0, -17); gate.put('palace-archway', RED, 0, 0, 0, { seen: 0, shade: tone(RED) }); gate.roof('tiles-palace', RED, { w: 62, deep: 38, rise: 14, up: 47.5, shade: tone(RED) }).gables(RED, { w: 62, deep: 38, rise: 14, up: 47.5, shade: tone(RED) });
-  for (const t of [0, Math.PI]) { const f = gate.from(0, 0, 0, t).from(0, 0, 15.1); f.put('box', GREEN, 0, 33.2, 0, { size: [50, 12.8, 0.7], seen: 0, shade: tone(GREEN) }); carve(f, 'kandor', RED, 0, 34.4, 0.5, 10.6, { seen: 0, shade: tone(RED) * 1.1 }); for (const x of [-16, 16]) f.put('glaze-star', RED, x, 35.1, 0.5, { seen: 3, shade: tone(RED) }); f.put('box', MARBLE, 0, 46, 0.2, { size: [56, 1.3, 1.8], seen: 3 }); }
+  for (const t of [0, Math.PI]) { const f = gate.from(0, 0, 0, t).from(0, 0, 15.1); f.put('box', GREEN, 0, 33.2, 0, { size: [50, 12.8, 0.7], seen: 0, shade: tone(GREEN) }); carve(f, 'kandor', RED, 0, 34.4, 0.5, 10.6, { seen: 0, shade: tone(RED) * 1.1 }); for (const x of [-16, 16]) f.put('glaze-star', RED, x, 35.1, 0.42, { seen: 3, shade: tone(RED) }); f.put('box', MARBLE, 0, 46, 0.2, { size: [56, 1.3, 1.8], seen: 3 }); }
   for (const e of [-1, 1]) {
     const leaf = gate.from(e * 12.6, 0, 4, e > 0 ? Math.PI * 0.44 : Math.PI * 0.56).from(e > 0 ? -6.5 : 6.5, 0, 0); // the leaves stand open
     leaf.put('gilded-leaf', BRONZE, 0, 0, 0, { seen: 0, shade: 0.95 }); for (const t of [0, Math.PI]) carve(leaf.from(0, 7.9, 0, t), 'kandor', RED, 0, 0, 0.95, 9.4, { seen: 2, shade: tone(RED) * 1.15 });
@@ -297,7 +297,7 @@ function hall(p: Raise) {
   for (const u of [-1, 1]) for (const v of [-1, 1]) domed(at, u * 130, up + 1, v * 96, 40, { ground: GREEN, figure: u * v > 0 ? 'twist' : 'zigzag' });
 }
 /** The tower that hears from the Blight: mirrors and lamps, as on those along the border. */
-function signals(p: Raise) { const at = p.from(XS[6] + 62, 0, ZS[2] + 62); tower(at, 0, 0, 160, { k: 1.5, ground: GREEN, open: true }); for (const t of [0, 2.1, 4.2]) at.from(0, 161, 0, t).put('signal-mirror', GILT, 0, 0, 9, { size: [8.6, 9.5, 4.4], seen: 2, shade: 1.1 }); }
+function signals(p: Raise) { const at = p.from(XS[6] + 62, 0, ZS[2] + 62); tower(at, 0, 0, 160, { k: 1.5, ground: GREEN, open: true }); for (const t of [0, 2.1, 4.2]) at.from(0, 160.45, 0, t).put('signal-mirror', GILT, 0, 0, 9, { size: [8.6, 9.5, 4.4], seen: 2, shade: 1.1 }); }
 
 /** A little domed house in a garden. */
 function kiosk(b: Raise, x: number, z: number, turn: number, look: Look) {

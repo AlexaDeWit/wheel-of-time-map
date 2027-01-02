@@ -28,7 +28,7 @@ const merchant: Building = {
     // The garden.
     const G = 84, S = -98, N = 98;
     stoneFence(b, [-G, N], [-9, N], 7); stoneFence(b, [9, N], [G, N], 7); stoneFence(b, [-G, S], [-G, N], 7); stoneFence(b, [G, S], [G, N], 7); stoneFence(b, [-G, S], [G, S], 7);
-    for (const x of [-8.6, 8.6]) b.put('block', 'stone', x, 0, N, { size: [3, 11, 3], seen: 0, shade: 1.05 }).put('block', 'stone', x, 11, N, { size: [3.8, 0.9, 3.8], seen: 0, shade: 1.1 });
+    for (const x of [-8.6, 8.6]) b.put('block', 'stone', x, 0, N, { size: [3, 11, 3], seen: 0, shade: 1.05 }).put('box', 'stone', x, 10.8, N, { size: [3.8, 1.1, 3.8], seen: 0, shade: 1.1 });
     b.put('iron-gates', DARK, 0, 0, N, { size: [14.2, undefined, undefined], seen: 0 });
     b.put('strip', YARD, 0, 0, 72, { size: [12, 0.12, 50], seen: 0 }).put('strip', YARD, -28, 0, 48, { size: [70, 0.12, 14], seen: 0 });
     for (const x of [-70, -52, -34, -17, 17, 34, 52, 70]) for (const z of [64, 83]) { const cube = (Math.round(x / 17) + z) % 2 === 0; if (x === 34 && z === 83) continue; b.put(cube ? 'clipped-cube' : 'clipped-ball', 'leaf', x, 0, z, { size: cube ? [5.6, 6, 5.6] : [6, 6.2, 6], seen: 0 }); }

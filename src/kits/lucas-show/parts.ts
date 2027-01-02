@@ -96,7 +96,7 @@ function highwalk(m: Model, rich: boolean) {
 /** An egg-shaped wheel, twenty feet long, that turns on a trestle as a man runs on top. */
 function egg(m: Model, rich: boolean) {
   const n = rich ? 26 : 9, Y = 13, at = (i: number, q = 1): P => { const a = (i / n) * TAU, c = Math.cos(a); return [10 * c * q, Y + (c > 0 ? 5.2 : 6) * Math.sin(a) * (1 - 0.12 * c) * q]; };
-  if (!rich) { for (let i = 0; i < n; i++) { const [a, b] = [at(i), at(i + 1)]; m.at(1).beam([a[0], a[1], 0], [b[0], b[1], 0], 0.5, 2.9, false); } for (const s of [-1, 1]) m.at(0.85).beam([0, Y, s * 2.3], [s * 4.5, 4, s * 3], 0.5, 0.5, false); m.at(0.85).box(-9, 0, -5, 9, 4, 5, 'b'); return; }
+  if (!rich) { for (let i = 0; i < n; i++) { const [a, b] = [at(i), at(i + 1)]; m.at(1).beam([a[0], a[1], 0], [b[0], b[1], 0], 0.5, 2.9, false); } for (const s of [-1, 1]) m.at(0.85).beam([0, Y, s * 2.3], [s * 4.5, 4, s * 3], 0.5, 0.5, false); m.at(0.8).beam([-10, Y, 0], [10, Y, 0], 0.5, 0.5, false).beam([0, Y, -2.6], [0, Y, 2.6], 0.5, 0.5, false); m.at(0.85).box(-9, 0, -5, 9, 4, 5, 'b'); return; }
   for (const z of [-1.3, 1.3]) for (let i = 0; i < n; i++) { const [a, b] = [at(i), at(i + 1)]; m.at(1).beam([a[0], a[1], z], [b[0], b[1], z], 0.5, 0.3, false); if (i % 4 === 0) m.at(0.85).beam([0, Y, z], [a[0], a[1], z], 0.3, 0.22, false); }
   for (let i = 0; i < n; i++) { const a = at(i); m.at(1.12).beam([a[0], a[1], -1.5], [a[0], a[1], 1.5], 0.16, 0.5); }
   m.at(0.7).beam([0, Y, -2.6], [0, Y, 2.6], 0.55, 0.55, false);
@@ -108,6 +108,7 @@ function stage(m: Model, rich: boolean) {
   for (const x of rich ? [-11.6, -4, 3.7, 11.3] : [-11.6, 11.3]) for (const z of [-6.8, 6.5]) m.at(0.75).box(x, -0.5, z, x + 0.3, 3.7, z + 0.3, 'tb');
   m.at(0.35).lined((o) => o.quad([-11.5, 0, -6], [11.5, 0, -6], [11.5, 3.7, -6], [-11.5, 3.7, -6]));
   for (let i = 0; i < 3; i++) m.at(1).box(12 + i * 0.9, 2.7 - i, 3, 13 + i * 0.9, 3 - i, 6.4, rich ? '' : 'bk');
+  for (const z of [3.2, 6.2]) m.at(0.7).beam([11.9, 3.4, z], [14.9, 0, z], 0.4, 0.16, rich); // what carries the steps
 }
 /** Swags of cloth along a stage's front and ends, in two dyes by turns. */
 const bunting = (odd: number) => (m: Model, rich: boolean) => {

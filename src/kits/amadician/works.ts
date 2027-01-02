@@ -45,7 +45,7 @@ const burnt: Building = {
   build(b) {
     const t = b.from(-26, 0, 6), W = 92, H = 9, base = foundation(t, W, W, H), top = t.from(0, H, 0);
     base.right.put('wall-stair', 'stone', 14, 0, 0.2, { size: [14, H, undefined], seen: 0 }); base.right.put('ramp', 'stone', -18, 0, 0.3, { size: [38, H, undefined], seen: 0 });
-    for (const [x, z, a, k] of [[-20, 24, 0.1, 1.2], [20, 26, -0.2, 1], [-28, -8, 1.5, 1.1], [26, -10, 1.7, 1.25], [-6, -28, 0.05, 1.3], [2, 2, 0.7, 0.9], [-4, 12, 2.4, 0.8]]) top.put('charred', SOOT, x, 0.2, z, { turn: a, size: [22 * k, 14.5 * k, 8 * k], seen: 0, shade: b.between(0.85, 1.25) });
+    for (const [x, z, a, k] of [[-20, 24, 0.1, 1.2], [20, 26, -0.2, 1], [-28, -8, 1.5, 1.1], [26, -10, 1.7, 1.25], [-6, -28, 0.05, 1.3], [2, 2, 0.7, 0.9], [-4, 12, 2.4, 0.8]]) top.put('charred', SOOT, x, 0, z, { turn: a, size: [22 * k, 14.5 * k, 8 * k], seen: 0, shade: b.between(0.85, 1.25) });
     for (const [x, z, a] of [[14, 8, 0.4], [-14, -16, 1.9], [30, 30, 2.6], [-32, 32, 0.9]]) top.put('wreckage', SOOT, x, 0, z, { turn: a, seen: 0, shade: b.between(0.8, 1.2) });
     for (const [x, z, h] of [[-33, 6, 27], [31, 6, 19], [-2, -34, 23]]) top.put('chimney-stack', 'stone', x, h - 20, z, { size: [8, 20, 4.2], seen: 0, shade: 0.55, turn: z < -20 ? 0 : Math.PI / 2 }).put('box', 'stone', x, 0, z, { size: z < -20 ? [10, h - 19, 5] : [5, h - 19, 10], seen: 0, shade: 0.6 });
     for (const [x, z, l, d, a] of [[-24, 36, 26, 9, 0.1], [22, -32, 30, 10, 0.2], [34, 18, 20, 8, 1.4], [-38, -22, 24, 8, 1.6], [2, 18, 18, 8, 0.5]]) top.put('drift', SNOW, x, 0, z, { size: [l, b.between(1.6, 2.9), d], turn: a, seen: 0, shade: 1.02 });

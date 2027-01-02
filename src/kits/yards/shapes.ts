@@ -22,7 +22,9 @@ export function slope(m: Model, x0: number, x1: number, z0: number, y0: number, 
   for (let i = 0; i < n; i++) {
     const lo = x0 + i * one + (rich ? 0.02 : 0), hi = x0 + (i + 1) * one - (rich ? 0.02 : 0), [a, b] = z1 > z0 ? [lo, hi] : [hi, lo], d = rich ? 0.05 * (i % 2) : 0, k = rich ? 0.2 * Math.sign(z1 - z0) * chance(i, salt) : 0;
     const P = (x: number, z: number, y: number): V => [x, y + d, z];
-    m.at(rich ? 0.92 + 0.2 * chance(i, salt + 1) : 1.02).quad(P(a, z1 + k, y1), P(b, z1 + k, y1), P(b, z0, y0), P(a, z0, y0)).at(0.6).quad(P(b, z1 + k, y1 - t), P(a, z1 + k, y1 - t), P(a, z0, y0 - t), P(b, z0, y0 - t));
+    m.at(rich ? 0.92 + 0.2 * chance(i, salt + 1) : 1.02).quad(P(a, z1 + k, y1), P(b, z1 + k, y1), P(b, z0, y0), P(a, z0, y0));
+    const edge = 0.02 * Math.sign(b - a), A = a - edge, B = b + edge, U = (x: number, z: number, y: number): V => [x, y, z]; // the underside leaves no slit between two boards
+    m.at(0.6).quad(U(B, z1 + k, y1 - t), U(A, z1 + k, y1 - t), U(A, z0, y0 - t), U(B, z0, y0 - t));
     m.at(0.78).quad(P(a, z1 + k, y1 - t), P(b, z1 + k, y1 - t), P(b, z1 + k, y1), P(a, z1 + k, y1)).quad(P(b, z0, y0 - t), P(a, z0, y0 - t), P(a, z0, y0), P(b, z0, y0))
       .quad(P(b, z1 + k, y1 - t), P(b, z0, y0 - t), P(b, z0, y0), P(b, z1 + k, y1)).quad(P(a, z0, y0 - t), P(a, z1 + k, y1 - t), P(a, z1 + k, y1), P(a, z0, y0));
   }

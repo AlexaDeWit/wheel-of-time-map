@@ -96,8 +96,8 @@ const DOME: P[] = [[29.6, 0], [29.6, 1.4], [28.8, 1.6], [28.4, 7], [27, 13], [24
 const LANTERN: P[] = [[6.6, 38.6], [6.6, 40], [4.2, 40.2], [4.2, 47], [5.6, 47.8], [5.6, 48.8], [3.8, 50.4], [1.6, 53], [0.6, 55.4], [0, DH]];
 /** Gold leaf in eight broad fields, a bold rib between each pair, and a little house of light on top. */
 const dome: Make = (m, rich) => {
-  if (!rich) return m.at(0.98).lathe([...[0, 3, 5, 7, 9].map((i) => DOME[i]), [5, 48.4], [0, DH]], 12, [1, 1, 0.99, 1, 0.9, 1.03]);
-  m.at(1).lathe(DOME, 48, DOME.slice(1).map((_, k) => 0.97 + 0.045 * (k % 2)));
+  if (!rich) return m.at(0.98).lathe([[0, 0], ...[0, 3, 5, 7, 9].map((i) => DOME[i]), [5, 48.4], [0, DH]], 12, [0.6, 1, 1, 0.99, 1, 0.9, 1.03]);
+  m.at(0.6).lathe([[0, 0], DOME[0]], 48).at(1).lathe(DOME, 48, DOME.slice(1).map((_, k) => 0.97 + 0.045 * (k % 2)));
   for (let j = 0; j < 8; j++) {
     const a = ((j + 0.5) / 8) * TAU, c = Math.cos(a), s = Math.sin(a), at = (i: number, u: number, o: number): V => { const [r, y] = DOME[i]; return [(r + o) * c + u * s, y + o * 0.4, (r + o) * s - u * c]; };
     for (let k = 3; k < DOME.length; k++) { const w = 1.5 - 0.1 * (k - 3), v = w - 0.1; m.at(1.14).quad(at(k - 1, -w, 1.1), at(k - 1, w, 1.1), at(k, v, 1.1), at(k, -v, 1.1)).at(0.72).quad(at(k - 1, w, 1.1), at(k - 1, w, -0.3), at(k, v, -0.3), at(k, v, 1.1)).quad(at(k - 1, -w, -0.3), at(k - 1, -w, 1.1), at(k, -v, 1.1), at(k, -v, -0.3)); }
@@ -107,10 +107,10 @@ const dome: Make = (m, rich) => {
 };
 /** The wall under a dome: a light between each pair of half columns. */
 const drum: Make = (m, rich) => {
-  if (rich) m.lathe([[29, 0], [29, 1.4], [27, 1.8], [27, 13], [29, 14], [30, 14.6], [30, 16], [0, 16]], 32, [1, 1.05, 0.97, 0.9, 0.95, 1.06, 0.95]); else m.lathe([[29, 0], [27, 1.8], [27, 13], [30, 14.6], [30, 16], [0, 16]], 12, [1, 0.97, 0.9, 1.06, 0.95]);
+  if (rich) m.lathe([[29, 0], [29, 1.4], [27, 1.8], [27, 13], [29, 14], [30, 14.6], [30, 16], [0, 16]], 32, [1, 1.05, 0.97, 0.9, 0.95, 1.06, 0.95]); else m.lathe([[27.8, 0], [27, 13], [30, 14.6], [30, 16], [0, 16]], 16, [0.97, 0.9, 1.06, 0.95]);
   for (let j = 0; j < 16; j++) {
     const a = ((j + 0.5) / 16) * TAU, c = Math.cos(a), s = Math.sin(a), at = (u: number, y: number, o: number): V => [(27 + o) * c + u * s, y, (27 + o) * s - u * c], p = round(5, 5.6, rich ? 6 : 1, 0, 2.8);
-    for (let i = 1; i < p.length - 1; i++) m.at(0.26).tri(at(p[0][0], p[0][1], 0.2), at(p[i][0], p[i][1], 0.2), at(p[i + 1][0], p[i + 1][1], 0.2));
+    for (let i = 1; i < p.length - 1; i++) m.at(0.26).tri(at(p[0][0], p[0][1], rich ? 0.2 : -0.2), at(p[i][0], p[i][1], rich ? 0.2 : -0.2), at(p[i + 1][0], p[i + 1][1], rich ? 0.2 : -0.2));
     if (rich) { const b = (j / 16) * TAU; m.at(1.05).lathe([[0.9, 1.8], [0.75, 2.4], [0.65, 11.6], [1.1, 13]], 7, undefined, 27.4 * Math.cos(b), 27.4 * Math.sin(b)); }
   }
 };
@@ -187,7 +187,8 @@ const vault: Make = (m, rich) => {
     const [a, b, c, d] = [out(i, 0), out(i + 1, 0), out(i, SKIN), out(i + 1, SKIN)], q = (e: V, f: V, g: V, h: V) => (s > 0 ? m.quad(e, f, g, h) : m.quad(g, f, e, h)), L = VL / 2;
     m.at(0.92 + 0.07 * (i % 2)); q([s * a[0], a[1], L], [s * a[0], a[1], -L], [s * b[0], b[1], -L], [s * b[0], b[1], L]);
     m.at(0.8 + 0.06 * (i % 2)); q([s * d[0], d[1], L], [s * d[0], d[1], -L], [s * c[0], c[1], -L], [s * c[0], c[1], L]);
-    if (rich) { m.at(1.06); const r = (o: number, w: number) => { const t = (p: P): P => [p[0] + (p[0] > FLAT ? o : 0), p[1] + o]; const [e, f] = o > 0 ? [t(a), t(b)] : [t(c), t(d)]; if (o > 0) q([s * e[0], e[1], L], [s * e[0], e[1], L - w], [s * f[0], f[1], L - w], [s * f[0], f[1], L]); else q([s * f[0], f[1], L], [s * f[0], f[1], L - w], [s * e[0], e[1], L - w], [s * e[0], e[1], L]); }; r(0.5, 2.4); r(-0.5, 2.4); }
+    if (rich) { m.at(1.06); const r = (o: number, w: number) => { const t = (p: P): P => [p[0] + (p[0] > FLAT ? o : 0), p[1] + o]; const [e, f] = o > 0 ? [t(a), t(b)] : [t(c), t(d)]; if (o > 0) q([s * e[0], e[1], L], [s * e[0], e[1], L - w], [s * f[0], f[1], L - w], [s * f[0], f[1], L]); else q([s * f[0], f[1], L], [s * f[0], f[1], L - w], [s * e[0], e[1], L - w], [s * e[0], e[1], L]);
+      const [g, h] = o > 0 ? [a, b] : [c, d]; for (const z of [L, L - w]) m.at(0.9).lined((m) => m.quad([s * e[0], e[1], z], [s * f[0], f[1], z], [s * h[0], h[1], z], [s * g[0], g[1], z]), 1); m.at(1.06); }; r(0.5, 2.4); r(-0.5, 2.4); }
   }
   m.at(1.02).quad([-FLAT, VR, VL / 2], [FLAT, VR, VL / 2], [FLAT, VR, -VL / 2], [-FLAT, VR, -VL / 2]).at(0.86).quad([-FLAT, VR - SKIN, -VL / 2], [FLAT, VR - SKIN, -VL / 2], [FLAT, VR - SKIN, VL / 2], [-FLAT, VR - SKIN, VL / 2]);
 };
@@ -229,7 +230,7 @@ const cut: Make = (m, rich) => {
     for (let j = 0; j < 8; j++) { // windows, and a door in the middle below
       const a = Math.PI + ((j + 0.5) / 8) * Math.PI, c = Math.cos(a), s = Math.sin(a), at = (u: number, y: number, o: number): V => [(RC - 0.1 - o) * c - u * s, f * 18 + y, (RC - 0.1 - o) * s + u * c], w = 7, sp = 7, k = rich ? 8 : 2, o0 = round(w, sp, k, 0, 3), o1 = round(w + 1.3, sp, k, 0, 3);
       for (let i = 1; i < o0.length - 1; i++) m.at(0.26).tri(at(o0[0][0], o0[0][1], rich ? 0.3 : 0.5), at(o0[i][0], o0[i][1], rich ? 0.3 : 0.5), at(o0[i + 1][0], o0[i + 1][1], rich ? 0.3 : 0.5));
-      if (rich) for (let i = 1; i < o0.length; i++) m.at(1.06).quad(at(...o1[i - 1], 0.6), at(...o1[i], 0.6), at(...o0[i], 0.6), at(...o0[i - 1], 0.6));
+      if (rich) for (let i = 1; i < o0.length; i++) m.at(1.06).quad(at(...o1[i - 1], 0.6), at(...o1[i], 0.6), at(...o0[i], 0.6), at(...o0[i - 1], 0.6)).quad(at(...o1[i], 0.6), at(...o1[i - 1], 0.6), at(...o1[i - 1], -0.2), at(...o1[i], -0.2));
     }
   }
 };
@@ -264,7 +265,7 @@ export const palaceParts: Forms = {
   'palace-tower': both([18, 98.4, 18], [1.8, 2, 1.8], tower, 0.8), belvedere: both([17.4, 15, 17.4], 1.9, belvedere, 0.5),
   /** What ends a tower: a long white point, or a small gilded dome. */
   needle: both([16, 46, 16], 1.9, (m, rich) => rich ? m.at(1).lathe([[7.6, 0], [7.8, 1.2], [6.4, 2.2], [4.4, 12], [2.4, 26], [1, 39], [1.3, 40], [0.5, 41.4], [0, 46]], 16, [1.05, 0.9, 0.97, 1, 1.02, 1.05, 1.05, 1.1]) : m.at(1).lathe([[7.7, 0], [6.4, 2.2], [4.4, 12], [2.4, 26], [0.9, 40], [0, 46]], 9)),
-  finial: both([5, 15, 5], 2.2, (m, rich) => m.at(1).lathe(rich ? [[2.4, -1], [2.2, 0.6], [1, 1.4], [0.8, 2.6], [2, 3.8], [2.3, 5.2], [1.7, 6.6], [0.5, 7.6], [0.8, 8.4], [0.3, 9.2], [0, 15]] : [[2.3, -1], [0.9, 2], [2.2, 5], [0.4, 8], [0, 15]], rich ? 12 : 6)),
+  finial: both([5, 15, 5], 2.2, (m, rich) => m.at(1).lathe(rich ? [[0, -1], [2.4, -1], [2.2, 0.6], [1, 1.4], [0.8, 2.6], [2, 3.8], [2.3, 5.2], [1.7, 6.6], [0.5, 7.6], [0.8, 8.4], [0.3, 9.2], [0, 15]] : [[0, -1], [2.3, -1], [0.9, 2], [2.2, 5], [0.4, 8], [0, 15]], rich ? 12 : 6)),
   /** The gong that tolls the hours, in its frame. */
   'great-gong': both([8, 10, 1.4], 1.6, (m, rich) => { const n = rich ? 24 : 6; for (const s of [1, -1]) for (const [r0, r1, z0, z1, t] of [[0, 1.1, 0.6, 0.45, 1.2], [1.1, 3, 0.3, 0.25, 0.95], [3, 3.5, 0.25, -0.1, 1.1]]) for (let i = 0; i < n; i++) { const p = (j: number, r: number, z: number): V => [s * r * Math.cos((j / n) * TAU), 5 + r * Math.sin((j / n) * TAU), s * z]; m.at(t); if (r0) m.quad(p(i, r0, z0), p(i, r1, z1), p(i + 1, r1, z1), p(i + 1, r0, z0)); else m.tri(p(0, 0, z0), p(i, r1, z1), p(i + 1, r1, z1)); } for (const s of [-1, 1]) m.at(0.8).box(s * 3.8 - 0.2, 0, -0.3, s * 3.8 + 0.2, 9.6, 0.3, 'b'); m.box(-4, 9.4, -0.3, 4, 10, 0.3, rich ? '' : 'b'); }),
 
@@ -276,7 +277,10 @@ export const palaceParts: Forms = {
   /** Daylight in a tall window, as seen from within. */
   'hall-light': both([10, 39, 1], 1.2, (m, rich) => { const n = rich ? 12 : 4; m.at(1).plate(round(8, 32, n), 0.1, 0.1); band(m.at(0.45), round(8, 32, n), round(9.6, 32, n), 0, 0.8); for (const x of [-2, 2]) m.at(0.5).slab(x - 0.12, 0, 0.1, x + 0.12, 34.5, 0.3); if (rich) for (let i = 1; i < 10; i++) m.slab(-4, i * 3.4, 0.1, 4, i * 3.4 + 0.14, 0.25); }),
   // The windows in the ceiling: a frame, a field, and on it the Lion, a queen or a battle, each colour a part.
-  'glass-frame': glass((m) => { for (const [a, b, c, d] of [[-10, 0, 10, 1], [-10, 19, 10, 20], [-10, 1, -9, 19], [9, 1, 10, 19]]) poly(m, 1, 0.7, rect(a, b, c, d)); for (const x of [-3, 3]) poly(m, 0.9, 0.62, rect(x - 0.15, 1, x + 0.15, 19)); for (const y of [7, 13]) poly(m, 0.9, 0.62, rect(-9, y - 0.15, 9, y + 0.15)); }),
+  'glass-frame': both([S, 1.4, S], 1.3, (m) => {
+    for (const [a, b, c, d] of [[-10, -10, 10, -9], [-10, 9, 10, 10], [-10, -9, -9, 9], [9, -9, 10, 9]]) m.at(1).box(a, -0.7, b, c, 0.7, d);
+    for (const k of [-3, 3]) m.at(0.9).box(k - 0.15, -0.62, -9, k + 0.15, 0.62, 9, 'kf').box(-9, -0.62, k - 0.15, 9, 0.62, k + 0.15, 'lr');
+  }),
   'glass-field': glass((m) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) poly(m, 0.9 + 0.2 * chance(i, j), 0.2, rect(-9 + i * 6, 1 + j * 6, -3 + i * 6, 7 + j * 6)); }),
   'glass-lion': glass((m, rich) => { for (const f of flats(moved(LION, 1.75, -8.6, 1.4), rich ? 0.12 : 0.55, rich)) poly(m, f.tone, 0.3 + 0.008 * f.level, f.corners.map(([x, y]): P => [x, y])); }),
   'glass-queen': glass((m) => { poly(m, 1, 0.34, [[-5, 1.4], [5, 1.4], [2, 9], [2.6, 12.4], [-2.6, 12.4], [-2, 9]]); poly(m, 0.75, 0.4, [[-1, 1.4], [1, 1.4], [0.6, 11], [-0.6, 11]]); for (const s of [-1, 1]) poly(m, 1.15, 0.38, s > 0 ? [[2, 11], [5.4, 7.6], [6, 8.6], [2.6, 12.4]] : [[-2.6, 12.4], [-6, 8.6], [-5.4, 7.6], [-2, 11]]); }),
@@ -288,7 +292,7 @@ export const palaceParts: Forms = {
   'vault-end': both([VW, VR, 3], 1.15, (m, rich) => {
     const n = rich ? 12 : 5, p: P[] = []; for (let i = 0; i <= n; i++) { const a = (i / n) * (Math.PI / 2); p.push([FLAT + (VW / 2 - FLAT - 1) * Math.cos(a), (VR - 1) * Math.sin(a)]); } const all: P[] = [...p, ...[...p].reverse().map(([x, y]): P => [-x, y])];
     m.at(0.98).plate(all, 0, 1.5).at(0.98); for (let i = 1; i < all.length - 1; i++) m.tri([...all[0], -1.5], [...all[i + 1], -1.5], [...all[i], -1.5]);
-    for (const s of [1, -1]) { const c = oval(0, 13, 7, 7, rich ? 20 : 7), o = oval(0, 13, 8.4, 8.4, rich ? 20 : 7); for (let i = 0; i < c.length; i++) { const j = (i + 1) % c.length, z = s * 1.9, q = [[...o[i], z], [...o[j], z], [...c[j], z], [...c[i], z]] as unknown as [V, V, V, V], t = [[0, 13, s * 1.6], [...c[i], s * 1.6], [...c[j], s * 1.6]] as unknown as [V, V, V]; m.at(1.05); if (s > 0) m.quad(...q); else m.quad(q[2], q[1], q[0], q[3]); m.at(0.24); if (s > 0) m.tri(...t); else m.tri(t[2], t[1], t[0]); } }
+    for (const s of [1, -1]) { const c = oval(0, 13, 7, 7, rich ? 20 : 7), o = oval(0, 13, 8.4, 8.4, rich ? 20 : 7); for (let i = 0; i < c.length; i++) { const j = (i + 1) % c.length, z = s * 1.9, q = [[...o[i], z], [...o[j], z], [...c[j], z], [...c[i], z]] as unknown as [V, V, V, V], t = [[0, 13, s * 1.6], [...c[i], s * 1.6], [...c[j], s * 1.6]] as unknown as [V, V, V]; m.at(1.05); if (s > 0) m.quad(...q); else m.quad(q[2], q[1], q[0], q[3]); m.at(0.9); if (rich) m.lined((m) => m.quad([...o[i], s * 1.4], [...o[j], s * 1.4], [...o[j], z], [...o[i], z]), 1); else if (i % 3 === 0) m.quad([...o[i], s * 1.4], [...o[j], s * 1.4], [...o[j], z], [...o[i], z]); m.at(0.24); if (s > 0) m.tri(...t); else m.tri(t[2], t[1], t[0]); } }
   }),
   /** The Lion in moonstones on a field of rubies, over the head of whoever sits there. */
   'throne-rubies': both([4, 4.4, 0.3], 1.2, (m, rich) => m.at(1).plate(round(3.9, 2.2, rich ? 10 : 4), 0, 0.15)),

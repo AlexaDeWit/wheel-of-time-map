@@ -58,7 +58,7 @@ const chair = (m: Model, rich: boolean) => {
   for (const x of [-0.9, 0.9]) { for (const z of [-0.8, 0.8]) m.at(0.8).box(x - 0.1, 0, z - 0.1, x + 0.1, z > 0 ? 2.6 : 1.5, z + 0.1, 'b'); m.at(1.1).box(x - 0.13, 2.6, -0.8, x + 0.13, 2.76, 0.95); }
   if (rich) for (let i = 0; i < 4; i++) m.at(0.7).box(-0.75 + i * 0.4, 1.9, -0.7, -0.5 + i * 0.4, 3.8, -0.66, 'k');
 };
-const gongFrame = (m: Model, rich: boolean) => { for (const x of [-2.6, 2.6]) { m.at(0.95).box(x - 0.2, -0.4, -0.2, x + 0.2, 7, 0.2, 'b'); for (const z of [-1.5, 1.5]) m.at(0.85).beam([x, 2.2, 0], [x, 0, z], 0.24, 0.24, rich); } m.at(1.05).box(-3, 6.6, -0.22, 3, 7, 0.22); if (rich) for (const x of [-0.9, 0.9]) m.at(0.5).beam([x, 6.6, 0], [x * 0.9, 5.4, 0], 0.08, 0.08, false); };
+const gongFrame = (m: Model, rich: boolean) => { for (const x of [-2.6, 2.6]) { m.at(0.95).box(x - 0.2, -0.4, -0.2, x + 0.2, 7, 0.2, 'b'); for (const z of [-1.5, 1.5]) m.at(0.85).beam([x, 2.2, 0], [x, 0, z], 0.24, 0.24, rich); } m.at(1.05).box(-3, 6.6, -0.22, 3, 7, 0.22); for (const x of [-0.9, 0.9]) m.at(0.5).beam([x, 6.6, 0], [x * 0.9, 5.3, 0], 0.08, 0.08, false); };
 const gongDisc = (m: Model, rich: boolean) => { const n = rich ? 22 : 9, c = (r: number) => Array.from({ length: n }, (_, i) => [r * Math.cos((i / n) * TAU), 3.9 + r * Math.sin((i / n) * TAU)] as const); m.at(0.9).plate(c(1.75), -0.1, 0.1, true); if (rich) m.at(1.15).plate(c(0.6), -0.22, 0.22, true); };
 /** A cart with high wheels, which brings water round. It points to +x. */
 const waterCart = (m: Model, rich: boolean) => {
@@ -75,8 +75,8 @@ const waterCart = (m: Model, rich: boolean) => {
 // ---------- In the snow
 /** Two long runners in the place of wheels, along x, curled up in front. */
 const runners = (m: Model, rich: boolean) => {
-  for (const z of [-2.3, 2.3]) { m.at(0.95).beam([-9, 0.2, z], [7, 0.2, z], 0.42, 0.4); const k = rich ? 5 : 1; for (let i = 0; i < k; i++) { const p = (t: number): V => [7 + 2.4 * t, 0.2 + 2 * t * t, z]; m.beam(p(i / k), p((i + 1) / k), 0.42, 0.4); } if (rich) for (const x of [-7, -2.5, 2, 6]) m.at(0.8).beam([x, 0.3, z], [x, 2.3, z], 0.35, 0.35, false); }
-  for (const x of [-7, -2.5, 2, 6]) m.at(0.85).beam([x, 2.1, -2.5], [x, 2.1, 2.5], 0.34, 0.34);
+  for (const z of [-2.3, 2.3]) { m.at(0.95).beam([-9, 0.2, z], [7, 0.2, z], 0.42, 0.4); const k = rich ? 5 : 1; for (let i = 0; i < k; i++) { const p = (t: number): V => [7 + 2.4 * t, 0.2 + 2 * t * t, z]; m.beam(p(i / k), p((i + 1) / k), 0.42, 0.4); } for (const x of rich ? [-7, -2.5, 2, 6] : [-7, 6]) m.at(0.8).beam([x, 0.3, z], [x, 2.3, z], 0.35, 0.35, false); }
+  for (const x of [-7, -2.5, 2, 6]) m.at(0.85).beam([x, 2.1, -2.5], [x, 2.1, 2.5], 0.34, 0.34, rich);
 };
 /** The body of a wagon: its foot is the top of the runners, and its canvas starts 3.9 feet above that. */
 const wagonBody = (m: Model, rich: boolean) => {

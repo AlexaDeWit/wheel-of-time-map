@@ -66,7 +66,7 @@ export interface Cloth { cloth: Mat; ink: Mat; mark: string; light?: number }
 export function hang(wall: Raise, x: number, y: number, tall: number, { cloth, ink, mark, light = 1 }: Cloth, wide = 6, z = 2) {
   const k = tall / 16, big = Math.min((wide / 6) * 4, 4.6 * k * 1.3), size = [wide, tall, undefined] as const;
   wall.put('hanging', cloth, x, y, z, { size, seen: 5, shade: light }).put('lettering', ink, x, y, z, { size, seen: 3 });
-  wall.put(mark, ink, x, y + 12.3 * k - big / 2, z + 0.48, { size: [big, big, undefined], seen: 2.5 });
+  wall.put(mark, ink, x, y + 12.3 * k - big / 2, z + 0.4, { size: [big, big, undefined], seen: 2.5 });
 }
 /** A banner on a mast, out on the wind. */
 export function fly(b: Raise, x: number, y: number, z: number, { cloth, light = 1 }: Pick<Cloth, 'cloth' | 'light'>, { tall = 22, long = 14, turn = 0.55, bars }: { tall?: number; long?: number; turn?: number; bars?: Mat } = {}) {

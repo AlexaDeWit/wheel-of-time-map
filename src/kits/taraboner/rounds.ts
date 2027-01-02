@@ -32,7 +32,7 @@ export const circle: Building = {
       for (const s of [-1, 1]) o.put('starlight', PLASTER, (s * wide) / 4, H - 7, 0, { size: [wide / 2 + 0.6, 7, undefined], seen: 0 }); for (const s of [-1, 1]) o.put('course', PLASTER, (s * wide) / 4, 24, 0.35, { size: [wide / 2, undefined, undefined], seen: 3 }).put('course', PLASTER, (s * wide) / 4, 40, 0.35, { size: [wide / 2, undefined, undefined], seen: 3 });
       o.put('box', PLASTER, wide / 2, 0, 0.5, { size: [3.6, H - 7.4, 3], seen: 0, shade: 1.03 }); for (const s of [-1, 1]) f.put('parapet', PLASTER, s * 7.6, RING.high, 11.4, { size: [15.2, undefined, undefined], seen: 4 });
       if (i % 4 === 0) { o.put('opening', PLASTER, 0, 0, 0.1, { size: [13.6, 14, undefined], seen: 0 }); for (const s of [-1, 1]) lamp(o, s * 9.4, 9); o.put('strip', PAVING, 0, 0, 4, { size: [12, 0.12, 8], seen: 0 }); } else o.put('vent', PLASTER, 0, 15, 0.05, { seen: 2 });
-      if (i >= 25 && i <= 30) { for (const s of [-1, 1]) f.put('box', 'wood', s * 15.4, RING.high, 1.4, { size: [0.5, 15, 0.5], seen: 3 }); f.from(0, RING.high + 4.4, 2).put('awning', i % 2 ? CREAM : CRIMSON, 0, 0, 0, { size: [15, 11, 8.2], seen: 0 }); }
+      if (i >= 25 && i <= 30) { for (const s of [-1, 1]) f.put('box', 'wood', s * 7.2, RING.high, 2.2, { size: [0.5, 15, 0.5], seen: 3 }); f.from(0, RING.high + 4.4, 2).put('awning', i % 2 ? CREAM : CRIMSON, 0, 0, 0, { size: [15, 11, 8.2], seen: 0 }); }
     });
   },
 };
@@ -65,7 +65,7 @@ export const fort: Building = {
     const hall = (x: number, z: number, turn: number, w: number, d: number, n: number): Sides => { const s = mass(b.from(x, 0, z, turn), w, d, 24); for (const k of [0, 1]) for (const u of spread(n, w)) { if (k || Math.abs(u) > 4) window(s.front, u, k * 12 + 2.2, { w: 4.2, h: 7 }); } s.front.put('door', 'wood', 0, 0.2, 0.2, { seen: 0 }); line(s.front, 'course', PLASTER, w, 11.6, { z: 0.1, seen: 2 }); return s; };
     hall(-56, 2, -Math.PI / 2, 76, 24, 7); hall(56, 2, Math.PI / 2, 76, 24, 7);
     const c = b.from(0, 0, -34), s = mass(c, 44, 40, 26); for (const wall of [s.front, s.back, s.left, s.right]) for (const k of [0, 1]) for (const u of [-13, 13]) window(wall, u, k * 12.4 + 2.4, { w: 4.8, h: 7.6 }); s.front.put('opening', PLASTER, 0, 0, 0.1, { size: [10, 11.4, undefined], seen: 0 }); domed(c, 0, 26, 0, 34, { gold: false, top: 'vane' });
-    stable(b.from(32, 0, 46, Math.PI / 2 + 0.5), 32, 18, 2); b.put('basin', PLASTER, 0, 0, 24, { size: [17, 2.2, 17], seen: 0 }).put('water', WATER, 0, 1.3, 24, { size: [14, undefined, 14], seen: 3 });
+    stable(b.from(32, 0, 46, Math.PI / 2 + 0.5), 32, 18, 2); b.put('basin', PLASTER, 0, 0, 24, { size: [17, 2.2, 17], seen: 0 }).put('water', WATER, 0, 1.3, 24, { size: [14.7, undefined, 14.7], seen: 3 });
     for (const [x, z] of [[-26, 44], [-29, 46], [-24.6, 47.4]]) b.put('barrel', 'wood', x, 0.3, z); b.put('hitchrail', 'wood', -32, 0.3, 30, { turn: 0.6 });
     const rack: M = `metal|${Biome.Ice}`; for (let i = 0; i < 7; i++) b.put('box', 'wood', -36 + i * 1.4, 0.3, -22, { size: [0.25, 9, 0.25], seen: 2 }).put('box', rack, -36 + i * 1.4, 9.2, -22, { size: [0.5, 1.3, 0.14], seen: 1 }); b.put('box', DARK, -31.8, 4, -22.3, { size: [10, 0.3, 0.3], seen: 2 });
   },

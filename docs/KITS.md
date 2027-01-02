@@ -351,6 +351,18 @@ Only the front of a face is drawn, so a wall without an end, or a roof without a
 - A back that is a copy of its front must split each `quad` along the same diagonal, or the two cross: turn `quad(a, b, c, d)` into `quad(c, b, a, d)`.
 - A part that leans on a wall may have no back. `backs.ts` gives it one when a ruin or a fire takes the wall away, if its name says what it is: `footing`, `window`, `door`, `arch`, `flight` and so on.
 
+### Nothing floats
+
+Every part stands on the ground or touches one that is held up. `held.test.ts` asks that of every building, ordinary house, lane, yard and thing in the street, near by and in the simple form. Parts touch when they come within three inches of each other, or seven in the simple form, which is only seen from far off. It names the part, the building, and how wide the gap is. Most of what it finds is one of these:
+
+- A roof, a rail or a sign that stops short of its posts. Run the post up into what it carries.
+- Something hung on a wall, with air behind it. Parts for walls start at z = 0 and are often put a little in front of the wall, so let the frame, the hook or the arm reach back to z = -0.35 or further. The wall hides the rest.
+- A cloth beside its line, a sail beside its yard, a ring under its rail. Work both out from the same sum.
+- A simple form that lost the rope, strut or axle between two parts. Keep that one, and leave out something else.
+- A thing set down on a roof, or on a yard that isn't flat, at the wrong height.
+
+What may float is listed in the test with its reason: fog, sparks, birds on the wing, and what the One Power holds. `held-known.ts` lists the faults found when the test was written. Mend one and take its name out; the test says which are done. A new model never goes on that list.
+
 ## On the map
 
 **Houses.** Add the people to `KIT` in `settlements/dress.ts`. Give `town` if its lesser towns shouldn't look like the `outer` quarter of its great city. A place that the books describe otherwise goes in `PLACE`, with the recipes that come nearest, or null while none do. Their towns then choose a recipe for each stretch of houses when they are laid out (`choose()`), so from afar a stretch already has the recipe's size, shape, materials and brightness. Near by, `close.ts` raises the recipe on each plot of the stretch. Its `as` parts start out as the far stretch (`far`) and ease into their own shape, and the rest grows in by its own size. Nothing else is needed, but look at the result: a village, a city street and the town from the air.

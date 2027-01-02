@@ -99,6 +99,6 @@ export const eianrod: Building = {
     mansion(house, { w: 74, deep: 58, storeys: 3, floor: 14, rise: 12, along: 5, side: 4, stoop: 5, balconies: [[1, 0], [1, 1], [1, 3], [1, 4], [2, 1], [2, 2], [2, 3]], chimneys: [[-24, -10], [24, -10], [-24, 14], [24, 14]] });
     b.put('strip', GROUND, 0, 0.05, 0, { size: [112, 0.1, 140], seen: 0 });
     const f = b.from(0, 0, 50);
-    f.put('basin', 'stone', 0, 0, 0, { seen: 0 }).put('pier', 'stone', 0, 1, 0, { size: [3, 9, 3], seen: 0 }).put('box', 'stone', 0, 10, 0, { size: [5, 1, 5], seen: 0, shade: 1.05 });
+    f.put('basin', 'stone', 0, 0, 0, { seen: 0 }).put('pier', 'stone', 0, 0, 0, { size: [3, 10, 3], seen: 0 }).put('box', 'stone', 0, 10, 0, { size: [5, 1, 5], seen: 0, shade: 1.05 });
   },
 };

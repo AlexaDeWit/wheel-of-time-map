@@ -75,6 +75,6 @@ for (const [name, ship] of Object.entries(SHIPS) as [Name, Ship][]) {
   if (ship.oars) made[`${name}-oars`] = form(oarsOf(h, ship.oars[0], [ship.oars[1], ship.oars[2]], ship.oars[3]));
 }
 for (const [name, h] of [['great', GREAT], ['small', SMALL]] as const) {
-  made[`stocks-${name}-ribs`] = form(ribsOf(h, name === 'great' ? 32 : 26)); made[`stocks-${name}-tops`] = form(ribsOf(h, name === 'great' ? 32 : 26, 0.5)); made[`stocks-${name}-planks`] = form(planksOf(h, 0.58)); made[`stocks-${name}-planks-low`] = form(planksOf(h, 0.3)); made[`stocks-${name}-hull`] = form(hull({ ...h, gear: [] }, 30)); made[`stocks-${name}-hull-broken`] = form(wreckOf(h));
+  made[`stocks-${name}-ribs`] = form(ribsOf(h, name === 'great' ? 32 : 26)); made[`stocks-${name}-tops`] = form((m, rich) => ribsOf(h, name === 'great' ? 32 : 26, rich ? 0.5 : 0.2)(m, rich)); made[`stocks-${name}-planks`] = form(planksOf(h, 0.58)); made[`stocks-${name}-planks-low`] = form(planksOf(h, 0.3)); made[`stocks-${name}-hull`] = form(hull({ ...h, gear: [] }, 30)); made[`stocks-${name}-hull-broken`] = form(wreckOf(h));
 }
 export const vessels: Forms = made;

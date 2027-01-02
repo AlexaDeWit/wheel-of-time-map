@@ -117,7 +117,7 @@ export const keep: Building = {
     // ---------- The archery yard, between the main hall and the wall: five butts, a rail to shoot from, and stalls where fletchers work ----------
     const yard = K.from(160, 0, -22); yard.put('strip', GROUND, 0, 0.06, 0, { size: [76, 0.1, 88], seen: 2, shade: 1.1 });
     for (let i = 0; i < 5; i++) yard.put('archery-butt', `leaf|${Biome.Steppe}`, -28 + i * 14, 0, -38, { seen: 2 }); for (const x of [-20, 20]) yard.put('hitchrail', 'wood', x, 0, 36, { seen: 3 });
-    for (const [x, z, turn] of [[33, 2, -Math.PI / 2], [33, 18, -Math.PI / 2]] as const) yard.from(x, 0, z, -turn).put('little-roof', SHINGLE, 0, 7.5, 0, { size: [13, 5, 9], shade: 1.1 }).put('table', 'wood', 0, 0, 1);
+    for (const [x, z, turn] of [[33, 2, -Math.PI / 2], [33, 18, -Math.PI / 2]] as const) yard.from(x, 0, z, -turn).put('little-roof', SHINGLE, 0, 7.5, 0, { size: [13, 5, 9], shade: 1.1 }).put('box', 'wood', -5.4, 0, 3.4, { size: [0.5, 8, 0.5], seen: 0 }).put('box', 'wood', 5.4, 0, 3.4, { size: [0.5, 8, 0.5], seen: 0 }).put('box', 'wood', -5.4, 0, -3.4, { size: [0.5, 8, 0.5], seen: 0 }).put('box', 'wood', 5.4, 0, -3.4, { size: [0.5, 8, 0.5], seen: 0 }).put('table', 'wood', 0, 0, 1);
 
     const stable = K.from(118, 0, -IN + 19), st = stable.walls(150, 38);
     stable.put('block', 'stone', 0, 0, 0, { size: [150, 30, 38], seen: 0 }).roof('shingles-great', SHINGLE, { w: 152, deep: 38, rise: 34, up: 30, shade: 1.15 }).gables('stone', { w: 150, deep: 38, rise: 34, up: 30 });
