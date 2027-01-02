@@ -135,7 +135,7 @@ Which places a road joins comes from the books, or from `ROADS` in `tools/solve/
 
 ### Fishing grounds
 
-`tools/roads/shoals.ts` runs with the lanes and writes `shoals`: where people live by the sea, and the boats off each place. Towns within 16 miles of the sea have as many as `busy.boats` in `world/trade.json` gives for their people. Where the shore is settled, a village that the map does not name has some every ten miles. Each boat gets at least 6 ft of water on every side, and keeps off the ships' lanes. The books tell of fishing villages on several coasts. Every single boat is invented.
+`tools/roads/shoals.ts` runs with the lanes and writes `shoals`: where people live by the sea, and the boats off each place. Towns within 16 miles of the sea have as many as `busy.boats` in `world/trade.json` gives for their people. Where the shore is settled, there is a village that the map does not name every ten miles or so, and some of them have many boats and some none. They lie in groups of one to five. Each boat gets at least 6 ft of water on every side, and keeps off the ships' lanes. The books tell of fishing villages on several coasts. Every single boat is invented.
 
 ## Harbours
 

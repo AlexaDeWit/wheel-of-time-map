@@ -9,7 +9,7 @@ import type { Folk, Look } from '../../people/format';
 import type { MoveName } from '../../people/moves';
 import { shown } from '../../people/room';
 import { folkOf, LATE, outAt } from '../townsfolk/who';
-import { chance, ease, SORTS, type Party } from './rounds';
+import { chance, ease, SORTS, type How, type Party } from './rounds';
 import { cartOr, isFlock, LONG } from './rigs';
 import { PACES, type Spot, type Timetable, type Trip } from './timetable';
 
@@ -25,6 +25,8 @@ const ALONE = 0.42, PAIR = 0.8;
 const DUSK = 0.5;
 /** Feet that somebody keeps behind a flock. */
 const HERDER = 5;
+/** Feet that those on foot step aside, more or less. */
+const GIVES = 9;
 const DRIVER = { ahead: 5.5, side: 4.2 };
 type Kit = typeof import('../townsfolk/wardrobe') & { placeOf: typeof import('../../people/moves').placeOf };
 interface Walker { who: Person; behind: number; aside: number; walk: number; stand: number; pace: number; lift: number; seen: number; here: number }
@@ -79,7 +81,7 @@ export class Afoot {
     this.out = to ? outAt(to.y) : LATE + (1 - LATE);
   }
   /** One party of a timetable, or the driver of its cart. */
-  show(t: Timetable, n: number, trip: Trip): void {
+  show(t: Timetable, n: number, trip: Trip, how: How): void {
     const key = `${n} ${trip.slot} ${trip.turn}`, { crowd, kit, spot } = this;
     let g = this.groups.get(key);
     if (!g) {
@@ -101,7 +103,12 @@ export class Afoot {
       }
       this.groups.set(key, g);
     }
-    this.place(g, g.late < this.out, (w) => t.at(trip, w.behind, w.aside, spot));
+    this.place(g, g.late < this.out, (w) => {
+      const s = t.at(trip, w.behind, w.aside, spot, how), turn = s.resting ? 0 : Math.atan((how.rate * GIVES) / t.speed) * (s.leg === 'back' ? -1 : 1) * t.office.way * Math.sign(t.office.pace.out), { dx, dy } = s;
+      // Turned a little towards where they step aside.
+      s.dx = dx * Math.cos(turn) - dy * Math.sin(turn); s.dy = dy * Math.cos(turn) + dx * Math.sin(turn);
+      return s;
+    });
   }
   /** How much of the day's flocks are still out: none by night. */
   get day(): number { return ease((this.out - DUSK) / 0.3 + 0.5); }

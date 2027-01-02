@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import trade from '../../../world/trade.json';
 import type { Line, World } from '../../contracts';
 import { SHIPS } from '../../kits/ships/vessels';
+import { hollow, ROUND } from '../../kits/hollow';
 import { crossings } from '../roads/crossings';
 import { Course } from '../water/course';
 import { cutsOf } from './hulls';
-import { Fishing } from './fishing';
+import { Fishing, berths, groundAt, outNow } from './fishing';
 import { fleets } from './index';
 import { KINDS, SIZE, type Kind } from './kinds';
+import { teamsOf } from './teams';
 import { Track, atOnce, legsOf } from './track';
 import { atSea, putsOut, Trips, type Pose } from './trips';
 
@@ -78,13 +80,53 @@ describe('a fleet', () => {
 });
 
 describe('boats at their nets', () => {
-  it('stay near the bank, out of every lane, and hardly move', () => {
-    const t = new Fishing({ kind: 'fisher', track, count: 30, out: 0, back: 0, slot: 0, seed: 0.4 }, Array.from({ length: 30 }, (_, i) => ((i + 0.5) * track.length) / 30)), at = {} as Pose;
-    for (let i = 0; i < 30; i++) for (let time = 0; time < 5000; time += 50) {
-      const a = { ...t.pose(i, time, at) }, b = { ...t.pose(i, time + 1, at) }, mid = track.at(t.roughly(i)), off = Math.hypot(a.x - mid.x, a.y - mid.y) / mid.half;
-      if (Math.abs(a.y + 80) > 3) { expect(off).toBeGreaterThan(0.8); expect(off).toBeLessThan(1.05); }
-      expect(Math.hypot(b.x - a.x, b.y - a.y) * 5280).toBeLessThan(1);
+  const wavy = new Course({ id: 'wavy', name: '', type: 'river', importance: 5, confidence: 'high', points: [[0, 0, 300, 0.2], [6, 1.5, 290, 0.2], [12, -1.5, 280, 0.2], [18, 1.5, 270, 0.2], [30, 1.5, 260, 0.2], [60, 1.5, 200, 0.2]] }, LAP, flat), water = new Track([{ course: wavy, from: 0, to: wavy.length }], LAP);
+  const moor = [{ s: 9, low: 1, high: 17, many: 40 }, { s: 40, low: 30, high: 55, many: 24 }], at = atOnce(berths(moor, () => true, (s) => groundAt(wavy, s, [{ s: 45, side: 1 }]), false, 0.4, (s, side) => { const p = wavy.place(s); return [p.x + p.nx * side * p.halfWidth, p.y + p.ny * side * p.halfWidth]; })), boats = new Fishing({ kind: 'fisher', track: water, count: at.length, out: 0, back: 0, slot: 0, seed: 0.4 }, at);
+  it('lie in small groups, with long empty water between them', () => {
+    const sizes = new Map<number, number>();
+    for (const b of at) sizes.set(b.group, (sizes.get(b.group) ?? 0) + 1);
+    expect(at.length).toBeGreaterThan(45); expect(Math.max(...sizes.values())).toBeLessThanOrEqual(6); expect(new Set(sizes.values()).size).toBeGreaterThan(2);
+    const gaps = at.slice(1).map((b, i) => b.s - at[i].s);
+    expect(gaps.filter((g) => g < 0.05).length).toBeGreaterThan(at.length / 3); expect(Math.max(...gaps)).toBeGreaterThan(1.2);
+    // By the mouth of a stream they lie on its side, and in a bend on the outside.
+    for (const b of at) if (Math.abs(b.s - 45) < 0.2) expect(b.off).toBeGreaterThan(0);
+    const bend = [5, 6, 7].map((s) => groundAt(wavy, s, [])), best = bend.reduce((p, q) => (q.worth > p.worth ? q : p));
+    expect(best.worth).toBeGreaterThan(groundAt(wavy, 50, []).worth + 0.15); expect(best.side).toBe(1);
+  });
+  it('stay out of every lane, never run into each other, and hardly move', () => {
+    const one = {} as Pose, two = {} as Pose;
+    for (const share of [1, 0.5, 0]) {
+      boats.work.share = share;
+      for (let time = 0; time < 5000; time += 50) at.forEach((_, i) => {
+        const a = boats.pose(i, time, one), mid = water.at(a.s), off = Math.hypot(a.x - mid.x, a.y - mid.y) / mid.half;
+        expect(off).toBeGreaterThan(0.79); expect(off).toBeLessThan(1);
+        if (i) { const b = boats.pose(i - 1, time, two); expect(Math.hypot(b.x - a.x, b.y - a.y) * 6000).toBeGreaterThan(24); }
+        const c = boats.pose(i, time + 1, two); expect(Math.hypot(c.x - a.x, c.y - a.y) * 6000).toBeLessThan(1);
+      });
     }
+  });
+  it('row between the bank and the nets, however fast the hour changes', () => {
+    const was = {} as Pose, is = {} as Pose, mine = new Fishing(boats.fleet, at), dt = 0.1;
+    mine.work.share = 0;
+    at.forEach((_, i) => { mine.row(i, 0); expect(mine.pose(i, 0, is).work).toBe(0); });
+    mine.work.share = 1;
+    for (const i of [0, 7, 20]) {
+      mine.pose(i, 0, was);
+      for (let time = dt; time < 300; time += dt) {
+        mine.row(i, time); mine.pose(i, time, is);
+        expect(Math.hypot(is.x - was.x, is.y - was.y) * 6000).toBeLessThan(4.5 * dt);
+        expect(Math.abs(Math.atan2(Math.sin(is.heading - was.heading), Math.cos(is.heading - was.heading)))).toBeLessThan(0.6 * dt);
+        Object.assign(was, is);
+      }
+      expect(is.work).toBe(1);
+    }
+  });
+  it('go out most at first and last light, by night only with lanterns, and less in a hard winter', () => {
+    const noon = outNow(0.8, false, 0), dawn = outNow(0.05, false, 0);
+    expect(dawn).toBeGreaterThan(noon + 0.3); expect(outNow(-0.5, false, 0)).toBeLessThan(0.1); expect(outNow(-0.5, true, 0)).toBeGreaterThan(0.8);
+    expect(outNow(0.8, false, 1)).toBeLessThan(noon / 2); expect(outNow(0.8, false, 1)).toBeGreaterThan(0.1);
+    const out = (share: number) => { boats.work.share = share; return at.reduce((n, _, i) => n + boats.pose(i, 0, {} as Pose).work!, 0) / at.length; };
+    expect(out(0.9)).toBeGreaterThan(0.75); expect(out(0.3)).toBeLessThan(0.45); expect(out(0)).toBeLessThan(0.12);
   });
 });
 
@@ -99,6 +141,14 @@ describe('a sharp bend by a town', () => {
     }
   });
 });
+
+describe('nothing that moves shows its inside', () => {
+  // A hull is looked into from above and from close by, so a hole as large as a hand counts, unlike on a house.
+  const views = [...ROUND, ...[0.3, 1, 1.9, 2.6, 3.4, 4.1, 4.9, 5.6].map((turn) => [turn, 0.25] as const)];
+  const shows = (at: Float32Array) => hollow({ pos: at }, { views, ground: 0, thin: 0.02 }).area;
+  it.each([...KINDS])('a %s', (kind) => { expect(shows(cutsOf(kind).hull[0].at)).toBeLessThan(0.15); });
+  it.each(['wagon', 'cart', 'rider', 'peddler', 'sheep', 'geese'] as const)('a %s', (team) => { expect(shows(teamsOf(team)[0].at)).toBeLessThan(0.05); });
+}, 60_000);
 
 describe('the trade', () => {
   it('keeps routes that share water in lanes of their own', () => {
