@@ -25,12 +25,31 @@ export interface PlacedLandmark extends Landmark {
   ways?: { reach: number; shapes(): Float32Array };
   /** The model stands level, on the highest ground within this many feet of its centre. */
   levelOverFt?: number;
+  /** Buildings of a kit that stand in it and have an `inside`: docs/ROOMS.md. */
+  rooms?: readonly LandmarkRooms[];
+  /** Terraces and quays of its own, far over the ground, that one can stand on. */
+  decks?: readonly Deck[];
   /** span: moves to the nearest river, x running across it. face: turns so that -x looks at the river. */
   river?: 'span' | 'face';
   /** Feet of open water a `span` model clears. It grows as a whole over wider rivers. */
   spanFt?: number;
   /** The place is ground, not a building, so it keeps its true width from any height. */
   isGround?: boolean;
+}
+
+/** Where the recipe of a building has its middle, in feet in the model's own axes, and how far it is turned, as for Raise.from. */
+export interface LandmarkRooms { id: string; x: number; y: number; z: number; turn: number; /** As for layRooms(). */ ground?: readonly [number, number] }
+/** A level place to stand, in the model's own axes. Somebody on foot doesn't step off its edge, but for the sides in `open`, and the walls round it let them through at `gaps`. */
+export interface Deck { x: readonly [number, number]; z: readonly [number, number]; y: number; open?: string; gaps?: readonly { x: number; z: number; r: number }[] }
+/** Feet over a deck up to which one is on it, feet under it from which one is lifted onto it, and the height and thickness of what fences it in. */
+const OVER = 90, UNDER = 60, FENCE = 12, DEEP = 24;
+/** What a deck is to an eye at `ft`, both in feet over the model's base. */
+export function deckUnder(d: Deck, x: number, z: number, ft: number): Cave | null {
+  if (ft < d.y - UNDER || ft > d.y + OVER) return null;
+  const sides: [string, number][] = [['-x', d.x[0] - x], ['+x', x - d.x[1]], ['-z', d.z[0] - z], ['+z', z - d.z[1]]], off = Math.max(...sides.map((s) => s[1]));
+  if (off <= 0) return { floorFt: d.y, roofFt: Infinity };
+  if (off > DEEP || ft > d.y + FENCE || sides.some(([name, by]) => by > 0 && d.open?.includes(name)) || d.gaps?.some((g) => Math.hypot(x - g.x, z - g.z) < g.r)) return null;
+  return { floorFt: d.y, roofFt: Infinity, wall: true };
 }
 
 /** A piece of a landmark that comes and goes by a distance of its own. */
