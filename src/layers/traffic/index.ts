@@ -10,8 +10,10 @@ import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type 
 import trade from '../../../world/trade.json';
 import { Course } from '../water/course';
 import { Fishing } from './fishing';
-import type { Cut, Cuts } from './hulls';
+import type { Cut } from './cut';
+import type { Cuts } from './hulls';
 import { FERRY, MPH, SIZE, type Kind } from './kinds';
+import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
 import { Track, legsOf, nearest } from './track';
 import { Trips, type Mover, type Pose } from './trips';
 import HullWorker from './worker?worker&inline';
@@ -105,7 +107,6 @@ const trackDown = (legs: { from: number; to: number }[]) => legs.reduce((n, l) =
 
 // ---------- How they are drawn ----------
 /** An instance stands from the eye already, in miles. Its extra numbers: a seed, how fast it goes, where its sweeps are, and how dark it is. */
-const own = () => attribute<'vec4'>('aOwn', 'vec4');
 const placing: Placing = (p0) => {
   const { axes, at } = instance(), o = own(), out = attribute<'float'>('aSweep', 'float'), pull = max(0, out).mul(o.y);
   // The crew walk to and fro with the inner ends, and the blades go the other way, lifted on the way back.
@@ -114,7 +115,6 @@ const placing: Placing = (p0) => {
 };
 /** Cloth is hauled up to its yards at anchor, and let fall as the ship gathers way. */
 const hoisted: Placing = (p0) => { const set = smoothstep(0.03, 0.5, own().y).mul(0.9).add(0.1), y = mix(attribute<'float'>('aYard', 'float'), p0.y, set); return placing(vec3(p0.x, y, p0.z) as V3); };
-const lampAt: Placing = (p) => { const { axes, at } = instance(); return { fromEye: at.add(turned(axes, p)), axes, seed: own().x }; };
 
 /** Foam from the bow and a trail of smoother water behind, lying on the river. */
 function wakeMaterial(style: StylePack): NodeMaterial {
@@ -137,13 +137,6 @@ function wakeShape(): BufferGeometry {
   for (let i = 0; i < n; i++) for (const [v0, v1] of [[-1, 0], [0, 1]]) { const a = i / n, b = (i + 1) / n; put(a, v0); put(a, v1); put(b, v1); put(a, v0); put(b, v1); put(b, v0); }
   return new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(at), 3)).setAttribute('aAlong', new BufferAttribute(new Float32Array(along), 2));
 }
-function lampShape(): BufferGeometry { // a small lantern, eight faces
-  const at: number[] = [], r = 0.7, h = 1.1;
-  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, b = a + Math.PI / 2, p = [r * Math.cos(a), 0, -r * Math.sin(a)], q = [r * Math.cos(b), 0, -r * Math.sin(b)]; at.push(...p, ...q, 0, h, 0, ...q, ...p, 0, -h, 0); }
-  const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
-  g.computeVertexNormals();
-  return g;
-}
 
 interface Drawn { mesh: Instances; cut: Cut }
 /** Both forms of each kind: hull and sails. `come` runs from 0 to 1 once its shaders are made, so that it never stands there all at once. */
@@ -154,11 +147,6 @@ let ctx: Ctx, all: { trips: Mover; come: number }[] = [], crowds = new Map<Kind,
 let worker: Worker | null = null, making: ReturnType<typeof fleets> | null = null, now = 0;
 const size = new Vector2(), at = { x: 0, y: 0, z: 0 }, counts = new Map<Instances, number>(), pose = { x: 0, y: 0, heading: 0, way: 0, s: 0 } as Pose;
 
-function dyed({ dye }: Cut, style: StylePack): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(dye.length * 3), known = new Map<number, Color>();
-  dye.forEach((b, i) => { let c = known.get(b); if (!c) known.set(b, (c = new Color(style.biomeColor[b as Biome]))); c.toArray(out, i * 3); });
-  return out;
-}
 /** A hidden page stands still. The ships sailed on meanwhile. */
 const onShow = () => { if (!document.hidden) now = Date.now() / 1000; };
 const white = () => `#${new Color(1, 1, 1).getHexString()}`;
@@ -190,12 +178,6 @@ function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
   mesh.matrices.set(m, n * 16); mesh.extra.aOwn.set(own, n * 4);
   counts.set(mesh, n + 1);
 }
-/** A lantern is a light: by night it shows from miles away as a point that grows dimmer, never as a larger lantern. So once it
- *  would be smaller than `dot`, a share of the picture's height, it is drawn that large, and less and less towards `far`. */
-const LIGHT = { far: 6, dot: 0.005, least: 2.4, tall: 1.8 };
-const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
-/** 0 by day, 1 at night at the camera, by the style's own Wheel. */
-function nightNow(): number { const to = ctx.style.uniforms.uWheelDir?.value as { y: number } | undefined; return to ? 1 - ease((to.y + 0.16) / 0.2) : 0; }
 /** One vessel: where it stands from the eye, its bow, and how much of it there is. */
 function draw(kind: Kind, seed: number, grown: number, plain: boolean, light: number) {
   const { x, y, z } = at, far = Math.hypot(x, y, z), { long, beam, lamp } = SIZE[kind], c = Math.cos(pose.heading), s = Math.sin(pose.heading);
@@ -236,7 +218,7 @@ const traffic: Layer = {
     now += dt;
     counts.clear();
     const { camera, renderer, space } = ctx, eye = camera.position, pixels = (camera.projectionMatrix.elements[5] * renderer.getDrawingBufferSize(size).y) / 2;
-    const [ex, ey] = space.toWorld(eye.x, eye.z), lap = ctx.world.meta.xMax - ctx.world.meta.xMin, night = nightNow(), dot = Math.max(LIGHT.least, LIGHT.dot * size.y) / (pixels * FT * LIGHT.tall);
+    const [ex, ey] = space.toWorld(eye.x, eye.z), lap = ctx.world.meta.xMax - ctx.world.meta.xMin, night = nightNow(ctx.style), dot = dotFt(size.y, pixels);
     for (const c of crowds.values()) if (c.ready) c.come = Math.min(1, c.come + dt / COME);
     for (const one of all) {
       const { trips } = one;
@@ -252,7 +234,7 @@ const traffic: Layer = {
         space.toScene([pose.x, pose.y], ft, at);
         at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
         const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), grown = come * ease(t), seed = (fleet.seed * 13 + i * 0.618034) % 1;
-        const spread = come * night * dot * far * (1 - ease((far / LIGHT.far) * 2 - 1)); // how many lanterns wide the light looks
+        const spread = come * night * spreadOf(far, dot);
         if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, Math.max(grown, spread));
       }
     }

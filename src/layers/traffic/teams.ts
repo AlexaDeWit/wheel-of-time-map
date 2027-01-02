@@ -1,0 +1,130 @@
+// What goes on the roads, as shapes: a merchant's wagon with its team, a farmer's ox-cart and a rider. Bow to +x, the road at
+// y = 0, in feet. The books tell of tall wagons under canvas behind six or eight horses, of high-wheeled ox-carts with the
+// driver walking beside them, goad in hand, and of mounted guards. The rest is ours. Plain numbers only, for a worker.
+import { Biome } from '../../contracts';
+import { beasts } from '../../kits/travelers/beasts';
+import { ball, limb, skin } from '../../kits/travelers/shapes';
+import { Model, type V } from '../../kits/model';
+import { facing, type Cut } from './cut';
+
+export const TEAMS = ['wagon', 'cart', 'rider'] as const;
+export type Team = (typeof TEAMS)[number];
+/** Feet: from end to end, and where the lantern hangs. */
+export const LONG: Record<Team, number> = { wagon: 52, cart: 24, rider: 9 };
+export const LAMP: Record<Team, readonly [number, number]> = { wagon: [-5.6, 11.9], cart: [-0.1, 8.1], rider: [1.05, 8.4] };
+/** Feet from the hub of a wagon's wheel to its rim. A cart's is half as high again. All legs and wheels move by one angle, that
+ *  of the wagon's wheel: see `moved` in wayfarers.ts. */
+export const WHEEL = 2.2, CART = WHEEL * 1.5;
+
+/** How a corner moves: [0] still; [1, height of the hip, side] a leg, in step with those of the same side; [2, x, y of its hub] on a wheel. */
+type Move = readonly [number, number, number];
+const STILL: Move = [0, 0, 0];
+
+/** One form of one team, as it is put together. */
+class Put {
+  at: number[] = []; shade: number[] = []; dye: number[] = []; move: number[] = [];
+  constructor(readonly rich: boolean) {}
+  add(dye: Biome, draw: (m: Model) => void, [x, y, z]: V = [0, 0, 0], move: Move | ((p: V) => Move) = STILL, tone = 1) {
+    const m = new Model();
+    draw(m);
+    for (let i = 0; i < m.pos.length; i += 3) {
+      const p: V = [m.pos[i], m.pos[i + 1], m.pos[i + 2]];
+      this.at.push(p[0] + x, p[1] + y, p[2] + z); this.shade.push(m.shade[i / 3] * tone); this.dye.push(dye);
+      this.move.push(...(typeof move === 'function' ? move(p) : move));
+    }
+    return this;
+  }
+  cut(): Cut & { move: Float32Array<ArrayBuffer> } { return { at: new Float32Array(this.at), normal: facing(this.at), shade: new Float32Array(this.shade), dye: new Uint8Array(this.dye), sweep: new Float32Array(0), move: new Float32Array(this.move) }; }
+}
+
+const HIP = 4.3;
+/** Legs across from each other move together, as in a walk made simple. */
+const legs = ([x, y, z]: V): Move => (y < HIP - 0.4 && Math.abs(z) > 0.05 && x > -2.5 && x < 2.4 ? [1, HIP, x * z > 0 ? 1 : -1] : STILL);
+const COATS = [Biome.City, Biome.Hills, Biome.BlastedLands, Biome.Steppe, Biome.City, Biome.Rock];
+const horse = (p: Put, at: V, n: number) => p.add(COATS[n % COATS.length], (m) => (p.rich ? beasts['beast-horse'].fine(m) : (beasts['beast-horse'].plain as (m: Model) => void)(m)), at, legs, 0.95 + 0.1 * ((n * 0.37) % 1));
+
+/** Broad and low, with its head down and horns to the sides. */
+function ox(p: Put, at: V, dye: Biome) {
+  const r = p.rich, n = r ? 9 : 4;
+  p.add(dye, (m) => {
+    limb(m, [[-3, 4, 0, 0.5, 0.7], [-2.3, 4.1, 0, 1.05, 1.15], [0, 3.95, 0, 1.2, 1.3], [1.7, 4.3, 0, 0.95, 1.2], [2.5, 4.3, 0, 0.55, 0.75]], n, 1);
+    limb(m, [[2.3, 4.3, 0, 0.5, 0.65], [3.3, 4.2, 0, 0.42, 0.5], [4.5, 3.3, 0, 0.28, 0.34]], r ? 7 : 4, 0.95);
+    for (const x of [-2.1, 1.7]) for (const s of [-0.62, 0.62]) { if (r) limb(m, [[x, 3.6, s, 0.4, 0.45], [x - 0.1, 1.8, s, 0.24, 0.24], [x, 0, s, 0.26, 0.26]], 5, 0.9); else m.at(0.85).beam([x, 3.6, s], [x, 0, s], 0.45, 0.45, false); }
+    m.at(0.7).beam([-3.1, 4.3, 0], [-3.3, 1.8, 0], 0.18);
+  }, at, ([x, y, z]) => (y < 3.3 && Math.abs(z) > 0.3 && x < 2.2 ? [1, 3.6, x * z > 0 ? 1 : -1] : STILL));
+  p.add(Biome.Beach, (m) => { for (const s of [-1, 1]) m.at(1.1).beam([3.4, 4.6, s * 0.3], [3.5, 4.9, s * 1.25], 0.2).beam([3.5, 4.9, s * 1.25], [3.8, 5.5, s * 1.4], 0.13); }, at);
+}
+/** Somebody in a cloak with the hood up. `sits` has the legs to the front, or astride. */
+function person(p: Put, at: V, dye: Biome, how: 'walks' | 'sits' | 'rides') {
+  const n = p.rich ? 8 : 4, low = how === 'walks' ? 0.9 : -0.5, k = how === 'walks' ? 3.1 : 0.4;
+  p.add(dye, (m) => {
+    limb(m, [[-0.1, low, 0, how === 'rides' ? 1.15 : 0.85, 0.8], [0, k + 0.9, 0, 0.62, 0.5], [0, k + 1.7, 0, 0.72, 0.45], [0.05, k + 2.05, 0, 0.3, 0.28]], n, (u) => 0.85 + 0.3 * u);
+    ball(m, [0.02, k + 2.45, 0], [0.4, 0.45, 0.38], n, p.rich ? 5 : 3, 0.95);
+  }, at);
+  if (!p.rich) return;
+  p.add(Biome.Beach, (m) => ball(m, [0.22, k + 2.4, 0], [0.26, 0.32, 0.24], 6, 4, 1), at);
+  p.add(Biome.City, (m) => { // boots, and arms under the cloak
+    if (how === 'walks') for (const s of [-1, 1]) m.at(0.8).beam([0, 2.4, s * 0.28], [0, 0, s * 0.28], 0.34);
+    else for (const s of [-1, 1]) { const z = how === 'rides' ? 1.15 : 0.35; m.at(0.8).beam([0.1, 0, s * z * 0.7], [how === 'rides' ? 0.5 : 1.5, -1, s * z], 0.42).beam([how === 'rides' ? 0.5 : 1.5, -1, s * z], [how === 'rides' ? 0.2 : 1.5, -2.5, s * z], 0.34); }
+  }, at, how === 'walks' ? ([, y, z]) => [1, 2.6, z > 0 ? 1 : -1] as Move : STILL);
+}
+function wheel(p: Put, x: number, z: number, r: number, spokes: number) {
+  p.add(Biome.City, (m) => {
+    const n = p.rich ? 20 : 8, w = 0.16, at = (i: number, rr: number, s: number): V => [Math.cos((i / n) * 2 * Math.PI) * rr, Math.sin((i / n) * 2 * Math.PI) * rr, s * w];
+    for (let i = 0; i < n; i++) { const a = r - 0.32; m.at(0.9); m.quad(at(i, a, 1), at(i, r, 1), at(i + 1, r, 1), at(i + 1, a, 1)); m.quad(at(i + 1, a, -1), at(i + 1, r, -1), at(i, r, -1), at(i, a, -1)); m.at(0.7).quad(at(i, r, 1), at(i, r, -1), at(i + 1, r, -1), at(i + 1, r, 1)); if (p.rich) m.quad(at(i + 1, a, 1), at(i + 1, a, -1), at(i, a, -1), at(i, a, 1)); }
+    for (let i = 0; i < spokes; i++) { const a = (i / spokes) * 2 * Math.PI; m.at(1).beam([0, 0, 0], [Math.cos(a) * (r - 0.2), Math.sin(a) * (r - 0.2), 0], 0.2, 0.16, false); }
+    if (p.rich) m.at(0.8).beam([0, 0, -0.45], [0, 0, 0.45], 0.7);
+  }, [x, r, z], [2, x, r]);
+}
+
+function wagon(p: Put) {
+  const r = p.rich, X = -14, half = 7.2, floor = 3.2, rail = 5.6, n = r ? 18 : 3, k = r ? 10 : 4;
+  for (const x of [X - 4.7, X + 4.7]) for (const s of [-1, 1]) wheel(p, x, s * 3.3, WHEEL, r ? 10 : 4);
+  p.add(Biome.Hills, (m) => {
+    m.at(0.9).box(X - half, floor, -2.7, X + half, floor + 0.3, 2.7);
+    for (const s of [-1, 1]) { const rows = r ? 3 : 1, high = (rail - floor) / rows; for (let i = 0; i < rows; i++) m.at(0.92 + 0.1 * ((i * 0.6) % 1)).box(X - half, floor + i * high + (r ? 0.03 : 0), s > 0 ? 2.55 : -2.75, X + half, floor + (i + 1) * high, s > 0 ? 2.75 : -2.55); }
+    for (const s of [-1, 1]) m.at(0.88).box(X + s * half - 0.1, floor, -2.7, X + s * half + 0.1, rail, 2.7);
+    if (r) for (const x of [X - 4.7, X + 4.7]) m.at(0.6).beam([x, WHEEL, -3.3], [x, WHEEL, 3.3], 0.35).beam([x, WHEEL, -1.6], [x, floor, -1.6], 0.4).beam([x, WHEEL, 1.6], [x, floor, 1.6], 0.4);
+    m.at(0.85).box(X + half - 1.6, rail - 0.1, -2.4, X + half + 0.9, rail + 0.2, 2.4); // the driver's seat
+    m.at(0.75).beam([X + half - 1, 2.6, 0], [19, 3.1, 0], 0.3);
+  });
+  p.add(Biome.Snow, (m) => {
+    const hoop = (u: number, v: number): V => { // the canvas, over hoops, drawn in between them and leaning out at both ends
+      const a = (v - 0.5) * Math.PI, sag = 1 - 0.035 * Math.sin(u * Math.PI * 5) ** 2, lean = Math.cos(a), x = X - 0.9 + (u - 0.5) * (2 * half - 1.4 + lean * 2.4);
+      return [x, rail - 0.2 + lean * 5.3 * sag, Math.sin(a) * 2.95 * sag];
+    };
+    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) {
+      const q = [hoop(i / n, j / k), hoop((i + 1) / n, j / k), hoop((i + 1) / n, (j + 1) / k), hoop(i / n, (j + 1) / k)] as const;
+      m.at(1.12 - 0.1 * Math.sin(((i + 0.5) / n) * Math.PI * 5) ** 2).quad(q[3], q[2], q[1], q[0]); m.at(0.6).quad(q[0], q[1], q[2], q[3].map((v, d) => (d === 1 ? v - 0.02 : v)) as unknown as V);
+    }
+  });
+  if (r) p.add(Biome.Rock, (m) => { m.at(0.5).box(X - half + 0.6, floor + 0.3, -2.2, X + half - 2.2, rail + 1.6, 2.2); m.at(0.7); for (let i = 0; i < 4; i++) ball(m, [X - 5.6 + i * 0.2, rail + 1.2 + (i % 2) * 0.9, -1.4 + i * 0.95], [0.9, 0.7, 0.75], 7, 5, 0.8); });
+  p.add(Biome.City, (m) => { // traces and collars
+    for (const s of [-1, 1]) m.at(0.5).beam([X + half, 2.9, s * 0.9], [20, 4.2, s * 0.9], 0.12, 0.12, false);
+    for (const x of [-0.3, 9, 18.3]) { m.at(0.6).beam([x - 2.8, 3.1, -2.6], [x - 2.8, 3.1, 2.6], 0.25); if (r) for (const s of [-1, 1]) limb(m, [[x + 1.5, 5.2, s * 1.9, 0.62, 1.15], [x + 1.9, 5.3, s * 1.9, 0.62, 1.15]], 8, 0.55); }
+  });
+  [-0.3, 9, 18.3].forEach((x, i) => { for (const s of [0, 1]) horse(p, [x, 0, s ? 1.9 : -1.9], i * 2 + s); });
+  person(p, [X + half - 0.3, rail + 0.6, 0.6], Biome.Forest, 'sits');
+  p.add(Biome.City, (m) => m.at(0.7).beam([X + half + 0.6, rail, -1.9], [LAMP.wagon[0], 12.4, 0], 0.16));
+}
+function cart(p: Put) {
+  const r = p.rich, X = -4.5;
+  for (const s of [-1, 1]) wheel(p, X, s * 2.9, CART, r ? 12 : 4);
+  p.add(Biome.Hills, (m) => {
+    m.at(0.9).box(X - 4.2, CART, -2.3, X + 4, CART + 0.3, 2.3).at(0.6).beam([X, CART, -2.9], [X, CART, 2.9], 0.35);
+    for (const s of [-1, 1]) { m.at(0.9).beam([X - 4.2, CART + 2.4, s * 2.5], [X + 4, CART + 2.4, s * 2.5], 0.22); for (let i = 0; i < (r ? 7 : 2); i++) { const x = X - 4 + (i * 7.8) / (r ? 6 : 1); m.at(0.85).beam([x, CART, s * 2.2], [x, CART + 2.4, s * 2.5], 0.2); } }
+    m.at(0.7).beam([X + 3.9, CART, 0], [LAMP.cart[0], 8.7, 0], 0.16);
+    m.at(0.8).beam([X + 3.8, CART, 0], [9.4, 4.9, 0], 0.32).beam([8.4, 5, -2.6], [8.4, 5, 2.6], 0.42); // the pole and the yoke
+  });
+  p.add(Biome.Farmland, (m) => skin(m, r ? 10 : 5, r ? 6 : 3, (u, v) => { const a = u * 2 * Math.PI, b = v * Math.PI * 0.5; return [X + 3.9 * Math.cos(a) * Math.cos(b) ** 0.6, CART + 0.3 + 3.4 * Math.sin(b), 2.2 * Math.sin(a) * Math.cos(b) ** 0.6]; }, (u, v) => 0.85 + 0.2 * v + 0.08 * Math.sin(u * 40)));
+  ox(p, [6, 0, -1.5], Biome.Hills); ox(p, [6, 0, 1.5], Biome.Steppe);
+  person(p, [5, 0, 4], Biome.Hills, 'walks');
+  p.add(Biome.Steppe, (m) => m.at(1).beam([5.3, 3, 3.7], [8.3, 6.6, 2.9], 0.12));
+}
+function rider(p: Put) {
+  horse(p, [0, 0, 0], 1);
+  p.add(Biome.City, (m) => m.at(0.7).box(-1, 5.5, -0.7, 0.9, 5.85, 0.7));
+  person(p, [-0.1, 6.2, 0], Biome.Ocean, 'rides');
+}
+const DRAW: Record<Team, (p: Put) => void> = { wagon, cart, rider };
+export const teamsOf = (kind: Team) => [true, false].map((rich) => { const p = new Put(rich); DRAW[kind](p); return p.cut(); }) as [ReturnType<Put['cut']>, ReturnType<Put['cut']>];
