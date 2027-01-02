@@ -3,6 +3,7 @@ import type { XY } from '../../contracts';
 import { Use, walk } from './basics';
 import { rounded, thinned, Way } from '../../core/ways';
 import type { Town } from './plan';
+import { SPAN } from './canal-bridges';
 import { BOLE, treeOf } from './trees';
 
 const CLEAR = 15, CELL = 220;
@@ -38,6 +39,8 @@ export interface Walk {
   dances?: Float32Array<ArrayBuffer>;
   /** Four for each soldier or beast on guard, and each guest at a gathering: what it is (see Guard in acts.ts), x, z, and the way it looks. */
   posts?: Float32Array<ArrayBuffer>;
+  /** Five for each low bridge over a canal: x, z, the way it goes, its length and its width. */
+  spans?: Float32Array<ArrayBuffer>;
 }
 /** The ground that a shape covers within its box, as shares of it from its middle. */
 export type Outline = { x: number; z: number; w: number; d: number }[];
@@ -54,7 +57,9 @@ export function* walkSteps(town: Town, outline: OutlineOf = () => null): Generat
     list.push({ x: h.x - v * Math.sin(h.turn), z: h.z + v * Math.cos(h.turn), turn: h.turn, w: h.w, d: deep });
   }
   for (const s of town.solid ?? []) list.push(s);
+  const spans: number[] = [];
   for (const p of town.parts) {
+    if (p.shape === SPAN) { spans.push(p.x, p.z, p.turn, p.w, p.d); continue; }
     if (/:(ramp|street-stair|wild-great-root)$/.test(p.shape)) continue; // paths go over a Great Tree's roots, and up stairs
     if (p.up > 14 || p.up + p.h < 1 || p.home || p.h < 5 || p.use === Use.Ground || p.shape === 'field' || p.shape === 'strip' || p.shape === 'floor' || p.shape === 'bridge') continue;
     if (treeOf(p.shape)) list.push({ ...p, w: p.w * BOLE, d: p.d * BOLE }); else {
@@ -98,7 +103,7 @@ export function* walkSteps(town: Town, outline: OutlineOf = () => null): Generat
     end();
   }
   if (!town.urban) for (const h of town.homes) if (!h.was) doors.push(h.x - (h.d / 2) * Math.sin(h.turn), h.z + (h.d / 2) * Math.cos(h.turn), h.turn);
-  return { solid, grid: [i0, j0, wide, deep], from, held, open: new Float32Array(open), stand: town.stand, ways: new Float32Array(ways), stony: new Uint8Array(stony), doors: new Float32Array(doors) };
+  return { solid, grid: [i0, j0, wide, deep], from, held, open: new Float32Array(open), stand: town.stand, ways: new Float32Array(ways), stony: new Uint8Array(stony), doors: new Float32Array(doors), ...(spans.length && { spans: new Float32Array(spans) }) };
 }
 
 export class Walkable {

@@ -127,7 +127,7 @@ The bake first draws every road as a plain wandering line. Then `tools/roads` la
 - A road to a town behind water goes to the town's own bridge, straight over it and on through the gate (`tools/roads/doors.ts`). Tar Valon's bridges come from its `pad.ts`, and a landmark such as the White Bridge from where it stands. A village at a bridge that no road reaches gets a short one. That one is a guess.
 - It fails if a road stops at a landmark's water with no bridge there, or runs into the sea or a lake.
 
-Which places a road joins comes from the books, or from `ROADS` in `tools/solve/design.py`. Every bend is invention, except where a record of the road says otherwise. The causeways of Illian stay straight.
+Which places a road joins comes from the books, or from `ROADS` in `tools/solve/design.py`. Every bend is invention, except where a record of the road says otherwise. The causeways of Illian stay straight, and another road that is given both ends of one goes out over it. `src/layers/roads/causeways.ts` raises their bank above the marsh, with a flat bridge here and there. The books tell of the packed dirt, and of a straight line and flat stone bridges for the Causeway of the Northern Star. The Maredo Causeway gets the same by inference. The width, the height and the place of each bridge are invented.
 
 ### Sea lanes
 

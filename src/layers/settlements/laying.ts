@@ -15,6 +15,7 @@ import { along, at as putAt, standing, type Beside } from '../../kits/streets/st
 import { THINGS, type Thing, type ThingName } from '../../kits/streets/things';
 import { STONES_SEEN, Use, type P2 } from './basics';
 import type { Cell } from './close';
+import { offBridges, SPAN } from './canal-bridges';
 import { PAVING } from './kits';
 import { isGround, runs } from './paint';
 import { BROAD, LAID, lightOf, peopleOf, SQUARE, stonesIn } from './paved';
@@ -73,13 +74,13 @@ class Near {
 export function* laySteps(place: Place, town: Town, solid: (x: number, z: number, room: number) => boolean, empty = false): Generator<void, Laying | undefined> {
   const people = peopleOf(place);
   if (!people || !LAID.has(place.status)) return undefined;
-  const stretches: Stretch[] = [], squares: Square[] = [], things: Fixture[] = [];
+  const spans = town.parts.filter((p) => p.shape === SPAN), stretches: Stretch[] = [], squares: Square[] = [], things: Fixture[] = [];
   let n = 0;
   for (const street of [...town.streets, ...town.lanes.filter((l) => l.way === Way.Paved).map((l): Street => ({ ...l, canal: false }))]) {
     if (++n % 10 === 0) yield;
     if (street.canal) continue;
     const stones = stonesIn(place, street);
-    for (const run of runs(town, street.pts)) {
+    for (const run of offBridges(street.pts, spans).flatMap((pts) => runs(town, pts))) {
       // The very line that the land's own road takes.
       const flat: number[] = [], pts: P2[] = [];
       thinned(run, street.width, 0, flat, town.radius > 3000 ? street.width * 0.1 : undefined);

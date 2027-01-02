@@ -414,16 +414,17 @@ RIFT = ([[1745, -200], [1879, -636], [2066, -1407], [2145, -1720], [2185, -1945]
 
 # ---- Roads ------------------------------------------------------------------------------------
 ROADS = {  # through: extra bends only. Everything else follows the research path.
-    "gold-road": ["illian-city", [-405, -1500], [-300, -1330], "far-madding"],
+    "gold-road": ["illian-city", P("illian-city", 0.4, 10), [-405, -1500], [-300, -1330], "far-madding"],
     "far-madding-caemlyn-road": ["far-madding", [-150, -1118], [-172, -960], "caemlyn"],
     "far-madding-tear-road": ["far-madding", [-70, -1265], [40, -1410], "tear-city"],
-    "illian-tear-road": ["illian-city", [-380, -1780], [-230, -1700], [0, -1590], "tear-city"],
+    "illian-tear-road": ["illian-city", P("illian-city", 2.2, 3.9), [-380, -1780], [-230, -1700], [0, -1590], "tear-city"],
     "maerone-tear-road": ["maerone", [75, -900], [113, -1125], [135, -1330], "tear-city"],
     "kremer-road": ["maradon", [-900, 585], [-1010, 545], "kayacun"],
-    "causeway-of-northern-star": ["illian-city", P("illian-city", 1, 10)],
-    "maredo-causeway": ["illian-city", P("illian-city", 1.8, 1)],
+    "causeway-of-northern-star": ["illian-city", P("illian-city", 0.4, 10)],
+    # A town gives a road a street of its own only where it leaves well apart from the next (gatesFor in plan.ts), so these two stand 27 degrees apart.
+    "maredo-causeway": ["illian-city", P("illian-city", 2.2, 3.9)],
     "quarry-road": ["emonds-field", P("emonds-field", -20, -3), [-1262, -585]],
-    "silver-road": ["lugard", [-560, -1200], [-440, -1420], [-425, -1650], "illian-city"],
+    "silver-road": ["lugard", [-560, -1200], [-440, -1420], [-425, -1650], P("illian-city", 0.4, 10), "illian-city"],
     "silk-path": ["jangai-pass", "taien", [940, -165], [1165, -250], [1705, -100], "shara-pass"],
 }
 
