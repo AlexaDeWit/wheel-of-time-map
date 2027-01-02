@@ -77,15 +77,15 @@ export function board(d: Drawing, high: number, x = 0, y = 0): Form {
   return form([2.6, 2.2, 0.2], flatly((r, g) => flats(moved(shapes, k, x, y), g, r).map((f) => ({ ...f, up: f.level * 0.004 }))), [0.012, 0.04], 0.3, 1.2);
 }
 /** A flag from a staff at (x, y, z), y being its foot. It streams along +x, `high` feet from edge to edge. The staff is yours to put up, unless you ask for one: then (x, y, z) is its foot, `staff` feet below its top. */
-export function fly(b: Raise, who: Bearer, x: number, y: number, z: number, high = 12, { turn = 0, seen = 0, staff, of = 'wood' }: Pick<How, 'turn' | 'seen'> & { staff?: number; of?: Mat } = {}): void {
+export function fly(b: Raise, who: Bearer, x: number, y: number, z: number, high = 12, { turn = 0, seen = 0, staff, of = 'wood', when }: Pick<How, 'turn' | 'seen' | 'when'> & { staff?: number; of?: Mat } = {}): void {
   const [w, h] = flagOf(who), k = high / h, thick = 0.075 * high;
   if (staff) { b.put('banner-staff', of, x, y, z, { size: [thick, staff, thick], seen: 0 }); y += staff * 0.97 - high; }
-  for (const d of dyesOf(armsOf(who).layers(w, h))) b.put(`banner-${who}-${d}`, `sail|${d}`, x, y, z, { size: [w * k, high, 2 * k], turn, seen });
+  for (const d of dyesOf(armsOf(who).layers(w, h))) b.put(`banner-${who}-${d}`, `sail|${d}`, x, y, z, { size: [w * k, high, 2 * k], turn, seen, when });
 }
 /** A banner down a wall, its foot at (x, y), `high` feet long and a little over half as wide. */
-export function hang(wall: Raise, who: Bearer, x: number, y: number, z: number, high: number, seen = 4): void {
+export function hang(wall: Raise, who: Bearer, x: number, y: number, z: number, high: number, seen = 4, when?: string): void {
   const k = high / HUNG[1];
-  for (const d of dyesOf(armsOf(who).layers(...HUNG))) wall.put(`banner-hung-${who}-${d}`, `sail|${d}`, x, y, z + 0.25, { size: [HUNG[0] * k, high, 0.6], seen });
+  for (const d of dyesOf(armsOf(who).layers(...HUNG))) wall.put(`banner-hung-${who}-${d}`, `sail|${d}`, x, y, z + 0.25, { size: [HUNG[0] * k, high, 0.6], seen, when });
 }
 /** A flag as bare triangles for a model of its own, by dye: its staff at x = 0, its foot at y = 0, `high` feet from edge to edge. Made to be seen from miles off, so its sheets lie further apart. */
 export function cloths(who: Bearer, high: number, near: boolean): { dye: Dye; at: Float32Array }[] {

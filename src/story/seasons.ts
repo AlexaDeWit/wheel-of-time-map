@@ -30,6 +30,7 @@ export function weatherOn(now: When): Weather {
 /** Places that go their own way, and how far round them. The distances are ours. */
 const ROUND: Record<string, { is: State | readonly State[]; kind: Patch['kind']; miles: number; /** The subject, if it isn't called the same. */ of?: string; /** Miles east and north from the place to its middle. */ by?: readonly [number, number] }> = {
   'hunger-cairhien': { is: 'idle', kind: 'idle', miles: 170 }, 'hunger-so-habor': { is: 'idle', kind: 'idle', miles: 26 },
+  'farms-shaido': { is: 'burnt', kind: 'idle', miles: 110 }, 'farms-shienar': { is: 'burnt', kind: 'idle', miles: 100 },
   'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 }, 'falme-sky': { is: 'gray', kind: 'gray', miles: 30 },
   'storm-four-kings': { is: 'storm', kind: 'storm', miles: 40 }, 'storm-toman-head': { is: 'storm', kind: 'storm', miles: 120 }, 'storm-illian': { is: 'storm', kind: 'storm', miles: 45 },
   'storm-tear': { is: 'storm', kind: 'storm', miles: 60 }, 'storm-two-rivers': { is: 'storm', kind: 'storm', miles: 45 },

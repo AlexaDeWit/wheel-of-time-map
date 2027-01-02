@@ -57,6 +57,19 @@ const folk: Folk = {
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.04, ink: 'white', flare: 0.34 }).hair('back').braid({ over: false, tie: 'white' }),
       says: [book('All in plain white.', 'TDR 13', 'TSR 1'), guess('That one walks in the streets.', 'They seldom leave the Tower\'s grounds.')],
     },
+    // These two are only seen in the camps of the sisters: see heldAt() in layers/townsfolk/who.ts.
+    {
+      id: 'warder', name: 'A Warder', build: { frame: 'man', girth: 1.05 }, tall: [5.7, 6.3], weight: 0, moves: ['stand', 'walk', 'guard'],
+      dyes: { a: ['darkgreen', 'graybrown', 'charcoal'], b: ['palegray', 'olive', 'graybrown'] },
+      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.42 }).cloak('b', { open: 54, hood: 'none' }).hair('short'),
+      says: [book('A Warder’s cloak changes color with whatever is behind it, so that parts of him seem to vanish.', 'EotW 2'), guess('Here the cloak is a plain dull gray or green, and so is the coat.', 'This map can’t draw such a cloth yet.')],
+    },
+    {
+      id: 'soldier', name: 'A soldier of Gareth Bryne', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6.1], weight: 0, moves: ['guard', 'staff', 'stand', 'walk'],
+      dyes: { a: ['graybrown', 'brown', 'olive', 'gray', 'rust'], c: ['charcoal', 'darkbrown', 'graybrown'] },
+      wear: (t) => t.flesh({ fists: true }).breeches('c', { to: 0.62 }).boots('leather').coat({ hem: 0.42 }).plate('steel').hair('short'),
+      says: [inferred('A breastplate over whatever coat he came in.', 'In Salidar they are new recruits, armed from the army’s own forges. Before Tar Valon many have a uniform and others a yellow band on the arm, which this map leaves out.', 'LoC 8', 'TGS 24')],
+    },
     {
       id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.7, moves: ['stand', 'sit'],
       dyes: { a: ['gray', 'navy', 'russet'], d: ['cream', 'palegray', 'blue'] },

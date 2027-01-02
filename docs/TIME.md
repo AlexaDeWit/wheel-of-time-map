@@ -82,6 +82,8 @@ Single storms last a chapter or two round one place, as `storm` patches: Four Ki
 Give the place a subject of its own id in `changes.ts`, and say in `FATES` in `src/story/towns.ts` what each of its states does:
 
 - `burnt` is the share of houses that are lost, and `where` keeps that to the south of town or round its square. The same houses are lost on every visit.
+- `breach` opens one hole in the town wall: Maradon's in the north, and the one through which Caemlyn was entered (ToM 28, AMoL 1).
+- `RAVAGED` is country that an army burned its way through, as a line between two places. Farms and villages there burn or are spared whole.
 - With `walls`, stone houses stand on as roofless walls, black with soot, as in Taien, Eianrod and Malden (TFoH 20, 31, CoT 9). Without it little more than hearths is left, as in Sidon.
 - `is` is what the place is meanwhile. Nobody walks or trades in an abandoned, ruined or destroyed town, and its card says so.
 - `smoke` raises a few columns over the town. Give the state after it a turn of its own, or the town smokes for ever.
@@ -94,9 +96,10 @@ Shares, smoke and how long it lasts are ours, and so is which houses burn, excep
 
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
-- **Ground:** Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
-- **Towns:** Emond's Field growing into a town (LoC prologue, WH 26), Amador under the Seanchan (ACoS 26, 30), the Stag and Lion at twice its size, farms burned round Selean (TFoH 23) and in Shienar (AMoL 13), the other towns of Kandor (ToM epilogue, AMoL 9).
+- **Ground:** the edge of the Blight moves (TSR 17, TGS 22).
+- **Towns:** the Stag and Lion at twice its size, the other towns of Kandor (ToM epilogue, AMoL 9).
 - **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
-- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
+- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
+- **Waygates:** Fal Dara, Tear and Manetheren have theirs (`src/layers/settlements/waygates.ts`). The one in Caemlyn, when it breaks open (AMoL prologue), is still to do.
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.
