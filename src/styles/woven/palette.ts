@@ -66,10 +66,9 @@ export const crops: StylePack['crops'] = {
   wheat: ['#d9a441', '#c48f38'], barley: ['#cbb45a', '#b39d4c'], oats: ['#c2b36c', '#a59a58'], fallow: ['#9d6844', '#84543a'], roots: ['#648647', '#516f3d'], hay: ['#9aa54a', '#84923f'], pasture: ['#7c9142', '#6b803b'],
   tabac: ['#4f7a3c', '#3d6236'], orchard: ['#75863f', '#627637'], olives: ['#a39a5c', '#8a8450'], vines: ['#8a6a45', '#5f7a3c'], peppers: ['#a8503a', '#5c7a3e'], flax: ['#6f86a8', '#6d8a5c'],
 };
-/** What stands in and round them. Black-faced sheep are the Two Rivers' (sources: world/farming.json). */
+/** What stands in and round them. */
 export const stock: StylePack['stock'] = {
   hedge: ['#49693a', '#5c7539', '#5a4439'], wall: ['#9c9384', '#a89a80', '#6f6a62'], rail: ['#8a6a48', '#7a5a3e', '#5f4733'], haycock: ['#cda64e', '#bd9a4c', '#a07f3e'],
-  sheep: ['#e6d9b8', '#d8c8a4', '#3a2f33'], cow: ['#7a4a34', '#3b3036', '#d9c7a0'], goat: ['#d9c9a6', '#8a6a50', '#332a2e'], horse: ['#7d4c33', '#4f3830', '#2e2529'],
 };
 /** What stands or runs between fields. */
 export const between = { balk: '#7f9346', hedge: '#3f5a30', wall: '#9c9384', rail: '#7a5a3e', lane: '#a97f54' } as const;
