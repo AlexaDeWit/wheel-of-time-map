@@ -594,7 +594,7 @@ const settlements: Layer = {
     const start = performance.now(), until = f.dt > 0.05 ? start + f.dt * 100 : deadline(SLICE_MS[quality.tier]), slice = until - start;
     let next = choose();
     comeClose(start + slice * 0.6); // the street in front of the eye comes first
-    while (next && performance.now() < until) {
+    for (let first = true; next && (first || performance.now() < until); first = false) { // one step at least, or a busy street would hold up every other town
       if (next.stale) {
         next.draft ??= layOut(next);
         let step = next.draft.next();
