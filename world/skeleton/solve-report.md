@@ -1,6 +1,6 @@
 # Position report
 
-471 features, 2595 constraints, fit cost 295.4 (starts: 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295).
+472 features, 2597 constraints, fit cost 295.4 (starts: 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295).
 
 ## Statements that cannot all be true
 
@@ -90,7 +90,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- hills-of-kintara: 600 miles
+- towers-of-midnight: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
