@@ -85,12 +85,13 @@ export class Tailor {
       });
       if (this.near) for (const k of [1, -1]) { const at = b.head(0.5, (k * 97 * Math.PI) / 180); s.tube([add(at, [0, -0.021 * this.T, 0]), add(at, [k * 0.006 * this.T, 0, -0.003 * this.T]), add(at, [k * 0.005 * this.T, 0.019 * this.T, -0.004 * this.T])], (t) => [0.004 * this.T * (0.6 + t), 0.01 * this.T * (0.5 + 0.9 * t)], 6, { weigh: b.headHold, paint: ['skin', 0.94] }); }
     }
-    s.net([[0.75, 0.78, 0.81, 0.835, 0.86, 0.885], [0.77, 0.81, 0.845, 0.885], [0.842, 0.885]][this.level].map((y) => this.ring.map((d) => b.trunk(y, d * RAD))), { round: true, weigh: b.trunkHold, paint: ['skin', 0.95] });
-    if (trunk) s.net(this.rows(0.5, 0.84).map((y) => this.ring.map((d) => b.trunk(y, d * RAD))), { round: true, weigh: b.trunkHold, paint: (u, v) => ['skin', this.near && v > 0.35 && v < 0.75 && Math.abs(u - 0.5) < 0.04 ? 0.92 : 1] });
+    // The trunk goes on up into the neck, as one skin.
+    const neck = [[0.75, 0.78, 0.81, 0.835, 0.86, 0.885], [0.77, 0.81, 0.845, 0.885], [0.842, 0.885]][this.level], ys = [...(trunk ? this.rows(0.5, neck[0]).slice(0, -1) : []), ...neck];
+    s.net(ys.map((y) => this.ring.map((d) => b.trunk(y, d * RAD))), { round: true, weigh: b.trunkHold, paint: (u, _, __, r) => { const y = (ys[r] + ys[r + 1]) / 2; return ['skin', !trunk || y > 0.84 ? 0.95 : this.near && y > 0.62 && y < 0.755 && Math.abs(u - 0.5) < 0.04 ? 0.92 : 1]; } });
     this.bare = arms;
     if (arms) this.limb('arm', 0, 1, 0, 'skin');
     if (hands && this.level < 2) for (const k of [1, -1] as const) this.hand(k, fists);
-    else if (hands) for (const k of [1, -1] as const) { const { w, e, hand } = b.arm(k), d = unit(sub(w, e)); s.tube([w, add(w, d, 0.1 * this.T)], () => 0.017 * this.T, 3, { weigh: b.only(hand), paint: 'skin' }); }
+    else if (hands) for (const k of [1, -1] as const) { const { w, e, hand } = b.arm(k), d = unit(sub(w, e)); s.tube([add(w, d, -0.02 * this.T), add(w, d, 0.1 * this.T)], () => 0.017 * this.T, 3, { weigh: b.only(hand), paint: 'skin' }); }
     return this;
   }
   private hand(k: 1 | -1, fist: boolean) {
@@ -105,12 +106,19 @@ export class Tailor {
     const thumb = add(add(w, d, 0.018 * size), z, 0.016 * size);
     s.tube([thumb, add(add(thumb, d, 0.02 * size), z, 0.012 * size), add(add(add(thumb, d, 0.038 * size), z, (fist ? 0.002 : 0.012) * size), inward, (fist ? 0.02 : 0.006) * size)], (t) => 0.0072 * (1 - 0.3 * t) * size, this.n(5, 3), { weigh, paint: ['skin', 0.97] });
   }
-  /** A sleeve or a hose over part of a limb. `more` is how far it stands off at each share of the way. */
-  private limb(which: 'arm' | 'leg', from: number, to: number, more: number | ((t: number) => number), paint: Paint | ((u: number, v: number) => Paint), rows = 9) {
+  /** Where the sleeves put on so far end. */
+  private readonly ends: number[] = [];
+  /** `tuck` keeps the last of it close, as it goes into a boot without coming through.
+   *  A sleeve or a hose over part of a limb. `more` is how far it stands off at each share of the way. A whole sleeve is closed
+   *  at both ends, and no two may close in one plane, or they flicker: one that goes over another starts higher up by its own
+   *  thickness, and ends a little sooner, which lets the cuff under it show. */
+  private limb(which: 'arm' | 'leg', from: number, to: number, more: number | ((t: number) => number), paint: Paint | ((u: number, v: number) => Paint), rows = 9, tuck = false) {
     const { s, b } = this, off = typeof more === 'number' ? () => more : more;
+    const cap = which === 'arm' && from === 0, start = cap ? (-0.5 * off(0)) / ((b.m.arm + b.m.fore) * this.T) : from;
+    if (cap) { while (this.ends.some((e) => Math.abs(e - to) < 0.025)) to -= 0.03; this.ends.push(to); }
     for (const k of [1, -1] as const) {
-      const part = which === 'arm' ? b.arm(k) : b.leg(k), n = this.n(rows, 4, 2), cap = which === 'arm' && from === 0, along = cap ? [0, 0.035, ...(this.near ? [0.09] : []), ...steps(0.16, to, n)] : steps(from, to, n), path = along.flatMap((t) => (which === 'arm' ? b.armPath(k, t, t, 0) : b.legPath(k, t, t, 0)));
-      s.tube(path, (i) => { const at = along[Math.round(i * (along.length - 1))], r = (which === 'arm' ? b.armAt(at) : b.legAt(at)) + off(at); return cap ? r * Math.min(1, 0.5 + 0.5 * Math.sqrt(at / 0.13)) : r; }, this.n(12, 6, 3), { weigh: part.hold, caps: cap, paint: typeof paint === 'function' ? (u, _, __, r) => { const i = Math.min(along.length - 1, Math.max(1, r - (cap ? 0 : -1))); return paint(u, ((along[i - 1] + along[i]) / 2 - from) / (to - from)); } : paint });
+      const part = which === 'arm' ? b.arm(k) : b.leg(k), n = this.n(rows, 4, 2), along = cap ? [start, 0.035, ...(this.near ? [0.09] : []), ...steps(0.16, to, n).flatMap((t, i) => (i === n && this.level === 1 && to > 0.9 ? [to - 0.09, t] : [t]))] : steps(from, to, n).flatMap((t, i) => (tuck && i === n && this.level === 1 ? [to - 0.04, t] : [t])), path = along.flatMap((t) => (which === 'arm' ? b.armPath(k, t, t, 0) : b.legPath(k, t, t, 0)));
+      s.tube(path, (i) => { const at = along[Math.round(i * (along.length - 1))], r = (which === 'arm' ? b.armAt(at) : b.legAt(at)) + off(at); return cap ? r * Math.min(1, 0.5 + 0.5 * Math.sqrt(Math.max(0, at) / 0.13)) : r; }, this.n(12, 6, 3), { weigh: part.hold, caps: cap, paint: typeof paint === 'function' ? (u, _, __, r) => { const i = Math.min(along.length - 1, Math.max(1, r - (cap ? 0 : -1))); return paint(u, ((along[i - 1] + along[i]) / 2 - from) / (to - from)); } : paint });
     }
   }
 
@@ -131,10 +139,10 @@ export class Tailor {
   }
   /** Where the shirt's sleeves are in the shape. */
   private shirted: [number, number] = [0, 0];
-  /** Takes away what a coat covers of the shirt's sleeves, all but the cuffs, so that none of it shows through when an arm swings. */
+  /** Takes away what a coat covers of the shirt's sleeves, all but the cuffs, so that none of it shows through when an arm swings. From afar the cuffs go too. */
   private hideSleeves() {
     const { index, pos } = this.s, [from, to] = this.shirted, wrists = ([1, -1] as const).map((k) => this.b.arm(k).w), kept: number[] = [];
-    for (let i = from; i < to; i += 3) if (wrists.some((w) => [0, 1, 2].every((c) => { const k = index[i + c] * 3; return Math.hypot(pos[k] - w[0], pos[k + 1] - w[1], pos[k + 2] - w[2]) < 0.05 * this.T; }))) kept.push(...index.slice(i, i + 3));
+    if (this.level < 2) for (let i = from; i < to; i += 3) if (wrists.some((w) => [0, 1, 2].every((c) => { const k = index[i + c] * 3; return Math.hypot(pos[k] - w[0], pos[k + 1] - w[1], pos[k + 2] - w[2]) < 0.05 * this.T; }))) kept.push(...index.slice(i, i + 3));
     index.splice(from, to - from, ...kept);
     this.shirted = [0, 0];
   }
@@ -220,7 +228,7 @@ export class Tailor {
     const { b, s } = this;
     this.trousers = to > 0.9 && !tied; this.ankles = !this.trousers && to > 0.7; this.full = baggy;
     s.net(this.rows(0.455, 0.62).map((y) => this.ring.map((d) => b.trunk(y, d * RAD, 0.012 + baggy * 0.35))), { round: true, weigh: b.trunkHold, paint: ink });
-    this.limb('leg', 0.02, to, (t) => 0.018 + baggy * (t < 0.15 ? 0.5 + t * 3 : tied || to < 0.8 ? Math.min(1, (to - t) * 7 + 0.1) : 1), (u, v) => (stitch && this.level < 2 && Math.floor(u * 12) % 6 === (this.near ? 3 : 2) && (v * 14) % 2 < 1.5 ? stitch : [ink, 1 + 0.05 * Math.cos(u * 30) * Math.min(1, baggy * 8)]), 11);
+    this.limb('leg', 0.02, to, (t) => 0.018 + baggy * (t < 0.15 ? 0.5 + t * 3 : tied || to < 0.8 ? Math.min(1, Math.max(0, to - t - 0.035) * 7 + 0.1) : 1), (u, v) => (stitch && this.level < 2 && Math.floor(u * 12) % 6 === (this.near ? 3 : 2) && (v * 14) % 2 < 1.5 ? stitch : [ink, 1 + 0.05 * Math.cos(u * 30) * Math.min(1, baggy * 8)]), 11, to < 0.8);
     return this;
   }
   /** Hose and short leggings are breeches. Boots reach up to `to`, the knee being 0.28, and go on after the breeches. */
@@ -389,7 +397,7 @@ export class Tailor {
     return this;
   }
   shoulderPlates(ink: Ink = 'steel'): this {
-    for (const k of [1, -1] as const) { const { hold } = this.b.arm(k); for (let i = 0; i < this.n(3, 1, 1); i++) this.s.tube(this.b.armPath(k, i * 0.1, 0.17 + i * 0.1, 2), (t) => this.b.armAt(0.1) + 0.085 - 0.012 * i + 0.02 * t, this.n(12, 6, 4), { weigh: hold, paint: [ink, 1 - 0.05 * i], caps: i === 0 }); }
+    for (const k of [1, -1] as const) { const { hold } = this.b.arm(k); for (let i = 0; i < this.n(3, 1, 1); i++) this.s.tube(this.b.armPath(k, i ? i * 0.1 : -0.03, 0.17 + i * 0.1, 2), (t) => this.b.armAt(0.1) + 0.085 - 0.012 * i + 0.02 * t, this.n(12, 6, 4), { weigh: hold, paint: [ink, 1 - 0.05 * i], caps: i === 0 }); }
     return this;
   }
   /** A cloth tunic over armor, open at the sides, with a device on the chest. */

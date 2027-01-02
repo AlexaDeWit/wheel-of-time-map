@@ -1,5 +1,6 @@
 // Search along the top, the card for whatever is picked, and "what's new since your last visit".
 import type { Ctx, Layer, Region } from '../../contracts';
+import { books } from './books';
 import { drawCard, drawScene } from './card';
 import { h } from './dom';
 import { featuresOf, inRing, subtitle, type Feature } from './feature';
@@ -8,7 +9,7 @@ import { goTo, goToTarget } from './goto';
 import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, onOpenScene, openFeature } from './open';
-import { closeOthers, onOthersOpen, slots } from './slots';
+import { closeOthers, onOthersOpen, slots, topButton } from './slots';
 import { goneOf, isNamed, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
 import { isTold, type Scene } from '../../story/scenes';
@@ -35,11 +36,11 @@ let over: Region[] = [];
 
 const { root } = slots;
 const input = h('input', {
-  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search', 'aria-label': 'Search for a place', autocomplete: 'off',
+  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search for a place', 'aria-label': 'Search for a place', autocomplete: 'off',
   autocorrect: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'map-results', 'aria-autocomplete': 'list',
 });
 const clear = h('button', { class: 'icon', 'aria-label': 'Close search', hidden: true, onclick: () => endSearch() }, '\u2715');
-const newsButton = h('button', { class: 'news-button', onclick: () => openNews() }, 'What\u2019s new');
+const newsButton = topButton('What\u2019s new', '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>', () => openNews(), 'news-button');
 const list = h('ul', { id: 'map-results', role: 'listbox', 'aria-label': 'Places', hidden: true });
 const where = h('p', { class: 'where' });
 const note = h('div', { class: 'note', hidden: true, role: 'status' });
@@ -143,6 +144,7 @@ function openNews() {
       h('h3', {}, 'How to read the map'),
       h('p', {}, 'Where you see a filled dot, we are fairly sure of the spot. A ring means that the place is somewhere about there.'),
       h('p', {}, 'The card for a place keeps four kinds of things apart. Some the books tell us, and some we worked out from what they tell. Others we imagined with the help of real history, and the rest we guessed.'),
+      h('p', {}, 'The books seldom say what day it is. A few feasts have dates, and so the timeline is right about those. The days between them we reckoned from journeys and seasons, so take them as rough.'),
       h('p', {}, `You are looking at release ${ctx.world.meta.release} of the map.`)),
   );
   panel.hidden = false;
@@ -182,11 +184,12 @@ const onPress = (e: PointerEvent) => {
   if (e.target !== ctx.renderer.domElement) return;
   endSearch();
   closeNews();
+  books.close();
   hours.close();
 };
 const onEscape = (e: KeyboardEvent) => {
   if (e.key !== 'Escape') return;
-  if (!list.hidden) endSearch(); else if (!panel.hidden) closeNews(); else if (!hours.box.hidden) hours.close(); else if (!card.hidden) closeCard();
+  if (!list.hidden) endSearch(); else if (!panel.hidden) closeNews(); else if (books.shown) books.close(); else if (!hours.box.hidden) hours.close(); else if (!card.hidden) closeCard();
 };
 
 const ui: Layer = {
@@ -198,11 +201,11 @@ const ui: Layer = {
     allNews = newsOf(c.world);
     over = c.world.regions.filter((r) => r.rings.length && r.type !== 'continent')
       .sort((a, b) => size(a.rings) - size(b.rings)); // the smallest one that holds the camera names the spot best
-    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), slots.bar, newsButton), hours.box, list, slots.strip, where, note), card, panel);
-    slots.bar.prepend(hours.button);
+    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), slots.bar, newsButton), list, slots.strip, where, note), slots.foot, hours.box, card, panel, books.sheet);
+    slots.bar.prepend(books.button);
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
-    offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close));
+    offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close), onOthersOpen(books.close), books.start((on) => { ctx.flight.enabled = on; }));
     offs.push(story.on(() => { if ((shownCard && !named(shownCard)) || (shownScene && !isTold(shownScene, story.now))) closeCard(); else if (shownCard && shownGone !== goneNow(shownCard)) showCard(shownCard); }));
     onOpenOther(showCard);
     onOpenScene(showScene);
@@ -221,7 +224,7 @@ const ui: Layer = {
     if (where.textContent !== text) where.textContent = text;
   },
   restyle() {},
-  dispose() { endSearch(); closeNews(); stop(); root.remove(); },
+  dispose() { endSearch(); closeNews(); books.close(); stop(); root.remove(); },
 };
 /** Size of the box round a region, to tell a wood from the nation it stands in. */
 function size(rings: Region['rings']) {
