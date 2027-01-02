@@ -10,6 +10,7 @@ import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, kindIn, LOST, PAINT, PART, ROW, STEPS, upTo, useIn, whatOf, WHATS, type Numbers } from './stock';
 import { isBrought, nameOf } from './brought';
 import { brought, forget, shape, type Shape } from './shapes';
+import { skinOf, solidOf, type Skin } from './solid';
 import { uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
 import { treeOf, type TreeShape } from './trees';
@@ -289,6 +290,14 @@ export class Pool {
     all.forEach((g, i) => { const mesh = k + i < this.picked.meshes.length ? this.picked.replace(k + i, g) : this.picked.add(g); this.mats[k + i] = mat; this.material(mat, mesh); this.ctx.scene.add(mesh); });
     return k;
   }
+  /** What the camera can't fly through of a kind, or null: see solid.ts. */
+  skin = (k: number): Skin | null => {
+    const key = this.keys[k];
+    let s = this.skins.get(key);
+    if (s === undefined) this.skins.set(key, (s = solidOf(key)));
+    return skinOf(s);
+  };
+  private readonly skins = new Map<string, ReturnType<typeof solidOf>>();
   /** Room for a kind: new, or that of one which nobody claims any more. -1 if there is none. */
   private spare(n: number): number {
     for (const k of this.empty) if (this.places[k] === n) { this.empty.delete(k); return k; }

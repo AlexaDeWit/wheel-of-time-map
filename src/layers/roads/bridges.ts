@@ -2,7 +2,10 @@
 import { type Material, BufferGeometry, ExtrudeGeometry, Matrix4, Shape } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
+import { spans } from '../../core/ground';
+import { frameAt, putMesh } from '../../core/hull';
 import { Instances, seated } from '../../core/shader';
+import type { Source } from '../../core/solids';
 import type { Crossing } from './crossings';
 import { isKeptOpen, toldOf } from './landings';
 import { WIDEST } from './span';
@@ -85,8 +88,13 @@ export class Bridges {
     }
   }
 
-  /** Height for layGround(): the deck at a point, or null beside every bridge. */
-  deckFt([x, y]: XY): number | null {
+  /** For laySolids(). */
+  readonly solids: Source = (a, put) => {
+    const { xMin, xMax } = this.ctx.world.meta;
+    for (const { at, mesh } of this.groups) if (mesh.visible) putMesh(mesh, frameAt(a, at, 0, xMax - xMin, FEET_PER_MILE), a, put);
+  };
+  /** Height for layGround(): the deck at a point, or null beside every bridge and for an eye that is under it. */
+  deckFt([x, y]: XY, eyeFt?: number): number | null {
     const { xMin, xMax } = this.ctx.world.meta, lap = xMax - xMin;
     for (const { at, mesh, c } of this.groups) {
       let ex = x - at[0];
@@ -96,7 +104,8 @@ export class Bridges {
       if (aside > WIDE_FT / 2 || Math.abs(along) > mesh.most / 2) continue;
       // On the arch as drawn.
       const n = mesh.most, k = Math.min(n - 1, Math.floor(along + n / 2)) - (n - 1) / 2, { rise, tilt } = seatOf(k, n / 2 - RAMP);
-      return c.river.waterFt(c.downstream) + rise + (tilt * ARCH_FT * (along - k) + DECK_FT + 4);
+      const water = c.river.waterFt(c.downstream);
+      return spans(water + rise + (tilt * ARCH_FT * (along - k) + DECK_FT + 4), () => Math.max(water, this.ctx.terrain.elevFt([x, y])), eyeFt);
     }
     return null;
   }

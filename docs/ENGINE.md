@@ -95,6 +95,21 @@ When the date turns one of them, the terrain remakes the tiles that it touches, 
 
 `src/layers/fog/` draws banks of fog by date, from the list `BANKS`. Falme's is white all through for a chapter. Rhuidean's is hollow and has two skins, one seen from outside and one from within. The style dyes them in `fog()`, and while the camera is inside the layer sets `uBlind` (how thick the gray is round it) and `uDome` (how much of the light is the dome's own). A style without those has clear air in both.
 
+## Solid things
+
+What looks solid is solid, at every height and whichever layer drew it. The camera slides along a wall, flies under an arch and comes down on a roof. All of it is in `src/core/solids.ts`.
+
+A layer that draws something solid calls `laySolids(source)`. A few times a second, near the ground, the source is asked what stands round the camera, and answers with the triangles it is drawn with. So there are no second shapes to keep in step, and a new building is solid without anybody thinking of it. Towns answer from the numbers they send to the graphics card (`settlements/solid.ts`), and models from their meshes (`putModel()` in `src/core/hull.ts`, which finds the near ones of half a million triangles at once). `src/layers/solid.test.ts` fails if a layer draws something and neither reports it nor says on its list why not. Other tests go round whole kits and every landmark.
+
+- **Some things let one through**: leaves, grass, hedges, water, light, steam, what is painted flat on the ground, and everything that lives or travels. In a landmark that follows from the role a mesh is made for (`madeOf()` in `src/landmarks/kit.ts`), or from `groundData(mesh).soft`.
+- **A surface only stops what comes from the side it shows.** So nobody is ever shut in: whoever finds themselves inside a closed house flies straight out.
+- **The body** is the height of a brow above the eye and comes down to the knees. It slows for the last foot before a wall and drifts out a little as it goes along one. Below 9 ft, and wherever its feet are on a floor, it walks: it climbs stairs and stops at a table. In the air it has legs, and can stand on a roof. A wall that leans carries nobody up. Pressing on downward from there sets one down in the street.
+- **Doors stay the way in.** A door with rooms behind it is a gap in the wall, and someone who flies at it from up to 40 ft away is led into the opening. Indoors the rooms have rules of their own, in [ROOMS.md](ROOMS.md).
+- **Trips go through everything**: a search, a journey, a button, a ride. They know where they are going.
+- **A roadway over water** is ground to whoever is above it, and a roof to whoever is below. Use `spans()` in `src/core/ground.ts`.
+
+`solidity.on` is the one switch for the whole map, and `flight.solid` is the same one for scripts. A script that flies a fixed route and measures it should turn it off, as the recorder does, or a new house on the route changes what it measures.
+
 ## The globe
 
 The world is drawn on a sphere, since Alexandra tried it on 1 January 2027 and chose it. `src/core/globe.ts` explains how it works.

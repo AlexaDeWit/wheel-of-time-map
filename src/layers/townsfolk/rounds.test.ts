@@ -71,7 +71,8 @@ it('dresses everybody in something that is worn there', () => {
   expect(folkOf({ ...place('village', 'altaran'), id: 'sidon' }, when('TDR', 33))).toBeUndefined();
   // The story comes to a village on Toman Head and finds nobody there.
   expect([when('TGH', 40), when('TGH', 41)].map((now) => !!folkOf({ ...place('village', 'toman-head'), id: 'star-juggler-village' }, now))).toEqual([true, false]);
-  for (const folk of allFolk) for (const size of ['city', 'town', 'village'] as const) {
+  const indoors = (f: (typeof allFolk)[number]) => f.looks.every((l) => l.weight === 0); // the household of one great building, never in a street
+  for (const folk of allFolk.filter((f) => !indoors(f))) for (const size of ['city', 'town', 'village'] as const) {
     const looks = folk.looks.filter((l) => meets(l, size));
     expect(looks.some((l) => l.moves.includes('walk')) && looks.some((l) => l.moves.includes('stand')), `${folk.id} in a ${size}`).toBe(true);
     expect(looks.some((l) => (l.weight ?? 1) >= 1 && l.build.frame !== 'child' && l.moves.some((m) => ['talk', 'listen', 'stand'].includes(m))), `who sells for ${folk.id}`).toBe(true);
