@@ -12,6 +12,15 @@ export const launch = ({ args = [], trouble } = {}) => chromium.launch({
   } }),
 });
 
+/** Has each frame wait until the last is drawn. Software draws more slowly than frames are asked for, and new shaders would wait
+ *  behind them all. Call it before the page opens. tools/flight/run.mjs does the same and can hold frames too. */
+export const paced = (page) => page.addInitScript(() => {
+  const draw = window.requestAnimationFrame.bind(window), device = GPUAdapter.prototype.requestDevice;
+  let drawnUp = () => Promise.resolve();
+  window.requestAnimationFrame = (cb) => (drawnUp().then(() => draw(cb)), 0);
+  GPUAdapter.prototype.requestDevice = async function (...a) { const d = await device.apply(this, a); drawnUp = () => d.queue.onSubmittedWorkDone(); return d; };
+});
+
 /** The next frame as a PNG. A screenshot misses what WebGPU drew. */
 export async function picture(page) {
   const url = await page.evaluate(() => new Promise((done) => {
