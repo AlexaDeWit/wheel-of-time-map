@@ -101,11 +101,12 @@ const inCountry = ([x, z]: number[]) => [x, z].every((v) => Math.abs(Math.abs(v)
 describe('the settlements layer', { timeout: 240_000 }, () => {
   it('builds the same street whether flown to or jumped to', async () => {
     const a = await start([CAEMLYN, TEAR]);
-    a.look([0.3, -0.8], 40); await a.run(500);
+    // In Tear: Caemlyn has more in view than the budget of a phone, and takes a minute to settle.
+    a.look([300, -600.5], 40); await a.run(500);
     const fresh = a.parts();
     expect(fresh).toBeGreaterThan(4000);
-    a.look([300, -600.5], 40); await a.run(500);
-    a.look([0.3, -0.8], 40); await a.run(700);
+    a.look([0.3, -0.8], 40); await a.run(500);
+    a.look([300, -600.5], 40); await a.run(700);
     expect(Math.abs(a.parts() / fresh - 1)).toBeLessThan(0.02);
   });
   it('lays out a town after leaving others half done', async () => {
@@ -163,8 +164,8 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
     for (const { data } of near) for (const k of [0, 1]) expect(data[AT.ground + k] * MILE).toBeCloseTo(100, 1);
   });
   it('keeps the street while finer ground arrives', async () => {
-    const a = await start([CAEMLYN]);
-    a.look([0.3, -0.8], 40); await a.run(500);
+    const a = await start([place('tear-city', [0, 0], 'tairen')]);
+    a.look([0, -0.5], 40); await a.run(500);
     const before = a.parts();
     for (const cb of a.refine) cb(-2, -2, 2, 2);
     for (let i = 0; i < 20; i++) { await a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
@@ -180,7 +181,7 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
   });
   it('puts blocks in the place of houses too small to see, with no gap between', async () => {
     const a = await start([CAEMLYN], 'low', [], 800, 1); // wide enough to see all that is measured from a mile up
-    const [X, Y] = [0.6, -2.4]; // in the New City: the hill in the middle is mostly lawns
+    const [X, Y] = [0.1, -1.85]; // in the New City, where it is built up all over
     a.look([X, Y], 1.25 * MILE, 0, -1.57); await a.run(700);
     const ground = () => { let houses = 0, blocks = 0; for (const { use, size, data: d } of a.shown()) if (d[AT.tall] * MILE > 4 && size > 0.9) { const on = Math.hypot(d[0], d[2]) * Math.hypot(d[DEEP], d[DEEP + 2]); if (use === Use.House) houses += on; else if (use === Use.Quarter || use === Use.Ward) blocks += on; } return { houses, blocks }; };
     const near = ground();
