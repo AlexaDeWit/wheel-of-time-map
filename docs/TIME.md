@@ -34,18 +34,37 @@ People, ships and animals need it too: who walks in a town can depend on the dat
 
 ## The seasons
 
-`src/story/seasons.ts` says how deep winter lies on the land at a date. The `season` layer lets it come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `winterAt(part)` for a place on the ground, `uHere` for plants, which only show near the camera. Nothing is laid out or built again for it.
+Each subject in `changes.ts` with `weather: true` is about the weather, and `src/story/seasons.ts` says what each of its states does to the land: dead grass, bare trees, idle fields, snow, scorched leaves, autumn colours, dry rivers, cloud. Where two hold at once, the worse counts. The `season` layer lets it all come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `weatherAt(part)` for a place on the ground or water, `uHere` and `uHereToo` for plants and roofs, which only show near the camera. Nothing is laid out or built again for it.
 
-- **Dyes** for the winter are in `src/styles/woven/winter.ts`. A style without `winter` stays as it is.
-- **Trees** that drop their leaves and crops that aren't sown yet are listed in `WEARS` in `src/trees/grow.ts`. A bare tree has the same triangles as a green one: one corner of each stays, and two draw back to the trunk.
-- **Book:** only trees that keep their leaves in winter are green, the grass is dead and brown with few fresh patches, fields lie bare, and the last snow hangs on where tight clumps of trees keep deep shade (EotW 1, 13). It is the same at Caemlyn (EotW 35, 39) and in Shienar (EotW 48). Spring comes at once (EotW 53).
-- **Inferred:** the winter is milder towards the southern sea. Lands that the story hasn't shown by then, beyond the Westlands, stay as they are. Oaks are bare too. The woods north of the Taren are bare but for pine, fir, leatherleaf and a few others (EotW 13), though a later book counts oaks among the evergreens (TPoD 23).
+A place can go its own way. `ROUND` in `seasons.ts` lists such patches, whether their fields lie idle, their land stays green or their sky is open. The shader has room for two of the first kind at one date and one of the second.
+
+Woven keeps its dyes for all this in `src/styles/woven/winter.ts`. A style without `winter` and `weather` stays as it is, and one without the uniform `uGloom` keeps its clear sky. Trees that drop their leaves and crops that aren't sown yet are listed in `WEARS` in `src/trees/grow.ts`. A bare tree has the same triangles as a green one: one corner of each stays, and two draw back to the trunk.
+
+What the books say, in order:
+
+| From | The land | Read in |
+|---|---|---|
+| EotW 1 | A winter that won't end. Dead grass, bare fields, and the last snow where close trees keep deep shade. | EotW 1, 13, 35, 39, 48 |
+| EotW 53 | Spring, all at once. | EotW 53 |
+| TGH 37 | Late autumn on Toman Head, while round Tar Valon the leaves have only begun to turn. | TGH 37, 39, 40, 45 |
+| TDR 1, 7 | The end of winter in the lowlands, then the first flowers. | TDR 1, 7, 10 |
+| TFoH 1 | No rain for weeks. Leaves brown early, and the Eldar runs between banks of mud. | TFoH 1, 8, 18, 49 |
+| LoC 0 | It should be winter, and it only grows hotter. Trees are bare, evergreens brown, streams nearly gone. | LoC prologue, 1, 9, 38; TPoD 7 |
+| TPoD 12 | Rain in Cairhien and Illian. | TPoD 10, 12, 13 |
+| TPoD 15 | Deep snow in Murandy and Andor, and endless rain along the southern coasts. | TPoD 15, 20, 21, 30; WH 1, 7; CoT 8, 25 |
+| KoD 0, 10 | The thaw, and then a green spring in Altara. | KoD prologue, 1, 4, 5, 10, 23 |
+| TGS 0 | The land is brown again, seed doesn't sprout, and cloud covers it all. | TGS prologue, 1, 8, 30, 32 |
+| ToM 1 | Leaves come, but yellow, and fruit withers. From ToM 33 the sky is open round Caemlyn. | ToM 1, 17, 33, 44, 47 |
+| AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The clouds burn away in AMoL 48. | AMoL 1, 7, 13, 16, 48, epilogue |
+
+Much of it is inferred. The books show a few places at a time and we let all the Westlands follow. Snow gives way to rain between Abila, Malden and So Habor, which are white, and Far Madding, which has only patches of it. The winter of the opening is milder towards the southern sea. Lands beyond the Westlands stay as they are, because the books hardly ever give their weather. Oaks are bare in winter, though a later book counts them among the evergreens (TPoD 23). How wide the mud lies along a river is ours, and so is the distance that hunger reaches round Cairhien. Nobody tells when the land grew green after the Last Battle, so the map leaves it brown.
+
+Falling rain and snow, storms and the harsh winds of the cemaros aren't drawn yet.
 
 ## What still needs a date
 
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
-- **The later seasons.** The map shows this one: see "The seasons". Later come a long heat and a late, hard winter, and the map is still summer green in both.
 - **Ground:** the hill of Tremalking sinks (WH 35), Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** Taien (TFoH 20), Selean (TFoH 24), Samara (TFoH 47), Salidar (TFoH 26, LoC 52), Amador (ACoS 26), Malden (KoD 28), Maradon and its palace (ToM 32), Emond's Field growing into a town (LoC prologue, WH 26), Fal Dara and Fal Moran (AMoL 13), Caemlyn in the Last Battle.
 - **Buildings:** the Sun Palace under scaffolding (CoT prologue), the Kin's farm (TPoD 6), Whitebridge's square (EotW 28), the striped pavilion outside Falme, which is there for one day (TGS 35) and is drawn at all dates today.

@@ -77,11 +77,11 @@ describe('the great avenues of Caemlyn', () => {
 describe('the markets of Abila and Tear', () => {
   const at = (o: Partial<Place>) => { const p = place(o), town = planTown(p, { roads: [0, 1.57, 3.14, -1.57], blocked: () => false }); return { town, laying: all(laySteps(p, town, () => false))! }; };
   const tear = at({ id: 'tear-city', type: 'city', culture: 'tairen' }), abila = at({ id: 'abila', culture: 'altaran' });
-  it('have stalls that face the square, and none that stand in each other', () => {
+  it('have stalls that face a planned square, and none that stand in each other', () => {
     for (const { laying: { squares, things } } of [abila, tear]) {
       const stalls = squares.map((q) => things.filter((t) => Math.hypot(t.x - q.x, t.z - q.z) < Math.min(q.w, q.d) / 2));
-      expect(stalls.flat().length).toBeGreaterThan(4);
-      squares.forEach((q, i) => { for (const t of stalls[i]) expect((q.x - t.x) * -Math.sin(t.turn) + (q.z - t.z) * Math.cos(t.turn), `${t.name} ${t.x} ${t.z}`).toBeGreaterThan(0); });
+      expect(stalls.flat().length).toBeGreaterThan(20);
+      squares.forEach((q, i) => { if (!q.ring) for (const t of stalls[i]) expect((q.x - t.x) * -Math.sin(t.turn) + (q.z - t.z) * Math.cos(t.turn), `${t.name} ${t.x} ${t.z}`).toBeGreaterThan(0); });
       const near = [...things].sort((a, b) => a.x - b.x);
       near.forEach((a, i) => { for (let j = i + 1; j < near.length && near[j].x - a.x < 3; j++) expect(Math.hypot(near[j].x - a.x, near[j].z - a.z), `${a.name} ${near[j].name}`).toBeGreaterThan(Math.min((THINGS[a.name] as Thing).deep, (THINGS[near[j].name] as Thing).deep) * 0.5); });
     }

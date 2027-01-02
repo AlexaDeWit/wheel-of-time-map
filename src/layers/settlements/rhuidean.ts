@@ -153,7 +153,7 @@ export function* rhuidean(b: Builder): Generator<void, { streets: Street[]; stan
 
   // ---------- The plaza
   const heart = raise('heart');
-  rings(heart);
+  rings(heart); // the gallery's 'glass-columns', without its ground
   b.build(heart.parts, 0, 0, 0);
   const tree = raise('avendesora');
   avendesora(tree, lake && !healed);
