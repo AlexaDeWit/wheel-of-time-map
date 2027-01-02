@@ -22,7 +22,7 @@ const high = (() => {
 
 /** The inn on a plain, turned as in Emond's Field, its walls 78 by 38 ft solid from outside. */
 function stand(turn = Math.PI / 2, house = inn, half = [39, 19]) {
-  const o: Open = { name: house.name, house: { id: 'inn', pos: [-1210, -640], turn, elevFt: () => LAND }, plan: house.plan, lap: 21900, gates: house.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 1, part: '' })) };
+  const o: Open = { name: house.name, house: { id: 'inn', pos: [-1210, -640], turn, elevFt: () => LAND }, plan: house.plan, people: [], lap: 21900, gates: house.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 1, part: '' })) };
   open.now = o;
   open.indoors = false;
   let rig: Rig | undefined;
@@ -177,6 +177,19 @@ describe('indoors', () => {
     expect(a.indoors.offer).toBe(null);
     a.put(0, 40, 80, 0);
     expect(a.indoors.offer).toBe(null);
+  });
+  it.each([['with the stick', false], ['with the keys', true]])('walks round people and not through them, %s, and always gets away', (_, free) => {
+    const a = stand(), body = { x: 0, y: 1, z: 4 };
+    a.o.people.push(body);
+    a.put(0, 12, 1 + EYE, 0); a.face(0, -8);
+    let near = Infinity; const away = () => { const { x, z } = a.eye(); near = Math.min(near, Math.hypot(x - body.x, z - body.z)); };
+    a.go({ ahead: 1, free }, 4, away);
+    expect(near).toBeGreaterThan(1.2); expect(near).toBeLessThan(4);
+    const { x, z } = a.eye(); body.x = x; body.z = z - 0.5; // somebody has come right up, which they shouldn't
+    a.face(x, z + 20); a.go({ ahead: 1, free }, 1.5);
+    expect(a.eye().z).toBeGreaterThan(z + 1.5);
+    body.y = -7.5; body.x = 0; body.z = 4; // in the cellar below they are in nobody's way
+    a.put(0, 12, 1 + EYE, 0); expect(a.walkTo(0, 0, free)).toBe(true);
   });
   it('stays out where no door is open, and above the roof', () => {
     const a = stand();

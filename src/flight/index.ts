@@ -3,6 +3,7 @@ import { PerspectiveCamera } from 'three/webgpu';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
 import { globe } from '../core/globe';
 import { open as house } from '../core/rooms';
+import { bound } from '../core/bound';
 import { caveAt, deckAt } from '../core/caves';
 import { standingFt } from '../core/ground';
 import { isBlocked } from '../layers/settlements/footprint';
@@ -11,6 +12,7 @@ import { Door } from './door';
 import { Gestures } from './gestures';
 import { Indoors } from './indoors';
 import { Landing } from './landing';
+import { Notice } from './notice';
 import { AFOOT, MIN_CLEAR, Rig, type Pose } from './rig';
 import { dropKeys, listenForKeys, readSteering } from './steering';
 import { RAD } from './view';
@@ -37,6 +39,7 @@ let gestures: Gestures;
 let landing: Landing;
 let indoors: Indoors;
 let door: Door;
+let notice: Notice;
 let enabled = true;
 let northward = false;
 let moves = 0;
@@ -91,7 +94,7 @@ const service: FlightService = {
     enabled = on;
     if (!rig) return;
     gestures.enabled = controls.enabled = door.enabled = on;
-    if (!on) { dropKeys(); takeOver(); }
+    if (!on) { dropKeys(); takeOver(); landing.cancel(); }
   },
   place(p, clear, heading, pitch) { takeOver(); landing?.cancel(); rig?.place(p, clear, heading, pitch); indoors?.settle(true); },
   put(pose) { takeOver(); landing?.cancel(); rig?.set(pose); indoors?.settle(true); },
@@ -128,11 +131,12 @@ const flight: ServiceLayer<FlightService> = {
     mine.calm = still.matches;
     still.addEventListener('change', () => { mine.calm = still.matches; }, { signal });
     landing = new Landing(c, mine);
+    notice = new Notice(c.ui, () => { takeOver(); landing.cancel(); });
     const touched = () => { takeOver(); landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT || house.indoors ? outside(() => landing.rise()) : landing.land()); });
     door = new Door(c.ui, goThrough, goTo, signal);
-    gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
+    gestures = new Gestures(c.renderer.domElement, mine, () => { takeOver(); landing.held(); controls.dismissHint(); }, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
     listenForKeys(() => enabled, touched, faceNorth, signal);
     addEventListener('blur', () => controls.drop(), { signal });
     service.enabled = enabled;
@@ -146,6 +150,7 @@ const flight: ServiceLayer<FlightService> = {
     }
     const steer = readSteering(controls.touch);
     if (!enabled) steer.ahead = steer.side = steer.turn = steer.climb = steer.nod = 0;
+    if (steer.ahead || steer.side || steer.climb) landing.cancel(); // whoever steers wants to go somewhere else
     gestures.frame(dt, Boolean(steer.ahead || steer.side || steer.turn || steer.climb));
     landing.update(dt, !gestures.busy && !steer.ahead && !steer.side && !steer.turn && !steer.climb && !steer.nod);
     if ((led || rig.travelling) && (steer.ahead || steer.side || steer.turn || steer.climb || steer.nod)) takeOver(); // a gamepad touches nothing
@@ -155,10 +160,13 @@ const flight: ServiceLayer<FlightService> = {
       if (led) { const { done } = led; led = null; done(true); }
       rig.step(dt, steer);
     }
+    const down = landing.goal; // further on than the trip, which ends above the town
+    bound.to = down ? { pos: down, up: rig.groundAt(down) + MIN_CLEAR } : rig.destination;
     indoors.settle();
     const thrown = house.indoors && house.thrown;
     house.thrown = false;
     if ((indoors.pressed || thrown) && !leaving) { takeOver(); void outside(); }
+    notice.update(dt, landing.waitsFor?.name);
     door.update(leaving ? null : indoors.offer, () => indoors.rooms);
     ctx.ui.classList.toggle('indoors', house.indoors);
     if (steer.turn) northward = false;
@@ -173,6 +181,6 @@ const flight: ServiceLayer<FlightService> = {
     controls.update(rig.heading, rig.clear < AFOOT, house.indoors);
   },
   restyle() {},
-  dispose() { off.abort(); controls.dispose(); door.dispose(); },
+  dispose() { bound.to = null; off.abort(); controls.dispose(); door.dispose(); notice.dispose(); },
 };
 export default flight;

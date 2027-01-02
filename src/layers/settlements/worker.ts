@@ -4,17 +4,19 @@ import { carryOut, packed, type FromWorker, type Order, type ToWorker } from './
 
 const port = self as unknown as { onmessage: (e: MessageEvent<ToWorker>) => void; postMessage(m: FromWorker, move?: Transferable[]): void };
 const by = new Draughtsman(), todo = new Map<number, { order: Order; steps: Generator<void, unknown> }>(), turn = new MessageChannel();
-let awake = false;
+let awake = false, lead = -1;
 
 port.onmessage = ({ data }) => {
   if ('drop' in data) { by.drop(data.drop); return; }
+  if ('first' in data) { lead = data.first; return; }
   if ('cancel' in data) { todo.delete(data.cancel); return; }
   todo.set(data.n, { order: data.order, steps: carryOut(by, data.order) });
   if (!awake) { awake = true; turn.port2.postMessage(0); }
 };
-/** Works for a few milliseconds, then looks for messages. The street in front of someone comes before a whole town. */
+/** Works for a few milliseconds, then looks for messages. The street in front of someone comes before a whole town, and the
+ *  town that they are going to before any other. */
 turn.port1.onmessage = () => {
-  const [n, job] = [...todo].find(([, { order }]) => order.close || order.rooms) ?? [...todo][0] ?? [];
+  const [n, job] = [...todo].find(([, { order }]) => order.close || order.rooms) ?? [...todo].find(([k]) => k === lead) ?? [...todo][0] ?? [];
   if (n === undefined || !job) { awake = false; return; }
   try {
     for (const until = performance.now() + 8; performance.now() < until;) {

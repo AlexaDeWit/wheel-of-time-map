@@ -11,7 +11,7 @@ export function hang({ place, pos, turn: way, front, w, h, elevFt }: Gate, lap: 
   const { at, turn: n } = gateOf(place), turn = way - n, c = Math.cos(turn), s = Math.sin(turn), m = outOf({ house: { id: '', pos, turn: way, elevFt } }, 0, front);
   const gate: Entrance = { at, turn: n, w, h, open: 0, part: '' };
   return {
-    name: 'The Ways', lap, gates: [gate], words: { in: 'Step into the Ways', out: 'Leave the Ways', list: 'Waygates' },
+    name: 'The Ways', lap, gates: [gate], people: [], words: { in: 'Step into the Ways', out: 'Leave the Ways', list: 'Waygates' },
     house: { id: 'ways', pos: [m[0] - (at[0] * c - at[2] * s) / MILE, m[1] + (at[0] * s + at[2] * c) / MILE], turn, elevFt: () => elevFt() - at[1] },
     plan: {
       rooms: GATES.map(({ y, gate: { place: id } }) => ({ id, name: `The gate at ${called(id)}`, corners: [], y: [y, y + 15] as const, part: '', spot: spotBy(id) })).sort((a, b) => a.name.localeCompare(b.name)), sees: {}, ways: [], stairs: [], wells: [], solid: [],

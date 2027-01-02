@@ -1,7 +1,7 @@
 // Walking through doors and about in rooms: what one stands on there, what is in the way, and how one always gets out again.
 // The camera's own rules are in rig.ts. Where rooms are is in core/rooms.ts.
 import { FEET_PER_MILE, type XY } from '../contracts';
-import { headingOf, HIGH_SILL, into, isHigh, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
+import { GIRTH, headingOf, HIGH_SILL, into, isHigh, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
 import { EXAGGERATION } from '../core/scale';
 import { EYE, footing, HEAD, roomAt } from '../kits/rooms';
 import type { Quarters, Rig, Pose } from './rig';
@@ -31,6 +31,8 @@ export class Indoors {
   /** The building whose rooms were there in the last frame, and how high it stands. */
   private known: Open | null = null;
   private stands = 0;
+  /** Where the camera was after its last move, in that frame. */
+  private stood: readonly [number, number] = [0, 0];
   constructor(private readonly rig: () => Rig | undefined, private readonly outsideFt: (p: XY) => number, private readonly outsideBlocked: (p: XY) => boolean) {}
 
   /** How high the eye is in the building's frame. */
@@ -56,9 +58,15 @@ export class Indoors {
     const o = open.now;
     if (!o) return this.outsideBlocked(p);
     const { x, z, f } = this.at(o, p);
-    if (f) return !f.free;
+    if (f) return !f.free || this.inSomebody(o, x, z, f.floor);
     return open.indoors ? !this.isOut(o, x, z) || this.outsideBlocked(p) : this.outsideBlocked(p);
   };
+  /** Would one walk into somebody? Whoever is that close already may always step away. */
+  private inSomebody(o: Open, x: number, z: number, floor: number): boolean {
+    if (!open.indoors) return false;
+    for (const b of o.people) if (Math.abs(b.x - x) < GIRTH && Math.abs(b.z - z) < GIRTH && Math.abs(b.y - floor) < 3 && Math.hypot(b.x - x, b.z - z) < GIRTH) { const [u, v] = this.stood; if (Math.hypot(b.x - u, b.z - v) > GIRTH * 1.3) return true; }
+    return false;
+  }
   /** Is this a point that only the rooms have a say in? */
   covers(p: XY): boolean { const o = open.now; return open.indoors && !!o && !this.isOut(o, ...into(o, p)); }
   /** Before a door, as seen from in there. */
@@ -80,7 +88,7 @@ export class Indoors {
     if (o) this.stands = o.house.elevFt();
     if (o?.plan.own && !fresh && open.indoors && !placed && stood !== this.stands) rig?.carry(rig.pos, (this.stands - stood) * FT, 0); // the land outside that it hangs by got sharper
     if (!rig || !o) { open.indoors = false; open.close = 0; if (rig) rig.quarters = null; return; }
-    const [x, z] = into(o, rig.pos), eye = this.eye(o), far = Math.max(Math.abs(x), Math.abs(z));
+    const [x, z] = (this.stood = into(o, rig.pos)), eye = this.eye(o), far = Math.max(Math.abs(x), Math.abs(z));
     if (far > CLOSE) { open.indoors = false; open.close = 0; rig.quarters = null; return; }
     const was = open.indoors, door = nearest(o, x, z, eye);
     // Rooms may come to be round somebody who is there already, as when the page starts anew. And whoever is in the thickness of a wall is still in.
