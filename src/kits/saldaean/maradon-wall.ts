@@ -1,5 +1,5 @@
 // The north gate of Maradon: the moat with the river in it, the bridge, the wall, and the great court behind.
-// The bed of the moat is at y = 0, because a hole can't be dug. The ground on both sides is raised.
+// The bed of the moat is at y = 0, and the ground on both sides is raised. On the map the moat is dug: see `moat` in format.ts.
 import type { Building, Raise } from '../format';
 import { curtain, gateway, parapet, roundTower, squareTower, steps } from '../shienar/forts';
 import { lamp, streetLamp } from '../borderland/build';
@@ -21,7 +21,7 @@ function tower(b: Raise, x: number, z: number, thick: number, high: number) {
 }
 
 export const wall: Building = {
-  id: 'maradon-wall', name: 'The north gate of Maradon', place: 'maradon', ground: [430, 440], sign: null,
+  id: 'maradon-wall', name: 'The north gate of Maradon', place: 'maradon', ground: [430, 440], sign: null, moat: { deep: DEEP, near: FACE, far: LIP, wall: FACE - 3 - THICK / 2, water: WET },
   says: [
     { what: 'A moat runs round the whole city, filled by the River Arinelle. Trollocs crossed it on rafts.', basis: 'book', src: book('Companion', 'Maradon', ['ToM', 28]) },
     { what: 'Only two gates lead in, one in the north wall and one in the south.', basis: 'book', src: book('Companion', 'Maradon') },

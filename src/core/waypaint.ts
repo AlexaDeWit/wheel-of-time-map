@@ -5,7 +5,7 @@
 // lies in each: a near one with everything, and a far one with only what is wide enough to see from there. Beyond
 // those, country roads are the lines of water/ribbons.ts.
 import { Vector2, StorageBufferAttribute } from 'three/webgpu';
-import { If, Loop, abs, dFdx, dFdy, dot, float, floor, int, length, max, min, mix, renderGroup, select, sin, smoothstep, sqrt, storage, uniform, vec2, vec4 } from 'three/tsl';
+import { Discard, If, Loop, abs, dFdx, dFdy, dot, float, floor, int, length, max, min, mix, renderGroup, select, sin, smoothstep, sqrt, storage, uniform, vec2, vec4 } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type XY } from '../contracts';
 import { worldAt, type F, type V2, type V3, type V4 } from './shader';
 import { emptied, fill, GONE, laid, LISTS, MADE, N, sheets, WINDOWS, type Filled } from './ways';
@@ -73,9 +73,11 @@ export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => V4 {
           const along = e.zw.sub(e.xy).toVar(), len = max(length(along), 1e-7).toVar(), u = along.div(len).toVar(), q = p.sub(e.xy).toVar(), t = dot(q, u).toVar(), side = abs(q.x.mul(u.y).sub(q.y.mul(u.x))).toVar();
           const beyond = max(t.negate(), t.sub(len)).toVar();
           const within = s.x.sub(select(s.z.greaterThan(0.5), max(side, beyond.add(s.x)), length(vec2(side, max(beyond, 0))))).toVar(); // miles in from the edge
+          If(s.y.greaterThan(3.5), () => { Discard(within.greaterThan(0)); }).Else(() => {
           const bent = within.add(wander.mul(min(s.x.mul(0.16), 3 * FT))).add(rough.mul(FT));
           const cover = smoothstep(soft.negate(), soft, bent).mul(min(1, s.x.div(soft))).mul(mix(narrow, 1, s.w));
           out.assign(mix(out, select(s.y.lessThan(0.5), vec4(1, 0, 0, 0), select(s.y.lessThan(1.5), vec4(0, 1, 0, 0), select(s.y.lessThan(2.5), vec4(0, 0, 1, 0), vec4(0, 0, 0, 1)))), cover));
+          });
         });
       });
     };

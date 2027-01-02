@@ -1,7 +1,7 @@
 // What a town makes of the ground: streets, squares, trodden earth and village grass. None of it is a part that stands on the
 // land. It goes to core/ways.ts as plain shapes, and the ground's own shader draws it. Pure, like plan.ts.
 import type { XY } from '../../contracts';
-import { codeOf, rounded, thinned, Way } from '../../core/ways';
+import { codeOf, PIT, rounded, thinned, Way } from '../../core/ways';
 import { Use, type P2 } from './basics';
 import { EARTH, GRASS, GROUND, LANE, PAVING, WOODLAND, WORN, type Mat } from './kits';
 import type { Part, Town } from './plan';
@@ -20,7 +20,7 @@ export const isGround = (p: Part) => p.use === Use.Ground && (p.shape === 'floor
 const LAP = 7;
 
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
-export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'parts' | 'streets' | 'lanes' | 'blocked' | 'floored'>): Generator<void, Float32Array<ArrayBuffer>> {
+export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'parts' | 'streets' | 'lanes' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
   const out: number[] = [], rows = new Map<string, Part[]>();
   let n = 0;
   for (const p of town.parts) {
@@ -35,6 +35,7 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'parts' | 'str
       out.push(p.x - run * Math.cos(p.turn), p.z - run * Math.sin(p.turn), p.x + run * Math.cos(p.turn), p.z + run * Math.sin(p.turn), p.d / 2 + LAP, codeOf(way, { square: true }));
     } else { const key = `${way} ${p.z.toFixed(1)} ${p.d.toFixed(1)}`, row = rows.get(key); if (row) row.push(p); else rows.set(key, [p]); }
   }
+  for (const { a, b, half, square } of town.pits ?? []) out.push(...a, ...b, half, PIT + (square ? 4 : 0));
   // Tiles in a row are one shape.
   for (const [key, row] of rows) {
     row.sort((a, b) => a.x - b.x);

@@ -30,6 +30,7 @@ import type { Shape } from './shapes';
 import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type Dress } from './dress';
 import type { House, Placed } from '../../kits/format';
 import { Way } from '../../core/ways';
+import { digMoat, type Pit } from './moat';
 import type { Lane } from './paint';
 
 export interface Part {
@@ -80,7 +81,7 @@ export interface Town {
   /** What comes in on the buildings of `build()` near by. */
   details: Part[];
   /** What close.ts needs to draw the town from a street. */
-  homes: Home[]; streets: Street[]; /** Ways that no house stands on, such as footpaths. */ lanes: Lane[]; blocked: Setting['blocked'];
+  homes: Home[]; streets: Street[]; /** Ways that no house stands on, such as footpaths. */ lanes: Lane[]; /** Where the land is dug away. */ pits?: Pit[]; blocked: Setting['blocked'];
   /** Is this rectangle clear of houses, streets and everything else? */
   free(x: number, z: number, w: number, d: number, turn: number): boolean;
   /** Is its ground paved or trodden, rather than grass? */
@@ -140,6 +141,7 @@ export class Builder {
   readonly homes: Home[] = [];
   readonly lanes: Lane[] = [];
   readonly details: Part[] = [];
+  readonly pits: Pit[] = [];
   /** Set while the parts being added belong to one of `homes`. */
   home = false;
   seed: number | undefined;
@@ -187,7 +189,7 @@ function outline(rng: Rng, square: boolean, wobble: number): (a: number) => numb
 function gatesFor(rng: Rng, roads: number[], want: number): number[] {
   const gates: number[] = [], apart = (a: number, b: number) => Math.abs(((a - b + Math.PI * 3) % TAU) - Math.PI);
   for (const r of roads) if (gates.every((g) => apart(g, r) > 0.35)) gates.push(r);
-  for (let tries = 0; gates.length < want && tries < 60; tries++) {
+  for (let tries = 0; gates.length < want && tries < (want > 9 ? want * 30 : 60); tries++) {
     const a = rng() * TAU;
     if (gates.every((g) => apart(g, a) > (TAU / want) * 0.6)) gates.push(a);
   }
@@ -204,8 +206,8 @@ function organicStreets(b: Builder, R: number, heart: number, edge: (a: number) 
     }
     streets.push({ pts, width, canal });
   };
-  for (const g of gates) {
-    radial(g, heart, R * edge(g) * 1.02, R > 1200 ? 46 : 30);
+  for (const [i, g] of gates.entries()) {
+    radial(g, gates.length > 9 && i % 3 ? R * 0.5 : heart, R * edge(g) * 1.02, R > 1200 ? 46 : 30);
     // Where a road comes in, that is the street.
     const arm = armOf(b.set, g), end = arm?.findIndex(([x, z]) => Math.hypot(x, z) > R * edge(g) * 1.02) ?? -1;
     if (arm) streets[streets.length - 1].pts = end < 0 ? arm : arm.slice(0, end + 1);
@@ -308,14 +310,14 @@ function onLine([ax, az]: P2, [bx, bz]: P2, at: P2, g: number) {
   return { x: ax + dx * t, z: az + dz * t, way: Math.atan2(dz, dx) };
 }
 /** A gate from the kits in the line of a wall: its middle there, which way the wall runs, and how far its own stretch reaches. */
-interface Stood { x: number; z: number; way: number; half: number }
+interface Stood { x: number; z: number; way: number; half: number; of: InWall }
 /** Stands them, each at the free way out that lies nearest to where it belongs. */
 function standGates(b: Builder, models: readonly InWall[], ways: { g: number; x: number; z: number; way: number }[], plots: Plot[]): Stood[] {
   const out: Stood[] = [], free = [...ways], off = (g: number, to: number) => Math.abs(((g - to + Math.PI * 3) % TAU) - Math.PI);
   const stand = (m: InWall, { x, z, way }: (typeof ways)[number]) => {
     const plot = { id: m.id, x: x - m.line * Math.sin(way), z: z + m.line * Math.cos(way), w: m.w, d: m.d, turn: way + Math.PI }; // its front, which is z, looks out
     if (!dry(b, plot)) return;
-    out.push({ x, z, way, half: m.half }); plots.push(plot);
+    out.push({ x, z, way, half: m.half, of: m }); plots.push(plot);
     b.ground.take(plot.x, plot.z, m.w, m.d, plot.turn);
     raise(b, m.id, plot);
   };
@@ -339,9 +341,12 @@ function upTo(a: P2, b: P2, gates: readonly Stood[]): [P2, P2][] {
   return runs;
 }
 
-function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: number) => number, gates: number[], square: boolean, ruined: boolean, at: P2 = [0, 0], open?: { facing: number; open: number }, models: readonly InWall[] = [], plots: Plot[] = []) {
+function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: number) => number, gates: number[], square: boolean, ruined: boolean, at: P2 = [0, 0], open?: { facing: number; open: number }, models: readonly InWall[] = [], plots: Plot[] = [], box?: readonly [number, number]) {
+  const sharp = box ? [1, -1].flatMap((u) => [1, -1].map((v) => Math.atan2(v * box[1], u * box[0]))) : [];
   const n = square ? 4 : Math.max(14, Math.min(Math.max(72, R / 40), Math.round((TAU * R) / 260))), corner = (i: number): P2 => {
-    const a = square ? Math.PI / 4 + (i / 4) * TAU : (i / n) * TAU, r = R * edge(a);
+    let a = square ? Math.PI / 4 + (i / 4) * TAU : (i / n) * TAU;
+    for (const s of box ? sharp : []) if (Math.abs((((a - s + Math.PI * 3) % TAU) + TAU) % TAU - Math.PI) <= Math.PI / n) a = s;
+    const r = R * edge(a);
     return [at[0] + r * Math.cos(a), at[1] + r * Math.sin(a)];
   };
   const cap = w.cap ?? (kit.pitch > 0.9 ? kit.markRoof[0] : undefined), tw = Math.max(w.thick * 1.9, w.height * 0.62);
@@ -374,7 +379,7 @@ function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: num
         since = 0;
         continue;
       }
-      const gate = square ? k === (cuts - 1) / 2 : gates.some((g) => Math.abs(((g - here + Math.PI * 3) % TAU) - Math.PI) < Math.PI / n);
+      const gate = square ? k === (cuts - 1) / 2 && gates.some((g) => Math.cos(g - here) > 0.9) : gates.some((g) => Math.abs(((g - here + Math.PI * 3) % TAU) - Math.PI) < Math.PI / n);
       const dry = !b.set.blocked(x, z);
       if (gate) for (const side of [-1, 1]) { // twin gate towers with the road between
         const o = Math.max(40, tw * 0.9) * side;
@@ -390,6 +395,15 @@ function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: num
       }
     }
   }
+  const model = stood.find((s) => s.of.moat)?.of, moat = model?.moat;
+  if (!moat) return;
+  const line: P2[] = [], put = (p: P2) => { const last = line.at(-1); if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 2) line.push(p); };
+  for (let i = 0; i < n; i++) {
+    const p = corner(i), q = corner(i + 1);
+    for (const run of upTo(p, q, stood.filter((s) => off(s.x, s.z, p, q) < s.half))) run.forEach(put);
+  }
+  if (Math.hypot(line[0][0] - line.at(-1)![0], line[0][1] - line.at(-1)![1]) < 2) line.pop();
+  digMoat(b, line, { ...moat, near: moat.near - moat.wall, far: moat.far - moat.wall, road: model.d / 2 - model.line + 20 }, w.mat, w.shade ?? 1, (x, z) => stood.some((s) => Math.hypot(x - s.x, z - s.z) < 5));
 }
 
 /** The buildings a traveller would name. Each one takes its ground before any house does. */
@@ -614,7 +628,7 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, lanes: b.lanes, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
+  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, lanes: b.lanes, pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
@@ -627,8 +641,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   const square = kit.layout === 'grid', city = R > 2500, village = place.type === 'village', fort = place.type === 'fortress';
   const plotted = charts[place.id], chart = plotted && laid(plotted, set.roads);
-  const edge = chart ? rim(chart.outline) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
-  const gates = square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : chart ? chart.avenues.filter((a) => a.gate).map(({ pts: [[x, z]] }) => Math.atan2(z, x)) : gatesFor(rng, roads, city ? 7 : village ? 3 : 4);
+  const { box } = mine, edge = chart ? rim(chart.outline) : box ? (a: number) => 1 / Math.max(Math.abs(Math.cos(a)) / box[0], Math.abs(Math.sin(a)) / box[1]) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
+  const gates = mine.ways && typeof mine.ways !== 'number' ? [...mine.ways] : square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : chart ? chart.avenues.filter((a) => a.gate).map(({ pts: [[x, z]] }) => Math.atan2(z, x)) : gatesFor(rng, roads, mine.ways ?? (city ? 7 : village ? 3 : 4));
   const known = ruined ? [] : addressed(place), middle = known.find((a) => a.seat && a.at?.[0] === 0 && a.at[1] === 0);
   const heart = mine.heart ?? Math.max(city ? 230 : village ? 105 : 120, middle ? Math.max(middle.w, middle.d) / 2 + 30 : 0), walled = (kit.walled as readonly string[]).includes(place.type);
   // A house drawn in a big city stands for a short terrace.
@@ -638,14 +652,14 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   const wet = (x: number, z: number, w: number, turn: number) => [0, 0.5, -0.5].some((k) => set.blocked(x + k * w * Math.cos(turn), z + k * w * Math.sin(turn)));
   const wall = { ...kit.wall, ...mine.wall };
   const gated = ruined ? undefined : gatesOf(place.id);
-  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0), undefined, chart?.water, i ? [] : gated?.outer, plots);
+  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0), undefined, chart?.water, i ? [] : gated?.outer, plots, box);
   if (mine.inner?.wall && !charts[place.id]?.inner) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
   const oval = chart?.inner && { x: chart.inner.at[0] * R, z: chart.inner.at[1] * R, rx: chart.inner.rx * R, rz: chart.inner.rz * R };
   /** 0 in the middle of the inner city, 1 at its wall. */
   const inward = oval ? (x: number, z: number) => Math.hypot((x - oval.x) / oval.rx, (z - oval.z) / oval.rz) : () => Infinity;
   const ovalEdge = (a: number) => oval ? 1 / Math.hypot(Math.cos(a) / oval.rx, Math.sin(a) / oval.rz) / oval.rx : 1;
   if (oval) ringWall(b, kit, { ...wall, mat: 'whitestone', shade: undefined, height: mine.inner?.high ?? wall.height * 1.15, every: 420 }, oval.rx, ovalEdge, chart!.inner!.gates, false, ruined, [oval.x, oval.z], undefined, gated?.inner, plots);
-  const built = chart ? 0.965 - chart.belt : walled ? 0.965 : 1.08, rimAt = (x: number, z: number) => Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
+  const built = chart ? 0.965 - chart.belt : walled ? (mine.walls?.[1] ?? 0) > 0.9 ? 0.985 : 0.965 : 1.08, rimAt = (x: number, z: number) => Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
   if (chart) yield* avenues(b, chart, R);
 
   // What lies outside a wall, and the bare strip round an inner one, are as wide for a great city as for others.
@@ -668,7 +682,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   yield;
   if (village) yield* floor(b, R, edge, 1, GRASS, 1.6);
-  else yield* floor(country ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || country(x, z) }) : b, R, edge, chart ? built + 0.01 : mine.outside ? 1 + skirt : walled ? 0.96 : 1.02);
+  else yield* floor(country ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || country(x, z) }) : b, R, edge, chart ? built + 0.01 : mine.outside ? 1 + skirt : walled ? built - 0.005 : 1.02);
   if (chart && mine.outside) yield* floor(b, R, edge, 1 + skirt, GROUND, THICK, 1.01);
   const tiles = b.parts.filter((p) => p.shape === 'floor');
   const laidOut = square ? gridStreets(b, R, spacing) : chart ? yield* chartStreets(b, chart, R, kit, spacing, (x, z) => rimAt(x, z) < built && !country?.(x, z), inward, bare) : organicStreets(b, R, heart, edge, gates, kit, spacing);
@@ -684,6 +698,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   const streets = yield* clear(laidOut, plots);
   const lanes = yield* clear(b.lanes.map((l) => ({ ...l, canal: false })), plots);
   b.lanes.splice(0, Infinity, ...lanes);
+  // The road runs on through a gate that has a moat, over its bridge.
+  for (const p of plots) if (gated?.outer.some((g) => g.moat && g.id === p.id)) { const u = -Math.sin(p.turn) * (p.d / 2 + 40), v = Math.cos(p.turn) * (p.d / 2 + 40); b.lane([[p.x - u, p.z - v], [p.x + u, p.z + v]], 30, Way.Paved); }
   for (const st of streets) {
     yield;
     const step = Math.max(16, st.width) * (st.canal && R > 7000 ? 2.5 : 1);
