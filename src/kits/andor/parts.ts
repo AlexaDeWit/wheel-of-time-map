@@ -84,6 +84,8 @@ export const parts: Forms = {
   'chimney-brick': { ...west['chimney-brick'], stretch: [1.4, 2, 1.4] },
   /** For walls up to two storeys, and in larger pieces for high ones. */
   brick: brick(10, 12), 'brick-high': brick(14, 16), ashlar: ashlar(10, 9), 'ashlar-high': ashlar(14, 12), 'ashlar-flat': ashlar(10, 9, 0.2), 'ashlar-high-flat': ashlar(14, 12, 0.2),
+  /** What steps forward from a house, without the side that lies against it: those in the rooms behind would look out at that. */
+  jutting: { size: [28, 37.5, 6], stretch: 1.3, fine: (m) => m.at(1).box(-14, 0, 0, 14, 37.5, 6, 'kb'), plain: (m) => m.at(1).box(-14, 0, 0, 14, 37.5, 6, 'kb') },
   /** Cut stones up the corner of a wall, long and short by turns. x = 0 is their middle. */
   quoins: {
     size: [2.4, 15, 0.4], stretch: 1.5, plain: 'bare', keep: 2,

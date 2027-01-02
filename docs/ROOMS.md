@@ -53,6 +53,7 @@ The house on the map is a solid shape. Nothing is cut out of it: what shows thro
 - **The recipe's own door has to be flat**, such as `door-to-rooms`: its leaf a few planes that face outwards. From inside one looks at the back of the whole building, which isn't drawn, so a plank with sides would hang in the doorway. The same goes for stones and footings behind it. A test says what is in the way.
 - The arch over a round-headed door stays shut, with its fan of glass: a doorway's hole is a plain oblong. Andor's `entrance(…, true)` does this.
 - Steps and sill end at the height of the room's floor.
+- A box that juts out of the front, such as a bay or a porch, has a back that looks into the rooms behind it. From there every window shows that back. Give it none: Andor's `jutting` has only the sides and the front.
 
 ## Furniture
 

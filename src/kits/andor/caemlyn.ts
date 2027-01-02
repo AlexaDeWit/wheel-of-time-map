@@ -82,7 +82,7 @@ const crown: Building = {
     for (const k of ['left', 'right'] as const) { rows(w, m, k, 3); w[k].put('window-tall', 'wood', 0, m.h + 3, 0.22); }
     // The middle steps forward under a gable of its own.
     const f = at.from(0, 0, 21.5), F: Main = { ...m, w: 28, deep: 11 }, fw = f.walls(F.w, F.deep);
-    f.put('body', 'whitestone', 0, 0, 0, { size: [F.w, m.h, F.deep], seen: 0 });
+    at.put('jutting', 'whitestone', 0, 0, 21, { size: [F.w, m.h, 6], seen: 0 });
     f.from(0, 0, -9.5, Math.PI / 2).roof('tiles', TILE, { w: 32, deep: F.w, rise: 14.5, up: m.h, shade: TONE }).gables('whitestone', { w: 32, deep: F.w, rise: 14.5, up: m.h });
     fw.front.bays('ashlar-high-flat', 'whitestone', F.w, 0, { size: [undefined, m.h / 2, undefined], seen: 0 }); fw.front.bays('ashlar-high', 'whitestone', F.w, m.h / 2, { size: [undefined, m.h / 2, undefined], seen: 0 });
     for (const s of [-1, 1]) for (const r of [0, 1, 2]) fw.front.put('quoins', 'whitestone', s * 12.8, r * 12.5, 0.1, { size: [undefined, 12.5, undefined], shade: 1.05 });
@@ -171,7 +171,7 @@ const shiaine: Building = {
   build(b) {
     const at = b.from(-12, 0, 10), m: Main = { w: 48, deep: 34, h: 43, storeys: 4, rise: 17, body: 'stone', skin: 'ashlar', trim: 'stone', roof: SLATE, cover: 'slates', doors: { front: [0], back: [-17.3] } }, w = house(at, m);
     rows(w, m, 'front', 5, (k, i) => !k && i === 2); rows(w, m, 'back', 4, (k, i) => !k && (i === 0 || i === 3), 'plain'); rows(w, m, 'right', 2);
-    entrance(w.front, 0, 'stone', 10.6, 1.1, true); w.front.put('hand', 'metal', 0, 4.4, 0.28, { size: [undefined, undefined, 0.02], seen: 2.5 }).put('heart', RED, 0, 4.4, 0.3, { size: [undefined, undefined, 0.02], seen: 2.5, shade: 2 }); lamp(w.front, 5, 5.8);
+    entrance(w.front, 0, 'stone', 10.6, 1.1, true); w.front.put('hand', 'metal', 0, 4.4, 0.22, { seen: 2.5 }).put('heart', RED, 0, 4.4, 0.2, { seen: 2.5, shade: 2 }); lamp(w.front, 5, 5.8);
     w.back.put('door', 'wood', 17.3, 0.4, 0.25).put('flat-door', 'wood', -17.3, 0.7, 0.25, { size: [4.6, 7.5, undefined] }).put('steps', 'stone', -17.3, -0.5, 0.3); chimneys(at, m, [-0.42, 0.42]);
     yardWall(b, [12, 20], [15, 20], 'stone', 'ashlar'); coachGate(b, 24, 20, 'stone', 'ashlar', 'stone'); yardWall(b, [33, 20], [40, 20], 'stone', 'ashlar'); yardWall(b, [40, 20], [40, -43], 'stone', 'ashlar'); yardWall(b, [-14, -43], [40, -43], 'stone', 'ashlar'); yardWall(b, [-14, -43], [-14, -7], 'stone', 'ashlar');
     b.put('yard', YARD, 13, 0, -14, { size: [50, 0.1, 54], seen: 0 }); stable(b.from(27, 0, -26.5, Math.PI / 2), 30, 21, 'ashlar', 'stone', false, [0]);
