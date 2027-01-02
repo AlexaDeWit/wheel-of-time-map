@@ -8,6 +8,7 @@ let awake = false;
 
 port.onmessage = ({ data }) => {
   if ('drop' in data) { by.drop(data.drop); return; }
+  if ('forget' in data) { by.forget(data.forget); port.postMessage({ forgot: data.forget }); return; }
   if ('cancel' in data) { todo.delete(data.cancel); return; }
   todo.set(data.n, { order: data.order, steps: carryOut(by, data.order) });
   if (!awake) { awake = true; turn.port2.postMessage(0); }

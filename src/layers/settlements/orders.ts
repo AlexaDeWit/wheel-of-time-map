@@ -4,8 +4,8 @@ import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrd
 
 /** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. */
 export type Order = { town: TownOrder; close?: undefined; rooms?: undefined } | { close: CloseOrder; town?: undefined; rooms?: undefined } | { rooms: string; now: number; town?: undefined; close?: undefined };
-export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number };
-export type FromWorker = { n: number; done: unknown } | { n: number; error: string };
+export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number } | { forget: string[] };
+export type FromWorker = { n: number; done: unknown } | { n: number; error: string } | { forgot: string[] };
 
 /** The steps of an order. A town that this draughtsman doesn't know, because another one laid it out, comes first. */
 export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers | RoomsDrawn> {
@@ -17,13 +17,12 @@ export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, Tow
   return yield* by.close(close);
 }
 
-/** An answer as it goes over: its numbers in one piece of memory, and the shapes it brings in another. The page keeps those
- *  for good, and they would keep the numbers of a whole city with them. */
+/** An answer as it goes over: its numbers in one piece of memory, and each shape it brings in its own. The page keeps those
+ *  when the town is gone, and lets go of them one by one: in one piece they would all keep each other, and the numbers of a whole city. */
 export function packed<T extends Named>({ shapes, ...rest }: T): [T, ArrayBuffer[]] {
   const [mine, numbers] = inOne(rest);
-  if (!shapes || !Object.keys(shapes).length) return [{ ...mine, shapes } as T, [numbers]];
-  const [theirs, forms] = inOne(shapes);
-  return [{ ...mine, shapes: theirs } as T, [numbers, forms]];
+  const apart = Object.entries(shapes ?? {}).map(([name, s]) => [name, ...inOne(s)] as const);
+  return [{ ...mine, shapes: shapes && Object.fromEntries(apart.map(([name, s]) => [name, s])) } as T, [numbers, ...apart.map(([, , b]) => b)]];
 }
 /** A copy of a message with all its arrays in one piece of memory, which goes over in no time however many they are. */
 export function inOne<T>(message: T): [T, ArrayBuffer] {
