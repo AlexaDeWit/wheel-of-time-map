@@ -51,11 +51,11 @@ describe('the farmland', () => {
   });
   it('tells where its beasts are, as long as they are near', () => {
     const a = start(1);
-    a.look([0.2, 0.3]);
+    a.look([2.1, 1.4]);
     const all = [...herds.values()].flat(), shown = a.things();
     expect(all.length).toBeGreaterThan(5);
     for (const b of all) { expect(b.ft).toBe(100); expect([...shown.keys()].some((k) => { const [x, z] = k.split(',').map(Number); return Math.hypot(x - b.x * FEET_PER_MILE, z + b.y * FEET_PER_MILE) < 2; })).toBe(true); }
-    a.look([0.2, 0.3], 9000);
+    a.look([2.1, 1.4], 9000);
     expect(herds.size).toBe(0);
   });
   it('has nothing where nobody tills', () => { const a = start(0); a.look([0.2, 0.3]); expect(a.things().size).toBe(0); });
