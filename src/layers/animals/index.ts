@@ -5,7 +5,7 @@ import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '..
 import { standingFt } from '../../core/ground';
 import { Crowd, clothOf, type Person } from '../../people/crowd';
 import type { Living } from '../../kits/beasts/living';
-import LivingWorker from './living.worker?worker';
+import LivingWorker from './living.worker?worker&inline';
 import type { Cloth } from '../../people/dyes';
 import { seeded } from '../settlements/random';
 import { nightNow } from '../traffic/light';
