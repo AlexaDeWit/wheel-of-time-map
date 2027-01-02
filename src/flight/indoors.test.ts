@@ -15,7 +15,7 @@ const inn = (() => { const { kit, building } = insideOf('winespring-inn', allKit
 
 /** The inn on a plain, turned as in Emond's Field, its walls 78 by 38 ft solid from outside. */
 function stand(turn = Math.PI / 2) {
-  const o: Open = { name: inn.name, house: { id: 'inn', pos: [-1210, -640], turn, elevFt: () => LAND }, plan: inn.plan, lap: 21900, gates: inn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 1 })) };
+  const o: Open = { name: inn.name, house: { id: 'inn', pos: [-1210, -640], turn, elevFt: () => LAND }, plan: inn.plan, lap: 21900, gates: inn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 1, part: '' })) };
   open.now = o;
   open.indoors = false;
   let rig: Rig | undefined;

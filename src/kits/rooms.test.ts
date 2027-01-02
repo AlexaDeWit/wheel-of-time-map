@@ -6,6 +6,7 @@ import { raiseBuilding } from './plots';
 import { EYE, footing, inBox, roomAt, Rooms, type Plan } from './rooms';
 import { drawRooms, type RoomsDrawn } from './rooms-drawn';
 import { formOf, modelled } from './shapes';
+import { START } from '../story/when';
 import { seeded } from '../layers/settlements/random';
 
 const all = allKits.flatMap((kit) => kit.buildings.filter((b) => b.inside).map((building) => ({ kit, building, inside: building.inside! }))), drawn = new Map<string, RoomsDrawn>();
@@ -45,13 +46,13 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
     for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) < 1), 'a door that leads nowhere').toBe(true);
   }, 30_000);
   it('fit in the room there is on the card', () => {
-    const { skins, shell } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shell.byteLength);
+    const { skins, shells } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
     expect(bytes / 1e6).toBeLessThan(9);
     expect(skins.length).toBeLessThan(24);
     for (const s of skins) for (const v of s.at) if (!Number.isFinite(v)) throw new Error(`${s.mat} has a corner nowhere`);
   });
   it('are shut all round, but for their windows and doors', () => {
-    const { plan, shell } = draw(it_), chance = seeded(7), holes = (() => { const list: { at: readonly [number, number]; turn: number; w: number; h: number; y: number }[] = []; collect(inside, kit, list); return list; })();
+    const { plan, shells } = draw(it_), shell = Float32Array.from(shells.flatMap((s) => [...s.at])), chance = seeded(7), holes = (() => { const list: { at: readonly [number, number]; turn: number; w: number; h: number; y: number }[] = []; collect(inside, kit, list); return list; })();
     let seen = 0;
     for (const r of plan.rooms) for (let i = 0; i < 40; i++) {
       const xs = r.corners.map((c) => c[0]), zs = r.corners.map((c) => c[1]), mid = (a: number[]) => Math.min(...a) + (Math.max(...a) - Math.min(...a)) * (0.2 + 0.6 * chance());
@@ -93,7 +94,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
 /** All windows and doors of a building. */
 function collect(inside: (typeof all)[number]['inside'], kit: (typeof all)[number]['kit'], into: object[]) {
   const r = new Rooms(Raise.from(kit.id, kit.parts, common, 1));
-  inside.build(r);
+  inside.build(r, START);
   into.push(...r.windows, ...r.doors.filter((d) => d.out !== undefined));
 }
 /** How far a ray goes until it meets the front of a triangle. */

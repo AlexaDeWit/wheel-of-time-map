@@ -4,15 +4,18 @@
 // Everything is in feet, in the building's own frame, with its front towards +z as in `Building.build`.
 import type { Mat } from '../layers/settlements/kits';
 import type { Raise, Say } from './format';
+import type { When } from '../story/when';
 
 export type Span = readonly [from: number, to: number];
 /** How a floor, a wall or a ceiling is laid. */
 export interface Finish {
   mat: Mat;
-  /** `boards` lie along x, or along z with `across`. `slabs` and `blocks` are stones with their joints. `smooth` if not given. */
-  lay?: 'smooth' | 'boards' | 'slabs' | 'blocks';
+  /** `boards` lie along x, or along z with `across`. `slabs` and `blocks` are stones with their joints. `tiles` and `diamonds` are laid
+   *  close, and take their colours from `mats` in turn. `smooth` if not given. */
+  lay?: 'smooth' | 'boards' | 'slabs' | 'blocks' | 'tiles' | 'diamonds';
+  mats?: readonly Mat[];
   across?: boolean; shade?: number;
-  /** Feet of a board's width, or of a stone. */
+  /** Feet of a board's width, or of a stone. What is smooth gets a number for the light at every 2.5 feet: take more in a great hall. */
   size?: number;
 }
 export interface Room {
@@ -21,9 +24,17 @@ export interface Room {
   name: string;
   /** Its walls' faces: a box, or any shape without a hollow corner, its corners in either order. */
   x?: Span; z?: Span; plan?: readonly (readonly [x: number, z: number])[];
-  /** Its floor and its ceiling. */
+  /** Its floor and its ceiling, or where its walls end if that is a vault. */
   y: Span;
   floor: Finish; walls: Finish; ceiling: Finish;
+  /** The ceiling rises so many feet over the walls: as a dome over any plan, or as a barrel along x or z over a box. */
+  vault?: { rise: number; along?: 'x' | 'z' };
+  /** A court: no ceiling, and the real sky over it. Make it as high as the galleries that one can walk on. Whoever rises out of it is outside. */
+  sky?: boolean;
+  /** Rooms of one part are drawn together, and only with those no more than two doors away. For buildings with very many rooms. */
+  part?: string;
+  /** Where one is set down who picks this room from the list, and which way one looks, as for a door. Only rooms with a spot are listed. */
+  spot?: readonly [x: number, z: number, turn: number];
 }
 /** A hole through a wall. It cuts every wall that runs along it within REACH feet, and gets sides of its own between them. */
 interface Hole {
@@ -36,6 +47,8 @@ interface Hole {
   mat: Mat; shade?: number;
   /** Boards round it on the walls of the rooms. */
   trim?: Mat;
+  /** Its head is round: this many feet of its height are the arch. */
+  arch?: number;
   /** Feet from `at` to the plane where the building's own outside ends, for a hole to the open air. */
   out?: number;
 }
@@ -43,15 +56,23 @@ export interface Window extends Hole { out: number; /** Panes across and up. */ 
 export interface Door extends Hole {
   /** What swings in it: a part one foot thick or less, its back at z = 0, and how far its foot lies out from `at`. Only a door to the
    *  open air moves. One between rooms has none and stays open, unless `b` puts a closed one on the wall. */
+  /** Great doors that nobody shuts: from how many feet outside one sees in. */
+  stands?: number;
   leaf?: { part: string; mat: Mat; shade?: number; out: number; size?: readonly [w: number, h: number]; /** The change in story/changes.ts that scrawls the Dragon's Fang on it, as in scrawl(). For a front door. */ mark?: string };
 }
-export interface Stairs { x: Span; z: Span; y: Span; /** The way one goes up. */ up: '+x' | '-x' | '+z' | '-z'; mat: Mat; shade?: number; /** Feet of stone or timber under the steps, if not all the way down. */ thick?: number }
+export interface Stairs { x: Span; z: Span; y: Span; /** The way one goes up. */ up: '+x' | '-x' | '+z' | '-z'; mat: Mat; shade?: number; /** Feet of stone or timber under the steps, if not all the way down. */ thick?: number;
+  /** A ramp, or a landing if both ends are as high, and not steps. */ smooth?: boolean; /** A parapet along the sides that lie at the low and the high end of the other axis. */ rails?: readonly [boolean, boolean] }
 /** A hole from a ceiling to the floor above it. */
 export interface Well { x: Span; z: Span; y: Span; mat: Mat; shade?: number }
 export interface Light { at: readonly [x: number, y: number, z: number]; /** 1 is a good lamp, 4 a great fire. */ strength: number }
 
-/** What a building is like within. */
-export interface Inside { says: readonly Say[]; build(r: Rooms): void }
+/** What a building is like within. What is in there may depend on the story's date: then `turns` has each date at which something changes, in order. */
+export interface Inside { says: readonly Say[]; turns?: readonly When[]; build(r: Rooms, now: When): void }
+/** Between which dates it is as it is at one. */
+export function spell({ turns = [] }: Pick<Inside, 'turns'>, now: When): [from: When, until: When] {
+  const i = turns.filter((t) => t <= now).length;
+  return [i ? turns[i - 1] : -Infinity, turns[i] ?? Infinity];
+}
 
 export class Rooms {
   readonly rooms: Room[] = []; readonly doors: Door[] = []; readonly windows: Window[] = [];
@@ -72,7 +93,9 @@ export class Rooms {
 /** A thing in a room, or a doorway: an upright box. */
 export interface Box { x: number; z: number; turn: number; w: number; d: number; y: Span }
 export interface Plan {
-  rooms: { id: string; name: string; corners: [number, number][]; y: Span }[];
+  rooms: { id: string; name: string; corners: [number, number][]; y: Span; part: string; vault?: Room['vault']; sky?: boolean; spot?: Room['spot'] }[];
+  /** For each part, all that can be seen from it. */
+  sees: Record<string, string[]>;
   /** Doorways. Along its depth, z, 0 is the middle. */
   ways: (Box & { /** Leads to the open air, by its +z. */ out?: boolean })[];
   stairs: Stairs[]; wells: Well[];
@@ -87,7 +110,7 @@ export const inBox = ({ x, z, turn }: Pick<Box, 'x' | 'z' | 'turn'>, px: number,
   const c = Math.cos(turn), s = Math.sin(turn), dx = px - x, dz = pz - z;
   return [dx * c + dz * s, dz * c - dx * s];
 };
-const inPlan = (corners: readonly [number, number][], x: number, z: number) => {
+export const holds = (corners: readonly [number, number][], x: number, z: number) => {
   let side = 0;
   for (let i = 0; i < corners.length; i++) {
     const [ax, az] = corners[i], [bx, bz] = corners[(i + 1) % corners.length], s = Math.sign((bx - ax) * (z - az) - (bz - az) * (x - ax));
@@ -101,21 +124,41 @@ export function rampAt(s: Stairs, x: number, z: number): number {
   const along = s.up[1] === 'x' ? (x - s.x[0]) / (s.x[1] - s.x[0]) : (z - s.z[0]) / (s.z[1] - s.z[0]), t = s.up[0] === '+' ? along : 1 - along;
   return s.y[0] + (s.y[1] - s.y[0]) * Math.min(1, Math.max(0, t));
 }
+/** How high a room is over a point of its floor. */
+export function ceilingAt({ corners, y, vault, sky }: Pick<Plan['rooms'][number], 'corners' | 'y' | 'vault' | 'sky'>, x: number, z: number): number {
+  if (sky) return Infinity;
+  if (!vault) return y[1];
+  const xs = corners.map((c) => c[0]), zs = corners.map((c) => c[1]), u = (2 * x - Math.min(...xs) - Math.max(...xs)) / (Math.max(...xs) - Math.min(...xs)), v = (2 * z - Math.min(...zs) - Math.max(...zs)) / (Math.max(...zs) - Math.min(...zs));
+  return y[1] + vault.rise * Math.sqrt(Math.max(0, 1 - (vault.along === 'x' ? v * v : vault.along === 'z' ? u * u : u * u + v * v)));
+}
 /** The room that a point is in. */
-export const roomAt = (plan: Plan, x: number, z: number, y: number) => plan.rooms.find((r) => within(y, r.y, 1.2) && inPlan(r.corners, x, z));
+export const roomAt = (plan: Plan, x: number, z: number, y: number) => plan.rooms.find((r) => y >= r.y[0] - 1.2 && holds(r.corners, x, z) && y <= (r.sky ? r.y[1] : ceilingAt(r, x, z)) + 1.2);
+/** The things near a point. Great buildings have thousands, and every step asks. */
+const grids = new WeakMap<Box[], Map<number, Box[]>>(), CELL = 16, NONE: Box[] = [];
+function solidsAt(solid: Box[], x: number, z: number): Box[] {
+  let grid = grids.get(solid);
+  if (!grid) {
+    grids.set(solid, (grid = new Map()));
+    for (const s of solid) {
+      const c = Math.abs(Math.cos(s.turn)), n = Math.abs(Math.sin(s.turn)), w = (s.w * c + s.d * n) / 2, d = (s.w * n + s.d * c) / 2;
+      for (let i = Math.floor((s.x - w) / CELL); i <= Math.floor((s.x + w) / CELL); i++) for (let j = Math.floor((s.z - d) / CELL); j <= Math.floor((s.z + d) / CELL); j++) { const k = i * 4096 + j, l = grid.get(k); if (l) l.push(s); else grid.set(k, [s]); }
+    }
+  }
+  return grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) ?? NONE;
+}
 /** Where somebody with their eye at `eye`, who comes from a floor at `from`, would stand at a point, the underside of what is over them, and whether anything is in the way.
  *  Null where the building has neither room nor doorway. */
 export function footing(plan: Plan, x: number, z: number, eye: number, from = eye - EYE): { floor: number; top: number; free: boolean; out: boolean } | null {
   let floor = -Infinity, top = Infinity, found = false, out = false;
   const stand = (y: number, over: number) => { if (y <= from + STEP && y > floor) { floor = y; top = over; found = true; } };
-  for (const r of plan.rooms) if (inPlan(r.corners, x, z)) {
+  for (const r of plan.rooms) if (holds(r.corners, x, z)) {
     const hole = (y: number) => plan.wells.some((w) => within(x, w.x) && within(z, w.z) && (Math.abs(w.y[0] - y) < 0.3 || Math.abs(w.y[1] - y) < 0.3)), over = plan.wells.find((w) => within(x, w.x) && within(z, w.z) && Math.abs(w.y[0] - r.y[1]) < 0.3);
-    const up = over && plan.rooms.find((o) => Math.abs(o.y[0] - over.y[1]) < 0.3 && inPlan(o.corners, x, z));
-    if (!hole(r.y[0])) stand(r.y[0], up ? up.y[1] : r.y[1]);
+    const up = over && plan.rooms.find((o) => Math.abs(o.y[0] - over.y[1]) < 0.3 && holds(o.corners, x, z));
+    if (!hole(r.y[0])) stand(r.y[0], up ? ceilingAt(up, x, z) : ceilingAt(r, x, z));
   }
   for (const w of plan.ways) { const [u, v] = inBox(w, x, z); if (Math.abs(u) <= w.w / 2 && Math.abs(v) <= w.d / 2) { stand(w.y[0], w.y[1]); if (w.out) out = true; } }
   /** The ceiling over a height, or that of the room above where a well goes up into it. */
-  const over = (y: number): number => { let t = Infinity; for (const r of plan.rooms) if (r.y[1] > y + 1 && r.y[1] < t && inPlan(r.corners, x, z) && !plan.wells.some((w) => within(x, w.x) && within(z, w.z) && Math.abs(w.y[0] - r.y[1]) < 0.3)) t = r.y[1]; return t; };
+  const over = (y: number): number => { let t = Infinity; for (const r of plan.rooms) if (r.y[1] > y + 1 && r.y[1] < t && holds(r.corners, x, z) && !plan.wells.some((w) => within(x, w.x) && within(z, w.z) && Math.abs(w.y[0] - r.y[1]) < 0.3)) t = ceilingAt(r, x, z); return t; };
   let low = Infinity; // the underside of a stair over somebody's head
   for (const s of plan.stairs) if (within(x, s.x) && within(z, s.z)) {
     const y = rampAt(s, x, z), under = s.thick === undefined ? s.y[0] : y - s.thick;
@@ -125,9 +168,8 @@ export function footing(plan: Plan, x: number, z: number, eye: number, from = ey
   top = Math.min(top, low);
   let free = floor > from - STEP; // nobody steps off an edge, or through a wall upstairs into the room below
   if (top < floor + EYE + HEAD) free = false;
-  for (const s of plan.solid) {
+  for (const s of solidsAt(plan.solid, x, z)) {
     if (s.y[1] < floor + 1.1 || s.y[0] > eye + HEAD || s.y[1] < eye - EYE * 1.4) continue;
-    if (Math.abs(x - s.x) + Math.abs(z - s.z) > s.w + s.d) continue; // most are nowhere near
     const [u, v] = inBox(s, x, z);
     if (Math.abs(u) <= s.w / 2 && Math.abs(v) <= s.d / 2) { free = false; break; }
   }
