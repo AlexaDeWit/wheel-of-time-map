@@ -19,8 +19,8 @@ export const bridge: Building = {
     { what: 'The three arches, all sizes, and the beams that carry the shops.', basis: 'guess', why: 'Something has to carry what hangs over the water.' },
   ],
   build(b) {
-    b.put('strip', WATER, 0, WET, 0, { size: [128, 0.2, SHORE * 2], seen: 0 });
-    for (const s of [-1, 1]) { b.put('terrace', 'stone', 0, 0, s * (SHORE + LAND) / 2, { size: [130, DEEP, LAND - SHORE], seen: 0 }); b.put('strip', PLASTER, 0, DEEP, s * (SHORE + LAND) / 2, { size: [129, 0.14, LAND - SHORE - 1], seen: 0, shade: 0.78 }); }
+    b.put('terrace', WATER, 0, 0, 0, { size: [128, WET + 0.2, SHORE * 2], seen: 0 });
+    for (const s of [-1, 1]) { b.put('terrace', 'stone', 0, 0, s * (SHORE + LAND) / 2, { size: [130, DEEP, LAND - SHORE], seen: 0 }); b.put('terrace', PLASTER, 0, DEEP, s * (SHORE + LAND) / 2, { size: [129, 0.14, LAND - SHORE - 1], seen: 0, shade: 0.78 }); }
     const at0 = b.from(0, 0, 0, Math.PI / 2), up = b.from(0, DEEP + 0.15, 0, Math.PI / 2);
     at0.put('canal-bridge-three', PLASTER, 0, 0.15, 0, { size: [LONG * 2, undefined, 30], seen: 0, shade: 0.97 });
     for (const s of [-1, 1]) {

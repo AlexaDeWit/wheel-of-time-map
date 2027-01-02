@@ -65,11 +65,11 @@ export const WORK: Record<Trade, Work> = {
   },
   weaver: {
     sign: [['sign-shuttle', ASH, H]],
-    yard: [[SHED, (b) => { const c = b.pick(cloths); shelter(b); b.put('loom', ASH, -2.4, 0, -0.6, { shade: H }).put('loom-cloth', c[0], -2.4, 0, -0.6, { shade: c[1] }).put('skeins', c[0], 4.6, 0, -2, { shade: c[1] * 0.9 }); }], skeins(), tenter(), skeins()],
+    yard: [[SHED, (b) => { const c = b.pick(cloths); shelter(b); b.put('loom', ASH, -2.4, 0, -0.6, { shade: H }).put('loom-cloth', c[0], -2.4, 0, -0.6, { shade: c[1] }); }], skeins(), tenter(), skeins()],
   },
 };
 /** Yarn hung up to dry, each in its own dye. */
-function skeins(): readonly [Need, Put] { return [{ w: 9, d: 3, at: 'open' }, (b) => { const c = b.pick(cloths), d = b.pick(cloths); b.put('skein-pole', OAK, 0, 0, 0, { shade: O }).put('skein-row', c[0], -1.9, 0, 0, { shade: c[1] }).put('skein-row', d[0], 1.9, 0, 0, { shade: d[1] }); }]; }
+function skeins(): readonly [Need, Put] { return [{ w: 17.6, d: 4, at: 'open' }, (b) => { const c = b.pick(cloths), d = b.pick(cloths); b.put('tenters', OAK, 0, 0, 0, { shade: O }); for (let i = 0; i < 4; i++) { const [dye, shade] = i % 2 ? c : d; b.put('skein-row', dye, -6.1 + i * 4.05, 0, 0, { shade }); } }]; }
 function hides(): readonly [Need, Put] { return [{ w: 13, d: 4, at: 'open' }, (b) => b.put('hide-frames', OAK, 0, 0, 0, { shade: O }).put('hides', HIDE[0], 0, 0, 0, { shade: HIDE[1] * b.between(0.8, 1.1) })]; }
 function tenter(): readonly [Need, Put] { return [{ w: 17.6, d: 4, at: 'open' }, (b) => { const c = b.pick(cloths), d = b.pick(cloths); b.put('tenters', OAK, 0, 0, 0, { shade: O }).put('tenter-cloth', c[0], 0, 0, 0, { shade: c[1] }).put('tenter-cloth-b', d[0], 0, 0, 0, { shade: d[1] }); }]; }
 

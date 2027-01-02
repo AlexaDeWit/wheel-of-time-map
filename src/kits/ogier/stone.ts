@@ -99,7 +99,7 @@ export const stone: Forms = {
   twig: { size: [6.2, 5.4, 0.35], stretch: 1.7, plain: 'bare', fine: (m) => { for (const [a, b, c, d, r] of TWIG) m.at(1.1).beam([a * 2.9, b * 5.1 + 0.1, 0.18], [c * 2.9, d * 5.1 + 0.1, 0.18], r * 1.5, 0.3, false); } },
   'chimney-grown': {
     size: [6, 10, 6], stretch: 2,
-    fine: (m) => { const n = 18, rows = 15, p = (i: number, j: number): V => { const a = ((i % n) / n) * 6.2832, y = -3 + (13 * Math.min(j, rows)) / rows, r = j > rows ? 1 : 1.75 + 1.2 * Math.max(0, 1 - (y + 3) / 7) ** 1.5 + 0.26 * water(i * 0.7 + (i % n === 0 ? 0 : 0), y * 1.1) * (i % n ? 1 : 1) + (j === rows ? 0.25 : 0); return [r * Math.cos(a), y + (j === rows ? 0.3 * Math.sin(a * 2) : 0) - (j > rows ? 1.4 : 0), r * Math.sin(a)]; }; for (let j = 0; j <= rows; j++) for (let i = 0; i < n; i++) m.at(j === rows ? 0.4 : [0.86, 1.05, 1.1, 0.95][j % 4]).quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1)); },
+    fine: (m) => { const n = 18, rows = 15, p = (i: number, j: number): V => { const a = ((i % n) / n) * 6.2832, y = -3 + (13 * Math.min(j, rows)) / rows, r = j > rows ? 1 : 1.75 + 1.2 * Math.max(0, 1 - (y + 3) / 7) ** 1.5 + 0.26 * water(i * 0.7 + (i % n === 0 ? 0 : 0), y * 1.1) * (i % n ? 1 : 1) + (j === rows ? 0.25 : 0); return [r * Math.cos(a), y + (j === rows ? 0.3 * Math.sin(a * 2) : 0) - (j > rows ? 1.4 : 0), r * Math.sin(a)]; }; for (let j = 0; j <= rows; j++) for (let i = 0; i < n; i++) m.at(j === rows ? 0.4 : [0.86, 1.05, 1.1, 0.95][j % 4]).quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1)); m.at(0.3).lathe([[1.1, 8.4], [0, 8.3]], n); },
     plain: (m) => m.lathe([[2.9, -3], [1.9, 2.5], [1.8, 10], [1, 10], [0, 8.6]], 8, [0.96, 1, 0.9, 0.4]),
   },
   /** One slab, all over leaves and vines in front and smooth behind. */
