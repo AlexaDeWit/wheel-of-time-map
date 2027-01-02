@@ -2,7 +2,6 @@
 // has its own way to (tools/release/one-page.mjs), and a worker takes them apart, or the page where the browser refuses one.
 import type { Ctx } from '../../contracts';
 import type { Filed } from './file';
-import FileWorker from './filed.worker?worker&inline';
 
 /** `failed`: there is no such file after all, or it is no good. */
 export interface Opening { done: Filed | null; failed: boolean }
@@ -13,7 +12,7 @@ async function unpacked(body: ArrayBuffer, distant: boolean): Promise<Filed> {
 }
 
 export class Files {
-  private worker: Worker | null = null;
+  private worker: Promise<Worker | null> | null = null;
   private readonly open = new Map<number, { body: ArrayBuffer; distant: boolean; yes(f: Filed): void; no(e: unknown): void }>();
   private count = 0;
 
@@ -31,23 +30,28 @@ export class Files {
     const res = await fetch(this.ctx.asset(path));
     if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
     const body = await res.arrayBuffer();
-    try { this.worker ??= this.hired(); } catch { return unpacked(body, distant); }
+    const worker = await (this.worker ??= this.hired());
+    if (!worker) return unpacked(body, distant);
     return new Promise((yes, no) => {
       const n = this.count++;
       this.open.set(n, { body, distant, yes, no });
-      this.worker!.postMessage({ n, body, distant }); // a copy, should the worker fail
+      worker.postMessage({ n, body, distant }); // a copy, should the worker fail
     });
   }
-  private hired(): Worker {
-    const w = new FileWorker();
-    w.onmessage = ({ data: { n, done, error } }: MessageEvent<{ n: number; done?: Filed; error?: string }>) => {
-      const job = this.open.get(n);
-      if (!job) return;
-      this.open.delete(n);
-      if (done) job.yes(done); else job.no(error);
-    };
-    w.onerror = () => { const left = [...this.open.values()]; this.open.clear(); for (const { body, distant, yes, no } of left) unpacked(body, distant).then(yes, no); };
-    return w;
+  /** Null where the browser refuses one. */
+  private async hired(): Promise<Worker | null> {
+    try {
+      if (typeof Worker === 'undefined') return null;
+      const { default: FileWorker } = await import('./filed.worker?worker&inline'), w = new FileWorker();
+      w.onmessage = ({ data: { n, done, error } }: MessageEvent<{ n: number; done?: Filed; error?: string }>) => {
+        const job = this.open.get(n);
+        if (!job) return;
+        this.open.delete(n);
+        if (done) job.yes(done); else job.no(error);
+      };
+      w.onerror = () => { const left = [...this.open.values()]; this.open.clear(); this.worker = Promise.resolve(null); for (const { body, distant, yes, no } of left) unpacked(body, distant).then(yes, no); };
+      return w;
+    } catch { return null; }
   }
-  dispose() { this.worker?.terminate(); this.worker = null; this.open.clear(); }
+  dispose() { void this.worker?.then((w) => w?.terminate()); this.worker = null; this.open.clear(); }
 }

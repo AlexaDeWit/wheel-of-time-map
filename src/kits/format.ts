@@ -37,6 +37,9 @@ export type Forms = Readonly<Record<string, Form>>;
 /** Shapes from the towns that a recipe may use as they are. `body` and `block` go on below the ground, for slopes. */
 const PLAIN = ['body', 'block', 'gable', 'hip', 'cone', 'tower', 'crown', 'trunk', 'willow', 'strip', 'mound'] as const;
 type Plain = (typeof PLAIN)[number];
+/** How big a part looks, in feet, by its two longer sides. */
+export const bigness = (w: number, h: number, d: number): number => Math.sqrt(w <= h && w <= d ? h * d : h <= d ? w * d : w * h);
+const ONE = [1, 1, 1] as const;
 const isPlain = (name: string): name is Plain => (PLAIN as readonly string[]).includes(name);
 
 /** A part that a recipe has placed. */
@@ -107,13 +110,13 @@ export class Raise {
   sizeOf(name: string): readonly [number, number, number] { const f = this.forms[name] ?? this.shared[name]; if (!f) throw new Error(`No part "${name}" in ${this.kit} or common`); return f.size; }
   put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as, when, turns }: How = {}): this {
     const plain = !(name in this.forms) && !(name in this.shared) && isPlain(name);
-    const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
-    const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
+    const own = plain ? ONE : this.sizeOf(name), w = size?.[0] ?? own[0], h = size?.[1] ?? own[1], d = size?.[2] ?? own[2];
+    const c = Math.cos(this.turned), s = Math.sin(this.turned);
     const shape = (plain ? name : `${name in this.forms ? this.forms[name].of ?? this.kit : 'common'}:${name}`) as Shape;
     this.parts.push({
       shape, mat, use: Use.Wall, as, order: 0,
       x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade, late: this.late(`${shape} ${mat}`, w, h, d),
-      seen: as ? 0 : seen ?? Math.sqrt(big[0] * big[1]),
+      seen: as ? 0 : seen ?? bigness(w, h, d),
       ...(this.foot && { foot: this.foot }), ...(when && { when }), ...(turns && { turns }),
       seed: this.seed, // one for the whole building: a style picks a dye by it, and the bays of a wall must match
     });

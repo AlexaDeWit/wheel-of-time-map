@@ -48,12 +48,12 @@ export function wing(kit: { id: string; parts: Forms }, parts: readonly Placed[]
   const o = b.from(x, 0, -deep / 2, Math.PI), body = flat ? 'block' : 'body', walls = parts.find((p) => p.as === 'walls')!, inside = flat ? 1 : Math.min(3, deep / 4);
   o.put(body, plot.body, 0, 0, (out - inside) / 2, { size: [wide, high, out + inside], shade: walls.shade, seen: 12 });
   const courses = coursesOf(back, plot), sides = [[o.from(0, 0, out), wide], [o.from(-wide / 2, 0, out / 2, Math.PI / 2), out], [o.from(wide / 2, 0, out / 2, -Math.PI / 2), out]] as const, turned = (shape: string) => shape.split(':')[1];
-  const forms: Forms = { ...common, ...kit.parts };
+  const formOf = (part: string) => kit.parts[part] ?? common[part];
   for (const c of courses) {
     const crown = c.up >= h - 1.6, part = turned(c.shape), up = crown ? c.up - h + high : c.up, tall = crown ? c.h : Math.min(c.h, high - up);
     // What ends a wall above, such as a parapet, goes with a flat roof. Under a pitched one the eaves hide it.
-    if (!part || !(part in forms) || (crown && !flat) || tall < c.h * 0.62) continue;
-    for (const [r, long] of sides) { const n = Math.max(1, Math.round(long / forms[part].size[0])); for (let i = 0; i < n; i++) r.put(part, c.mat, ((i + 0.5) * long) / n - long / 2, up, c.out, { size: [long / n, tall, c.d], shade: c.shade, seen: c.seen }); }
+    if (!part || !formOf(part) || (crown && !flat) || tall < c.h * 0.62) continue;
+    for (const [r, long] of sides) { const n = Math.max(1, Math.round(long / formOf(part).size[0])); for (let i = 0; i < n; i++) r.put(part, c.mat, ((i + 0.5) * long) / n - long / 2, up, c.out, { size: [long / n, tall, c.d], shade: c.shade, seen: c.seen }); }
   }
   // Windows like those of the house: one or two at the end, and one on a long side.
   const lit = back.filter((p) => LIGHT.test(p.shape));

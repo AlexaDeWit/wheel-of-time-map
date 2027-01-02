@@ -23,13 +23,13 @@ import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { LONE } from './lone-places';
 import { Desk, type Job } from './desk';
-import type { Backing, CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
+import type { QuietNumbers, CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import type { Shown } from './file';
 import { lookAt } from '../../story/towns';
 import { story } from '../../story/date';
+import type { When } from '../../story/when';
 import { surveyOf, townsOf, type Settled } from './who';
 import { Files, type Opening } from './filed';
-import { isBrought } from './brought';
 import { liftAt, WORKS } from './works';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
@@ -59,7 +59,7 @@ interface District extends Omit<DistrictNumbers, 'far'> {
   row: [houses: number, fields: number, ground: number, walls: number];
 }
 /** A town as it was laid out. `key` is what the desk knows it by. */
-interface Laid { key: number; /** From a file of the bake. */ filed: boolean; /** What the file lacks, while it is being drawn up, and the number that tells whether both hold the same town. */ backing: { job: Job<Backing>; gist: number } | null; /** Has the desk its plan, so that it can be asked for districts? */ planned: boolean; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** Feet to the last part that is no field. */ built: number; /** The ground was too coarse to tell land from water. */ drowned: boolean; /** What takes its streets and rooms off the land. */ lifts: (() => void)[] }
+interface Laid { key: number; /** If it came from a file of the bake: what the desk draws up the same town from. */ filed: { site: Site; now: When; /** Tells whether that is the same town: see gist.ts. */ gist: number } | null; /** What the file lacks, while it is being drawn up. */ backing: Job<QuietNumbers> | null; /** Has the desk its plan, so that it can be asked for districts? */ planned: boolean; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** Feet to the last part that is no field. */ built: number; /** The ground was too coarse to tell land from water. */ drowned: boolean; /** What takes its streets and rooms off the land. */ lifts: (() => void)[] }
 
 interface TownState extends Settled {
   pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number;
@@ -132,6 +132,10 @@ function abandon(t: TownState) {
   t.asked = 0;
 }
 const filed = (t: TownState) => files.has(t.place.id, t.look) && t.refuted !== t.look;
+/** Feet from a town's middle to its edge from which several workers share its streets. */
+const GREAT = 4000;
+/** Will its streets be wanted as soon as it stands? */
+const atOnce = (t: TownState) => t.R > GREAT && Math.min(t.away, t.soon) - t.reach < SEEN * uSeen.value;
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
@@ -143,10 +147,9 @@ function* layOut(t: TownState): Generator<boolean, void> {
     const opening: Opening = files.get(t.place.id, t.look, far);
     while (!opening.done && !opening.failed) yield true;
     if (opening.done && filed(t)) {
-      const { site, shift, town, gist } = opening.done, shapes = desk.shapes(town.keys.map((k) => k.split('/')[0]).filter(isBrought));
+      const { site, shift, town, gist } = opening.done, shapes = desk.shapes(town.keys.map((k) => k.split('/')[0]));
       while (!shapes.done) yield desk.waits(shapes);
-      yield* stand(t, { key, distant: far, filed: true, drowned: site.drowned }, town, shift);
-      if (!far) t.laid!.backing = { job: desk.back({ key, place: t.place, site, now }), gist };
+      yield* stand(t, { key, distant: far, filed: { site, now, gist }, drowned: site.drowned }, town, shift);
       return;
     }
     ready = opening.done ?? undefined;
@@ -157,11 +160,11 @@ function* layOut(t: TownState): Generator<boolean, void> {
     while (!seen.done) { yield false; seen = looking.next(); }
     ready = seen.value;
   }
-  const { site, shift } = ready, job = (t.job = desk.town({ key, place: t.place, site, now, distant: far }));
+  const { site, shift } = ready, job = (t.job = desk.town({ key, place: t.place, site, now, distant: far, soon: !far && atOnce(t) }));
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
-  yield* stand(t, { key, distant: far, filed: false, drowned: site.drowned }, job.done, shift);
+  yield* stand(t, { key, distant: far, filed: null, drowned: site.drowned }, job.done, shift);
   t.asked = 0;
   t.shores = t.port || t.country ? undefined : shoresOf(site, t.R);
   letIn(t, job.done);
@@ -203,13 +206,13 @@ function* stand(t: TownState, laid: Pick<Laid, 'key' | 'distant' | 'filed' | 'dr
 /** Takes what was laid out off the land, and out of the desk. */
 function takeUp({ laid }: TownState) {
   if (!laid) return;
-  if (laid.backing) desk.cancel(laid.backing.job);
+  if (laid.backing) desk.cancel(laid.backing);
   desk.drop(laid.key);
   for (const lift of laid.lifts) lift();
 }
 /** Lets people into the streets and rooms of a town that stands, and its districts be built as from there. */
-function letIn(t: TownState, { walk, insides }: Pick<Backing, 'walk' | 'insides'>) {
-  const walkable = new Walkable(walk), laid = t.laid!, { pos } = t, { built } = laid;
+function letIn(t: TownState, { walk, insides }: Pick<QuietNumbers, 'walk' | 'insides'>) {
+  const walkable = new Walkable(walk!), laid = t.laid!, { pos } = t, { built } = laid;
   const from = ([x, y]: XY): [number, number] => {
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin, far = x - t.pos[0];
     return [(far - Math.round(far / lap) * lap) * FEET_PER_MILE, (t.pos[1] - y) * FEET_PER_MILE];
@@ -228,16 +231,22 @@ function letIn(t: TownState, { walk, insides }: Pick<Backing, 'walk' | 'insides'
   for (const { id, x, z, turn, up, ground } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; laid.lifts.push(layRooms({ id, pos: at, turn, ground, elevFt: () => ctx.terrain.elevFt(at) + up })); }
   laid.planned = true;
 }
-/** Takes in what the files of towns lack, as it is drawn up. */
+/** Feet from the last house within which a town from a file gets what the file lacks: streets to walk, rooms, and a plan for its
+ *  districts. Farther off nobody would notice, and a city's plan keeps a worker busy for seconds and takes 65 MB. */
+const BACKED = 4 * FEET_PER_MILE;
 function back(until: number) {
   for (const t of towns) {
-    const { backing } = t.laid ?? {};
-    if (!backing) continue;
-    while (!backing.job.done && !desk.waits(backing.job) && performance.now() < until);
-    if (!backing.job.done) continue;
-    t.laid!.backing = null;
-    if (backing.job.done.gist === backing.gist) letIn(t, backing.job.done);
-    else { t.refuted = t.look; t.stale = true; } // what stands there stays until the new one is ready
+    const { laid } = t;
+    if (!laid?.filed || laid.distant || laid.planned || !t.ready) continue;
+    const { site, now, gist } = laid.filed;
+    if (!laid.backing && Math.min(t.away, t.soon) - t.reach < BACKED) laid.backing = desk.town({ key: laid.key, place: t.place, site, now, quiet: 'check', soon: atOnce(t) });
+    const job = laid.backing;
+    if (!job) continue;
+    while (!job.done && !desk.waits(job) && performance.now() < until);
+    if (!job.done) continue;
+    laid.backing = null;
+    if (job.done.gist === gist) letIn(t, job.done);
+    else { t.refuted = t.look; t.stale = true; laid.filed = null; } // what stands there stays until the new one is ready
   }
 }
 
@@ -443,13 +452,11 @@ const AHEAD = 1.2;
 const BEHIND = 1_800;
 /** Points along a side of a district at which its ground is looked at again. */
 const LOOKS = 24;
-/** Districts asked for at once, so that the worker always has the next one. */
-const ASKED = 3;
 /** Builds the nearest districts that need it, as from their streets. */
 function comeClose(until: number, what: Nearby) {
   const mine = near[what];
   for (const o of mine) if (!o.town.ready || !o.town.laid) mine.delete(o);
-  const first = [...mine].filter((d) => d.town.laid!.planned).sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, ASKED);
+  const first = [...mine].filter((d) => d.town.laid!.planned).sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, desk.ahead);
   let fresh = 0;
   for (const d of first) {
     if (!d[what] && fresh++) continue; // one a frame, as looking at its ground takes a moment
@@ -483,7 +490,7 @@ function comeClose(until: number, what: Nearby) {
 }
 
 /** What the desk still owes it. */
-const jobOf = (t: TownState) => { const job = t.job ?? t.laid?.backing?.job; return job && !job.done ? job : undefined; };
+const jobOf = (t: TownState) => { const job = t.job ?? t.laid?.backing; return job && !job.done ? job : undefined; };
 /** Does this town need work, and is it close enough to be worth it? */
 const due = (t: TownState) => t.known && (t.stale || t.unseated) && (t.px > SPECK * 0.7 || t.then > SPECK * 0.7) && !(t.stale && !t.draft && waitsForGround(t));
 /** Plans drawn up for the end of a trip on ground too coarse to show a shore would be drawn up again a moment later. */
@@ -584,7 +591,7 @@ const settlements: Layer = {
     pads = found.pads; models3d = found.circles;
     towns = found.towns.map(({ place, R, clear, fixed, ...more }) => Object.assign(fresh(place, R, clear, fixed), more));
     planned.ids = new Set(towns.map((t) => t.place.id));
-    desk = new Desk();
+    desk = new Desk(c.quality.tier === 'low' ? 2 : 3);
     files = new Files(c);
     drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     await desk.ready; // null where a worker does the work

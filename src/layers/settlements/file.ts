@@ -9,8 +9,8 @@ import { halvings } from '../../kits/late';
 import type { Site } from './site';
 import { AT, kindIn, lost, PAINT, PART, SEEDS, useIn, WHATS, type Numbers } from './stock';
 
-/** What is left to the worker: where people walk, and the shapes of kits. */
-export type Shown = Omit<TownNumbers, 'walk' | 'insides' | 'shapes'>;
+/** What is left to the worker: where people walk, and the rooms. */
+export type Shown = Omit<TownNumbers, 'walk' | 'insides'>;
 export interface Filed {
   site: Site; /** Feet from the town's place to its middle. */ shift: [number, number];
   town: Shown; /** See gist.ts. */ gist: number;

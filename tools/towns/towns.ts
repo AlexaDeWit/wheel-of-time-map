@@ -42,7 +42,7 @@ function lay(id: string): { id: string; files: Record<string, string>; bytes: nu
     const { site: found, shift } = all<{ site: Site; shift: [number, number] }>(surveyOf({ world, terrain } as unknown as Ctx, town));
     // As it comes back out of the file, since the map draws the town up from that one again.
     const site = { ...JSON.parse(JSON.stringify({ ...found, ground: 0, trees: 0 })), ground: found.ground, trees: found.trees } as Site;
-    const { walk: _, insides: __, shapes: ___, ...numbers } = all<TownNumbers>(new Draughtsman().town({ key: 0, place, site, now }));
+    const { walk: _, insides: __, ...numbers } = all<TownNumbers>(new Draughtsman().town({ key: 0, place, site, now }));
     const whole = write({ site, shift, town: numbers, gist: gistOf(numbers.keys, numbers.districts) }), name = id.replaceAll('/', '_'), [hash, size] = save(name, whole);
     files[look] = hash; bytes += size;
     if (size > LARGE) { const [far, less] = save(name, write(read(whole, true))); files[look] += ` ${far}`; bytes += less; }

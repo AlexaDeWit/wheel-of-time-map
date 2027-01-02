@@ -434,19 +434,19 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
     const through = <T>(steps: Generator<unknown, T>): T => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
     const { site, shift } = through<{ site: Site; shift: [number, number] }>(surveyOf(a.ctx, town)), { walk: _, insides: __, ...numbers } = through(new Draughtsman().town({ key: 1, place: town.place, site }));
     settlements.dispose!();
-    const look = lookAt(TOWN, story.now), asked = vi.spyOn(Desk.prototype, 'town'), backed = vi.spyOn(Desk.prototype, 'back');
+    const look = lookAt(TOWN, story.now), asked = vi.spyOn(Desk.prototype, 'town');
     for (const [gist, full] of [[gistOf(numbers.keys, numbers.districts), 0], [1, 1]] as const) { // the second file holds some other town
       const body = gzipSync(write({ site, shift, town: numbers, gist }));
       vi.stubGlobal('fetch', async (path: string) => { expect(path).toBe('towns/whitebridge.abc.bin'); return new Response(body); });
-      asked.mockClear(); backed.mockClear();
+      asked.mockClear();
       const b = await start([TOWN], 'low', [], 800, 0.45, { whitebridge: { [look]: 'abc' } });
       b.look([0, -0.15], 60, 0, -0.1);
       for (let i = 0; i < 400 && !isBuilt('whitebridge'); i++) { await b.run(1); await new Promise((r) => { setTimeout(r, 5); }); } // files are opened beside the frames
       await b.run(40);
       expect(b.parts()).toBeGreaterThan(plain.size / 3);
       const now = await eye(b);
-      const towns = asked.mock.calls.filter(([o]) => !o.place.id.startsWith('country')).length;
-      expect([towns, backed.mock.calls.length]).toEqual([full, 1]);
+      const towns = asked.mock.calls.filter(([o]) => !o.place.id.startsWith('country'));
+      expect([towns.filter(([o]) => !o.quiet).length, towns.filter(([o]) => o.quiet).length]).toEqual([full, 1]);
       expect(Math.abs(now.size / plain.size - 1)).toBeLessThan(0.02);
       expect(isBuilt('whitebridge')).toBe(true);
       expect(standingSpot([0, 0])).not.toBeNull();

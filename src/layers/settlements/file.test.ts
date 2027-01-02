@@ -11,7 +11,7 @@ const place = { id: 'whitebridge', name: 'Whitebridge', type: 'town', region: nu
 const site: Site = { roads: [0, 2, 4], drowned: false, rivers: [], clear: [], half: 9000, n: 40, ground: new Uint8Array(1600), trees: Uint8Array.of(0, 1, 2, 0) };
 function laid(): Filed {
   const steps = new Draughtsman().town({ key: 1, place, site });
-  for (;;) { const s = steps.next(); if (s.done) { const { walk: _, insides: __, shapes: ___, ...town } = s.value; return { site, shift: [12, -7.5], town, gist: gistOf(town.keys, town.districts) }; } }
+  for (;;) { const s = steps.next(); if (s.done) { const { walk: _, insides: __, ...town } = s.value; return { site, shift: [12, -7.5], town, gist: gistOf(town.keys, town.districts) }; } }
 }
 const was = laid(), bytes = write(was);
 
