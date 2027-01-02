@@ -24,6 +24,8 @@ export interface RoomsDrawn {
   /** The building's name. */
   name: string;
   skins: Skin[]; gates: Gate[]; plan: Plan;
+  /** Daylight in the windows, for an eye outside that sees them through an open door. From inside one sees the world there. */
+  panes: Skin;
   /** All walls, floors and ceilings, for the trick that keeps the world out: see layers/rooms. */
   shell: Float32Array<ArrayBuffer>;
 }
@@ -289,12 +291,14 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     }
     yield;
   }
+  const panes = new Map<Mat, Cloth>(), PANE: Mat = 'whitestone';
   for (const w of r.windows) {
     const [nu, nv] = w.panes ?? [2, 2], f = { x: w.at[0], y: w.y, z: w.at[1], turn: w.turn }, z = w.out - 0.55, [a] = depthsOf(w, plan.rooms), lit = { ...litAt([w.at[0] + Math.sin(w.turn) * (0.8 - a), w.y + 1, w.at[1] - Math.cos(w.turn) * (0.8 - a)]), shades: [], room: null, day: 0.42 };
     const rim = 0.16;
     bar('wood', -w.w / 2, 0, z, w.w / 2, rim, z + 0.2, 0.9, f, lit); bar('wood', -w.w / 2, w.h - rim, z, w.w / 2, w.h, z + 0.2, 0.9, f, lit); bar('wood', -w.w / 2, rim, z, -w.w / 2 + rim, w.h - rim, z + 0.2, 0.9, f, lit); bar('wood', w.w / 2 - rim, rim, z, w.w / 2, w.h - rim, z + 0.2, 0.9, f, lit);
     for (let i = 1; i < nu; i++) { const u = -w.w / 2 + (w.w * i) / nu; bar('wood', u - 0.06, rim, z + 0.03, u + 0.06, w.h - rim, z + 0.17, 0.95, f, lit); }
     for (let j = 1; j < nv; j++) { const v = (w.h * j) / nv, t = j * 2 === nv ? 0.1 : 0.05; bar('wood', -w.w / 2 + rim, v - t, z + 0.02, w.w / 2 - rim, v + t, z + 0.18, 0.95, f, lit); }
+    solid(PANE, modelled((m) => m.quad([w.w / 2, 0, z + 0.2], [-w.w / 2, 0, z + 0.2], [-w.w / 2, w.h, z + 0.2], [w.w / 2, w.h, z + 0.2])).pos, null, 1, f, { room: null, sources: [], shades: [], day: 1, lamp: 0 }, panes);
     bar('wood', -w.w / 2 - 0.3, -0.16, a - 0.45, w.w / 2 + 0.3, 0, a + 0.3, 1, f); // the sill
   }
   for (const h of [...r.doors, ...r.windows]) if (h.trim) for (const { corners, y } of plan.rooms) if (h.y < y[1] && h.y + h.h > y[0]) corners.forEach((p, i) => {
@@ -326,7 +330,7 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     }
     gates.push({ leaf: [...[...leaf].map(([mat, o]) => o.skin(mat, hinge)), ...[...marks].map(([mat, o]) => ({ ...o.skin(mat, hinge), when: d.leaf?.mark }))], hinge, turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
   }
-  return { name, skins: [...cloths].map(([mat, c]) => c.skin(mat)), gates, plan, shell: Float32Array.from(shell) };
+  return { name, skins: [...cloths].map(([mat, c]) => c.skin(mat)), gates, plan, panes: (panes.get(PANE) ?? new Cloth()).skin(PANE), shell: Float32Array.from(shell) };
 }
 
 /** The building with this id that has an inside, and its kit. */

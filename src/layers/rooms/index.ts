@@ -20,7 +20,7 @@ const OPENS = 24, SHUTS = 32, HIGH = 16;
 /** Seconds that a door takes, and how far it swings. */
 const SWING = 1.1, WIDE = 1.53;
 
-const uFlicker = uniform(1), uEye = uniform(new Vector3()), uSill = uniform(new Vector3()), uWay = uniform(new Vector3()), uAcross = uniform(new Vector3()), uSize = uniform(new Vector3());
+const uFlicker = uniform(1), /** From the eye to the sill, in feet, and the ways out and across, all as the world lies. */ uSill = uniform(new Vector3()), uWay = uniform(new Vector3()), uAcross = uniform(new Vector3()), uSize = uniform(new Vector3());
 
 /** Rooms hold still in the building's own frame. Flames lick, and the light of fires and lamps with them. */
 const place = (glow: boolean): Placing => (p) => {
@@ -37,13 +37,13 @@ function mask(outside: boolean): NodeMaterial {
   m.vertexNode = outside ? at : vec4(at.xy, at.w.mul(1 - 1e-6), at.w);
   if (!outside) m.fragmentNode = vec4(0);
   else {
-    const p = varying(positionGeometry), deep = varying(at.w) as unknown as F, from = dot(uEye.sub(uSill), uWay);
+    const p = varying(still(positionGeometry).fromEye.mul(MILE)) as unknown as V3, deep = varying(at.w) as unknown as F; // from the eye, as a door's leaf lies otherwise than the rooms
     m.fragmentNode = Fn(() => {
-      const share = from.div(dot(uEye.sub(p), uWay)).toVar() as F, hit = uEye.add(p.sub(uEye).mul(share)).sub(uSill).toVar() as V3;
+      const share = dot(uSill, uWay).div(dot(p, uWay)).toVar() as F, hit = p.mul(share).sub(uSill).toVar() as V3;
       Discard(share.lessThanEqual(0).or(share.greaterThanEqual(1)).or(dot(hit, uAcross).abs().greaterThan(uSize.x.mul(0.5))).or(hit.y.lessThan(0)).or(hit.y.greaterThan(uSize.y)));
       return vec4(0);
     })();
-    const share = from.div(dot(uEye.sub(p), uWay));
+    const share = dot(uSill, uWay).div(dot(p, uWay));
     m.depthNode = min(columnOf(cameraProjectionMatrix, 2).z.negate().add(columnOf(cameraProjectionMatrix, 3).z.div(deep.mul(share))), 1 - 1e-6);
   }
   m.colorWrite = false;
@@ -63,14 +63,16 @@ class Inside {
   /** What is there for a part of the story only. */
   private readonly dated: { mesh: Solid; veil: Solid; when: string }[] = [];
   private readonly veils: Solid[] = []; private readonly wall: Solid;
+  /** What closes the windows as seen from outside, and its veil. */
+  private readonly panes: Solid[] = [];
   private readonly leaves: Group[] = [];
   ready = false; gone = false;
   constructor(public house: House, drawn: RoomsDrawn, private readonly ctx: Ctx) {
     const { xMin, xMax } = ctx.world.meta;
     this.open = { name: drawn.name, house, plan: drawn.plan, lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 0 })) };
     const veil = mask(true), add = (mesh: Solid, to: Group, order: number) => { mesh.renderOrder = order; mesh.frustumCulled = false; to.add(mesh); return mesh; };
-    const skin = (s: Skin, to: Group) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); this.veils.push(over); if (s.when) this.dated.push({ mesh, veil: over, when: s.when }); };
-    for (const s of drawn.skins) skin(s, this.group);
+    const skin = (s: Skin, to: Group) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); if (s === drawn.panes) this.panes.push(mesh); this.veils.push(over); if (s.when) this.dated.push({ mesh, veil: over, when: s.when }); };
+    for (const s of [...drawn.skins, drawn.panes]) skin(s, this.group);
     for (const { leaf, hinge } of drawn.gates) { const g = new Group(); g.position.set(...hinge); this.group.add(g); this.leaves.push(g); for (const s of leaf) skin(s, g); }
     this.wall = add(new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(drawn.shell, 3)), mask(false)), this.group, -99);
     this.group.scale.setScalar(1 / MILE);
@@ -118,10 +120,12 @@ class Inside {
     this.group.visible = inside || seen >= 0;
     this.wall.visible = inside;
     for (const v of this.veils) v.visible = !inside;
+    for (const p of this.panes) p.visible = !inside;
     for (const d of this.dated) { d.mesh.visible = isThere(d.when, story.now); d.veil.visible &&= d.mesh.visible; }
     if (inside || seen < 0) return;
     const { at, turn, w, h } = gates[seen];
-    uEye.value.set(x, y, z); uSill.value.set(...at); uWay.value.set(-Math.sin(turn), 0, Math.cos(turn)); uAcross.value.set(Math.cos(turn), 0, Math.sin(turn)); uSize.value.set(w, h, 0);
+    const c = Math.cos(this.house.turn), s = Math.sin(this.house.turn), lie = (v: Vector3, x: number, y: number, z: number) => v.set(x * c - z * s, y, x * s + z * c);
+    lie(uSill.value, at[0] - x, at[1] - y, at[2] - z); lie(uWay.value, -Math.sin(turn), 0, Math.cos(turn)); lie(uAcross.value, Math.cos(turn), 0, Math.sin(turn)); uSize.value.set(w, h, 0);
   }
   dispose() {
     this.gone = true;

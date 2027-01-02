@@ -69,7 +69,7 @@ A town reports its buildings by itself. A landmark calls `layRooms({ id, pos, tu
 
 **Only one building has its rooms at a time.** They are asked for within 240 feet of its middle and let go of at 420. Nothing of them is drawn until a door opens.
 
-**The world is kept out by a mask.** Rooms are drawn first. From outside, an open door then marks what shows through it as being as deep as its sill, so the front wall can't cover it. From inside, all walls mark themselves as right before the eye, so the world shows through windows and doors alone. Both leave the same picture on the sill, and nobody sees a change.
+**The world is kept out by a mask.** Rooms are drawn first. From outside, an open door then marks what shows through it as being as deep as its sill, so the front wall can't cover it. From inside, all walls mark themselves as right before the eye, so the world shows through windows and doors alone. Both leave the same picture on the sill, and nobody sees a change. From outside, the windows at the far end of a room get plain panes of daylight (`panes`), as the map's own house is still shut there.
 
 **Styles** get `indoors` in a `Solid`: how much day and how much lamplight falls on a point. They choose both colours, and the hour dims the day.
 
