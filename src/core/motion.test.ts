@@ -34,6 +34,17 @@ describe('time to build in a frame', () => {
     for (let i = 0; i < 60; i++) took(4, 17);
     expect(given()).toBeGreaterThan(95);
   });
+  it('stays short when the building itself, or one stall, makes frames late', () => {
+    for (let i = 0; i < 60; i++) took(60, 75);
+    expect(deadline(100) - performance.now()).toBeLessThan(40);
+    for (let i = 0; i < 30; i++) { // now much to build, now little: each gap holds the building of the frame before
+      took(100, 17), took(5, 112);
+      expect(deadline(100) - performance.now()).toBeLessThan(60);
+    }
+    took(25, 2000);
+    expect(deadline(100) - performance.now()).toBeLessThan(40);
+    for (let i = 0; i < 60; i++) took(4, 17);
+  });
   it('is whole on a machine that draws only a few frames a second', () => {
     for (let i = 0; i < 60; i++) took(25, 30);
     for (let i = 0; i < 30; i++) took(25, 600);
