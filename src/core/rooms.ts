@@ -1,8 +1,9 @@
 // Where buildings stand that one can walk into, and the one whose rooms are open now. Towns and landmarks report theirs here,
 // layers/rooms draws them, and src/flight walks about in them. docs/ROOMS.md explains it all. No three.js.
 import { FEET_PER_MILE, type XY } from '../contracts';
-import { footing, inBox, roomAt, type Box, type Plan } from '../kits/rooms';
+import { footing, holds, inBox, roomAt, type Box, type Plan } from '../kits/rooms';
 import type { RoomsDrawn } from '../kits/rooms-drawn';
+import type { When } from '../story/when';
 
 /** A building on the map whose recipe has an `inside`. */
 export interface House {
@@ -10,6 +11,8 @@ export interface House {
   id: string;
   /** Where x = 0, z = 0 of its recipe is, and how far it is turned, as in Builder.build. */
   pos: XY; turn: number;
+  /** Feet across it and from front to back, if it is large: its walls are then nearer than its middle. */
+  ground?: readonly [w: number, d: number];
   /** Feet above the sea where its recipe has y = 0. Asked often, as the ground sharpens. */
   elevFt(): number;
 }
@@ -23,10 +26,10 @@ export function layRooms(h: House): () => void {
 /** Somebody draws up the rooms of a building, away from the page. */
 export interface Drawing { /** Ask each frame: null until they are there. */ done(): RoomsDrawn | null; cancel(): void }
 /** Who that is: the towns' desk, once it is there. */
-export const drawer: { of: ((id: string) => Drawing) | null } = { of: null };
+export const drawer: { of: ((id: string, now: When) => Drawing) | null } = { of: null };
 
 /** A doorway to the open air. `at` is the middle of its sill where the outside ends, in the building's frame. */
-export interface Entrance { at: readonly [x: number, y: number, z: number]; turn: number; w: number; h: number; /** How far its door stands open, 0 to 1. Above 0 one sees in. */ open: number }
+export interface Entrance { at: readonly [x: number, y: number, z: number]; turn: number; w: number; h: number; /** How far its door stands open, 0 to 1. Above 0 one sees in. */ open: number; /** Feet from which one sees in, if it always stands open. */ stands?: number; /** What of the building lies behind it. */ part: string }
 /** A building whose rooms are there to walk into. */
 export interface Open {
   /** What visitors call it. */
@@ -52,6 +55,8 @@ export function outOf({ house: { pos, turn } }: Pick<Open, 'house'>, x: number, 
 /** The heading of a direction in a building, given as for Raise.from: 0 is its front. */
 export const headingOf = ({ house }: Pick<Open, 'house'>, turn: number): number => ((180 + ((house.turn + turn) * 180) / Math.PI) % 360 + 360) % 360;
 
+/** Is a door so high up, as on a balcony, that one comes to it from the air? */
+export const HIGH_SILL = 24, isHigh = (g: Entrance) => g.at[1] > HIGH_SILL;
 /** How far a point is out through a doorway, past the plane where the outside ends. Less than nothing is inside. `off` is how far
  *  it is to the side of the doorway's edge, 0 within it. */
 export function past(g: Entrance, x: number, z: number): { out: number; off: number } {
@@ -62,7 +67,10 @@ export function past(g: Entrance, x: number, z: number): { out: number; off: num
 export function isInside({ plan, gates }: Open, x: number, z: number, y: number): boolean {
   if (roomAt(plan, x, z, y)) return true;
   const f = footing(plan, x, z, y);
-  if (!f || y > f.top + 1) return false; // over the roof
+  if (!f || y > f.top + 1 || roofless(plan, x, z, y)) return false; // over the roof
   return !f.out || gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out < 0; });
 }
+/** Over a court that is open to the sky. */
+const roofless = (plan: Plan, x: number, z: number, y: number) => plan.rooms.some((r) => r.sky && y > r.y[1] + 1.2 && holds(r.corners, x, z));
+export { roomAt };
 export type { Box, Plan };

@@ -118,7 +118,7 @@ export interface Setting {
   shore?: { angle: number; distance: number };
 }
 /** A building with rooms, by its id: see kits/rooms.ts. */
-export interface Inside { id: string; x: number; z: number; turn: number; /** Feet above the ground there. */ up: number }
+export interface Inside { id: string; x: number; z: number; turn: number; /** Feet above the ground there. */ up: number; /** See House in core/rooms.ts. */ ground?: readonly [number, number] }
 export interface Town {
   radius: number; parts: Part[];
   /** What comes in on the buildings of `build()` near by. */

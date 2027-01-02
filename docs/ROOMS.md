@@ -30,6 +30,20 @@ Then give the recipe `inside`, as in `winespring-inn.ts`. Everything is in feet,
 
 Write in `says` what the books tell and what is ours, as for any building. The gallery shows it.
 
+## Great buildings
+
+The White Tower has more than thirty rooms in `src/kits/tar-valon/tower-rooms.ts`, and needed more than an inn does.
+
+- **Ceilings.** `vault: { rise }` lays a dome over a round or many-sided room, and with `along: 'x'` or `'z'` a barrel over a long one. `y` ends where the vault springs. `sky: true` leaves the ceiling out, for a court.
+- **Doors.** `arch` gives a hole a round head that high. `stands` is the angle in degrees at which the outer leaves always stay open. A door with `out` may open high up, as onto a balcony. Whoever walks out of it is in the air, and can come in again the same way. Windows with `bare` have neither bars nor sill, for a hole that somebody has blown in a wall.
+- **Ramps.** A `climb` with `smooth` has no steps, and `rails: [left, right]` keeps people on it. Use `unseen` for a floor that a part of the furniture already shows.
+- **Floors.** `lay` also takes `'slabs'`, `'tiles'` and `'diamonds'`, the last two with the colours in `mats`, in turn.
+- **Parts.** Give rooms that are seen together the same `part`. Only parts within two doors of a visitor are drawn, so put a corridor between two rich ones.
+- **Dates.** `build(r, now)` gets the story's date. List in `turns` every date on which something in there changes, and the rooms are built afresh when it passes one. Furniture may change and so may windows. The rooms and doors stay where they are, and a test holds you to it.
+- **The list of rooms.** A building with more than a handful shows a button that lists the rooms with a `spot: [x, z, turn]`, and takes people there. A fourth number is the height of a gallery to land on. Name a room for what somebody sees in it, as the list shows all names at every date.
+
+Walking is quicker under a high ceiling, or the Tower's halls would take minutes to cross.
+
 ## The outside has to agree
 
 The house on the map is a solid shape. Nothing is cut out of it: what shows through an open door is drawn over it.
@@ -53,7 +67,7 @@ node tools/rooms/look.mjs /tmp/out emonds-field winespring-inn fire=8,6.5,12,235
 
 The numbers are where the eye is in the recipe's own feet, which way it looks (0 is out of the front) and its tilt. The eye of somebody standing is 5.5 feet over the floor.
 
-`npx vitest run src/kits/rooms.test.ts` tries every building that has an inside. Everyone must be able to walk from the front door into every room and out again, no wall may gape, and the whole may take 9 MB.
+`npx vitest run src/kits/rooms.test.ts` tries every building that has an inside. Everyone must be able to walk from the front door into every room and out again, no wall may gape, and the whole may take 9 MB. The Tower may take 32, since a visitor only sees a few of its parts at once, and its tests walk in longer steps.
 
 ## How it works
 
@@ -67,7 +81,7 @@ The numbers are where the eye is in the recipe's own feet, which way it looks (0
 
 A town reports its buildings by itself. A landmark calls `layRooms({ id, pos, turn, elevFt })` with the id of a building in a kit that has the `inside`.
 
-**Only one building has its rooms at a time.** They are asked for within 240 feet of its middle and let go of at 420. Nothing of them is drawn until a door opens.
+**Only one building has its rooms at a time.** They are asked for within 240 feet of its middle and let go of at 420. A building on a great plot says how far its rooms reach in `ground`. Nothing of them is drawn until a door opens.
 
 **The world is kept out by a mask.** Rooms are drawn first. From outside, an open door then marks what shows through it as being as deep as its sill, so the front wall can't cover it. From inside, all walls mark themselves as right before the eye, so the world shows through windows and doors alone. Both leave the same picture on the sill, and nobody sees a change. From outside, the windows at the far end of a room get plain panes of daylight (`panes`), as the map's own house is still shut there.
 
@@ -86,4 +100,4 @@ Each sets one down on the doorstep of the nearest door, behind a short veil. A n
 
 ## Left to do
 
-Doors between rooms don't move. People and animals don't come in, and nothing in here changes with the story's date yet. From outside, windows are painted and show nothing of the rooms.
+Doors between rooms don't move, and people and animals don't come in. In a court with galleries only one of them can be walked on, and whoever rises from below goes through the others. From outside, windows are painted and show nothing of the rooms.

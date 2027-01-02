@@ -307,6 +307,10 @@ export const SUBJECTS: Record<string, Subject> = {
   'white-tower': { place: 'tar-valon', turns: [
     { from: at('TGS', 40), is: 'holed', place: 'white-tower', what: 'The Seanchan have struck the White Tower by night. Its sides are full of black holes, and a great part of the east wing has come down.', basis: 'book', why: 'The book shows it all by daylight a little later. Which floors were hit is a guess.', src: book('TGS', 40, 41, 45, 46) },
   ] },
+  'tower-hall': { place: 'tar-valon', turns: [
+    { from: at('TGS', 40), is: 'holed', basis: 'book', src: book('TGS', 46) }, // told of with the rest of the Tower
+    { from: at('ToM', 3), is: 'glazed', place: 'white-tower', what: 'The hole in the far wall of the Hall of the Tower has become a rose window. Egwene wanted the raid remembered, so she had it glazed instead of closed.', basis: 'book', src: book('TGS', 'epilogue').concat(book('ToM', 3, 14)) },
+  ] },
 
   // ---------- The Aiel Waste
   // The land itself follows this one: src/core/reshape/rhuidean.ts.

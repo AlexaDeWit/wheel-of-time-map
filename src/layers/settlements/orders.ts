@@ -2,14 +2,15 @@
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
 
-/** `rooms` is the id of a building in a kit, for what is inside it. */
-export type Order = { town: TownOrder; close?: undefined; rooms?: undefined } | { close: CloseOrder; town?: undefined; rooms?: undefined } | { rooms: string; town?: undefined; close?: undefined };
+/** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. */
+export type Order = { town: TownOrder; close?: undefined; rooms?: undefined } | { close: CloseOrder; town?: undefined; rooms?: undefined } | { rooms: string; now: number; town?: undefined; close?: undefined };
 export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number };
 export type FromWorker = { n: number; done: unknown } | { n: number; error: string };
 
 /** The steps of an order. A town that this draughtsman doesn't know, because another one laid it out, comes first. */
-export function* carryOut(by: Draughtsman, { town, close, rooms }: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers | RoomsDrawn> {
-  if (rooms !== undefined) return yield* by.rooms(rooms);
+export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers | RoomsDrawn> {
+  if (order.rooms !== undefined) return yield* by.rooms(order.rooms, order.now);
+  const { town, close } = order;
   if (town) return yield* by.town(town);
   const again = by.has(close.key) ? undefined : known?.get(close.key);
   if (again) yield* by.town(again);
