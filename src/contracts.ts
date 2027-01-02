@@ -138,8 +138,9 @@ export interface Harbour {
   downFt?: number;
   /** From the land out into the water. */
   piers: [x: number, z: number, turn: number, long: number, wide: number][];
-  /** Kinds are those of src/kits/ships. Under sail, sails rolled up, or a boat with its oars out. */
-  ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars'][];
+  /** Kinds are those of src/kits/ships. Under sail, sails rolled up, a boat with its oars out, or on fire. `when`: there only while this
+   *  subject of src/story/changes.ts is. */
+  ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars' | 'burning', when?: string][];
 }
 export interface World {
   meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];

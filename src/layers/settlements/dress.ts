@@ -7,7 +7,7 @@ import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
 import { burnt } from '../../kits/burnt';
 import { scrawl } from '../../kits/scrawl';
-import { stateOf } from '../../story/changes';
+import { isThere, stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
 import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
 import { seeded, type Rng } from './random';
@@ -114,7 +114,7 @@ export function standing(id: string, now?: When): Placed[] {
   for (const kit of allKits) {
     const it = kit.buildings.find((k) => k.id === id), moat = it?.moat;
     if (!it) continue;
-    let parts = is === 'gone' ? [] : raiseBuilding(kit, it).filter((p) => (!p.when || stateOf(p.when, now) === 'as-drawn') && p.shape !== 'common:yard' && !p.shape.endsWith(':yard'));
+    let parts = is === 'gone' ? [] : raiseBuilding(kit, it).filter((p) => isThere(p.when, now) && p.shape !== 'common:yard' && !p.shape.endsWith(':yard'));
     if (moat) {
       const middle = moat.back === undefined ? 0 : (it.ground[1] / 2 + moat.back) / 2;
       parts = parts.filter((p) => p.z > (moat.back ?? -Infinity) && !MADE.test(p.shape) && !(p.shape.endsWith('strip') && p.z + p.d / 2 > moat.far + 1) && !(p.shape.endsWith('strip') && p.z - p.d / 2 < moat.near - 1)).map((p) => ({ ...p, z: p.z - middle, up: p.up - moat.deep }));

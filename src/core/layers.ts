@@ -2,6 +2,7 @@
 import type { Layer } from '../contracts';
 import animals from '../layers/animals';
 import blight from '../layers/blight';
+import falme from '../layers/falme';
 import farmland from '../layers/farmland';
 import journeys from '../layers/journeys';
 import labels from '../layers/labels';
@@ -22,4 +23,4 @@ import water from '../layers/water';
 
 export { terrain };
 // Sky comes after landmarks because smoke rises from where they stand this frame.
-export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, farmland, blight, settlements, animals, landmarks, townsfolk, sky, labels, ui, journeys, story, season];
+export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, farmland, blight, settlements, animals, landmarks, townsfolk, falme, sky, labels, ui, journeys, story, season];

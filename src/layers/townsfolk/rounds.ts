@@ -42,8 +42,8 @@ export class Loop {
   constructor(readonly at: Float32Array, readonly step: number) { this.n = at.length / 2; this.long = this.n * step; this.feet = new Float32Array(this.n); this.read = new Int32Array(this.n).fill(-1); }
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
-export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe';
+export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number; /** Somebody who isn't of the town: their people and look. */ as?: readonly [folk: string, look: string] }
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -171,6 +171,21 @@ export function onBench(x: number, z: number, turn: number, seed: number): Walke
   const rng = seeded(seed), dice = rng(), at = dice < 0.5 ? [] : dice < 0.8 ? [(rng() - 0.5) * 3] : [-1.3, 1.3], order = 0.4 + 0.6 * rng(), c = Math.cos(turn), s = Math.sin(turn);
   return at.map((u) => ({ loop: spot(x + u * c - AHEAD * s, z + u * s + AHEAD * c), from: 0, go: 0, yaw: -turn - Math.sign(u) * 0.25, does: 'sit', order, seed: Math.floor(rng() * 1e6) }));
 }
+
+/** Mixes those who hold a town in with its people. Only those who walk or stand about by themselves are ever strangers: sellers and
+ *  people in talk are the town's own. */
+export function held(all: Walker[], { folk, looks, share, locals, still }: { folk: string; looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true }): Walker[] {
+  const sum = Object.values(looks).reduce((a, b) => a + b, 0);
+  return all.flatMap((w): Walker[] => {
+    if (w.as) return [w];
+    const rng = seeded(w.seed + 77), alone = w.does === 'walk' || w.does === 'stand';
+    if (alone && rng() < share / (share + locals)) { let r = rng() * sum; return [{ ...w, as: [folk, Object.entries(looks).find(([, n]) => (r -= n) < 0)?.[0] ?? Object.keys(looks)[0]], order: w.order * 0.3 }]; }
+    if (rng() > locals || (still && w.does === 'walk')) return [];
+    return [w];
+  });
+}
+/** Somebody on guard at a spot. */
+export const onGuard = (x: number, z: number, yaw: number, seed: number, as: Walker['as']): Walker => ({ loop: spot(x, z), from: 0, go: 0, yaw, does: 'guard', order: 0, seed, as });
 
 /** Where somebody is at a moment, in seconds. `y` is how far between two points of the loop, for the ground there. */
 export interface Stand { x: number; z: number; yaw: number; /** The point before, the one after, and how far between them. */ a: number; b: number; k: number }

@@ -46,7 +46,7 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'stone' | 'par
       out.push(p.x - run * Math.cos(p.turn), p.z - run * Math.sin(p.turn), p.x + run * Math.cos(p.turn), p.z + run * Math.sin(p.turn), p.d / 2 + LAP, codeOf(way, { square: true, stone: town.stone }));
     } else { const key = `${way} ${p.z.toFixed(1)} ${p.d.toFixed(1)}`, row = rows.get(key); if (row) row.push(p); else rows.set(key, [p]); }
   }
-  for (const { a, b, half, square } of town.pits ?? []) out.push(...a, ...b, half, PIT + (square ? 8 : 0));
+  for (const { a, b, half, square, bare } of town.pits ?? []) out.push(...a, ...b, half, bare ? codeOf(Way.Dirt, { over: true }) : PIT + (square ? 8 : 0));
   // Tiles in a row are one shape.
   for (const [key, row] of rows) {
     row.sort((a, b) => a.x - b.x);

@@ -14,8 +14,9 @@ import { CAMPS, circlesOf } from '../settlements/camps';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { hashText } from '../settlements/random';
 import { story } from '../../story/date';
-import { atDoor, atStall, dancing, onBench, peopled, standOf, stretches, type Does, type Loop, type Stand, type Stretch, type Walker } from './rounds';
-import { CAMPED, CROWD, folkOf, MAIN, meets, outAt, sizeOf, type Size } from './who';
+import { atDoor, atStall, dancing, held, onBench, onGuard, peopled, standOf, stretches, type Does, type Loop, type Stand, type Stretch, type Walker } from './rounds';
+import { CAMPED, CROWD, folkOf, heldAt, MAIN, meets, outAt, sizeOf, type Held, type Size } from './who';
+import { Guard } from '../settlements/spot';
 
 /** Of all in view at once. Over it, people show only from nearer by. */
 const MOST = { low: 250, mid: 600, high: 1500 } as const;
@@ -30,7 +31,7 @@ const TALL = 6.3, REACH = 420;
 
 /** People that come and go together: those of a stretch, or at the doors of a cell. */
 interface Group { town: Town; /** Feet that they stand above the land, on paving. */ up: number; x: number; z: number; make(): Walker[]; folk: Walker[]; people: (Person | null)[]; /** The share of them that was out when it was made. */ out: number; here: number; live: boolean; /** Was it in front of the camera, and so drawn? */ seen: boolean }
-interface Town { on: Streets; dress: string; size: Size; /** Their miles from the scene's middle, in this frame. */ x: number; z: number; cells: Map<string, Group[]> | null }
+interface Town { on: Streets; dress: string; /** Who holds it, if somebody does. */ held?: Held; size: Size; /** Their miles from the scene's middle, in this frame. */ x: number; z: number; cells: Map<string, Group[]> | null }
 
 /** What is only loaded once somebody comes near a street. */
 type Kit = typeof import('./wardrobe');
@@ -70,14 +71,15 @@ async function open(style: StylePack) {
 // ---------- Who is where ----------
 function townOf(on: Streets): Town | null {
   const dress = folkOf(on.place, story.now);
-  return dress ? { on, dress, size: sizeOf(on.place), x: 0, z: 0, cells: null } : null;
+  return dress ? { on, dress, held: heldAt(on.place.id, story.now), size: sizeOf(on.place), x: 0, z: 0, cells: null } : null;
 }
 /** How high the stones of a street stand out of the ground, in feet: see standing() in kits/streets/street.ts. */
 const STONES = 0.15;
 function cellsOf(t: Town): Map<string, Group[]> {
-  const cells = new Map<string, Group[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches } = walkable.walk, seed = hashText(t.on.place.id), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
-  const put = (x: number, z: number, make: () => Walker[], up = 0) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, g: Group = { town: t, up, x, z, make, folk: [], people: [], out: 0, here: 0, live: false, seen: false }, c = cells.get(key); if (c) c.push(g); else cells.set(key, [g]); };
+  const cells = new Map<string, Group[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches, posts } = walkable.walk, seed = hashText(t.on.place.id), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const put = (x: number, z: number, all: () => Walker[], up = 0) => { const make = t.held ? () => held(all(), t.held!) : all; const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, g: Group = { town: t, up, x, z, make, folk: [], people: [], out: 0, here: 0, live: false, seen: false }, c = cells.get(key); if (c) c.push(g); else cells.set(key, [g]); };
   for (const s of stretches(ways, seed, stony)) put(s.x, s.z, ((s: Stretch) => () => peopled(s, s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane, solid))(s), s.stony ? STONES : 0);
+  if (posts && t.held) for (let i = 0; i < posts.length; i += 4) { const [kind, x, z, yaw] = posts.subarray(i, i + 4); if (kind === Guard.Soldier) put(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, 'soldier'])]); }
   if (much.door) for (let i = 0; i < doors.length; i += 3) { const [x, z, turn] = doors.subarray(i, i + 3); put(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
   if (stalls) for (let i = 0; i < stalls.length; i += 5) { const [x, z, turn, up, deep] = stalls.subarray(i, i + 5); put(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
   if (benches) for (let i = 0; i < benches.length; i += 4) { const [x, z, turn, up] = benches.subarray(i, i + 4); put(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }
@@ -85,11 +87,18 @@ function cellsOf(t: Town): Map<string, Group[]> {
   return cells;
 }
 const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
-const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'] };
+const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'] };
 /** Of what weight a look is at least, for somebody to sell things in it: lords and officers are rarer. And the feet from the ground to a bench. */
 const PLAIN = 1, BENCH = 1.6;
+/** Somebody of another people, in a look of theirs. A soldier walks with the spear in hand. */
+function stranger([id, name]: NonNullable<Walker['as']>, does: Does, seed: number, go: number): Person {
+  const folk = kit!.allFolk.find((f) => f.id === id)!, look = folk.looks.find((l) => l.id === name)!, suits = look.moves.filter((m) => SUITS[does].includes(m)), p = kit!.somebody(folk, look, seed, suits[0] ?? look.moves[0]);
+  if (does === 'walk') p.pace = go / kit!.strideOf(look.build.frame, p.tall);
+  return p;
+}
 /** Somebody of this people who does this, by how common their look is. */
-function person(folk: Folk, size: Size, { does, seed, go }: Walker): Person {
+function person(folk: Folk, size: Size, { does, seed, go, as }: Walker): Person {
+  if (as) return stranger(as, does, seed, go);
   const amble = does !== 'walk' || go < 2.6, key = `${folk.id}/${size}/${does}/${amble}`;
   let list = closets.get(key);
   if (!list) {
@@ -126,12 +135,14 @@ function lookRound(reach: number) {
     const dx = mid.x - camera.position.x, cx = -(dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, cz = (camera.position.z - mid.z) * FEET_PER_MILE;
     if (Math.hypot(cx, cz) > on.reach * 1.5 + reach + CELL) continue;
     let t = towns.get(on);
+    if (t && story.settled && t.held !== heldAt(on.place.id, story.now)) { for (const g of live) if (g.town === t) leave(g); towns.delete(on); t = undefined; }
     if (!t) { const made = townOf(on); if (!made) continue; towns.set(on, (t = made)); }
     known.add(on);
     load();
     if (!kit) continue;
     if (!wanted.has(t.dress)) { wanted.add(t.dress); sew(t.dress); }
-    if (!crowd || !ready.has(t.dress)) continue;
+    if (t.held && !wanted.has(t.held.folk)) { wanted.add(t.held.folk); sew(t.held.folk); }
+    if (!crowd || !ready.has(t.dress) || (t.held && !ready.has(t.held.folk))) continue;
     const r = reach + REACH;
     t.cells ??= cellsOf(t);
     for (let i = Math.floor((cx - r) / CELL); i <= (cx + r) / CELL; i++) for (let j = Math.floor((cz - r) / CELL); j <= (cz + r) / CELL; j++) for (const g of t.cells.get(`${i}/${j}`) ?? []) {
@@ -177,7 +188,7 @@ const townsfolk: Layer = {
     if (up > reach) { for (const g of live) leave(g); queue = []; waits(false); crowd?.update(camera, 0); return; }
     if ((wait -= dt) <= 0) { wait = ROUND; lookRound(Math.sqrt(reach * reach - Math.max(0, up) ** 2)); }
     if (crowd) for (const until = performance.now() + (dt > 0.05 ? dt * 60 : SLICE); queue.length && performance.now() < until;) { const g = queue.pop()!; if (!g.live) come(g); }
-    waits(queue.length > 0 || [...towns.values()].some((t) => !ready.has(t.dress)));
+    waits(queue.length > 0 || [...towns.values()].some((t) => !ready.has(t.dress) || (t.held && !ready.has(t.held.folk))));
     if (!crowd) return;
     reads = 0;
     camera.getWorldDirection(ahead);

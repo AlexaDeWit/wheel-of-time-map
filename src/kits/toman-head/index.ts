@@ -5,8 +5,9 @@ import { houses } from './houses';
 import { PALE, STONE } from './mats';
 import { parts } from './parts';
 import { damane, turak } from './seanchan';
+import { hornRoom } from './rooms';
 import { inn } from './three-plum-blossoms';
 import { villageInn } from './village-inn';
 
-const kit: CultureKit = { id: 'toman-head', name: 'Toman Head', people: 'toman-head', lasts: [STONE, PALE], parts, houses, buildings: [inn, villageInn, turak, damane, towers, docks, merchants] };
+const kit: CultureKit = { id: 'toman-head', name: 'Toman Head', people: 'toman-head', lasts: [STONE, PALE], parts, houses, buildings: [inn, villageInn, turak, hornRoom, damane, towers, docks, merchants] };
 export default kit;
