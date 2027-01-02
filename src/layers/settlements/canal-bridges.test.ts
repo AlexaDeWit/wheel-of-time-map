@@ -19,7 +19,8 @@ test('two lanes that end nearly across from each other meet on one', () => {
   const ways = [water([-1000, 0], [1000, 0]), lane(18, [300, -300], [300, -10]), lane(14, [360, 20], [360, 300])], [one, ...more] = all(ways);
   expect(one).toMatchObject({ x: 330 });
   expect(Math.abs(Math.sin(one.turn))).toBeCloseTo(1); // straight over, whatever the lanes do
-  expect(ways[1].pts.at(-1)![0]).toBe(360);
+  expect(ways[1].pts.at(-1)).toEqual([330, 56]);
+  expect(ways[2].pts[0]).toEqual([330, 56]); // nothing of it is left on the water
   expect(more).toEqual([]);
 });
 test('a lane goes on over the water to the next street, but never into another canal', () => {
@@ -27,6 +28,10 @@ test('a lane goes on over the water to the next street, but never into another c
   expect(all(ways)).toHaveLength(1);
   expect(ways[1].pts.at(-1)).toEqual([0, 250]);
   expect(all([water([-1000, 0], [1000, 0]), water([-1000, 90], [1000, 90]), lane(18, [0, -300], [0, 0]), next])).toEqual([]);
+});
+test('a lane between two canals gets a bridge at both ends', () => {
+  const ways = [water([-1000, 0], [1000, 0]), water([-1000, 600], [1000, 600]), lane(18, [0, 10], [0, 590]), lane(18, [0, -400], [0, -5]), lane(18, [0, 605], [0, 1000])];
+  expect(all(ways).map((b) => b.z).sort((a, b) => a - b)).toEqual([0, 600]);
 });
 test('a lane with no way over stops at the water’s edge', () => {
   const ways = [water([-1000, 0], [1000, 0]), lane(18, [0, -900], [0, 0])];
@@ -44,9 +49,9 @@ test('a canal runs on under a street into the next canal', () => {
 test('Illian has many, with one gray and by the port, and whoever goes over one goes up', () => {
   const place = { id: 'illian-city', name: 'Illian', type: 'city', culture: 'illianer', importance: 1, status: 'inhabited', pos: [0, 0] } as unknown as Place;
   const t = planTown(place, { roads: [0.4, 1.6, 3], blocked: (_, z) => z > 9000, shore: { angle: Math.PI / 2, far: 9000 } as never }), spans = t.parts.filter((p) => p.shape === SPAN), gray = spans.filter((p) => p.mat === 'stone');
-  console.log(spans.length, gray.map((p) => [p.x, p.z]));
   expect(spans.length).toBeGreaterThan(60);
-  expect(gray).toHaveLength(1);
+  expect(gray.length).toBeGreaterThan(0);
+  for (const p of gray) expect(Math.hypot(p.x - gray[0].x, p.z - gray[0].z)).toBeLessThan(40); // side by side, where the street is wide
   const [b] = spans, over = decksOf(walkOf(t).spans!);
   expect(over(b.x, b.z)!.up).toBeGreaterThan(5);
   expect(over(b.x + 0.49 * b.w * Math.cos(b.turn), b.z + 0.49 * b.w * Math.sin(b.turn))!.up).toBeLessThan(0.5);

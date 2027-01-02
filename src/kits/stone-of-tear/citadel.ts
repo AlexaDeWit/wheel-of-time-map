@@ -2,7 +2,9 @@
 // Rand's rooms looking down on the river. Its y = 0 is the terrace before the great door, which faces the city. The halls within are in
 // heart.ts and kings-rooms.ts. What the whole Stone looks like is src/landmarks/stone-of-tear.
 import type { Building, Raise } from '../format';
+import { GUESTS, guestRooms, LIGHTS, NORTH } from './guest-rooms';
 import { heart, HALL } from './heart';
+import { household } from './household';
 import { KINGS, kings } from './kings-rooms';
 import { greyed, greyRooms, STONE } from './stuffs';
 
@@ -18,7 +20,7 @@ function keep(b: Raise, x0: number, x1: number, z0: number, z1: number, top: num
 }
 
 export const citadel: Building = {
-  id: 'heart-of-the-stone', name: 'The Heart of the Stone', place: 'tear-city', ground: [630, 440], sign: null,
+  id: 'heart-of-the-stone', name: 'The Heart of the Stone', place: 'tear-city', ground: [860, 440], sign: null,
   says: [
     { what: 'The Stone is a single gray mass without a joint in it, made with the One Power.', basis: 'book', src: [{ book: 'TDR', ch: 48 }, { book: 'TDR', ch: 54 }] },
     { what: 'The Heart of the Stone lies under a great dome.', basis: 'book', src: [{ book: 'TDR', ch: 55 }] },
@@ -36,6 +38,12 @@ export const citadel: Building = {
     // The corridor that leads round to the kings' rooms, on the side away from the sea.
     const east = keep(b, 30, 156, 178, 208, 30, 'fr'); for (const x of [-35, 5, 45]) east.front.put('arrowslit', STONE, x, 8, 0, { seen: 2 });
     const along = keep(b, 126, 156, -136, 184, 30, 'r', 0.99); for (const x of [-140, -100, -60]) along.right.put('arrowslit', STONE, x, 8, 0, { seen: 2 });
+    keep(b, 150, 206, 150, 208, 30, 'fr', 1.01);
+    // Far below on the same side, the guest rooms stand out of the rock, with their windows to the north.
+    const { x: out, z: [n0, n1], from, foot, top } = NORTH, side = b.from((from + out) / 2, 0, (n0 + n1) / 2).walls(out - from, n1 - n0);
+    b.put('box', STONE, (from + out) / 2, foot, (n0 + n1) / 2, { size: [out - from, top - foot, n1 - n0], seen: 0, shade: 0.99 });
+    for (const [edge, wide] of [[side.right, n1 - n0], [side.front, out - from], [side.back, out - from]] as const) { edge.put('box', STONE, 0, top - 2.2, 0.6, { size: [wide + 2.4, 2.2, 1.2], seen: 0, shade: 1.04 }); edge.bays('merlons', STONE, wide, top, { z: -1.4, size: [undefined, 7.5, 2.6], seen: 0 }); }
+    for (const w of LIGHTS) side.right.put('window-frame', STONE, (n0 + n1) / 2 - w, GUESTS + 1.6, 0, { seen: 2 });
     const { x, z } = KINGS, round = b.from(x, 0, z);
     round.put('keep-drum', STONE, 0, -4, 0, { seen: 0 });
     for (let i = 0; i < 44; i++) { const a = (i / 44) * 2 * Math.PI; round.from(-87.6 * Math.sin(a), 50, 87.6 * Math.cos(a), a).put('merlons', STONE, 0, 0, 0, { size: [12.5, 7.5, 2.4], seen: 0 }); }
@@ -43,5 +51,5 @@ export const citadel: Building = {
     for (const u of [-20, -10, 0, 10, 20]) own.back.put('window-frame', STONE, u, 2.6, 0, { seen: 2 });
     greyed(b);
   },
-  inside: { says: [...heart.says, ...kings.says], build(r, now) { heart.build(r, now); kings.build(r, now); greyRooms(r); } },
+  inside: { says: [...heart.says, ...kings.says, ...guestRooms.says, ...household.says], build(r, now) { heart.build(r, now); kings.build(r, now); guestRooms.build(r, now); household.build(r, now); greyRooms(r); } },
 };

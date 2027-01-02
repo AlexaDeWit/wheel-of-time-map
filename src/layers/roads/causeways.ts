@@ -1,6 +1,8 @@
 // The causeways of Illian: roads of packed dirt on a bank above the marsh, broken by flat bridges of stone.
 //
-// Told: they are wide, straight, of hard-packed dirt, with the marsh on both sides, and flat stone bridges break them (TPoD 21, TDR 44, ACoS 41).
+// Told: the Causeway of the Northern Star is wide and dead straight, of hard-packed dirt, through miles of marsh, and flat stone bridges
+// break it (TPoD 21). The Maredo Causeway is wide and of packed dirt, about two miles of it (TDR 44).
+// Inferred: that the second is straight and has such bridges too, and that both stand above the marsh, as causeways do.
 // Ours: sixty feet of width, five of height, how often there is a bridge, and where the streams and pools lie.
 import { BoxGeometry, BufferGeometry, ExtrudeGeometry, type Material, Matrix4, Shape } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

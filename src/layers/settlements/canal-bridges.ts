@@ -72,30 +72,38 @@ export function* knit(ways: readonly Laid[], ok: (x: number, z: number) => boole
     // Straight on into the next one, under one street at most.
     if (water && water.t > 1 && water.t <= (street && street.t < water.t ? ON * 2 : ON) && all.filter((h) => !h.side.canal && h.t < water.t).length < 2 && open(at, to, water.t)) grow(w, line, end, [water.at]);
   }
-  interface End { line: number; end: 0 | 1; foot: P2; /** Away from the lane, straight over the water. */ to: P2; side: Side; cut: P2[] }
+  interface End { line: number; end: 0 | 1; foot: P2; /** Away from the lane, straight over the water. */ to: P2; side: Side }
+  /** The lane as it now is, from its other end to where it is still on dry land: its end may lie in the middle of the water. */
+  const dry = ({ line, end, foot, to, side }: End): P2[] => {
+    const cut = end ? [...ways[line].pts] : [...ways[line].pts].reverse(), room = side.of.width / 2 + BANK;
+    while (cut.length && (foot[0] - cut.at(-1)![0]) * to[0] + (foot[1] - cut.at(-1)![1]) * to[1] < room) cut.pop();
+    return cut;
+  };
   const ends: End[] = [];
   for (const [line, w] of ways.entries()) if (!w.canal && w.pts.length > 1) for (const end of [0, 1] as const) {
     if (++n % 20 === 0) yield;
-    const pts = end ? w.pts : [...w.pts].reverse(), at = pts.at(-1)!, c = net.nearest(...at, (s) => s.canal);
-    if (!c || c.d > c.side.of.width / 2 + SHORT || c.s < 1 || c.s > c.side.long - 1) continue;
-    // Back to where the lane is on dry land: its end may lie in the middle of the water.
-    const { side } = c, off = ([x, z]: P2) => (z - side.a[1]) * side.u - (x - side.a[0]) * side.v, room = side.of.width / 2 + BANK, cut = [...pts];
-    while (cut.length > 1 && Math.abs(off(cut.at(-1)!)) < room) cut.pop();
-    const last = cut.at(-1)!, far = off(last); if (Math.abs(far) < room) continue;
-    ends.push({ line, end, foot: [side.a[0] + side.u * c.s, side.a[1] + side.v * c.s], to: far > 0 ? [side.v, -side.u] : [-side.v, side.u], side, cut });
+    const at = end ? w.pts.at(-1)! : w.pts[0], from = end ? w.pts.at(-2)! : w.pts[1], c = net.nearest(...at, (s) => s.canal);
+    if (!c || c.d > c.side.of.width / 2 + SHORT) continue;
+    const near = step(c.side.a, [c.side.u, c.side.v], c.s), all = ways[c.side.line].pts;
+    if ([all[0], all.at(-1)!].some((p) => Math.hypot(p[0] - near[0], p[1] - near[1]) < 1)) continue; // it comes to the end of one
+    // Which bank it comes from: its last stretch tells, or if that hardly leaves the water, the whole of it.
+    const { side } = c, off = ([x, z]: P2) => (z - side.a[1]) * side.u - (x - side.a[0]) * side.v, far = Math.abs(off(from)) > side.of.width / 2 ? off(from) : off(w.pts[end ? 0 : w.pts.length - 1]);
+    const e: End = { line, end, foot: near, to: far > 0 ? [side.v, -side.u] : [-side.v, side.u], side };
+    if (dry(e).length) ends.push(e);
   }
-  const used = new Set<End>(), over = (e: End, more: P2[]) => {
-    const w = ways[e.line], full = [...e.cut, ...more]; used.add(e);
-    w.pts.splice(0, Infinity, ...(e.end ? full : full.reverse())); net.add(w, e.line);
-  }, fits = (e: End, at: P2) => !bridges.some((b) => Math.hypot(b[0] - at[0], b[1] - at[1]) < APART + 20) && ok(...at) && ok(...step(at, e.to, e.side.of.width / 2 + BANK)), bridges: P2[] = [];
-  // Two that end across from each other, or nearly.
+  const used = new Set<End>(), bridges: P2[] = [], over = (e: End, more: P2[]) => {
+    const w = ways[e.line], cut = dry(e); used.add(e);
+    if (!cut.length) return;
+    w.pts.splice(0, Infinity, ...(e.end ? [...cut, ...more] : [...cut, ...more].reverse())); net.add(w, e.line);
+  }, fits = (e: End, at: P2) => !bridges.some((b) => Math.hypot(b[0] - at[0], b[1] - at[1]) < APART + 20) && ok(...at) && ok(...step(at, e.to, e.side.of.width / 2 + BANK));
+  // Two that end across from each other, or nearly, meet at the foot of one bridge.
   for (const e of ends) if (!used.has(e)) {
     let best: End | undefined, least = ASKEW;
     for (const o of ends) if (o !== e && !used.has(o) && o.side.line === e.side.line && o.line !== e.line && o.to[0] * e.to[0] + o.to[1] * e.to[1] < -0.8) { const d = Math.hypot(o.foot[0] - e.foot[0], o.foot[1] - e.foot[1]); if (d < least) { least = d; best = o; } }
     if (!best) continue;
     const mid: P2 = [(e.foot[0] + best.foot[0]) / 2, (e.foot[1] + best.foot[1]) / 2], room = e.side.of.width / 2 + BANK;
     if (!fits(e, mid)) continue;
-    bridges.push(mid); used.add(best); over(e, [step(mid, e.to, -room), step(mid, e.to, room), best.cut.at(-1)!]);
+    bridges.push(mid); over(e, [step(mid, e.to, -room), step(mid, e.to, room)]); over(best, [step(mid, e.to, room)]);
   }
   yield;
   // One that has nothing across from it goes on to the next street, if there is room for it between the others.
@@ -112,14 +120,16 @@ export function* knit(ways: readonly Laid[], ok: (x: number, z: number) => boole
 
 /** Where bridges go: wherever a street goes right over a canal. */
 export function canalBridges(canals: readonly Line[], ways: readonly Line[]): CanalBridge[] {
-  const net = new Net(canals.map(({ pts, width }) => ({ pts, width, canal: true }))), whole = canals.map(({ pts }) => pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0)), out: CanalBridge[] = [];
+  // Canals stop a little short of the street that they come up to, so they are looked for a little further on.
+  const more = 30, longer = canals.map(({ pts, width }) => ({ pts: [step(pts[0], unit(pts[1], pts[0]), more), ...pts, step(pts.at(-1)!, unit(pts.at(-2)!, pts.at(-1)!), more)], width, canal: true }));
+  const net = new Net(longer), whole = longer.map(({ pts }) => pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0)), out: CanalBridge[] = [];
   for (const { pts, width } of ways) {
     const along = [0]; for (let i = 1; i < pts.length; i++) along.push(along[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     for (let i = 1; i < pts.length; i++) for (const { t, side, at: [x, z] } of net.hits(pts[i - 1], unit(pts[i - 1], pts[i]), along[i] - along[i - 1], () => true)) {
       const water = side.of.width, here = along[i - 1] + t, least = water / 2 + 20, turn = Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]);
       if (here < least || along.at(-1)! - here < least || out.some((o) => Math.hypot(o.x - x, o.z - z) < APART)) continue;
       // One that only comes up to a street ends there, at its edge, unless the next canal goes on from it.
-      const down = side.before + Math.hypot(x - side.a[0], z - side.a[1]), ends = width / 2 + 24;
+      const down = side.before + Math.hypot(x - side.a[0], z - side.a[1]), ends = width / 2 + 24 + more;
       const on = (way: number) => { const o = net.nearest(x + way * side.u * (ends + 10), z + way * side.v * (ends + 10), (o) => o.line !== side.line); return !!o && o.d < 50; };
       if ((down < ends && !on(-1)) || (whole[side.line] - down < ends && !on(1))) continue;
       const clear = [-1, 1].every((s) => { const other = net.nearest(x + s * (water / 2 + 30) * Math.cos(turn), z + s * (water / 2 + 30) * Math.sin(turn), (o) => o.line !== side.line); return !other || other.d > other.side.of.width / 2 + 8; });
@@ -145,7 +155,7 @@ export function* bridged(b: Builder, streets: readonly Line[], port: P2 | undefi
   const far = ({ x, z }: CanalBridge) => (port ? Math.hypot(x - port[0], z - port[1]) : Infinity), flowers = port && all.reduce<CanalBridge | undefined>((n, o) => (!n || far(o) < far(n) ? o : n), undefined);
   for (const o of all) {
     yield;
-    const c = Math.cos(o.turn), s = Math.sin(o.turn), long = Math.min(LONG * MORE, Math.max(LONG / MORE, o.water / 0.6)), wide = Math.max(WIDE / 1.8 + 0.1, o === flowers ? WIDE : o.width * 0.9), on = (k: number): P2 => [o.x + k * c, o.z + k * s];
+    const c = Math.cos(o.turn), s = Math.sin(o.turn), long = Math.min(LONG * MORE, Math.max(LONG / MORE, o.water / 0.6)), wide = Math.max(WIDE / 1.8 + 0.1, (o === flowers ? Math.max(WIDE, o.width * 0.9) : o.width * 0.9)), on = (k: number): P2 => [o.x + k * c, o.z + k * s];
     b.build(made(long, wide, o === flowers), o.x, o.z, o.turn);
     // The water goes on under it.
     b.lane([[o.x - s * (wide / 2 + 14), o.z + c * (wide / 2 + 14)], [o.x + s * (wide / 2 + 14), o.z - c * (wide / 2 + 14)]], o.water, Way.Water, true);

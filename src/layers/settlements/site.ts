@@ -8,6 +8,7 @@ import { coverAt, distance, inRiver, isWet, linesNear, standing, worldFrom, type
 import { named, SAMPLES } from './trees';
 import type { P2 } from './basics';
 import { woodsOf, type Woods } from '../../trees/woods';
+import type { Stand } from '../landmarks/place';
 
 export { coverAt, distance, isWet, linesNear, readLines, type Stretch } from './stand';
 
@@ -46,6 +47,15 @@ export function armsOf(near: Stretch[], R: number, reach: number): Arm[] {
 }
 
 export interface Clear { x: number; z: number; r: number }
+/** The ground that a bridge's model keeps free of town, as circles along it: wide over the water and its banks, and where
+ *  it comes down among the houses no wider than its ramp needs. */
+export function alongBridge({ pos, turn, grow }: Stand, sizeFt: number): { pos: XY; r: number }[] {
+  const foot = 45 * grow, half = (sizeFt / 2) * grow - foot, n = Math.ceil(half / 120);
+  return Array.from({ length: 2 * n + 1 }, (_, k) => {
+    const along = ((k / n - 1) * half) / FEET_PER_MILE, end = Math.min(k, 2 * n - k);
+    return { pos: [pos[0] + along * Math.cos(turn), pos[1] + along * Math.sin(turn)], r: end ? end < 4 ? 95 * grow : 260 : foot };
+  });
+}
 /** What a plan has to know of the ground, in plain numbers, so that it can be drawn up in a worker. Feet from the town's centre. */
 export interface Site {
   roads: number[]; arms?: Arm[]; shore?: Setting['shore']; /** The coast is too coarse here to say where the land ends: build anyway. */ drowned: boolean;
