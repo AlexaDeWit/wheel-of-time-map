@@ -14,7 +14,8 @@ const { values: args } = parseArgs({ options: {
 } });
 if (args.url && args.published) throw new Error('--published serves the files itself, so it takes --dir and no --url');
 args.world ??= args.published || args.url ? '' : 'test-world'; // a published page has one world
-// GitHub's machines have no graphics card, so there the real map only has to open and draw without an error.
+// GitHub's machines have no graphics card, so there the real map only has to open and draw two light views without an error, from orbit
+// and from the air over its first place, where the towns' and trees' shaders compile. Nothing may depend on how fast or steadily it draws.
 // The whole route over it is for a machine like ours, before something big is published: look at its pictures.
 const OPENS_ONLY = !!process.env.CI && (args.published || !!args.url);
 const FIRST_VIEW_BYTES = 8_000_000;
@@ -91,7 +92,7 @@ async function fly({ name, tier, budget, ...screen }) {
    *  It loads at a low resolution, where some more houses are plain ones, and draws the last frames in full. Until then it draws nothing:
    *  in software a city takes a second a frame, and details can take a hundred frames to settle. */
   const settle = async (label) => {
-    const stats = await evaluate(async () => {
+    const stats = await evaluate(async (opens) => {
       const { stats, ctx } = window.__map, late = performance.now() + 120_000, first = stats.frames;
       const sharp = (on) => ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (on ? 1 : 0.25));
       sharp(false);
@@ -106,7 +107,7 @@ async function fly({ name, tier, budget, ...screen }) {
           }
           // The card's own count comes back some frames late, so a second as well.
           steady = same >= 10 && now > since + 1000;
-          if (steady || now > begun + 25_000) { shown = 1; shownAt = now; }
+          if (steady || (opens && same >= 10) || now > begun + 25_000) { shown = 1; shownAt = now; }
         } else if (++shown > 4 && now > shownAt + 700) break; // smoke looks for its vents twice a second, and only among what shows
         ctx.scene.visible = shown > 0;
         await new Promise(requestAnimationFrame);
@@ -143,12 +144,12 @@ async function fly({ name, tier, budget, ...screen }) {
       small.drawImage(copy, 0, 0, 32, 32);
       const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
       return { ...stats, colours, stuck, passed, steady };
-    });
+    }, OPENS_ONLY);
     // The real world is heavy for a machine that draws in software: with few frames in that time, though nothing
-    // was drawn in them, the map may be fine. The small test world has no such excuse, so check.yml and the checks in publish.yml stop anything that never gets ready.
+    // was drawn in them, the map may be fine. The small test world has no such excuse, so it must all get ready.
     if (stats.stuck && stats.passed < 600 && (args.published || args.url)) console.log(`${name} ${label}: ${stats.stuck} things not ready after 120 s and only ${stats.passed} frames, so its picture may be unfinished`);
     else if (stats.stuck) problems.push(`${label}: ${stats.stuck} things still not ready after 120 s`);
-    else if (!stats.steady) console.log(`${name} ${label}: still changing after 25 s, so its picture may be unfinished`);
+    else if (!stats.steady && !OPENS_ONLY) console.log(`${name} ${label}: still changing after 25 s, so its picture may be unfinished`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
@@ -176,7 +177,6 @@ async function fly({ name, tier, budget, ...screen }) {
       if (sent > FIRST_VIEW_BYTES) problems.push(`first view loads ${sent} bytes, budget ${FIRST_VIEW_BYTES}`);
     }
     await settle('start');
-    if (OPENS_ONLY) return await end();
     // Low over the most important place, then the whole world, then across the seam, whatever the world holds.
     const route = await evaluate(() => {
       const { places, meta } = window.__map.ctx.world, first = places.find((p) => p.importance === 1) ?? places[0];
@@ -187,7 +187,7 @@ async function fly({ name, tier, budget, ...screen }) {
         { label: 'past-seam', pos: [meta.xMin + 20, 420], altitudeMiles: 60 },
       ];
     });
-    for (const { label, pos, altitudeMiles, tilt = -20 } of route) {
+    for (const { label, pos, altitudeMiles, tilt = -20 } of OPENS_ONLY ? route.slice(0, 1) : route) {
       await evaluate(([p, altitudeMiles, tilt]) => {
         const { ctx } = window.__map;
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
@@ -201,6 +201,7 @@ async function fly({ name, tier, budget, ...screen }) {
       if (Math.hypot(at[0] - pos[0], at[1] - pos[1]) > 0.01) problems.push(`${label}: arrived at ${at}, wanted ${pos}`);
       await settle(label);
     }
+    if (OPENS_ONLY) return await end();
     // Down into the streets the way people go, where a floating city or a buried camera shows. Look at these pictures:
     // only the height is checked.
     for (const { label, ids } of STREETS) {

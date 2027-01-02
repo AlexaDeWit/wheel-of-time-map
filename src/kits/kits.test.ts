@@ -135,7 +135,7 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
       expect(isDeepStrictEqual(ruin(kit, parts, state), left), 'the same ruin twice').toBe(true); // as strict as toEqual, which takes seconds over a palace
       if (state !== 'empty') expect(left.filter((p) => p.shape.endsWith('-end'))).toEqual([]);
     }
-  }, 15_000); // a palace has up to thirteen thousand parts
+  }); // a palace has up to thirteen thousand parts
 });
 it('lets a fortress on raised ground fall without leaving anything in the air', () => {
   const kit = { ...allKits[0], lasts: ['stone'] as const }, b = Raise.from(kit.id, kit.parts, common, 3), up = b.from(0, 10, 0, 0.4);

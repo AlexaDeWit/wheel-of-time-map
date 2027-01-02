@@ -27,8 +27,8 @@ const lit = (n: V3): F => max(dot(n, toSun), 0).mul(0.75).add(0.4);
 export function shades(hazeColor: string, skyColor: string): Shade {
   return {
     terrain: (s) => {
-      const land = mix(s.baseColor, s.baseColor.mul(0.75), s.trees), lie = s.ways?.(vec2(0), float(0)).toVar();
-      const c = lie ? land.mul(float(1).sub(dot(lie, vec4(1)))).add(flat(biomeColor[Biome.Grassland]).mul(lie.x)).add(flat(biomeColor[Biome.City]).mul(lie.y)).add(flat(roleColor.road).mul(lie.z)).add(flat(roleColor.road).mul(1.08).mul(lie.w)) : land;
+      const land = mix(s.baseColor, s.baseColor.mul(0.75), s.trees), ways = s.ways?.(vec2(0), float(0)), lie = ways?.lie;
+      const c = lie ? land.mul(float(1).sub(dot(lie, vec4(1))).sub(ways!.wet)).add(flat(biomeColor[Biome.Shallows]).mul(ways!.wet)).add(flat(biomeColor[Biome.Grassland]).mul(lie.x)).add(flat(biomeColor[Biome.City]).mul(lie.y)).add(flat(roleColor.road).mul(lie.z)).add(flat(roleColor.road).mul(1.08).mul(lie.w)) : land;
       return vec4(c.mul(lit(s.normal)), 1);
     },
     water: (s, depthFt) => vec4(s.baseColor.mul(mix(1.15, 0.85, clamp(depthFt.div(3000), 0, 1))), 1),
