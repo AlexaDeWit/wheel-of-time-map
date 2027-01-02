@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 354 to make, 41 that stand only in the gallery, and 33 that stand on the map, 33 of them with a next step written down. Of 398 finished models, 323 are on the map.
+80 jobs hold 428 things: 350 to make, 42 that stand only in the gallery, and 36 that stand on the map, 36 of them with a next step written down. Of 400 finished models, 325 are on the map.
 
 ## Levels
 
@@ -153,6 +153,9 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
+- Three stone-coped wells in a copse on a low hill, on any day (level 3). Strip the trees of their leaves while the long drought lasts.
+- The ring of wagons, the broken ground and the dome of Air over it (level 3). Show the dome of Air by what it does: smoke that gathers under it and leaves by a hole at the top, and arrows that stop in mid-air.
+- The long graves on two hills afterwards (level 3). Let the earth of the graves settle and green over in the later books.
 
 ## House shapes per people
 

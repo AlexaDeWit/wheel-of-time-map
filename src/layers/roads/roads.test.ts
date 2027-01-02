@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
-import type { Line } from '../../contracts';
+import type { Line, Place, World } from '../../contracts';
 import { Course } from '../water/course';
 import { crossings } from './crossings';
+import { planned } from './sheets';
 
 const LAP = 21900, ground = { elevFt: () => 0 };
 const course = (type: Line['type'], width: number, ...at: [number, number][]) =>
@@ -36,4 +37,10 @@ it('leaves the road undrawn over the water', () => {
   road.walk({ pos: [20, 0], height: 1 }, 0.02, 1e5, (n) => ends.push(n.x));
   expect(ends.filter((x) => x > 19.1 && x < 20.9)).toEqual([]);
   expect(ends.at(-1)).toBeCloseTo(40);
+});
+
+it('ends at a city with a street plan, and runs on past a place that stands alone', () => {
+  const at = (id: string, type: string) => ({ id, name: id, type, pos: [0, 0], importance: 1, country: 'cairhien', culture: 'cairhien' }) as unknown as Place;
+  const world = { meta: {}, places: [at('cairhien-city', 'city'), at('dumais-wells', 'battlefield')] } as unknown as World;
+  expect(planned(world)).toHaveLength(1);
 });

@@ -1,6 +1,6 @@
 # Position report
 
-483 features, 2608 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
+488 features, 2613 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
 
 ## Statements that cannot all be true
 
@@ -90,17 +90,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- leaning-tower-oak: 612 miles
-- caemlyn-road-hill-fort: 609 miles
-- hardan-manor: 602 miles
-- altara-statue-head: 601 miles
-- mountains-of-mist-ruins: 601 miles
-- portal-stone-hardan: 601 miles
-- tremonsien-statue: 600 miles
-- altara-column-forest: 600 miles
-- maredo-stone-face: 600 miles
-- shiotan-queen: 600 miles
-- coremanda-arch: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - seanchan-southwestern-island: 0 miles
@@ -130,3 +119,14 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - illian-waygate: 0 miles
 - sharan-trade-town-5: 0 miles
 - sharan-trade-town-4: 0 miles
+- shara-pass: 0 miles
+- seandar: 0 miles
+- illian-city: 0 miles
+- weesin: 0 miles
+- venir-mountains: 0 miles
+- alkindar: 0 miles
+- cindaking: 0 miles
+- alcruna: 0 miles
+- maredo-stone-face: 0 miles
+- katar-waygate: 0 miles
+- stone-of-tear: 0 miles
