@@ -73,7 +73,7 @@ interface TownState {
   wetness: number; wet: number; /** Is there water anywhere about it, where its outer houses may have been put before the shore was known? */ damp: boolean; /** What a town's own plan took for water. */ shores?: Shores;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
-  grown: number; /** Its radius in pixels. */ px: number; /** The same from the end of the trip that the camera is on, and 0 without one. */ then: number; /** From 1 in the middle of the view to 0 at its edge. */ mid: number; /** Feet from the camera to its middle. */ away: number; /** The same from the end of the trip that the camera is on. */ soon: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
+  grown: number; /** Its radius in pixels. */ px: number; /** The same from the end of the trip that the camera is on, and 0 without one. */ then: number; /** From 1 in the middle of the view to 0 at its edge. */ mid: number; /** Miles along a side of the finest ground that has come for it, and how many seconds longer it may wait for finer. */ grain: number; patience: number; /** Feet from the camera to its middle. */ away: number; /** The same from the end of the trip that the camera is on. */ soon: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a square of open country: how settled it is, and whether it ever was. */
   country?: { level: number; once: boolean };
   /** What the story had made of it when it was last laid out (story/changes.ts). */
@@ -462,7 +462,10 @@ function comeClose(until: number, what: Nearby) {
 }
 
 /** Does this town need work, and is it close enough to be worth it? */
-const due = (t: TownState) => t.known && (t.stale || t.unseated) && Math.max(t.px, t.then) > SPECK * 0.7;
+const due = (t: TownState) => t.known && (t.stale || t.unseated) && (t.px > SPECK * 0.7 || t.then > SPECK * 0.7) && !(t.stale && !t.draft && waitsForGround(t));
+/** Plans drawn up for the end of a trip on ground too coarse to show a shore would be drawn up again a moment later. */
+const waitsForGround = (t: TownState) => !t.country && t.then > SMALL && t.px < SMALL && t.grain > FINE && t.patience > 0;
+const FINE = 40, PATIENCE = 2;
 /** A town where a trip ends comes first, and then those in view, above all in the middle of it, as that is where people go. All of them come before open country, which is large on screen
  *  wherever the camera is. */
 const urgency = (t: TownState) => (t.country ? Math.min(Math.max(t.px, t.then), 1000) * (t.inView ? 0.01 : 0.001) : Math.max(t.inView ? t.px * (1 + 9 * t.mid) : t.px, t.then * 100));
@@ -490,14 +493,14 @@ const boxOf = ([x, y]: XY): [number, number, number, number] => { const half = C
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
   place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, then: 0, mid: 0, away: Infinity, soon: Infinity, hold: 0, shown: false, old: [], look: lookAt(place, story.now),
+  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, then: 0, mid: 0, grain: Infinity, patience: PATIENCE, away: Infinity, soon: Infinity, hold: 0, shown: false, old: [], look: lookAt(place, story.now),
 });
 /** Lets go of a town's plan and all that came of it. */
 function forget(t: TownState) {
   if (t.draft) abandon(t);
   letGo(t.districts); letGo(t.old);
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
-  t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
+  t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0; t.grain = Infinity;
   setWays(t.place.id, null);
 }
 /** The towns beside a square, as they stand now, and the ground that they and the landmarks keep. */
@@ -609,6 +612,7 @@ const settlements: Layer = {
         if (x < x0 - m || x > x1 + m || y < y0 - m || y > y1 + m) continue;
         const b = t.box;
         t.known = t.unseated = true;
+        t.grain = Math.min(t.grain, x1 - x0);
         t.box = [Math.min(b[0], x0 - x - pad), Math.min(b[1], y0 - y - pad), Math.max(b[2], x1 - x + pad), Math.max(b[3], y1 - y + pad)];
         for (const d of t.districts) for (const what of NEARBY) if (d[what]) { d[what].stale = true; near[what].add(d); }
       }
@@ -631,6 +635,7 @@ const settlements: Layer = {
       t.soon = fromThere(t.pos, t.elevFt * FT, round) / FT;
       t.then = (t.R / Math.max(1, t.soon)) * k;
       if (t.laid && !t.draft && t.ready && distant(t) !== t.laid.distant) t.stale = true;
+      if (!t.then) t.patience = PATIENCE; else if (t.known && t.then > SMALL) t.patience -= f.dt;
       t.mid = Math.max(0, at.sub(camera.position).dot(aim) / away) ** 24;
       at.add(camera.position);
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));

@@ -94,7 +94,7 @@ const service: FlightService = {
     enabled = on;
     if (!rig) return;
     gestures.enabled = controls.enabled = door.enabled = on;
-    if (!on) { dropKeys(); takeOver(); }
+    if (!on) { dropKeys(); takeOver(); landing.cancel(); }
   },
   place(p, clear, heading, pitch) { takeOver(); landing?.cancel(); rig?.place(p, clear, heading, pitch); indoors?.settle(true); },
   put(pose) { takeOver(); landing?.cancel(); rig?.set(pose); indoors?.settle(true); },
@@ -150,6 +150,7 @@ const flight: ServiceLayer<FlightService> = {
     }
     const steer = readSteering(controls.touch);
     if (!enabled) steer.ahead = steer.side = steer.turn = steer.climb = steer.nod = 0;
+    if (steer.ahead || steer.side || steer.climb) landing.cancel(); // whoever steers wants to go somewhere else
     gestures.frame(dt, Boolean(steer.ahead || steer.side || steer.turn || steer.climb));
     landing.update(dt, !gestures.busy && !steer.ahead && !steer.side && !steer.turn && !steer.climb && !steer.nod);
     if ((led || rig.travelling) && (steer.ahead || steer.side || steer.turn || steer.climb || steer.nod)) takeOver(); // a gamepad touches nothing
