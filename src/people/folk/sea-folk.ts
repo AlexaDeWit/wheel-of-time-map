@@ -26,7 +26,7 @@ const folk: Folk = {
       id: 'sailmistress', name: 'A Sailmistress', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 0.6, moves: ['stand', 'walk'],
       dyes: { b: ['blue', 'green', 'yellow', 'crimson'], d: ['red', 'sky', 'gold'], hair: ['hairblack', 'hairgray', 'hairblack'] },
       wear: (t) => t.flesh().shirt('b', { hem: 0.56, sleeves: { loose: 0.1 } }).breeches('b', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('back').long(0.74).earrings('gold', { n: 2 }).noseChain('gold').chains('gold', { n: 2, low: 0.74, wide: 36 }),
-      says: [book('Brocaded silk, often in one color, with several rings to an ear, and from the nose ring to one of them a fine chain, hung with small golden medallions.', 'TSR 19', 'ACoS 13')],
+      says: [book('Brocaded silk, often in one color, with several rings to an ear. A fine chain, hung with small golden medallions, runs from the nose ring to an earring.', 'TSR 19', 'ACoS 13')],
     },
     {
       id: 'cargomaster', name: 'A Cargomaster', build: { frame: 'man', girth: 1.12 }, tall: [5.5, 6], weight: 0.5, moves: ['stand', 'walk', 'talk'],

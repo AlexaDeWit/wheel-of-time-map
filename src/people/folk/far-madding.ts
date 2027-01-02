@@ -48,7 +48,7 @@ const folk: Folk = {
       id: 'bearer', name: 'A man of the Counsels\' hall', build: { frame: 'man' }, tall: [5.5, 6], weight: 0.4, where: 'city', moves: ['stand', 'walk', 'squat'],
       dyes: {},
       wear: (t) => t.flesh().shirt('cream').breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.4, ink: 'blue', buttons: 'brass' }).hair('back').tail(0.68, 0.05),
-      says: [book('In the Hall of the Counsels the chair bearers wear blue coats, and tie back their long hair.', 'WH 24')],
+      says: [book('In the Hall of the Counsels the chair bearers wear blue coats, with their long hair gathered at the nape.', 'WH 24')],
     },
     {
       id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['stand', 'sit'],

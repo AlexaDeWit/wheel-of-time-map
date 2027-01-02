@@ -37,19 +37,19 @@ const folk: Folk = {
       id: 'tower-guard', name: 'A Tower Guard', build: { frame: 'man', girth: 1.06 }, tall: [5.7, 6.2], weight: 0.6, moves: ['guard'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.4, ink: 'charcoal', split: 5 }).plate('steel').cloak('charcoal', { open: 54, hood: 'none' }).badge('white', 'flame', 0.17).hair('cropped').helmet('barred').spear(8),
-      says: [book('A breastplate of gray steel over a coat that is nearly black, and a dark cloak, where the Flame is a white teardrop.', 'NS 4'), book('Others wear the Flame on the breast, and some helmets have bars before the face.', 'TDR 11', 'TSR 47', 'NS 4')],
+      says: [book('A breastplate of gray steel over a coat that is nearly black, and a dark cloak marked with the Flame, a white teardrop.', 'NS 4'), book('Others wear the Flame on the breast, and some helmets have bars before the face.', 'TDR 11', 'TSR 47', 'NS 4')],
     },
     {
       id: 'accepted', name: 'One of the Accepted', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 0.4, where: 'city', moves: ['walk', 'stand'],
       dyes: {},
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.04, ink: 'white', flare: 0.4, stripes: SEVEN.map((ink, i) => ({ y: [0.045 + i * 0.016, 0.061 + i * 0.016] as const, ink })) }).hair('back').long(0.76),
-      says: [book('The dress is white, and round its hem run the colors of the seven Ajahs.', 'TDR 13', 'TGH 24'), guess('The bands at the cuffs are left out.', 'They are too narrow to draw.')],
+      says: [book('The dress is white, and round its hem run seven bands, in the colors of the Ajahs.', 'TDR 13', 'TGH 24'), guess('The bands at the cuffs are left out.', 'They are too narrow to draw.')],
     },
     {
       id: 'sister', name: 'A sister in her shawl', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 0.3, where: 'city', moves: ['walk', 'stand'],
       dyes: { a: ['cream', 'sky', 'plum', 'darkgreen', 'gray'], f: [...SEVEN] },
       wear: (t) => t.flesh().shoes('black').dress({ hem: 0.03, flare: 0.44 }).shawl('ivory', { fringe: 'f' }).hair('back').long(0.74),
-      says: [book('The shawl is worked with vines, and its long fringe shows which Ajah she belongs to.', 'TGH 4', 'TDR 17'), book('Sisters seldom wear it outside the Tower.', 'TGH 4'), guess('The ground is ivory, and the vines and the white Flame on the back are left out.', 'They are too fine for these figures.')],
+      says: [book('The shawl is worked with vines, and its long fringe is in the color of the wearer\'s Ajah.', 'TGH 4', 'TDR 17'), book('Sisters seldom wear it outside the Tower.', 'TGH 4'), guess('The ground is ivory, and the vines and the white Flame on the back are left out.', 'They are too fine for these figures.')],
     },
     {
       id: 'novice', name: 'A novice', build: { frame: 'woman', girth: 0.95 }, tall: [5, 5.5], weight: 0.3, where: 'city', moves: ['walk', 'stand'],

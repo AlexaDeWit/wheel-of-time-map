@@ -4,7 +4,7 @@ const folk: Folk = {
   id: 'murandy', name: 'Murandy', people: 'murandian',
   skin: ['skin2', 'skin2', 'skin1', 'skin3'], hair: ['hairdark', 'hairblack', 'hairbrown', 'hairred'],
   says: [
-    book('Men curl their mustaches, and two merchants also let a small tuft grow at the tip of the chin.', 'NS 4', 'LoC 5', 'LoC 52', 'TGS 42'),
+    book('Men curl their mustaches, and two merchants also grow a small tuft of beard at the tip of the chin.', 'NS 4', 'LoC 5', 'LoC 52', 'TGS 42'),
     guess('Their skin and hair.', 'The books describe few of them.'),
   ],
   looks: [

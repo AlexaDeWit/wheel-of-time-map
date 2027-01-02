@@ -12,7 +12,7 @@ const folk: Folk = {
       id: 'soldier', name: 'A soldier', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6.1], weight: 1.5, where: 'town', moves: ['guard'],
       dyes: { a: ['blue', 'green', 'crimson', 'navy'], d: ['gold', 'black', 'rust'], e: ['white', 'blue', 'crimson'] },
       wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').segments(['a', 'd']).sword().helmet('insect', 'a', { trim: 'd' }).spear(7.5, { tassel: 'e' }),
-      says: [book('The plates overlap, lacquered in bright stripes, and the helmet might be a great insect looking out, jaws and all. Thin plumes would mark an officer, and he has none.', 'TGH 29', 'ACoS 26', 'CoT 1'), guess('Which colors go together.', 'The books tell several regiments apart by them.')],
+      says: [book('The plates overlap, lacquered in bright stripes, and the helmet is shaped like a huge insect\'s head, jaws and all. Thin plumes would mark an officer, and he has none.', 'TGH 29', 'ACoS 26', 'CoT 1'), guess('Which colors go together.', 'The books tell several regiments apart by them.')],
     },
     {
       id: 'suldam', name: 'A sul\'dam', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 0.6, where: 'town', moves: ['stand', 'walk'],
@@ -42,7 +42,7 @@ const folk: Folk = {
       id: 'settler', name: 'A settler', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 6], weight: 3, moves: ['shoulder', 'hoe', 'walk'],
       dyes: { a: ['graybrown', 'tan', 'mustard', 'green'], b: ['undyed', 'tan'], c: ['blue', 'blue', 'brown', 'gray'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.13, to: 0.75 }).boots('leather', { to: 0.18 }).shirt('a', { hem: 0.36, loose: 0.05 }).sash('b').hair('cropped').hat('cap', 'red').sack('tan'),
-      says: [book('Farmers and craftsfolk came across the ocean by the thousand, to stay.', 'WH 14', 'CoT 1'), book('One is seen in a round cap of red, and his blue breeches are baggy.', 'CoT 1'), guess('The long shirt, the sash and the boots.', 'The books say only that settlers dress plainly, and not very strangely.')],
+      says: [book('Farmers and craftsfolk came across the ocean by the thousand, to stay.', 'WH 14', 'CoT 1'), book('One is seen in a round cap of red and blue breeches, cut baggy.', 'CoT 1'), guess('The long shirt, the sash and the boots.', 'The books say only that settlers dress plainly, and not very strangely.')],
     },
     {
       id: 'settlerwoman', name: 'A woman of the settlers', build: { frame: 'woman', girth: 1.06 }, tall: [5, 5.6], weight: 3, moves: ['carry', 'stand', 'walk'],
