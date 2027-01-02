@@ -84,6 +84,14 @@ MOVE = {
     "show-runnien-crossing": ([-1038.29, -1485.41], "In a clearing by the small river at Runnien Crossing. Which side of it is ours.", 1),
     "show-maderin": ([-1004.33, -1454.52], "In a pasture beside the road, outside Maderin. Which pasture is ours.", 1),
     "salidar-camp": ([-1040.1, -1327], "In the woods round Salidar, most of it north of the village and back from the river. How far off is ours.", 2),
+    "mist-camp": ([-1292, -1024], "High in the Mountains of Mist, some days on horseback north-west of Jarra. The exact spot is ours.", 50),
+    "bethal-camp": ([-1096.6, -1145.2], "North of Bethal, about a league past the ridge that looks down on the town, and well back from the road. The exact spot is ours.", 4),
+    "abila-camp": ([-1085.5, -1300.6], "In the forest outside Abila, near enough to ride there and back in a morning. Which way it lies is ours.", 10),
+    "brytan-camp": ([-926.78, -1228.95], "In the fields of Brytan, with the village's few houses close by on the far side from the Aiel. Which fields they are is ours.", 50),
+    "jehannah-road-camp": ([-918, -1040.5], "A short way from the Jehannah Road, a week out of Malden. The exact spot is ours.", 50),
+    "sword-arm-camp": ([-1084.753, -977.947], "Beside the stone arm with the sword.", 60),
+    "malden-camp": ([-900.39, -1200.15], "All round Malden, a mile and more from its walls on every side. Which side of the town Sevanna's tent is on is ours.", 50),
+    "malden-windmills": ([-897.08, -1198.83], "On the second ridge east of Malden, where the aqueduct crosses it on its way from the lake. How far that is, is ours.", 50),
     "rebel-snow-camp": ([-545, -915], "In the north of Murandy, a long morning's slow ride south of a lake where the nobles of Andor and Murandy came to talk. The exact spot is ours.", 40),
     "rebel-lake": ([-546, -903], "A long morning's slow ride north of the sisters' camp, and near enough to Andor for nobles of both lands to come. The exact spot is ours.", 40),
     "rebel-siege-camp": ([-7.7, -4.2], "Halfway between Tar Valon and Dragonmount, where the plain is still level. We measure from the walls to the foot of the mountain.", 2),
@@ -164,6 +172,17 @@ MOVE = {
     "towers-of-midnight": ([-13742.7, -791], "On open ground south of Imfaral, whose hills lie to the north. The books put the towers at the city and don't say on which side, or how far off.", 213),
     "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4480], "By the eastern coast of Seanchan."),
     "maram-kashor": ([-11920, -5800], "An island at the very southeastern tip of Seanchan (TGS prologue). Its size and shape are ours.", 200),
+}
+
+# ---- Shores ----------------------------------------------------------------------------------
+# A stretch of coast drawn by hand, for a city whose own plan shows how its harbour lies. coasts.py puts it in the place of what it
+# made between the points nearest to the first and the last of these. Each: the land, the line, its basis and the reason.
+SHORES = {
+    "ebou-dar-bay": ("westlands", [
+        P("ebou-dar", x, y) for x, y in (
+            (-8.3, -12.2), (-7.7, -10.7), (-7.2, -9.1), (-6.3, -7.8), (-5.9, -6.6), (-4.9, -5.7), (-4.1, -4.8), (-3.2, -4.3), (-2.5, -3.6), (-1.5, -3.2), (-.8, -2.7),
+            (-.1, -2.5), (.5, -2.3), (1.2, -1.75), (1.85, -1.15), (2.3, -.55), (2.65, -.15), (2.9, -.1), (3.2, -.2), (3.45, -.7), (3.6, -1.4), (3.95, -2.1), (4, -3), (4.4, -3.9), (4.5, -4.8), (5, -5.7), (5.3, -7), (5.9, -8.4))],
+        "told", "The city stands at the head of its bay, where the Eldar comes out, with its quay along the whole side by the water and the Rahad across the river mouth (TPoD 5; WH 28; city plan in the 1997 guide). Left to itself the head of the bay came to lie three miles off."),
 }
 
 # ---- Land -------------------------------------------------------------------------------------
@@ -361,7 +380,7 @@ RIVERS = {
     "river-reisendrelle": ("river-manetherendrelle", [[-505, -1085, .02], [-550, -1072, .05], P("lugard", 1, .5, .07), [-620, -1090, .1], [-676, -1180, .12]]),
     "river-boern": ("river-eldar", [[-1285, -930, .02], P("jehannah", 0, .5, .06), [-1112, -955, .07], [-1105, -985, .08], [-1068, -1070, .1], [-1000, -1165, .11], [-980, -1215, .12], P("boannda", .6, .4, .12), P("boannda", 0, -.7, .12)]),
     "river-eldar": (None, [[-1285, -1115, .02], [-1160, -1190, .08], P("samara", 0, -.6, .15), P("boannda", -.7, .3, .2), P("boannda", 0, -.7, .2), [-996, -1285, .25], P("salidar", -1, 0, .3), P("so-eban", -.8, 0, .35),
-                          P("mosra", -.8, 0, .35), P("cormaed", -.8, 0, .4), P("alkindar", 1.6, .5, .4), [-1062, -1590, .5], [-1042, -1660, .6], P("ebou-dar", 1, 0, .7), P("ebou-dar", 1.5, -4, .8)]),
+                          P("mosra", -.8, 0, .35), P("cormaed", -.8, 0, .4), P("alkindar", 1.6, .5, .4), [-1062, -1590, .5], [-1042, -1660, .6], P("ebou-dar", 2.6, 1.6, .7), P("ebou-dar", 2.9, -2.6, .8)]),
     "river-dhagon": (None, [[-1295, -75, .02], [-1500, -10, .08], [-1700, 25, .15], P("bandar-eban", 2, 0, .2), P("bandar-eban", -7, -1, .25)]),
     "river-akuum": ("river-dhagon", [[-1330, -325, .02], P("katar", .6, 0, .05), [-1435, -140, .06], [-1500, -10, .08]]),
     "river-andahar": (None, [[-1325, -815, .02], [-1500, -885, .08], [-1700, -970, .15], P("tanchico", 1.5, 0, .25), P("tanchico", 1, -4, .3)]),
@@ -509,6 +528,11 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("dumai-plain", "Grassland", .08, 20, [[52, -25], [135, -40], [205, -140], [190, -215], [120, -235], [48, -160]]),
     # Open for miles round the wells, with no more than clumps of trees (LoC 55). How far that goes is ours.
     ("dumais-field", "Grassland", .02, 3, [[128.8, -149.4], [127.9, -143.2], [122.0, -141.0], [116.6, -141.0], [110.7, -143.2], [109.8, -149.4], [112.5, -154.3], [116.2, -159.1], [122.4, -159.1], [126.1, -154.3]]),
+    # Low wooded hills round the camp at Bethal (TPoD 8), and forest outside Abila (WH 1 and 2). How far either reaches is ours.
+    ("bethal-hills", "Forest", .5, .7, [[-1093.88, -1145.0], [-1094.71, -1143.78], [-1095.93, -1142.49], [-1097.46, -1142.47], [-1098.32, -1143.77], [-1098.97, -1145.0], [-1098.79, -1146.62], [-1097.22, -1147.37], [-1095.8, -1146.92], [-1094.57, -1146.42]]),
+    ("abila-woods", "Forest", .6, .9, [[-1081.61, -1300.4], [-1083.15, -1298.13], [-1084.4, -1296.94], [-1086.63, -1297.66], [-1087.82, -1298.46], [-1089.34, -1300.4], [-1088.21, -1302.38], [-1086.44, -1303.13], [-1084.28, -1303.8], [-1083.04, -1302.69]]),
+    # Open ground round the stone arm, room enough for an army and for those who drill (ToM 18 and 24). How far it reaches is ours.
+    ("sword-arm-field", "Grassland", .05, .8, [[-1082.09, -978.0], [-1082.93, -976.43], [-1083.82, -975.92], [-1085.49, -975.49], [-1086.73, -976.23], [-1087.74, -978.0], [-1086.55, -979.31], [-1085.59, -980.7], [-1083.87, -980.76], [-1082.98, -979.34]]),
     # A broad pasture (CoT 17), with trees about its edge that we put in by hand. And the bare ground round a lake (TPoD 17). How far they reach is ours.
     ("sisters-pasture", "Grassland", .02, .6, [[-6.4, -4.2], [-6.61, -3.41], [-7.32, -3.04], [-8.13, -2.87], [-8.67, -3.5], [-9.08, -4.2], [-8.71, -4.94], [-8.1, -5.44], [-7.29, -5.47], [-6.71, -4.92]]),
     ("lake-meadow", "Grassland", .02, .5, [[-544.9, -903.0], [-545.08, -902.33], [-545.68, -902.02], [-546.37, -901.87], [-546.82, -902.4], [-547.17, -903.0], [-546.86, -903.62], [-546.34, -904.05], [-545.65, -904.08], [-545.16, -903.61]]),
@@ -675,7 +699,7 @@ CULTURE = {  # region -> building kit
     "tear": "tairen", "toman-head": "toman-head", "aiel-waste": "aiel", "shara": "sharan", "seanchan": "seanchan", "seanchan-north": "seanchan", "seanchan-south": "seanchan",
     "sea-folk-islands": "seafolk", "aile-somera": "seafolk", "aile-jafar": "seafolk", "aile-dashar": "seafolk", "great-blight": "shadow", "blasted-lands": "shadow",
 }
-CULTURE_OF = {"show-sienda": "amadician", "show-samara": "ghealdanin", "show-ebou-dar": "altaran", "show-jurador": "altaran", "show-runnien-crossing": "altaran", "show-maderin": "altaran", "rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
+CULTURE_OF = {"show-sienda": "amadician", "show-samara": "ghealdanin", "show-ebou-dar": "altaran", "show-jurador": "altaran", "show-runnien-crossing": "altaran", "show-maderin": "altaran", "mist-camp": "shienaran", "bethal-camp": "two-rivers", "abila-camp": "two-rivers", "brytan-camp": "two-rivers", "jehannah-road-camp": "two-rivers", "sword-arm-camp": "two-rivers", "malden-camp": "aiel", "malden-windmills": "altaran", "rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
 LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount": "dragonmount", "stone-of-tear": "stone-of-tear", "whitebridge": "white-bridge", "shayol-ghul": "shayol-ghul",
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
@@ -817,6 +841,30 @@ FILLS = {
     ],
     "londaren-cor": [
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
+    ],
+    "mist-camp": [
+        ("How many huts there are and where, how long and deep the hollow is, and which way the stream leaves it.", "The book gives a deep oval bowl, a narrow way in, a spring at the far end, about a dozen huts in sight and some others. We made it a third of a mile long.", None),
+    ],
+    "bethal-camp": [
+        ("How the camp lies round its hill, and how high the hill is.", "The book puts the Aiel on the crest, the Mayeners in the meadow below and the Two Rivers men round the curve. It has no measures.", None),
+    ],
+    "abila-camp": [
+        ("Where three of the four camps lie, and how high the hill is.", "The book gives half a mile from the hilltop to the Two Rivers men, and a hill with a flat top beside a stream. The rest is ours.", None),
+    ],
+    "brytan-camp": [
+        ("How wide the ring is, and how many huts, tents and carts are in it.", "The book gives the order of its parts and the depth of the stakes. Several thousand animals and the men who came with them have to fit.", None),
+    ],
+    "jehannah-road-camp": [
+        ("How many tents there are, and where each people has its own.", "The book has a huge gathering in several camps, with the food wagons in the middle. We show some of the tents.", None),
+    ],
+    "sword-arm-camp": [
+        ("How many tents there are, where each people has its own, and how high the hill is.", "The book gives the arm, the stream, the hill on the western side and a city's worth of people. We show some of the tents.", None),
+    ],
+    "malden-camp": [
+        ("How many tents there are, where the lanes run, and which side of the town Sevanna's tent is on.", "The books give the number of people and how far the tents reach. They mention crooked muddy streets and draw none of them. We show some tens of thousands of tents.", None),
+    ],
+    "malden-windmills": [
+        ("How high the ridges and the arches are, what the mills do, and how many of them are on the nearer ridge.", "The books give four mills on the ridge where the aqueduct can be opened, some more on the one before it, and a lake five miles from the town. We have the mills pumping from wells.", None),
     ],
     "rebel-siege-camp": [
         ("Where each tent, walkway and wagon is, how far the camp reaches, and how many tents the army has.", "The books tell of tents of every kind round the Hall's pavilion, of each Ajah keeping together, and of horses and wagons in rings about them. They draw no plan.", None),

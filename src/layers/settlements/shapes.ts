@@ -194,6 +194,8 @@ const known = new Map<string, Brought>();
 let make: ((name: string) => Brought) | undefined;
 /** Hands over the shape of a name. */
 export const arrive = (name: string, it: Brought) => { if (!known.has(name)) known.set(name, it); };
+/** Lets go of a shape that nobody draws now. It must be handed over again before somebody asks for it. */
+export const forget = (name: string) => { known.delete(name); };
 /** Says who makes the shapes that nobody has handed over. */
 export const bring = (by: typeof make) => { make = by; };
 export function brought(name: Shape): Brought | null {

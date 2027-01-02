@@ -22,7 +22,7 @@ export const inPark = ({ a: [ax, az], b: [bx, bz], r }: Park, x: number, z: numb
 };
 
 /** The part of a polygon on the near side of the line halfway between its own seed and another. */
-function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: number[]): [P2[], number[]] {
+export function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: number[]): [P2[], number[]] {
   const nx = bx - ax, nz = bz - az, most = (bx * bx + bz * bz - ax * ax - az * az) / 2, out: P2[] = [], from: number[] = [];
   const over = ([x, z]: P2) => x * nx + z * nz - most;
   shape.forEach((p, i) => {

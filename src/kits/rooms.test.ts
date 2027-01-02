@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { allKits } from './found';
 import { common } from './common';
 import { Raise } from './format';
@@ -24,9 +24,12 @@ const STEP = 0.5;
 type Spot = { x: number; z: number; floor: number };
 /** Every spot that somebody can walk to from a point, in steps of half a foot if not told otherwise. */
 function walked(plan: Plan, from: Spot, until: (s: Spot, out: boolean) => boolean = () => false, step = STEP): Spot[] {
-  const seen = new Map<string, Spot>(), todo: Spot[] = [from];
+  const seen = new Map<string, Spot>(), todo: Spot[] = [from], asked = new Set<string>(); // most spots are come to from all four sides
   while (todo.length) {
-    const at = todo.pop()!, f = footing(plan, at.x, at.z, at.floor + EYE);
+    const at = todo.pop()!, ask = `${at.x},${at.z},${at.floor}`;
+    if (asked.has(ask)) continue;
+    asked.add(ask);
+    const f = footing(plan, at.x, at.z, at.floor + EYE);
     if (!f?.free) continue;
     const spot = { ...at, floor: f.floor }, key = `${at.x},${at.z},${Math.round(f.floor / 2)}`;
     if (seen.has(key)) continue;
@@ -41,6 +44,7 @@ const before = ({ at, turn }: RoomsDrawn['gates'][number], out: number): Spot =>
 
 describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_, it_) => {
   const { kit, building, inside } = it_;
+  beforeAll(() => { draw(it_); }, 30_000); // a great building takes ten seconds, which are no fault of the test that comes first
   it('can all be walked to from its front door, and out of again', () => {
     const { plan, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP, spots = walked(plan, before(gates[0], 2), undefined, step);
     const reached = new Map<string | undefined, Spot>(); // in the order in which one comes to them

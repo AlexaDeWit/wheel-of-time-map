@@ -305,15 +305,41 @@ def _work(k):
     return _strips[k].work()
 
 
-def draw(strips, jobs=4):
+def draw(strips, places, jobs=4):
     global _strips
     _strips = strips
     out = {}
     with mp.get_context("fork").Pool(min(jobs, len(strips))) as pool:
         for got in pool.imap(_work, range(len(strips)), chunksize=1):
             out.update(got)
-    return {i: [[[round(float(x), 1), round(float(y), 1)] for x, y in curves.simplify(np.vstack([r, r[:1]]), 0.2)[:-1]] for r in rings]
-            for i, rings in sorted(out.items())}
+    return by_hand({i: [[[round(float(x), 1), round(float(y), 1)] for x, y in curves.simplify(np.vstack([r, r[:1]]), 0.2)[:-1]] for r in rings]
+                    for i, rings in sorted(out.items())}, places)
+
+
+def quiet(places):
+    """Points along those shores, near which the bake adds no bays and points of its own."""
+    return [[round(float(x), 2), round(float(y), 2)] for _, line, *_ in D.SHORES.values() for x, y in spaced(resolve(line, places), 0.4)]
+
+
+def by_hand(rings, places):
+    """Puts the shores that design.py draws point by point in the place of what was made there."""
+    for name, (land, line, *_) in D.SHORES.items():
+        if land not in rings:
+            continue
+        at = np.array(resolve(line, places), float)
+        far = lambda r, p: np.hypot(*(np.array(r, float) - p).T)  # noqa: E731
+        k = min(range(len(rings[land])), key=lambda k: far(rings[land][k], at[0]).min())
+        ring = rings[land][k]
+        a, b = int(far(ring, at[0]).argmin()), int(far(ring, at[-1]).argmin())
+        if max(far(ring, at[0]).min(), far(ring, at[-1]).min()) > 4:
+            raise SystemExit(f"{name} no longer begins and ends on the coast: draw it again in design.py")
+        new = [[round(float(x), 2), round(float(y), 2)] for x, y in at]
+        if a > b:  # the land lies on the other hand
+            a, b, new = b, a, new[::-1]
+        between = ring[a:b + 1]
+        # Of the two ways round, the short one goes.
+        rings[land][k] = ring[:a] + new + ring[b + 1:] if len(between) < len(ring) / 2 else new[::-1] + between[1:-1]
+    return rings
 
 
 def faults(rings, places, lines, geometry):
@@ -377,13 +403,13 @@ def main():
     strips = prepare(geometry, places, lines)
     if a.only:
         strips = [s for s in strips if any(i in a.only for i, _ in s.rings)]
-    rings = draw(strips)
+    rings = draw(strips, places)
     if a.picture:
         picture(rings, a.picture, a.box)
     if a.only:
         pathlib.Path(a.picture).with_suffix(".json").write_text(json.dumps(rings))
         return 0
-    text = json.dumps({"format": 1, "from": coast_tag(geometry, places, lines), "rings": rings}, separators=(",", ":"))
+    text = json.dumps({"format": 1, "from": coast_tag(geometry, places, lines), "quiet": quiet(places), "rings": rings}, separators=(",", ":"))
     (a.dir / "coasts.json").write_text(text.replace('"],"', '"],\n"').replace(']]],"', ']]],\n"') + "\n")
     bad = faults(rings, places, lines, geometry)
     print(f"{sum(map(len, rings.values()))} rings, {sum(len(r) for rs in rings.values() for r in rs)} points, {len(text) / 1e6:.1f} MB")
