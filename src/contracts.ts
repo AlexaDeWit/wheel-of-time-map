@@ -312,6 +312,19 @@ export interface Shade {
   smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;
   /** Optional. The inside of Shayol Ghul, which no daylight reaches. Alpha 1. */
   pit?(f: PitFace): Node<'vec4'>;
+  /** Optional. What lies under the Green Man's hill, lit by its own walls and crystals. Alpha 1. */
+  cavern?(f: CavernFace): Node<'vec4'>;
+}
+export interface CavernFace {
+  /** The seamless corridor, the living rock, all that is crystal, and what fills the pool. */
+  face: 'corridor' | 'rock' | 'crystal' | 'pool';
+  /** In feet from where the way down begins, y up. */
+  at: Node<'vec3'>; normal: Node<'vec3'>;
+  miles: Node<'float'>; /** From the eye. */ dir: Node<'vec3'>;
+  /** How much light there is, 0 to 1. Of a crystal: how brightly it shines, a number of its own, from 1 up if it flickers, and its kind, 0 to 3. Kind 3 edges the pool. */
+  own: Node<'vec3'>;
+  /** In the pool: where the line of sight is at so many feet down, 0 over its middle and 1 at the line of its shore. */
+  below(feet: number): Node<'float'>;
 }
 export interface PitFace {
   /** The rock, which has a pale light of its own; the molten lake and the flames over it; the sky that isn't the one outside; and the dark that takes its place. */
