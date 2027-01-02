@@ -11,7 +11,7 @@
     {"about": "power", "what": "A king rules, though there are matters that always belong to the queen.", "basis": "book", "src": [{"book": "Companion"}]},
     {"about": "customs", "what": "There is not much that Arafellin won’t do to pay a debt of honour, and it takes little to bring them to a duel.", "basis": "book", "src": [{"book": "Companion"}]},
     {"about": "work", "what": "Out of Arafel come gems, alum, timber and furs.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "neighbours", "what": "Lit streets, bare faces and signal towers they share with the rest of the Borderlands. The bells and the braids are theirs alone.", "basis": "inferred", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}, {"book": "World"}], "why": "The first habits are told of all the Borderlands; no other people wears the bells."}
+    {"about": "neighbours", "what": "They share lit streets, bare faces and signal towers with the rest of the Borderlands. The bells and the braids are theirs alone.", "basis": "inferred", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}, {"book": "World"}], "why": "The first habits are told of all the Borderlands; no other people wears the bells."}
   ],
   "above": [
     {"what": "Bell towers on the skyline of Shol Arbela.", "basis": "inferred", "src": [{"book": "KoD", "ch": 9}], "why": "The name tells of ten thousand bells, not of where they hang.", "drawn": []}

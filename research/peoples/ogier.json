@@ -11,7 +11,7 @@
     {"about": "dress", "what": "While a woman is young the flowers are embroidered on her cloak, and by the time her hair is gray they run from neck to hem. The men’s coats are plain, and flare at the knee.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
     {"about": "customs", "what": "It is the mothers who arrange a marriage, and the young man may be the last to hear of it.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
     {"about": "work", "what": "The world knows them as masons. They themselves say that stone is only something they learned in the Exile, and that their true work is with trees.", "basis": "book", "src": [{"book": "EotW", "ch": 36}]},
-    {"about": "work", "what": "A Treesinger can sing wood into shape, and the tree takes no harm. There are few of them left.", "basis": "book", "src": [{"book": "TGH", "ch": 15}, {"book": "TGH", "ch": 35}]},
+    {"about": "work", "what": "A Treesinger can sing wood into shape, and the tree takes no harm. Few Treesingers are left.", "basis": "book", "src": [{"book": "TGH", "ch": 15}, {"book": "TGH", "ch": 35}]},
     {"about": "death", "what": "An Ogier who is too long outside a stedding falls sick with the Longing, and dies.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
     {"about": "neighbours", "what": "In the cities they built, the Ogier planted groves so that they would not pine. Most of those have been cut down since.", "basis": "book", "src": [{"book": "EotW", "ch": 36}, {"book": "EotW", "ch": 44}]}
   ],

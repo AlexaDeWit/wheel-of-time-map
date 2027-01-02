@@ -61,6 +61,8 @@ These are the ones we found in our own writing. One of them in a page is no crim
 - **Everything stands.** In our news, houses, trees, gates and ships all "stand", eight times as often as in the novels. Find what each one does.
 - **"Now", "at last" and "real".** A visitor who came today never saw the old version.
 - **Talking about ourselves.** The reader came for Cairhien. Our process belongs in these docs.
+- **The sentence on its head.** "The Aiel they fear." "Alone he walks." Turned-around sentences sound like an old tale for about one line, and after that like a costume. Put the person first, and keep the turn for the one place where it earns its keep. We overdid this in our own first rewrite, and a second reader caught it.
+- **The lost "she".** Three women in a scene and a pronoun to share between them. Use the name again.
 - **Words nobody says aloud.** "Features", "ensures", "seamless", "a testament to", "boasts", "nestled". Dashes where a comma would do.
 - **The mould.** Ten cards built the same way, each opening with "A". Read a few neighbours before you write yours, and begin somewhere else.
 
@@ -75,6 +77,6 @@ Cards stay short. Rewriting one is no reason to make it longer by more than a th
 ## Before you merge
 
 1. Read it aloud, or as near as you can get. Anything you wouldn't say, change.
-2. Check each sentence against the record it came from, and the record against the book where you have it. A prettier sentence that says something slightly different is a mistake.
+2. Check each sentence against the record it came from, and the record against the book where you have it. A prettier sentence that says something slightly different is a mistake. It's an easy one to make: when a second reader compared our first 1,400 rewritten lines with the old ones, about one in thirty had picked up a fact or dropped one. So have somebody else compare yours.
 3. Compare the new text with your own copy of the books, and rewrite any run of six or more words that turns up in both, names aside. Common turns of phrase such as "on the other side of the river" can stay. This is a habit for whoever writes. It isn't a check for GitHub, which has no copy of the books and mustn't get one.
 4. Read it beside its neighbours, and look for the mould.
