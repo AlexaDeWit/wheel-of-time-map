@@ -159,6 +159,7 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: book('TSR', 58) },
     { from: at('ToM', 48), is: 'as-drawn', what: 'Avendesora spreads its branches over the plaza as if it had never burned.', basis: 'book', why: 'The book shows it whole. When it healed is not told.', src: book('ToM', 48, 49) },
   ] },
+  'access-keys': { place: 'rhuidean', turns: [{ from: at('ACoS', 33), is: 'gone', basis: 'book', src: book('ACoS', 33) }] },
   'rhuidean-plaza': { place: 'rhuidean', turns: [
     { from: at('TSR', 58), is: 'tumbled', basis: 'book', src: book('TSR', 58) },
     { from: at('ToM', 48), is: 'clean', what: 'The great plaza of Rhuidean has been swept clean. Families have cleared much of the rubble out of the streets round it too, though a large part of the city still shows its scars.', basis: 'book', src: book('ToM', 48) },
@@ -168,6 +169,27 @@ export const SUBJECTS: Record<string, Subject> = {
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
   ] },
+  // ---------- The great statues, and other works of the One Power
+  'tremonsien-light': { place: 'tremonsien-statue', first: 'gone', turns: [
+    { from: at('TSR', 58), is: 'as-drawn', what: 'In the pit near Tremonsien the crystal ball blazes like a sun, and nobody there can say why.', basis: 'book', src: book('TSR', 58) },
+    { from: at('TFoH', 0), is: 'gone', basis: 'book', src: book('TSR', 58) },
+    { from: at('WH', 35), is: 'as-drawn', what: 'For hours the giant’s crystal ball near Tremonsien lights up the country brighter than a summer noon.', basis: 'book', src: book('WH', 35) },
+    { from: at('CoT', 0), is: 'gone', basis: 'book', src: book('WH', 35) },
+  ] },
+  'tremalking-light': { place: 'tremalking', first: 'gone', turns: [
+    { from: at('WH', 35), is: 'as-drawn', what: 'On Tremalking the ball in the great stone hand shines like the sun.', basis: 'book', src: book('WH', 35) },
+    { from: at('CoT', 0), is: 'gone', basis: 'book', src: book('WH', 35) },
+  ] },
+  'tremalking-statue': { place: 'tremalking', turns: [
+    { from: at('KoD', 22), is: 'gone', what: 'The Sea Folk bring word that the great hand on Tremalking has melted, and that its hill has become a deep hollow.', basis: 'book', why: 'It happened some weeks before. The map waits until it is told.', src: book('KoD', 22) },
+  ] },
+  'egwene-crystal': { place: 'field-of-merrilor', first: 'gone', turns: [
+    { from: at('AMoL', 37), is: 'as-drawn', what: 'Egwene has died on the slopes of Merrilor. A column of crystal fifty feet high marks the place, and crystal covers the broken ground round it.', basis: 'book', src: book('AMoL', 37) },
+  ] },
+  'bowl-of-the-winds': { place: 'kins-farm', first: 'gone', turns: [
+    { from: at('TPoD', 5), is: 'as-drawn', what: 'On the hilltop over the Kin’s farm a circle of women is using the Bowl of the Winds to mend the weather.', basis: 'book', src: book('TPoD', 5) },
+    { from: at('TPoD', 6), is: 'gone', basis: 'book', src: book('TPoD', 6) },
+  ] },
   foregate: { place: 'cairhien-city', turns: [
     { from: at('TFoH', 30), is: 'burnt', what: 'The Foregate of Cairhien has burned.', basis: 'book', why: 'The book tells of the fire here, and later shows the ash around the walls.', src: book('TFoH', 30, 41, 46) },
   ] },
@@ -176,6 +198,10 @@ SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ fr
 // Three named buildings that stand in the Foregate, and the village round Sidon's inn.
 for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
+
+// A ball is there when it isn't shining, until it breaks.
+SUBJECTS['tremonsien-ball'] = { place: 'tremonsien-statue', turns: [{ from: at('TSR', 58), is: 'gone', src: book('TSR', 58) }, { from: at('TFoH', 0), is: 'as-drawn', src: book('TSR', 58) }, { from: at('WH', 35), is: 'gone', src: book('WH', 35) }, { from: at('CoT', 0), is: 'as-drawn', src: book('WH', 35) }, { from: at('TGS', 50), is: 'gone', what: 'Near Tremonsien the giant’s crystal ball has burst. Rand broke it from far away, by turning its own power against it.', src: book('TGS', 50) }].map((t) => ({ basis: 'book' as const, ...t })) };
+SUBJECTS['tremalking-ball'] = { place: 'tremalking', turns: [{ from: at('WH', 35), is: 'gone', basis: 'book', src: book('WH', 35) }, { from: at('CoT', 0), is: 'as-drawn', basis: 'book', src: book('WH', 35) }] };
 
 /** How something stands at a date. Anything without a subject is always as drawn. */
 export function stateOf(id: string, now: When = START): State {

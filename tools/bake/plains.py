@@ -35,7 +35,7 @@ class Plain:
 
     def key(self):
         here = Path(__file__).parent
-        h = hashlib.sha256(b"".join((here / f"{n}.py").read_bytes() for n in ("plains", "ranges", "noise", "curves", "field")))
+        h = hashlib.sha256(b"".join((here / f"{n}.py").read_bytes() for n in ("plains", "ranges", "noise", "curves", "field", "mouths")))
         h.update(self.told)
         h.update(np.array([self.x0, self.y0, self.cell, self.seed, *self.shape], float).tobytes())
         return h.hexdigest()[:20]

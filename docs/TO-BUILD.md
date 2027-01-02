@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 358 to make, 32 that stand only in the gallery, and 38 that stand on the map, 30 of them with a next step written down. Of 398 finished models, 334 are on the map.
+80 jobs hold 428 things: 349 to make, 35 that stand only in the gallery, and 44 that stand on the map, 35 of them with a next step written down. Of 398 finished models, 330 are on the map.
 
 ## Levels
 
@@ -24,7 +24,7 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 | 2 | **Give finished buildings a place to stand** `homeless-buildings` | 9 | middling | 102 |  |
 | 3 | **Make the plain parts that every town needs** `town-parts` | 8 | large | ours |  |
 | 4 | **Let visitors walk into a room** `open-doors` | 3 | large | 98 |  |
-| 5 | **Make the crystal and glass things of the One Power** `crystal-objects` | 10 | large | 165 |  |
+| 5 | **Make the crystal and glass things of the One Power** `crystal-objects` | 9 | large | 155 |  |
 | 6 | **Open the Stone of Tear** `heart-of-the-stone` | 4 | large | 298 | `open-doors`, `crystal-objects` |
 | 7 | **Make the White Tower’s grounds worthy of it** `tower-grounds` | 9 | large | 578 |  |
 | 8 | **Stand the kits’ bridges, docks and causeways in place** `over-the-water` | 10 | large | 75 |  |
@@ -126,19 +126,22 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - The gray-roofed forge by the black stream (level 1). Model it closely: cramped windows, racks of blades, the stream beside it.
 - The White Tower up close: ramps, balconies, the great doors and steps, the flat roof (level 2). Give the lowest floors detail that holds from the square.
 - The Stone’s outside: battlements, its own docks, the wall it leans on, the arrowslit blown open (level 2). Look at it from the river and from the roofs beside it, and mend what reads as plain.
+- The slope of Merrilor turned to clear crystal (level 2). Break the ground round it as the battle left it.
 - Fal Dara’s keep (level 2). Add the paved courts with smithies, the archery yard and the private gardens.
 - The Grand Hall with the Lion Throne on its dais (level 2). Lay the great windows, the lions and the red carpet so that it holds from inside; add the Dragon Throne for its months.
 - Salidar’s street, its three old inns, the thatch being mended (level 2). Show its three states: overgrown, full, left.
 - The vine-hidden fort (level 2). Add the palisade and catwalks of the last battle.
 - The Dome of Truth and the audience chamber (level 2). Hang the captured banners, lay the sunburst floor and light a thousand lamps.
+- The Bowl of the Winds, a heavy disc of clear crystal two feet across with clouds inside (level 2). Show the circle of women round it, and the light over the hill. In Ebou Dar it waits for the storeroom in the Rahad.
 - The garden wall where Rand fell and the fish pool court (level 2). Plant it closely, as most visitors will look for it.
 - Whitebridge and its square at the foot of the bridge (level 2). Lay the square out by hand, with the Wayfarers’ Rest open.
 - Baerlon inside its palisade (level 2). Walk from the gate to the Stag and Lion, and fill what is missing.
-- The buried man of stone with a crystal ball twenty paces across in his hand (level 2). Lay him open in a dig, light the ball on its two days, and destroy him when the book does.
+- The buried man of stone with a crystal ball twenty paces across in his hand (level 2). Give the diggers their camp, their wagons on the ramp and the king’s guards on the rim.
 - The Foregate: painted halls, lanes at all angles, puppets as tall as houses (level 2). Lay it out as its own maze with its puppeteers and open halls.
 - Ships that cast off, sail out and come in (level 2). Harbour ships are still, and traffic starts beyond them. Join the two.
 - Hawkwing’s fallen statue (level 2). Look at it from the three friends’ camp at night.
 - Seranda Palace’s garden of horses and bears cut from bushes (level 2). See that the topiary stands on the map’s slope.
+- The great stone hand and its crystal ball on a hill of Tremalking (level 2). Put the Amayar round the hill, who keep watch over the hand.
 - The Topless Towers, burned and jagged, far above the wall (level 2). Check their height against the wall from the river.
 - The striped pavilion on a dais, for its one day (level 2). It stands at every date now. Date it.
 - Four Kings in the rain (level 2). Lay out its wide wagon yards.
@@ -146,10 +149,12 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Fal Dara’s Waygate (level 2). Break it open in EotW 45 and wall it up after.
 - The Silver Circuit, and the other race courses outside the wall (level 2). Add the crowd, the horses and the courses beside it.
 - The Maule: muddy lanes of warehouses, taverns and clogs (level 2). Lay it out by hand with its inns, the knocking shop signs and the docks beyond.
+- The Crystal Throne of Seandar, which overawes whoever comes near (level 2). Let visitors into the hall where it stands.
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
 - Broad empty avenues between unfinished palaces and towers, with no small house anywhere (level 3). Open a palace or two, so that one can look down on the plaza from Rand’s high room.
+- The two twisted redstone doorframes, one in the Stone’s Great Holding and one in Rhuidean’s plaza (level 3). Stand one in the Great Holding once visitors can go in, and let the other melt on Cairhien’s docks (TFoH 53).
 
 ## House shapes per people
 
@@ -159,4 +164,4 @@ Almoth Plain 2, Malkier 2, Maerone 3, Shienar 3, The Two Rivers 3, The Black Tow
 
 ## Models on no list
 
-They are in the gallery, not on the map, and no job has them: `eye-chamber`, `eye-chamber-empty`, `tremalking-statue`.
+They are in the gallery, not on the map, and no job has them: `bowl-of-the-winds-after`.
