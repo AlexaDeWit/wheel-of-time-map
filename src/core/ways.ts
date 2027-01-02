@@ -7,8 +7,9 @@ import { FEET_PER_MILE, type XY } from '../contracts';
 export const enum Way { Grass, Trodden, Water, Dirt, Paved }
 /** Numbers in a shape: both ends of its middle line, in feet east and south of the sheet's place; half its width; its code. */
 export const SHAPE = 6;
-/** `square` ends stop at the line's ends, others are round. What is `over` lies over every road. */
-export const codeOf = (way: Way, { square = false, over = false } = {}) => (over ? 5 : way) * 16 + (square ? 8 : 0) + way;
+/** `square` ends stop at the line's ends, others are round. What is `over` lies over every road. `stone` says of paving how
+ *  light its stones are, 0 to 1, as their kit does (`shade`): it goes in as a fraction. Without it, the style has its own. */
+export const codeOf = (way: Way, { square = false, over = false, stone = 0 } = {}) => (over ? 5 : way) * 16 + (square ? 8 : 0) + way + (way === Way.Paved ? Math.round(Math.min(0.98, stone) * 64) / 128 : 0);
 
 export interface Sheet {
   pos: XY;
@@ -60,7 +61,7 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
       if (half * 2 < least) continue;
       const ax = x0 + list[i], az = z0 + list[i + 1], bx = x0 + list[i + 2], bz = z0 + list[i + 3];
       if (Math.max(ax, bx) < -r || Math.max(az, bz) < -r || Math.min(ax, bx) > side + r || Math.min(az, bz) > side + r) continue;
-      found[list[i + 5] >> 4].push(ax, az, bx, bz, half, list[i + 5] & 15);
+      found[list[i + 5] >> 4].push(ax, az, bx, bz, half, list[i + 5] % 16);
     }
   }
   // Should there ever be too many, the lowest go.
@@ -101,7 +102,7 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
   for (let i = 0, o = 0; i < all.length; i += SHAPE, o += MADE) {
     if (o % (4000 * MADE) === 0) yield;
     for (let k = 0; k < 5; k++) out.shapes[o + k] = all[i + k] * FT;
-    out.shapes[o + 5] = all[i + 5] & 7; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least);
+    out.shapes[o + 5] = all[i + 5] % 8; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least);
   }
 }
 /** Room for what `fill` makes. */

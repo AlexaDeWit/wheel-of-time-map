@@ -16,6 +16,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
 | `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
+| `src/kits/beasts/` | Every animal and creature, each pose a part. `place` and `herd` put them into any recipe. See [BEASTS.md](BEASTS.md) |
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |

@@ -16,7 +16,7 @@ import { STONES_SEEN, Use, type P2 } from './basics';
 import type { Cell } from './close';
 import { PAVING } from './kits';
 import { isGround, runs } from './paint';
-import { BROAD, LIVES, peopleOf, stonesIn } from './paved';
+import { BROAD, LIVES, peopleOf, SQUARE, stonesIn } from './paved';
 import type { Part, Street, Town } from './plan';
 import { hashText, seeded } from './random';
 
@@ -80,7 +80,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   }
   stretches.sort((a, b) => b.width - a.width || b.way.length - a.way.length);
   yield;
-  const near = new Near(stretches), chief = stonesIn(place, { width: 99, canal: false, quarter: 'city' });
+  const near = new Near(stretches), chief = stonesIn(place, SQUARE);
   // Large stones for a great square. Small ones would be too many to draw.
   if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, stones: { ...chief, kerb: undefined, drain: undefined, ...(Math.min(p.w, p.d) > 260 && { kind: 'block' }) }, seed: hashText(`${place.id} square ${p.x | 0}`) });
   const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
