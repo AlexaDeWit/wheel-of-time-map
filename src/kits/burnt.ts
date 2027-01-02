@@ -27,7 +27,7 @@ export function burnt(parts: readonly Placed[], seed = hashText(parts[0]?.shape 
         const u = between(-0.42, 0.42) * p.w, v = between(-0.42, 0.42) * p.d, long = between(0.25, 0.6) * Math.min(p.w, p.d * 1.5, 40);
         out.push({ shape: 'block', mat: SOOT, use: Use.Wall, order: 0, x: p.x + u * c - v * s, z: p.z + u * s + v * c, up: high - 0.2, turn: between(0, 3.14), w: long, h: between(0.8, 1.8), d: between(0.7, 1.1), shade: between(0.045, 0.2), seen: 6, seed: p.seed, ...(p.foot && { foot: p.foot }) });
       }
-    } else if (STAYS.test(p.shape) && stony) { const q = { ...p, as: undefined, shade: p.shade * between(0.3, 0.6) }; out.push(q, ...backOf(q)); }
+    } else if (STAYS.test(p.shape) && stony && p.up < 4) { const q = { ...p, as: undefined, shade: p.shade * between(0.3, 0.6) }; out.push(q, ...backOf(q)); }
   }
   return out;
 }

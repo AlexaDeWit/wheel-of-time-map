@@ -14,7 +14,7 @@ const biomeColor: Record<Biome, string> = {
 const dyes: StylePack['dyes'] = { red: '#b03a35', blue: '#3f67a3', navy: '#2c3f6e', sky: '#7fb0d0', green: '#3c7350', pale: '#b3cc9c', gold: '#dcb04a', white: '#f4efe4', silver: '#cfd6dc', black: '#2a272c' };
 const roleColor: Record<Role, string> = {
   wall: '#cfc6b6', roof: '#96604c', stone: '#9b9790', whitestone: '#eeece6', wood: '#80664b', metal: '#7d848a',
-  glow: '#ffdc9a', trunk: '#66523f', leaf: '#587a4a', road: '#a8977a', sail: '#e6dfcf', blighted: '#5b5340',
+  glow: '#ffdc9a', trunk: '#66523f', leaf: '#587a4a', road: '#a8977a', sail: '#e6dfcf', blighted: '#5b5340', crystal: '#d3e4ea',
 };
 const sun: StylePack['sun'] = { dir: [-0.5, 0.65, -0.55], color: '#fff4e2', intensity: 2.4, ambient: '#a9bccb' };
 const materials = new Map<string, Material>();

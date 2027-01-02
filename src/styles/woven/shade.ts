@@ -7,9 +7,11 @@ import {
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
 import { globe } from '../../core/globe';
+import { winterAt } from '../../core/season';
 import * as farmland from '../../farmland/shader';
-import { between, blasted, crops, ground, hours, moon, nightSky, noonSky, pox, roles, sky as skyDyes, storm, thread } from './palette';
+import { between, blasted, crops, ground, hours, moon, nightSky, noonSky, pox, roles, sky as skyDyes, sparks, storm, thread, through } from './palette';
 import { sun } from './sun';
+import { coldBetween, coldCrops, coldGround } from './winter';
 
 /** A dye as it looks on screen, which is how the shaders mix. */
 const dye = (hex: string) => new Vector3(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -19,8 +21,13 @@ const biomes = Object.values(ground);
 
 const { uTime } = sceneUniforms;
 const SUN = (() => { const d = new Vector3(...sun.dir).normalize(); return vec3(d.x, d.y, d.z); })();
-const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1]));
-const cropLight = dyes(Object.values(crops).map((d) => d[0])), cropDark = dyes(Object.values(crops).map((d) => d[1])), [balk, hedge, wall, rail, earth] = Object.values(between).map(one);
+/** How deep the winter is at the thread being drawn: see terrain(). Whatever picks a dye goes by it, but a shader function of its own can't see it and has to be given it. */
+const cold = property('float', 'wvCold') as F;
+/** Dyes of which each has another for the winter. They lie in one list, so that it costs no further binding. */
+const seasoned = (warm: readonly string[], bare: readonly string[]) => { const of = dyes([...warm, ...bare]); return (i: Node<'int'> | number, chill = cold): V3 => mix(of(i), of(typeof i === 'number' ? i + warm.length : (i as any).add(warm.length)), chill) as V3; };
+const winters = Object.values(coldGround), light = seasoned(biomes.map((d) => d[0]), winters.map((d) => d[0])), dark = seasoned(biomes.map((d) => d[1]), winters.map((d) => d[1]));
+const [cropLight, cropDark] = ([0, 1] as const).map((k) => seasoned(Object.values(crops).map((d) => d[k]), Object.values(coldCrops).map((d) => d[k])));
+const [balk0, hedge0, wall, rail, earth] = Object.values(between).map(one), balkDye = (chill: F) => mix(balk0, one(coldBetween.balk), chill) as V3, hedgeDye = (chill: F) => mix(hedge0, one(coldBetween.hedge), chill) as V3;
 const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one), noon = noonSky.map(one), night = nightSky.map(one), flame = one(moon.flame), fang = one(moon.fang), rim = one(moon.rim);
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
@@ -171,7 +178,7 @@ function layers(elev: F, level: F, drift: F, sway: F): V2 {
 }
 /** Farmland from high up: a quilt that nests in one fixed grid, each level four times finer. A piece has its own crop or
  *  takes its parent's, so coming closer only divides pieces and never moves them. level: their side is 4^level miles. */
-const quilt = typedHere('wvQuilt', (whole: V2, p: V2, level: F, tilled: F) => {
+const quilt = typedHere('wvQuilt', (whole: V2, p: V2, level: F, tilled: F, chill: F) => {
   const side = power(level.mul(2)).toVar(), cell = grid(whole, p, side).toVar(), seed = mod(cell.xy, 512).toVar(), much = farmland.thresholdOf(hash(seed.add(43))).toVar();
   Loop(6, () => { // whose crop grows here
     If(side.greaterThan(100).or(hash(seed.add(31)).greaterThan(0.5)), () => { Break(); });
@@ -180,14 +187,14 @@ const quilt = typedHere('wvQuilt', (whole: V2, p: V2, level: F, tilled: F) => {
     seed.assign(mod(cell.xy, 512));
   });
   const crop = farmland.cropOf(farmland.landAt(p.add(float(0.5).sub(cell.zw).mul(side)) as V2), hash(seed.add(5))).toVar();
-  return vec4(strips(crop, mod(floor(select(hash(seed.add(9)).greaterThan(0.5), cell.z, cell.w).mul(4)), 2).mul(0.7) as F), smoothstep(much.sub(0.3), much.add(0.3), tilled));
-}, { whole: 'vec2', p: 'vec2', level: 'float', tilled: 'float' }, 'vec4') as (whole: V2, p: V2, level: F, tilled: F) => V4;
-const strips = (crop: Node<'int'>, dark: F): V3 => mix(cropLight(crop), cropDark(crop), dark);
+  return vec4(strips(crop, mod(floor(select(hash(seed.add(9)).greaterThan(0.5), cell.z, cell.w).mul(4)), 2).mul(0.7) as F, chill), smoothstep(much.sub(0.3), much.add(0.3), tilled));
+}, { whole: 'vec2', p: 'vec2', level: 'float', tilled: 'float', chill: 'float' }, 'vec4') as (whole: V2, p: V2, level: F, tilled: F, chill: F) => V4;
+const strips = (crop: Node<'int'>, dark: F, chill: F): V3 => mix(cropLight(crop, chill), cropDark(crop, chill), dark);
 /** Single fields, as src/farmland/plots.ts cuts them: what grows, in strips and ridges as the plough leaves them, and the
  *  hedge, wall or lane round it. Alpha: is it worked? */
-const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => {
+const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F, chill: F) => {
   const all = whole.add(floor(p)).toVar(), within = fract(p).toVar() as V2, cell = mod(all, 1024).toVar() as V2, seed = farmland.seedOf(cell).toVar() as any;
-  const f = farmland.plotAt(within, seed, farmland.FIELD), FT = 1 / 6000, out = vec4(0).toVar();
+  const f = farmland.plotAt(within, seed, farmland.FIELD), FT = 1 / 6000, out = vec4(0).toVar(), balk = balkDye(chill).toVar(), hedge = hedgeDye(chill).toVar();
   If(tilled.greaterThan(farmland.threshold(seed, f.node, f.parcel)), () => {
     const land = farmland.landAt(floor(p).add(0.5) as V2, seed).toVar() as unknown as Node<'int'>, crop = farmland.cropOf(land, farmland.sown(seed, f.node, f.parcel)).toVar() as unknown as Node<'int'>;
     /** 1 where something so wide is many threads across, 0 where it would be lost between them. */
@@ -197,7 +204,7 @@ const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F
     const strip = mod(floor(across.mul(4)), 2).mul(farmland.lot(seed, f.node, 7).mul(0.5).add(0.15));
     const ridge = (wide: number): F => { const r = fract(ft.div(wide)).sub(0.5).toVar(); return r.mul(r).mul(4); };
     const tone = strip.add(ridge(33).mul(plain(33)).mul(0.55)).add(ridge(5.5).mul(plain(5.5)).mul(0.5)).mul(select(grass, 0.35, 1)).add(own.sub(0.5).mul(plain(2)).mul(0.3));
-    out.assign(vec4(strips(crop, clamp(tone, 0, 1.25) as F), 1));
+    out.assign(vec4(strips(crop, clamp(tone, 0, 1.25) as F, chill), 1));
     // Round it a strip of grass where the plough turns, and then whatever keeps the beasts in or out.
     const near = f.near.mul(6000).toVar(), lane = (f.by as any).lessThan(uint(1 << farmland.PARCEL)), from = select(lane, farmland.LANE, 0).toVar(), edge = near.sub(from).toVar(), least = size.mul(6000 * 0.55).toVar();
     out.rgb.assign(mix(out.rgb, balk, float(1).sub(smoothstep(8, 11, edge)).mul(plain(20))));
@@ -206,13 +213,13 @@ const plot = typedHere('wvPlot', (whole: V2, p: V2, size: F, ideal: F, tilled: F
     If(edge.lessThan(0), () => { out.rgb.assign(mix(balk, earth, smoothstep(0.5, 2.5, from.sub(3).sub(abs(near.sub(0)))).mul(0.85).mul(select(near.lessThan(1.4), 0.55, 1)).mul(plain(20)))); });
   });
   return out;
-}, { whole: 'vec2', p: 'vec2', size: 'float', ideal: 'float', tilled: 'float', own: 'float' }, 'vec4') as (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => V4;
+}, { whole: 'vec2', p: 'vec2', size: 'float', ideal: 'float', tilled: 'float', own: 'float', chill: 'float' }, 'vec4') as (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F, chill: F) => V4;
 /** A little higher up, the pieces of land that lanes run round, each as one. */
-const parcels = typedHere('wvParcels', (p: V2, tilled: F) => {
+const parcels = typedHere('wvParcels', (p: V2, tilled: F, chill: F) => {
   const seed = farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2).toVar() as any, f = farmland.plotAt(fract(p) as V2, seed, farmland.PARCEL), much = farmland.thresholdOf(farmland.lot(seed, f.parcel, 1));
   const crop = farmland.cropOf(farmland.landAt(floor(p).add(0.5) as V2, seed), farmland.lot(seed, f.parcel, 3)).toVar() as unknown as Node<'int'>;
-  return vec4(strips(crop, mod(floor(select(f.along, f.inside.y, f.inside.x).mul(4)), 2).mul(0.6) as F), smoothstep(much.sub(0.3), much.add(0.3), tilled));
-}, { p: 'vec2', tilled: 'float' }, 'vec4') as (p: V2, tilled: F) => V4;
+  return vec4(strips(crop, mod(floor(select(f.along, f.inside.y, f.inside.x).mul(4)), 2).mul(0.6) as F, chill), smoothstep(much.sub(0.3), much.add(0.3), tilled));
+}, { p: 'vec2', tilled: 'float', chill: 'float' }, 'vec4') as (p: V2, tilled: F, chill: F) => V4;
 /** Lays the fields over a ground's colour. */
 function farm(s: Surface, w: Weave, c: V3, much: F) {
   const here = clamp(w.mid(s.tilled!(float(0), float(0))), 0, 1).toVar();
@@ -220,12 +227,12 @@ function farm(s: Surface, w: Weave, c: V3, much: F) {
     // Fields go by the map's own miles, as what stands in them does. The quilt runs on across the map's seam.
     const p = w.at.add(farmland.bent(farmland.uWhole, w.at)).toVar() as V2, high = w.at.add(farmland.bent(w.whole, w.at)).toVar() as V2, level = clamp(log2(max(s.viewMiles, 0.01).div(20)).div(2), -2, 3).toVar(), k = floor(level).toVar(), t = smoothstep(0.35, 1, level.sub(k)).toVar(), out = vec4(0).toVar();
     const lay = (f: V4, part: F) => { out.addAssign(vec4(f.rgb.mul(f.a), f.a).mul(part)); };
-    const at = (k: F, part: F) => { lay(select(k.lessThan(-0.5), parcels(p, here), quilt(w.whole, high, k, here)) as unknown as V4, part); };
+    const at = (k: F, part: F) => { lay(select(k.lessThan(-0.5), parcels(p, here, cold), quilt(w.whole, high, k, here, cold)) as unknown as V4, part); };
     If(k.lessThan(-1.5), () => {
       // What holds a little way into the field holds for all of it: see Tilth.raster().
       const f = farmland.plotAt(fract(p) as V2, farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2), farmland.FIELD), to = vec2(0.5).sub(f.inside).mul(f.size).toVar();
       to.mulAssign(min(1, float(0.018).div(max(length(to), 1e-6))));
-      lay(plot(farmland.uWhole, p, w.size, w.ideal, s.tilled!(to.x, to.y), w.hatch), float(1).sub(t));
+      lay(plot(farmland.uWhole, p, w.size, w.ideal, s.tilled!(to.x, to.y), w.hatch, cold), float(1).sub(t));
     }).Else(() => { at(k, float(1).sub(t)); });
     If(t.greaterThan(0), () => { at(k.add(1), t); });
     c.assign(mix(c, out.rgb.div(max(out.a, 1e-4)), out.a.mul(much)));
@@ -296,6 +303,7 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
 
 function terrain(s: Surface): V4 {
   const w = weave(s);
+  cold.assign(s.part ? winterAt(s.part) : 0);
   const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.broad)), steep = w.steep(s.shore);
   const drift = swell(w, 32), ruffle = swell(w, 8).sub(0.5).add(w.row.sub(0.5).mul(0.10)).toVar();
   // Two grounds meet along one soft, stepped edge. The rule looks the same from either side of it.
@@ -314,6 +322,14 @@ function terrain(s: Surface): V4 {
     c.assign(select(cover.lessThan(0.03), dark(Biome.Forest).mul(0.8), wood(select(is(b, Biome.Blight), sick.crown, light(Biome.Forest)), select(is(b, Biome.Blight), sick.under, dark(Biome.Forest)), w, floor(drift.mul(5)))));
   });
   if (s.tilled) If(is(b, Biome.Beach).not(), () => { farm(s, w, c, float(1).sub(far.mul(0.5)).mul(select(is(b, Biome.City), float(1).sub(smoothstep(8, 24, s.viewMiles)), 1))); }); // from afar a city is a city, fields within its walls or not
+  // The last snow hangs on where tight clumps of trees keep deep shade (EotW 1, 13). On slopes that the noon sun never reaches it
+  // is our guess. From higher up the crowns hide it. Its patches are of one size from any height, some 50 ft across.
+  const close = float(1).sub(smoothstep(0.4, 1.6, s.viewMiles)).mul(smoothstep(0.3, 1, cold)).toVar();
+  If(close.greaterThan(0).and(b.greaterThan(Biome.Beach)).and(is(b, Biome.City, Biome.Desert, Biome.Blight, Biome.BlastedLands, Biome.Snow, Biome.Ice).not()), () => {
+    const shady = clamp(n.z.negate().mul(2.2), 0, 1).add(trees.mul(1.6)).toVar(), patch = (size: number): F => { const g = grid(w.whole, w.at, float(size)).toVar(); return noise(g.xy as V2, g.zw as V2, round(float(size))); };
+    const lie = patch(1 / 64).mul(0.7).add(patch(1 / 256).mul(0.3)).add(w.hatch.sub(0.5).mul(0.05)).add(min(shady, 1).sub(1).mul(0.3));
+    c.assign(mix(c, light(Biome.Snow), smoothstep(0.64, 0.67, lie).mul(smoothstep(0.1, 0.25, shady)).mul(0.85).mul(close)));
+  });
   const rot = float(0).toVar();
   const blight = select(s.biomeA.equal(Biome.Blight), select(s.biomeB.equal(Biome.Blight), 1, float(1).sub(mixB)), select(s.biomeB.equal(Biome.Blight), mixB, 0)).toVar() as unknown as F;
   If(blight.greaterThan(0.02).and(b.greaterThan(Biome.Beach)).and(b.notEqual(Biome.BlastedLands)), () => { rot.assign(fester(c, w, s.viewMiles, blight)); }).ElseIf(is(b, Biome.BlastedLands), () => { shatter(c, w); });
@@ -520,22 +536,58 @@ function cloud(at: V2, from: V2, radius: F, seed: F, miles: F, dark = false): V4
 
 export const shades: Shade = { terrain, water, sky, haze, smoke, cloud };
 
+/** The threads of a solid thing, along its own axes. Sets their brightness, and gives which one is drawn and how well it can be seen. */
+function threadsOn(p: Solid, miles: F): { id: V2; clear: F } {
+  const face = abs(p.face).toVar();
+  const q = select(face.y.greaterThan(length(p.face).mul(0.6)), p.local.xz, select(face.x.greaterThan(face.z), p.local.zy, p.local.xy)).toVar();
+  // Layers grow things with height, each its own way: measure the local unit in miles on screen.
+  const unit = length(fwidth(p.eye)).div(max(length(fwidth(p.local)), 1e-12));
+  const ld = log2(max(miles.mul(0.0065).div(unit), 1e-9)).toVar(), l0 = floor(ld).toVar(), size = exp2(l0).toVar();
+  const near = cloth(q.div(size)).toVar(), wide = fwidth(q).div(size).toVar();
+  const far = cloth(q.div(size.mul(2))).toVar(), seen = (across: F): F => float(1).sub(smoothstep(0.45, 1.1, across));
+  const drawn = (k: V3, sharp: F): F => mix(0.86, k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)), sharp), most = max(wide.x, wide.y).toVar(), clear = seen(most).toVar();
+  lastThread.assign(mix(drawn(near, clear), drawn(far, seen(most.mul(0.5))), smoothstep(0.3, 1, ld.sub(l0))));
+  return { id: near.yz, clear };
+}
+
 /** Cloth for buildings, trees and landmarks. Threads follow the object's own axes. */
 export function solid(first: Color, second: Color, share: number, glow: boolean) {
   // As uniforms, so that every dye shares one shader.
   const a = uniform(new Vector3(first.r, first.g, first.b)), b = uniform(new Vector3(second.r, second.g, second.b)), from = uniform(1 - share);
   return (p: Solid): V3 => {
-    const miles = length(p.eye).toVar(), face = abs(p.face).toVar();
-    const q = select(face.y.greaterThan(length(p.face).mul(0.6)), p.local.xz, select(face.x.greaterThan(face.z), p.local.zy, p.local.xy)).toVar();
-    // Layers grow things with height, each its own way: measure the local unit in miles on screen.
-    const unit = length(fwidth(p.eye)).div(max(length(fwidth(p.local)), 1e-12));
-    const ld = log2(max(miles.mul(0.0065).div(unit), 1e-9)).toVar(), l0 = floor(ld).toVar(), size = exp2(l0).toVar();
-    const near = cloth(q.div(size)).toVar(), wide = fwidth(q).div(size).toVar();
-    const far = cloth(q.div(size.mul(2))).toVar(), seen = (across: F): F => float(1).sub(smoothstep(0.45, 1.1, across));
-    const drawn = (k: V3, sharp: F): F => mix(0.86, k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)), sharp), most = max(wide.x, wide.y).toVar();
-    lastThread.assign(mix(drawn(near, seen(most)), drawn(far, seen(most.mul(0.5))), smoothstep(0.3, 1, ld.sub(l0))));
+    const miles = length(p.eye).toVar();
+    threadsOn(p, miles);
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     shine.assign(glow ? 1 : 0);
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, uniforms.uWvLight), 0))).mul(lastThread).mul(1.05)), miles, p.eye.div(miles));
+  };
+}
+
+const clearDyes = through.map(one), glint = one(sparks.glint), heart = one(sparks.heart), edge = one(sparks.rim);
+/** What lies in a direction, as crystal shows it: a few sheets of cloth from the ground up to the top of the sky. */
+function inCrystal(y: F): V3 {
+  const c = (clearDyes[0] as any).toVar() as V3, soft = max(fwidth(y), 0.012).toVar();
+  [-0.5, -0.1, 0.05, 0.28, 0.62].forEach((from, i) => { (c as any).assign(mix(c, clearDyes[i + 1], smoothstep(soft.negate(), soft, y.sub(from)))); });
+  return c;
+}
+/** Crystal and glass. Nothing behind it is drawn through it, which would cost a second picture and a sorting of all parts.
+ *  It shows a world of its own instead, bent and upside down as in a glass ball, and its faces differ because each bends it another way. */
+export function crystal(tint: Color) {
+  const own = uniform(new Vector3(tint.r, tint.g, tint.b));
+  return (p: Solid): V3 => {
+    const miles = length(p.eye).toVar(), to = p.eye.div(miles).toVar(), n = p.normal.toVar(), { id, clear } = threadsOn(p, miles);
+    const facing = clamp(dot(n, to).negate(), 0, 1).toVar(), rim = pow(float(1).sub(facing), 3).toVar();
+    const bent = normalize(to.sub(n.mul(1.1))).toVar(), back = to.add(n.mul(facing.mul(2))).toVar(), sun = uniforms.uWvLight;
+    const full = p.tint.mul(own).toVar(), most = max(full.x, max(full.y, full.z)).toVar(), power = smoothstep(1.2, 3, most).toVar();
+    const dyed = pow(full.div(max(most, 1)), vec3(0.4545)), c = inCrystal(bent.y).mul(dyed).toVar() as V3;
+    c.assign(mix(c, inCrystal(back.y), rim.mul(0.75).add(0.05)));
+    // Light gathers where it leaves the far side, and breaks into sparks that come and go as one moves.
+    c.assign(mix(c, glint, smoothstep(0.72, 0.98, dot(bent, sun)).mul(0.55).add(smoothstep(0.975, 0.992, dot(back, sun))).min(1)));
+    const spark = hash(mod(id, 512).add(floor(dot(bent, vec3(9, 7, 11)).mul(3)))).greaterThan(0.994);
+    c.assign(mix(c, glint, select(spark, clear.mul(0.85), 0)));
+    c.assign(mix(c, edge, smoothstep(0.62, 0.9, float(1).sub(facing)).mul(0.5)));
+    c.assign(mix(c, heart.mul(mix(vec3(1), dyed, 0.5)).mul(mix(1.15, 0.95, rim)), power.mul(0.92)));
+    shine.assign(max(power, select(spark, 0.5, 0.12)));
+    return haze(lin(c.mul(mix(lastThread, 1, 0.35)).mul(1.05)), miles, to);
   };
 }

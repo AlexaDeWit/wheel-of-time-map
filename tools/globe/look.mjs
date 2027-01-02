@@ -1,6 +1,7 @@
 // Pictures of the globe from a few heights and places, to look at. Serves dist/, with public/world in it.
 //   node tools/globe/look.mjs OUT [name or label=x,z,miles up,heading,tilt ...] [--size 390x700] [--tier low] [--sharp 2] [--wait 45] [--hour 1] [--moon 7]
 // --wait is the most seconds a view gets to load. The first needs about 45 in software, and is then often still bare.
+// --read BOOK (WH) opens the books up to that one. The first view is as the story begins, those after it at the end of that book.
 // `open` is the view the map opens with. --hour stops the sky at that hour over the Westlands, --moon is the days since new moon.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ import { extname, join, normalize } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
-const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, wait: { type: 'string', default: '45' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' } } });
+const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, wait: { type: 'string', default: '45' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' }, read: { type: 'string' } } });
 /** Where, miles above the ground, heading, tilt. */
 const VIEWS = {
   open: null,
@@ -36,6 +37,7 @@ try {
     GPUAdapter.prototype.requestDevice = async function (...a) { const d = await device.apply(this, a); drawn = () => d.queue.onSubmittedWorkDone(); return d; };
     Object.defineProperty(document, 'hidden', { get: () => true });
   });
+  if (o.read) await page.addInitScript((book) => localStorage.setItem('wot-map:read-up-to', book), o.read);
   await page.goto(`http://127.0.0.1:${server.address().port}/?tier=${o.tier}&hour=${o.hour}&moon=${o.moon}`);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
   for (const given of names.length ? names : Object.keys(VIEWS)) {
@@ -57,5 +59,12 @@ try {
     }, Number(o.wait));
     writeFileSync(`${out}/${name}.png`, await picture(page));
     console.log(name, JSON.stringify(calm));
+    if (o.read && given === names[0]) await page.evaluate(() => {
+      document.querySelector('.story-button').click(); // the slider knows its end once the strip is open
+      const slider = document.querySelector('.story-strip input[type=range]');
+      slider.value = slider.max;
+      slider.dispatchEvent(new Event('input'));
+      document.querySelector('.story-button').click();
+    });
   }
 } finally { await browser.close(); server.close(); }

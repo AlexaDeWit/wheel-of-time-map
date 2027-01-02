@@ -43,7 +43,7 @@ export class Loop {
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
 export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work';
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -73,6 +73,8 @@ function even(ring: readonly [number, number][]): Loop {
   }
   return new Loop(at, step);
 }
+/** Feet from the middle of a seat to between the feet of whoever sits there. */
+const AHEAD = 0.85;
 const spot = (x: number, z: number): Loop => new Loop(new Float32Array([x, z]), 1);
 
 /** Everybody in one stretch: `much` people to a foot. `solid` says if something stands within so many feet. */
@@ -125,6 +127,18 @@ function gathered(rng: Rng, x: number, z: number, yaw: number, most: number, sol
   }
   return n;
 }
+/** A ring of people who dance round a fire, some of them children, and those who play for them. */
+export function dancing(x: number, z: number, seed: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {
+  const rng = seeded(seed), r = [12.5, 11.5, 13.5].find((v) => Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * Math.PI).every((a) => !solid(x + v * Math.cos(a), z + v * Math.sin(a), 1)));
+  if (!r) return [];
+  const loop = even(Array.from({ length: 48 }, (_, i): [number, number] => [x + r * Math.cos((i / 48) * 2 * Math.PI), z + r * Math.sin((i / 48) * 2 * Math.PI)])), n = 9 + Math.floor(rng() * 4), from = rng() * 9;
+  const out = Array.from({ length: n }, (_, i): Walker => ({ loop, from: from + (i / n) * loop.long, go: 2.5, yaw: 0, does: 'dance', order: 0.05, seed: Math.floor(rng() * 1e6) }));
+  for (let i = 0, a = rng() * 6.28; i < 60 && out.length < n + 3; i++, a += 0.11) {
+    const px = x + (r + 5) * Math.cos(a), pz = z + (r + 5) * Math.sin(a);
+    if (!solid(px, pz, 1.5)) { out.push({ loop: spot(px, pz), from: 0, go: 0, yaw: Math.atan2(x - px, z - pz), does: 'pipe', order: 0.05, seed: Math.floor(rng() * 1e6) }); a += 0.13; }
+  }
+  return out;
+}
 /** Who is about at a house in the country: at work or in talk before it, if anybody. `turn` is how its front lies. */
 export function atDoor(x: number, z: number, turn: number, seed: number, much: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {
   const rng = seeded(seed), out: Walker[] = [];
@@ -133,6 +147,29 @@ export function atDoor(x: number, z: number, turn: number, seed: number, much: n
   if (rng() < 0.45 && !solid(px, pz, 3)) out.push({ loop: spot(px, pz), from: 0, go: 0, yaw: rng() * 6.28, does: 'work', order: rng(), seed: Math.floor(rng() * 1e6) });
   else gathered(rng, px, pz, -turn + (rng() - 0.5), 3, solid, out);
   return out;
+}
+
+/** Who is at a stall: a seller behind it and up to three people before it. `turn` is how its front lies, and `deep` how far it reaches from
+ *  front to back. A stall's table stands under the front of its awning, and there is room behind it. */
+export function atStall(x: number, z: number, turn: number, deep: number, seed: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {
+  const rng = seeded(seed), out: Walker[] = [], roofed = deep > 6, c = Math.cos(turn), s = Math.sin(turn);
+  if (rng() < 0.08) return out; // gone for a moment
+  const order = 0.15 + 0.5 * rng(), put = (u: number, v: number, yaw: number, does: Does, order: number, room: number) => {
+    const px = x + u * c - v * s, pz = z + u * s + v * c;
+    if (room && solid(px, pz, room)) return false;
+    return out.push({ loop: spot(px, pz), from: 0, go: 0, yaw: yaw - turn, does, order, seed: Math.floor(rng() * 1e6) }) > 0;
+  };
+  // Behind a barrow if there is room, else at one of its ends.
+  const places: [u: number, v: number][] = roofed ? [[(rng() - 0.5) * 3, -2.35]] : [[(rng() - 0.5) * 3, -deep / 2 - 0.75], [6, 0], [-6, 0]];
+  if (!places.some(([u, v]) => put(u, v, (rng() - 0.5) * 0.5, 'sell', order, roofed ? 0 : 0.5))) return out;
+  const many = Math.floor(rng() * rng() * 4.4);
+  for (let i = 0; i < many; i++) put((i - (many - 1) / 2) * 2.5 + (rng() - 0.5) * 0.7, roofed ? 3.25 : deep / 2 + 0.95, Math.PI + (rng() - 0.5) * 0.7, 'shop', Math.max(order, rng()), 0);
+  return out;
+}
+/** One or two old people on a bench of 6 ft, if it isn't empty. They go home early. */
+export function onBench(x: number, z: number, turn: number, seed: number): Walker[] {
+  const rng = seeded(seed), dice = rng(), at = dice < 0.5 ? [] : dice < 0.8 ? [(rng() - 0.5) * 3] : [-1.3, 1.3], order = 0.4 + 0.6 * rng(), c = Math.cos(turn), s = Math.sin(turn);
+  return at.map((u) => ({ loop: spot(x + u * c - AHEAD * s, z + u * s + AHEAD * c), from: 0, go: 0, yaw: -turn - Math.sign(u) * 0.25, does: 'sit', order, seed: Math.floor(rng() * 1e6) }));
 }
 
 /** Where somebody is at a moment, in seconds. `y` is how far between two points of the loop, for the ground there. */

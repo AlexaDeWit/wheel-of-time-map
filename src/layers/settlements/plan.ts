@@ -14,6 +14,7 @@ import { cultureOf, GRASS, GROUND, kits, own, PAVING, type Kit, type Look, type 
 export type { Mat };
 import { EAVES, FLOOR, SEEN, THICK, Use, USES, walk, YARD, type P2 } from './basics';
 export { EAVES, FLOOR, THICK, Use, USES, walk, YARD, type P2 };
+import { CAMPS } from './camps';
 import { isDrawn, isStedding, isTown, radiusFt, sizeOf } from './size';
 export { isDrawn, isStedding, isTown, radiusFt };
 import { alThorFarm } from './al-thor-farm';
@@ -40,6 +41,7 @@ import type { When } from '../../story/when';
 import { Way } from '../../core/ways';
 import { hold } from './hold';
 import { kinsFarm } from './kins-farm';
+import { tuathaanCamp } from './tuathaan-camp';
 import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
@@ -453,7 +455,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
         b.add('hip', cap, Use.Mark, x + s * size * 0.5, z + size * 0.32, 0, size * 0.24, h * 0.4, size * 0.6, h * 0.8);
         towerAt(b, 'tower', m, cap, Use.Mark, x + s * size * 0.6, z - size * 0.22, 0, size * 0.16, h * 2.1, size * 0.26);
       }
-      b.add('tower', m, Use.Mark, x, z, 0, size * 0.3, h * 1.9, size * 0.3, 0, 1); b.add('dome', cap, Use.Mark, x, z, 0, size * 0.3, size * 0.2, size * 0.3, h * 1.9, 1);
+      b.add('tower', m, Use.Mark, x, z, 0, size * 0.3, h * 1.9, size * 0.3, 0, 1); b.add(kit.dome ?? 'dome', cap, Use.Mark, x, z, 0, size * 0.3, size * (kit.dome ? 0.32 : 0.2), size * 0.3, h * 1.9, 1);
       break;
     }
     case 'sun-palace': {
@@ -469,7 +471,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
       const [x, z] = spot(0.6), s = size * b.between(0.45, 0.85);
       claim(x, z, s * 1.3);
       const h = s * 0.5, roof = b.pick(kit.markRoof);
-      b.add('block', m, Use.Mark, x, z, 0, s, h, s, 0, 1); b.add('onion', roof, Use.Mark, x, z, 0, s * 0.62, s * 0.8, s * 0.62, h, 1);
+      b.add('block', m, Use.Mark, x, z, 0, s, h, s, 0, 1); b.add(kit.dome ?? 'onion', roof, Use.Mark, x, z, 0, s * 0.66, s * 0.8, s * 0.66, h, 1);
       for (const [u, v] of [[-1, -1], [1, 1], [-1, 1], [1, -1]].slice(0, i % 2 ? 2 : 4)) towerAt(b, 'tower', m, roof, Use.Mark, x + u * s * 0.55, z + v * s * 0.55, 0, s * 0.13, s * 1.15, s * 0.25);
     } break;
     case 'spires': for (let i = 0; i < (city ? 14 : 3); i++) {
@@ -657,11 +659,13 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
+  if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false }; } // no gardens between the houses
   if (place.id in LONE) { const { stand, clear } = yield* lone(b, place.id); return { ...done([], false, stand), clear }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { const { stand, streets } = yield* hold(b, place.id, hashText(place.id), R * 1.4); return done(streets, false, stand); }
+  if (place.id in CAMPS) { const { stand, streets } = yield* tuathaanCamp(b, place.id); return done(streets, false, stand); }
   if (place.type === 'inn') {
     house(b, kit, kit, 0, 0, 0, 76, 40, 3, Use.Mark); house(b, kit, kit, 58, 44, Math.PI / 2, 60, 28, 1, Use.House); house(b, kit, kit, -52, 50, Math.PI / 2, 44, 24, 1, Use.House);
     return done();

@@ -24,7 +24,7 @@ The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
 
 ## Movements
 
-`moves.ts` has thirteen: stand, talk, listen, walk, carry, shoulder, staff, guard, sit, squat, hoe, hammer, ride. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat.
+`moves.ts` has fifteen: stand, talk, listen, walk, dance, pipe, carry, shoulder, staff, guard, sit, squat, hoe, hammer, ride. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat.
 
 ## On the map
 
@@ -32,6 +32,7 @@ The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
 
 - `who.ts` says who lives where, how many are out for each foot of a street, and how few at night. The books never count them, so these numbers are ours.
 - `rounds.ts` cuts the streets and paths of a town into stretches. Walkers go round in lanes, each lane at one pace, so nobody walks through the one in front. Others stand along the walls in ones, twos and threes, and in the country somebody may be about before a house. Streets come from `Walk.ways` and houses from `Walk.doors` in `settlements/spot.ts`.
+- Sellers stand behind the stalls and barrows, up to three people before them, and old people sit on some of the benches: `Walk.stalls` and `Walk.benches`, filled from the streets' things by `keepers()` in `settlements/laying.ts`.
 - Where somebody is follows from the clock, and who they are from the town. Streets out of reach keep nothing. People come and go only behind the camera, when a street comes within reach, or as specks.
 - Shapes are sewn in a worker (`src/people/dress.worker.ts`) when the first street of their people comes near.
 - More in view than `MOST` in `index.ts`, and everybody shows only from nearer by, which changes slowly.
@@ -68,4 +69,3 @@ These were measured at 1280 by 800 without a graphics card, so they say nothing 
 - Faces that differ by people: Saldaean eyes and noses, for one.
 - Horses, which are made with the animals. Riders sit on a trestle until then.
 - Sharans, the Amayar and the last Malkieri, of whose dress the novels say too little.
-- The Tuatha’an stand only in the gallery, as their camps have no fixed place on the map.

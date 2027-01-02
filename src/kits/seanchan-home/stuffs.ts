@@ -10,7 +10,7 @@ export const WHITE: Paint = ['whitestone', 1], STONE: Paint = [`stone|${Biome.Sn
 export const RED: Paint = ['roof', 1.15], BLACK: Paint = [`roof|${Biome.BlastedLands}`, 0.42], GREEN: Paint = [`roof|${Biome.Jungle}`, 1.05], BLUE: Paint = [`roof|${Biome.Ocean}`, 1.5];
 /** Bare wood, pale and dark. */
 export const PALE: Paint = [`wood|${Biome.City}`, 1.2], OAK: Paint = [`wood|${Biome.Rock}`, 0.8];
-export const GOLD: Paint = ['metal', 1.1], SILVER: Paint = [`metal|${Biome.Ice}`, 1.25], CRYSTAL: Paint = [`metal|${Biome.Ice}`, 1.6];
+export const GOLD: Paint = ['metal', 1.1], SILVER: Paint = [`metal|${Biome.Ice}`, 1.25], CRYSTAL: Paint = ['crystal', 1.15];
 /** Paper, silk and paint on screens. */
 export const PAPER: Paint = [`sail|${Biome.Beach}`, 1], SILK: Paint = [`sail|${Biome.Ice}`, 0.9], ROSE: Paint = [`sail|${Biome.Rock}`, 1.5], INDIGO: Paint = [`sail|${Biome.Ocean}`, 1.1], GILT: Paint = [`sail|${Biome.Beach}`, 1.1];
 /** The lanterns that the army carries burn with a steady blue light. */

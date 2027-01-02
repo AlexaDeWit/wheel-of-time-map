@@ -52,6 +52,10 @@ MOVE = {
     "nor-chasen": ([-930, -1693], "On the coast east of Ebou Dar."),
     "willar": ([-1055, -985], "On the Jehannah Road, east of the Boern."), "samaha": ([-882, -1038], "On the Jehannah Road. We read the book to mean that Samaha, Tallan and Fyall are passed in one day's hard ride.", 60),
     "tallan": ([-862, -1045], "On the Jehannah Road, between Samaha and Fyall.", 60), "fyall": ([-822, -1057], "On the Jehannah Road, a day's hard ride or less from Samaha.", 60),
+    "raens-camp": ([-905, -508], "Three days on foot south and east of the river below Shadar Logoth, towards the statue of Artur Hawkwing. The band moved on a little every day.", 40),
+    "two-rivers-camp": ([-1216.5, -612], "South of Emond's Field, where Perrin rides for some hours and comes back northward (TSR 40 to 42). The exact spot is ours.", 15),
+    "almizar-camps": ([-1363, -1380.6], "In the fields round Almizar. They are all about the town, and only the north is known to hold something else, a field for raken.", 2),
+    "ebou-dar-camps": ([-1055, -1701.6], "Outside Ebou Dar, we think to the north, where travelers arrive.", 6),
     "sidon": ([-1110.5, -969], "On the west bank of the Boern, where the road crosses."), "amahnrukane-hand": ([-1085, -978], "By the Jehannah Road."), "jarra": ([-1262, -1085], "At the foot of the Mountains of Mist, near the Amadician border."),
     # Amadicia and Tarabon
     "mardecin": ([-1369.7, -1262.5], "A few miles inside Amadicia, the first village on the road to Amador. A coach that leaves it in the daytime and drives till midnight passes Amador the next day.", 30), "nassad": ([-1440, -1318], "In Tarabon, just across the Amadician border, on an old trade road well south of the one in use now.", 40), "serana": ([-1490, -1195], "Between Elmora and the Amadician border.", 60),
@@ -605,7 +609,7 @@ CULTURE = {  # region -> building kit
     "tear": "tairen", "toman-head": "toman-head", "aiel-waste": "aiel", "shara": "sharan", "seanchan": "seanchan", "seanchan-north": "seanchan", "seanchan-south": "seanchan",
     "sea-folk-islands": "seafolk", "aile-somera": "seafolk", "aile-jafar": "seafolk", "aile-dashar": "seafolk", "great-blight": "shadow", "blasted-lands": "shadow",
 }
-CULTURE_OF = {"mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
+CULTURE_OF = {"raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
 LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount": "dragonmount", "stone-of-tear": "stone-of-tear", "whitebridge": "white-bridge", "shayol-ghul": "shayol-ghul",
             "tower-of-ghenjei": "tower-of-ghenjei"}
 

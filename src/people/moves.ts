@@ -36,6 +36,10 @@ const moves = {
   /** Arms folded, listening. */
   listen: [6, (t) => standing(t, { left: { to: [0.0, -0.44, 0.33], elbow: [1, -0.6, 0] }, right: { to: [0.02, -0.5, 0.4], elbow: [1, -0.6, 0] }, head: [3, wave(t, 4), 3] })],
   walk: [1.1, (t) => walking(t)],
+  /** Going round in a dance, with light steps and the arms out and up. */
+  dance: [1, (t) => { const s = wave(t, 1, 0.22), up = wave(t * 2, 0.08); return walking(t, { chest: [-3, 12 * s, 3 * s], head: [-4, -8 * s, 4 * s], left: { to: [0.62, 0.12 + up, 0.24] }, right: { to: [0.62, 0.12 - up, 0.24] } }); }],
+  /** Playing a flute that is held before the mouth, with a foot that keeps time. */
+  pipe: [1, (t) => standing(t, { chest: [2, wave(t, 3), 0], head: [6, wave(t, 3, 0.1), wave(t, 2)], left: { to: [-0.02, -0.06, 0.42], elbow: [1, -0.7, 0] }, right: { to: [0.0, -0.3, 0.52], elbow: [1, -0.7, 0] }, tool: { both: true } })],
   /** Walking with something in both arms. */
   carry: [1.15, (t) => walking(t, { chest: [-2, 2 * wave(t), 0], left: { to: holding }, right: { to: holding } })],
   /** Walking with a load on the right shoulder, one hand up to hold it. */
@@ -45,7 +49,7 @@ const moves = {
   /** On guard, with a shaft beside the right foot. */
   guard: [6, (t) => standing(t, { shift: [0, 0, 0], pelvis: [0, 0, 0], waist: [0, 0, 0], chest: [-2 + 0.6 * wave(t), 0, 0], footL: planted(0.05, 0, 12), footR: planted(0.05, 0, 12), head: [0, wave(t, 9), 0], right: { to: [0.48, -0.36, 0.42] }, left: { fwd: -4, out: 6, bend: 18 }, tool: {} })],
   /** On a bench a foot and a half high. */
-  sit: [5, (t) => ({ hips: 0.5, shift: [0, 0, -0.35], pelvis: [-4, 0, 0], waist: [5, 0, 0], chest: [3 + wave(t, 0.8), 0, 0], head: [0, wave(t, 8), 0], left: { to: [0.16, -0.7, 0.52] }, right: { to: [0.18, -0.68, 0.5] }, footL: planted(0.03, 0.12), footR: planted(0.05, 0.05), cape: [0, 0] })],
+  sit: [5, (t) => ({ hips: 0.6, shift: [0, 0, -0.35], pelvis: [-4, 0, 0], waist: [5, 0, 0], chest: [3 + wave(t, 0.8), 0, 0], head: [0, wave(t, 8), 0], left: { to: [0.16, -0.7, 0.52] }, right: { to: [0.18, -0.68, 0.5] }, footL: planted(0.03, 0.12), footR: planted(0.05, 0.05), cape: [0, 0] })],
   /** Down on the heels, as Aiel do for hours. */
   squat: [5, (t) => ({ hips: 0.31, shift: [0, 0, -0.14], pelvis: [14, 0, 0], waist: [12, 0, 0], chest: [6 + wave(t, 0.8), 0, 0], neck: [-12, 0, 0], head: [-12, wave(t, 9), 0], left: { to: [0.24, -0.5, 0.66] }, right: { to: [0.24, -0.52, 0.64] }, footL: { at: [0.12, 0, 0.06], heel: 22, out: 20 }, footR: { at: [0.12, 0, -0.06], heel: 26, out: 20 }, cape: [-8, -8] })],
   /** Working the ground with a long-handled tool, both hands on it. */
@@ -59,7 +63,7 @@ export type MoveName = keyof typeof moves;
 export const MOVES = Object.keys(moves) as MoveName[];
 /** Seconds in one round. */
 export const roundOf = (m: MoveName): number => moves[m][0];
-export const walks = (m: MoveName): boolean => m === 'walk' || m === 'carry' || m === 'shoulder' || m === 'staff';
+export const walks = (m: MoveName): boolean => m === 'walk' || m === 'dance' || m === 'carry' || m === 'shoulder' || m === 'staff';
 export const stanceAt = (m: MoveName, t: number): Stance => moves[m][1](t);
 /** How high the seat is above the ground under the feet, in heights of the figure: for a bench or a saddle. */
 export const seatOf = (frame: Frame, m: 'sit' | 'ride'): number => { const { hip, ankle } = measures[frame]; return ankle + (stanceAt(m, 0).hips ?? 1) * (hip - ankle) - 0.055; };

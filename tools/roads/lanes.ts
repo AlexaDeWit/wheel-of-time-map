@@ -2,9 +2,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { World, XY } from '../../src/contracts';
 import { sea } from '../../world/trade.json';
-import { Passage } from '../../src/layers/traffic/ferries';
 import { SORTS, fields } from '../../src/layers/traffic/rounds';
 import { wayfarers } from '../../src/layers/traffic/stretches';
+import { Timetable, wide } from '../../src/layers/traffic/timetable';
+import { Ground } from './ground';
+import { shoals } from './shoals';
 
 /** Miles across one cell of the chart. */
 const CELL = 2;
@@ -126,18 +128,20 @@ export function lanes(world: World, log: (s: string) => void = () => {}): NonNul
 
 /** Where wagons and riders turn round, or give those a wide berth, so that no tree or house stands there. */
 export function clearings(world: World): NonNullable<World['clearings']> {
-  const seen = new Set<object>(), out: NonNullable<World['clearings']> = [], short = (v: number) => Math.round(v * 1e5) / 1e5;
-  for (const parties of wayfarers(world, { elevFt: () => 0 })) for (const { round, sort } of parties ?? []) {
-    if (seen.has(round)) continue;
-    seen.add(round);
-    for (const [x, y, r] of [...fields(round, SORTS[sort]), ...(round instanceof Passage ? round.wide() : [])]) out.push([short(x), short(y), short(r)]);
+  const seen = new Set<object>(), ends = new Set<string>(), out: NonNullable<World['clearings']> = [], short = (v: number) => Math.round(v * 1e5) / 1e5;
+  const put = (list: [number, number, number][]) => { for (const [x, y, r] of list) out.push([short(x), short(y), short(r)]); };
+  for (const some of wayfarers(world, { elevFt: () => 0 })) {
+    if (some instanceof Timetable) { const { road, skirts } = some.office; for (const s of skirts) { const id = `${road.line.id} ${s.toFixed(3)}`; if (!ends.has(id)) { ends.add(id); put(wide(road, s)); } } continue; }
+    for (const { round, sort } of some ?? []) { if (!seen.has(round)) { seen.add(round); put(fields(round, SORTS[sort])); } }
   }
   return out;
 }
 
 export function run(out: string) {
-  const file = `${out}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World;
+  const file = `${out}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World, ground = new Ground(out, world);
   world.lanes = lanes(world, (s) => console.log(s));
+  world.shoals = shoals(world, (p) => ground.ft(p, 8));
+  console.log(`${world.shoals.reduce((n, s) => n + s.length / 2 - 1, 0)} fishing boats off ${world.shoals.length} shores`);
   world.clearings = clearings(world);
   console.log(`${world.clearings.length} clearings where travellers turn round`);
   writeFileSync(file, JSON.stringify(world));

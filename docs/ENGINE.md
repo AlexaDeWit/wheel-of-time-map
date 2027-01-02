@@ -182,7 +182,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - The clock button beside the search chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
 - `?hour=6.5` stops the sky at that hour over the Westlands, and `?moon=7` sets the days since new moon. Pictures to compare need both, and `tools/globe/look.mjs` has them as options.
 - Any place's hour comes from how high the Wheel stands over it. In Woven, `haze()` dyes everything by that, so whatever is drawn must go through it with its true `miles` and `dir`. Night must stay light enough to read the map by.
-- What shines at night sets `shine` in `shade.ts`: cities, coasts and everything in the `glow` role.
+- What shines at night sets `shine` in `shade.ts`: cities, coasts, everything in the `glow` role, and `crystal` that is brighter than about 1.2.
 - Relief is lit from the Wheel near the ground by day. From high up and at night it is lit from the north-west, as on a shaded map, because mountains lit from the south look like valleys to most people.
 
 ### Woven
@@ -254,16 +254,22 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
 - To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
 - A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
-- Another sort of traffic is another `Mover`.
+- Fishing boats go by the people of each place on the water (`busy.boats`), and lie near the bank. Off the coasts the bake finds them water deep enough: `shoals` in `world.json`.
+- Another sort of traffic is another `Mover`. One that stays near a place says so in `round`, and costs nothing from afar.
 
-On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts and riders:
+On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, farm carts and people on foot:
 
-- `stretches.ts` cuts each road of `roads` in `world/trade.json` at towns, at water without a bridge and where two roads are one. `rounds.ts` sends everyone round and round on a stretch: out on the right, a turn through a field at the end, and back. All of one sort keep one pace, so nobody has to overtake in their own lane.
-- The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on the verge, on one side both ways, up to 39 ft from the middle. Houses and trees keep off that strip (`VERGE`). The fields where they turn round are `clearings` in `world.json`, which trees and houses keep off too: `npm run roads -- --lanes` writes them.
+- **How many there are follows from who lives there** (`busy.ts`, and `busy` in `world/trade.json`). Between two towns go the more travellers the larger and the nearer they are, each by the shortest way, so a road that leads to several cities carries the traffic of them all. Round every town and village go its own people and their carts, most of them not far. Villages that the map doesn't name stand every few miles where the land is settled. The numbers are ours, set so that the roads of which the books tell come out as told.
+- `timetable.ts` is for the many: people on foot and carts. Each town has one, like a coach office: a slot every few seconds, and a party that sets out in it is home some turns later, just in time for the same slot. So nobody meets anybody in their lane, and only those within reach are worked out at all, however many there are.
+- `afoot.ts` draws the people with the figures of `src/people`, in the dress of the nearest land, and the driver beside each cart. They share the crowd budget of the streets (`src/people/room.ts`): both together settle at about 1,500 at most.
+- `stretches.ts` cuts each road of `roads` in `world/trade.json` at towns, at water without a bridge and where two roads are one. `rounds.ts` sends trains and riders round and round on a stretch: out on the right, a turn through a field at the end, and back. All of one sort keep one pace, so nobody has to overtake in their own lane.
+- The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on one verge both ways, and people on foot on the other, up to 44 ft from the middle. Neither goes over a plain bridge. Houses and trees keep off that strip (`VERGE`, and trees 6 ft more). The fields where they turn round are `clearings` in `world.json`, which trees and houses keep off too: `npm run roads -- --lanes` writes them.
 - At a ferry, trains turn round, and riders cross (`ferries.ts`), unless a town leaves them no road beyond it, as at Tear. The boat sails by the clock, and every party rides out just so far that it is back at the landing in time, so there is one party to a passage and nobody waits. Each road's crossing has riders of its own, and other riders keep to the road beyond them.
-- `teams.ts` draws each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
+- `teams.ts` draws trains, riders and carts, each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
+- **The Tuatha'an** travel as caravans among the merchants' trains, in the same lane at the same pace (`busy.tuathaan` in `world/trade.json`, `caravan` in `rounds.ts`). Their wagons are those of `src/kits/travelers/wagon.ts`, painted with the cloth dyes of the style (`INK` in `rigs.ts`). Some of their people walk between the wagons: `foot` of a party, drawn by `afoot.ts`. Their camps are towns of a kind: `settlements/camps.ts` has where the circles of wagons stand, `settlements/tuathaan-camp.ts` raises them, and round each great fire people dance (`dancing()` in `townsfolk/rounds.ts`). Show them as the novels do, by the rule in docs/PEOPLES.md.
+- In place of an ox-cart, now and then a slot holds a small flock with its herder, or a peddler's wagon (`cartOr` in `rigs.ts`, `busy.among` in `world/trade.json`). Flocks are at home by night. Another thing that goes at a cart's pace within its lane needs a name in `TEAMS`, a length, a shape in `teams.ts` and a share.
 - On a bridge everybody goes by the deck under the middle of the road, where the ground is the river bed. There they are lifted and pulled towards the eye a little more than the bridge (`PULL`, `LIFT`), or it paints over them. Near the ground the road is the ground itself, so elsewhere they stand on it as they are. From about a mile up all are lifted, before the road lines of the far view come in (`HIGH`).
-- After a change of roads, towns or `roads`: `BAKE=public/world npx vitest run src/layers/traffic`.
+- After a change of roads, towns, `roads` or `busy`: `npm run roads -- --lanes`, then `BAKE=public/world npx vitest run src/layers/traffic`.
 
 ## Animals
 

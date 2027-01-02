@@ -42,8 +42,8 @@ export function range(b: Raise, long: number, deep: number, floors: number, side
 /** A gilded dome, its foot at y, `wide` across. */
 export function domed(b: Raise, x: number, y: number, z: number, wide: number) {
   const k = wide / 60, up = y + 16 * k;
-  b.put('dome-drum', WHITE, x, y, z, { size: [wide, 16 * k, wide], seen: 0 }).put('dome-gold', GOLD, x, up, z, { size: [wide, 36.8 * k, wide], seen: 0 });
-  const f = Math.min(2.1, Math.max(0.5, k * 1.1)); b.put('finial', GOLD, x, up + 36.4 * k, z, { size: [5 * f, 15 * f, 5 * f], seen: 2 });
+  b.put('dome-drum', WHITE, x, y, z, { size: [wide, 16 * k, wide], seen: 0 }).put('dome-gold', GOLD, x, up, z, { size: [wide, 56 * k, wide], seen: 0 });
+  const f = Math.min(2.1, Math.max(0.5, k * 1.1)); b.put('finial', GOLD, x, up + 55.6 * k, z, { size: [5 * f, 15 * f, 5 * f], seen: 2 });
 }
 const WIND = 0.5;
 /** The banner of Andor, white on red, at the top of whatever is at y. */
@@ -56,7 +56,7 @@ export function towered(b: Raise, x: number, z: number, high: number, k: number,
   if (gong) b.put('great-gong', GOLD, x, high - 1, z, { seen: 4, shade: 0.75 });
   const up = high + 13.8;
   if (top === 'needle') { const h = 46 * Math.min(1.8, k * 1.1); b.put('needle', WHITE, x, up, z, { size: [16 * k, h, 16 * k], seen: 0 }); if (flag) banner(b, x, up + h - 6, z); }
-  else { const w = 16 * k; b.put('dome-gold', GOLD, x, up, z, { size: [Math.max(21.5, w), Math.max(21.5, w) * 0.72, Math.max(21.5, w)], seen: 0 }); if (flag) banner(b, x, up + Math.max(21.5, w) * 0.7, z); else b.put('finial', GOLD, x, up + Math.max(21.5, w) * 0.7, z, { size: [3, 9, 3], seen: 2 }); }
+  else { const w = 16 * k; b.put('dome-gold', GOLD, x, up, z, { size: [Math.max(21.5, w), Math.max(21.5, w) * 0.933, Math.max(21.5, w)], seen: 0 }); if (flag) banner(b, x, up + Math.max(21.5, w) * 0.92, z); else b.put('finial', GOLD, x, up + Math.max(21.5, w) * 0.92, z, { size: [3, 9, 3], seen: 2 }); }
 }
 /** Flat ground of one stuff: paving, gravel or lawn. */
 export const ground = (b: Raise, mat: Mat, x: number, z: number, w: number, d: number, shade = 1, y = 0.25) => b.put('strip', mat, x, 0, z, { size: [w, y, d], seen: 0, shade });

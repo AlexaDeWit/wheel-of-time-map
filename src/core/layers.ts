@@ -7,6 +7,7 @@ import journeys from '../layers/journeys';
 import labels from '../layers/labels';
 import landmarks from '../layers/landmarks';
 import roads from '../layers/roads';
+import season from '../layers/season';
 import settlements from '../layers/settlements';
 import sky from '../layers/sky';
 import story from '../layers/story';
@@ -21,4 +22,4 @@ import water from '../layers/water';
 
 export { terrain };
 // Sky comes after landmarks because smoke rises from where they stand this frame.
-export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, farmland, blight, settlements, animals, landmarks, townsfolk, sky, labels, ui, journeys, story];
+export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, farmland, blight, settlements, animals, landmarks, townsfolk, sky, labels, ui, journeys, story, season];

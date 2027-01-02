@@ -20,7 +20,7 @@ function planked(m: Model, { long, wide, hump, planks, bents, rail }: { long: nu
   const deck = (x: number) => 0.5 + hump * (1 - ((2 * x) / long) ** 2), half = wide / 2, n = rich ? 7 : 3, X = (i: number, of: number) => -long / 2 + (long * i) / of, beam = wide > 12 ? 1.1 : 0.7;
   if (rich) for (let i = 0; i < planks; i++) { // each a little longer or shorter than the next
     const a = X(i, planks) + 0.03, b = X(i + 1, planks) - 0.03, y = deck((a + b) / 2), out = half + 0.35 * (chance(i, 3) - 0.4);
-    m.at(0.92 + 0.2 * chance(i, 4)).box(a, y - 0.35, -out, b, y + 0.06 * chance(i, 5), out, i ? 'b' : 'bl');
+    m.at(0.92 + 0.2 * chance(i, 4)).box(a, y - 0.35, -out, b, y + 0.06 * chance(i, 5), out, i ? '' : 'l');
   }
   for (let i = 0; i < n; i++) {
     const a = X(i, n), b = X(i + 1, n), ya = deck(a), yb = deck(b);
