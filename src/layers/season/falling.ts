@@ -11,12 +11,12 @@ import { Instances, sceneUniforms, warm, type F, type V3 } from '../../core/shad
 const BOXES = [44, 140, 430] as const;
 const MOST = { low: 3000, mid: 7500, high: 15_000 } as const;
 /** Feet a second, east, up and south, and the size of a stitch in feet: half its width, and half its length. */
-/** The same for rain in a gale off the southern sea, which drives it inland. */
-const GALE = [-9, -29, -24] as const;
 const SORTS = {
   rain: { speed: [5, -27, 2], half: [0.007, 0.6], least: [0.0009, 0.014] },
   snow: { speed: [2.4, -4.2, 1.1], half: [0.05, 0.05], least: [0.0036, 0.0036] },
 } as const;
+/** How fast rain falls in a gale off the southern sea, which drives it inland. */
+const GALE = [-9, -29, -24] as const;
 type Sort = keyof typeof SORTS;
 
 const ease = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };

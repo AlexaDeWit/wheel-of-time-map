@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { fromBelow, lightningAt } from './thunder';
+import { fromBelow, lightning, lightningAt } from './thunder';
 
 const strikes = (thunder: number, rain: number) => {
   const all: { t: number; sort: string }[] = [];
@@ -18,5 +18,16 @@ it('keeps to the clouds when no rain falls, and never comes in fair weather', ()
   expect(share(strikes(1, 1))).toBeGreaterThan(0.45);
   expect(strikes(0, 1)).toEqual([]);
   expect(strikes(0.25, 0).length).toBeLessThan(strikes(0.75, 0).length);
+});
+it('ends each bolt as it began it, though the rain comes and goes', () => {
+  const strike = lightning();
+  let before = { n: -1, light: 0, sort: '' }, many = 0;
+  for (let t = 0; t < 1400; t += 1 / 60) {
+    const now = strike(t, 0.5 + 0.5 * Math.sin(t * 5), 0.5 + 0.5 * Math.sin(t * 7));
+    if (now.light && before.light) { expect(now.sort).toBe(before.sort); expect(Math.abs(now.light - before.light)).toBeLessThan(0.35); }
+    else if (now.light || before.light) { many++; expect(now.light + before.light).toBeLessThan(0.35); }
+    before = now;
+  }
+  expect(many).toBeGreaterThan(50);
 });
 it('is not seen from above the clouds', () => { expect(fromBelow(0.2)).toBe(1); expect(fromBelow(6)).toBe(0); });

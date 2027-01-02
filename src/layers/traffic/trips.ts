@@ -42,8 +42,8 @@ export interface Fleet {
   taken?: number;
   /** A ferry: it keeps its bow one way, as both its ends are alike, and lies at the bank for so many seconds. */
   ferry?: number;
-  /** On the open sea: few put out while the winter storms last. */
-  sea?: true;
+  /** The part of its track that is open sea, or `true` for boats that work out there and have no berth. Few put out while the winter storms last. */
+  sea?: Course | true;
   /** Whose water it floats on, where the track is not a river's own line. */
   water?: Afloat;
 }
@@ -72,6 +72,8 @@ const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * 
 const KEPT = 0.7;
 /** Whether a ship is out in such a gale, 0 to 1. Each has its own number, and as the wind rises they turn back one by one. */
 export const putsOut = (seed: number, gale: number) => ease((1.08 - (KEPT + 0.08) * gale - seed) / 0.08);
+/** Whether a vessel is out at sea, 0 to 1. One in its berth or on a river isn't. It takes seconds to change, as it casts off or comes past the river's mouth. */
+export const atSea = ({ sea }: Pick<Fleet, 'sea'>, { way, course, s }: Pick<Pose, 'way' | 'course' | 's'>) => (sea === true ? 1 : sea && course === sea ? Math.min(ease((way - 0.01) / 0.01), ease(s / 0.01)) : 0);
 const chance = (i: number, seed: number) => { const v = Math.sin(i * 127.1 + seed * 311.7 + 7.3) * 43758.5453; return v - Math.floor(v); };
 const angle = (v: number) => v - Math.round(v / (2 * Math.PI)) * 2 * Math.PI;
 /** Seconds for so many miles, from rest to rest. */

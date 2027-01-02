@@ -26,12 +26,22 @@ export function lightningAt(time: number, thunder: number, rain: number): { n: n
   const sort = dice(n, 13) < 0.06 + 0.5 * rain ? 'down' : dice(n, 14) < 0.55 ? 'across' : 'within';
   return { n, sort, miles: NEAR + (FAR - NEAR) * Math.sqrt(dice(n, 15)), way: dice(n, 16) * 2 * Math.PI, light: comes && t > 0 && t < LAST ? ease(0, 0.09, t) * (1 - ease(0.13, LAST, t)) ** 1.5 : 0 };
 }
+/** The same as the weather changes. Each bolt keeps the weather it was made in, so that none turns into another or breaks off halfway. */
+export function lightning() {
+  let made = -1, thick = 0, wet = 0;
+  return (time: number, thunder: number, rain: number) => {
+    const n = Math.floor(time / EVERY);
+    if (n !== made) { made = n; thick = thunder; wet = rain; }
+    return lightningAt(time, thick, wet);
+  };
+}
 /** How much of a storm is seen from so many miles above the ground: from above the clouds the land is a map again. */
 export const fromBelow = (up: number) => 1 - ease(1.6, 5, up);
 
 export interface Thunder { update(time: number, thunder: number, rain: number, up: number): void; restyle(style: StylePack): void; dispose(): void }
 export function makeThunder(ctx: Ctx): Thunder {
   const shapes: Bolt[] = [11, 12, 13, 14].map((seed) => bolt(seed)), mesh = new Mesh<BufferGeometry, Material>(shapes[0].shape), still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const strike = lightning();
   let ready = false, last = -1, much = 0, foot = 0;
   const at: [number, number] = [0, 0];
   /** The storm over Shayol Ghul sets the flash anew in every frame. Without it nothing else would. */
@@ -51,17 +61,16 @@ export function makeThunder(ctx: Ctx): Thunder {
       const u = ctx.style.uniforms as Partial<Record<string, { value: any }>>;
       if (alone) u.uFlash?.value.set(0, 0, 0);
       // Over Shayol Ghul hangs a storm of its own.
-      const other = alone ? 0 : u.uStorm?.value ?? 0, below = fromBelow(up), seen = below * (1 - other), { n, light, sort, miles, way } = lightningAt(time, thunder, rain);
+      const other = alone ? 0 : u.uStorm?.value ?? 0, below = fromBelow(up), seen = below * (1 - other), { n, light, sort, miles, way } = strike(time, thunder, rain);
       if (u.uStorm) u.uStorm.value = Math.max(other, below * Math.min(1, thunder * 1.3) * (DARK.dry + (DARK.rain - DARK.dry) * rain));
-      if (!light || !seen) { mesh.visible = false; return; }
+      if (!light || !seen || still?.matches) { mesh.visible = false; return; } // who asks for less motion sees none
       if (n !== last) { // it stays where it began, and as strong, though the eye flies on
         last = n; much = seen;
         const [x, y] = ctx.flight.pos;
         at[0] = x + miles * Math.cos(way); at[1] = y + miles * Math.sin(way);
         foot = Math.max(0, ctx.terrain.elevFt(at as XY));
       }
-      // Who asks for less motion sees the bolt, but no flash.
-      if (!still?.matches) (u.uFlash?.value as Vector3 | undefined)?.addScalar(0.24 * light * much * (1 - 0.6 * ease(NEAR, FAR, miles)) * (sort === 'within' ? 0.7 : 1));
+      (u.uFlash?.value as Vector3 | undefined)?.addScalar(0.24 * light * much * (1 - 0.6 * ease(NEAR, FAR, miles)) * (sort === 'within' ? 0.7 : 1));
       mesh.visible = ready && sort !== 'within';
       if (!mesh.visible) return;
       const { shape, path, off } = shapes[Math.floor(dice(n, 17) * shapes.length)], a = shape.attributes.position, to = a.array as Float32Array, high = ctx.space.exaggeration;

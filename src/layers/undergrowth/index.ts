@@ -64,7 +64,7 @@ function pick(t: Thing) {
 const rooted = (pool: Picked): Placing => (p) => {
   const t = pool.thing(), { root, stay, size, away } = standing(t), [, b, slope] = t.own, c = cos(b.x), s = sin(b.x);
   const axes: [V3, V3, V3] = [vec3(c.mul(size.x), 0, s.mul(size.x)), vec3(0, size.y, 0), vec3(s.negate().mul(size.x), 0, c.mul(size.x))];
-  const { at, tint } = grownTree(p, away, uDetail.y, uDetail.x, b.w), blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, away))).mul(vec3(9, 3, 9));
+  const { at, tint } = grownTree(p, away, uDetail.y, uDetail.x, b.w), blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, away)), axes, vec3(9, 3, 9));
   const flat = turned(axes, at.add(blown)).toVar() as V3; // it rises straight up, and lies with the slope
   return { fromEye: root.add(vec3(flat.x, flat.y.mul(stay).add(flat.x.mul(slope.x).add(flat.z.mul(slope.y)).mul(sceneUniforms.uExaggeration)), flat.z)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };

@@ -59,7 +59,7 @@ What the books say, in order:
 | LoC 0 | It should be winter, and it only grows hotter. Trees are bare, evergreens brown, streams nearly gone. | LoC prologue, 1, 9, 38; TPoD 7 |
 | TPoD 12 | Rain in Cairhien and Illian. | TPoD 10, 12, 13 |
 | TPoD 15 | Deep snow in Murandy and Andor, and endless rain along the southern coasts. | TPoD 15, 20, 21, 30; WH 1, 7; CoT 8, 25 |
-| TPoD 21 | The cemaros: one gale after another along the southern coasts, with thunder. We let it last until KoD 0. | TPoD 21, 22; WH 15, 29; CoT 24, 28 |
+| TPoD 21 | The cemaros: one gale after another along the southern coasts, with thunder. We let it last until KoD 0. | TPoD 21, 22; WH 15, 29; CoT 28 |
 | KoD 0, 10 | The thaw, and then a green spring in Altara. | KoD prologue, 1, 4, 5, 10, 23 |
 | KoD 13 | Heavy rain at Caemlyn, and rain in Tear and Tar Valon. | KoD 13, 18, 20, 24, 35 |
 | TGS 0 | The land is brown again, seed doesn't sprout, and cloud covers it all. | TGS prologue, 1, 8, 30, 32 |
@@ -70,7 +70,7 @@ Much of it is inferred. The books show a few places at a time and we let all the
 
 Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours.
 
-Lightning comes with it wherever a state has `thunder`, and `src/layers/season/thunder.ts` draws it. In rain about half the bolts come down. Under the clouds of the last books, which bring thunder but hardly ever rain (TGS prologue, 35; ToM 2, 4, 21; AMoL 6, 13), nearly all of them stay up there. Flashes are seconds apart and die away softly, and whoever asks for less motion sees none. `gale` is the wind of the cemaros, and reaches as far as the south's winter rain. It drives the rain inland, bends the trees and keeps most ships in harbour (inferred from WH 29).
+Lightning comes with it wherever a state has `thunder`, and `src/layers/season/thunder.ts` draws it. In rain about half the bolts come down. Under the clouds of the last books, which bring thunder but hardly ever rain (TGS prologue, 35; ToM 2, 4, 21; AMoL 6, 13), nearly all of them stay up there. Flashes are seconds apart and die away softly, and whoever asks for less motion sees none. `gale` is the wind of the cemaros, and reaches as far as the south's winter rain. It drives the rain inland, bends the trees and keeps most ships in harbour (inferred from WH 29). The storm at Tear in CoT 24 came from the Spine of the World, and we let the sea's gales last beside it.
 
 Single storms last a chapter or two round one place, as `storm` patches: Four Kings (EotW 32), Toman Head (TGH 41), Illian (TDR 43), Tear (TDR 49) and the Two Rivers (TSR 40). How far each reaches is ours. Left out are the thunder with snow at Tar Valon (WH prologue), the short storm when the heat breaks (TPoD 10), and all storms that the Power made.
 
