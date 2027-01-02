@@ -29,8 +29,8 @@ export interface Weather {
   mild: number;
 }
 export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, parch: 0, gold: 0, dry: 0, gloom: 0, fall: 0, mild: 0 };
-/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, or its sky is open. */
-export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'open' }
+/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its sky is open, or clouds hang over it. */
+export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'open' | 'gray' }
 
 /** The Westlands, from Toman Head to the Spine of the World and down to the southern coasts. For lands beyond them the novels
  *  hardly ever give the weather, so those stay as they are. */
@@ -61,7 +61,7 @@ export function weatherOver(w: Weather, at: XY, patches: readonly Patch[] = []):
   for (const k of ['dead', 'bare', 'fields', 'snow', 'parch', 'gold', 'dry', 'fall'] as const) out[k] *= part;
   out.snow *= snow;
   out.fields = Math.max(out.fields, most('idle'));
-  out.gloom *= 1 - most('open');
+  out.gloom = Math.max(out.gloom * (1 - most('open')), most('gray'));
   return out;
 }
 

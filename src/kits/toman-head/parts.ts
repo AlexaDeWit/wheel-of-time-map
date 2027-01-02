@@ -16,6 +16,7 @@ import { manyHorses } from '../travelers/beasts';
 import { camp } from '../travelers/camp';
 import { harbour } from '../ships/harbour';
 import { ships } from '../ships/hulls';
+import { rooms } from './rooms';
 
 const slates = pitched(SLATES, pitchedSize(8, 30, 16.5));
 const pane = (m: Model, x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
@@ -111,7 +112,7 @@ const roofEarth: Form = {
 };
 
 export const parts: Forms = {
-  ...emblems,
+  ...emblems, ...rooms,
   slates: slates.bay, 'slates-end': slates.end,
   footing: tear.footing, door: { ...west.door, stretch: 1.35 }, 'window-small': west['window-small'], 'barn-door': west['barn-door'],
   quoins: andor.quoins, hoist: andor.hoist, shopfront: andor.shopfront, dormer: andor.dormer, 'dormer-roof': andor['dormer-roof'],
