@@ -18,8 +18,13 @@ used = set()  # the files that this bake has read or written
 @functools.cache
 def code(*names):
     """What some of the files beside this one do, and the packages under them. Comments may change freely."""
-    here = Path(__file__).parent
-    return [*(ast.dump(ast.parse((here / f"{n}.py").read_bytes())) for n in names),
+    def does(name):
+        tree = ast.parse((Path(__file__).parent / f"{name}.py").read_bytes())
+        for part in ast.walk(tree):
+            if isinstance(part, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(part) is not None:
+                part.body = part.body[1:]
+        return ast.dump(tree)
+    return [*map(does, names),
             sys.version, np.__version__, scipy.__version__, zlib.ZLIB_RUNTIME_VERSION, sums()]
 
 
