@@ -4,7 +4,7 @@ import {
   type Material, type Node, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import {
-  Fn, attribute, faceDirection, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, fract, highpModelViewMatrix, length, mat3, mod, modelWorldMatrix, normalize, positionGeometry, normalGeometry,
+  Fn, attribute, clamp, faceDirection, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, fract, highpModelViewMatrix, length, log2, mat3, max, mod, modelWorldMatrix, normalize, positionGeometry, normalGeometry,
   renderGroup, sRGBTransferOETF, sin, transpose, uniform, varying, vec2, vec3, vec4,
 } from 'three/tsl';
 import type { Ctx, Placing, Surface } from '../contracts';
@@ -38,6 +38,8 @@ export const unview = (v: V3): V3 => transpose(mat3(cameraViewMatrix)).mul(v);
 export const columnOf = (m: Node<'mat4'>, i: number): V3 => (m as any).element(i).xyz;
 /** Clip depth that pulls a thing towards the eye, as a share of its distance. */
 export const pull = (share: number): V4 => vec4(0, 0, columnOf(cameraProjectionMatrix, 3).z.mul(share), 0);
+/** Clip space behind everything else, for a sheet over the whole screen. Depth runs from 1 near the eye to 0 far off: docs/ENGINE.md, "Depth". */
+export const farthest = (at: V2): V4 => vec4(at, 0, 1);
 /** The model's place in the scene, without the vertex's own height. */
 export const modelAt = (p: V3): V3 => modelWorldMatrix.mul(vec4(p, 1)).xyz;
 /** How far and which way from the camera a scene position is. Takes the vertex's own, not a varying. */
@@ -129,14 +131,21 @@ const still: Placing = (position) => {
   const fromEye = unview(onModel(position)), m = mat3(modelWorldMatrix) as any;
   return { fromEye, axes: [m.element(0), m.element(1), m.element(2)], seed: zero() };
 };
+/** How much nearer a thing counts when its depth is compared, as a share of its distance, for each halving of its width,
+ *  height and depth. Where two things share a plane the smaller then always shows, and nothing flickers. It is some ten
+ *  times what depth can tell apart, and under a tenth of a pixel. See docs/ENGINE.md, "Depth". */
+const FIRST = 4e-6;
+/** Halvings, from a thing 2 miles across. Two of one size differ by their seeds. */
+const firstOf = (lengths: [F, F, F], seed: F): F => clamp(log2(max(lengths[0].mul(lengths[1]).mul(lengths[2]), 1e-24)).div(-3).add(1), 0, 27).add(fract(seed.mul(7.31))) as unknown as F;
 /** For style packs: a material for solid things, from a function that gives the linear colour. */
 export function solidMaterial(shade: (p: Solid) => V3, { place, doubleSided }: { place?: Placing; doubleSided?: boolean } = {}): NodeMaterial {
-  const { fromEye: flat, axes, size: own, seed, tint, local } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
+  const { fromEye: flat, axes, size: own, seed, tint, local, first } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
   const size = own ?? (place ? vec3(...lengths) : vec3(1)), n = normalGeometry;
   const normal = axes[0].mul(n.x.div(dot(axes[0], axes[0]))).add(axes[1].mul(n.y.div(dot(axes[1], axes[1])))).add(axes[2].mul(n.z.div(dot(axes[2], axes[2]))));
   const p = { eye: varying(fromEye), local: varying((local ?? positionGeometry).mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
+  const at = cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(fromEye), 1)), clip = place ? vec4(at.xy, at.z.mul((first as F | undefined ?? firstOf(lengths, seed)).mul(FIRST).add(1) as F), at.w) : at;
   return styledMaterial({
-    clip: cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(fromEye), 1)), doubleSided,
+    clip, doubleSided,
     color: () => vec4(shade({ ...p, normal: normalize(doubleSided ? p.normal.mul(faceDirection) : p.normal) } as Solid), 1),
   });
 }

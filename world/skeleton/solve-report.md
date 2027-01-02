@@ -1,6 +1,6 @@
 # Position report
 
-490 features, 2618 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
+491 features, 2619 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
 
 ## Statements that cannot all be true
 
@@ -90,9 +90,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- malkier-borderfort: 600 miles
-- malkier-borderfort-west: 600 miles
-- malkier-borderfort-east: 600 miles
+- dumais-wells: 16 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - seanchan-southwestern-island: 0 miles
@@ -130,3 +128,5 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - alkindar: 0 miles
 - cindaking: 0 miles
 - alcruna: 0 miles
+- maredo-stone-face: 0 miles
+- katar-waygate: 0 miles

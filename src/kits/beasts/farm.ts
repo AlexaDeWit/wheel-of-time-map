@@ -41,7 +41,7 @@ export function grazer({ id, name, q, high, coats, coat, more, says, poses = [['
   return {
     id, name, group, bones, high, coats, coat, says, poses, also, skin: (f) => { body(f, q); more(f, k, q); },
     gaits: [
-      resting(q, bones, 'stand', { spread: 0.1 * k }), resting(q, bones, 'graze', { down: bow(q, bones, down * k, shares), dip: 0.08, chew: 0.04, seconds: 4.5 * pace + 0.5, spread: 0.3 * k }),
+      resting(q, bones, 'stand', { spread: 0.1 * k }), resting(q, bones, 'graze', { down: () => bow(q, bones, down * k, shares), dip: 0.08, chew: 0.04, seconds: 4.5 * pace + 0.5, spread: 0.3 * k }),
       stepping(q, bones, { id: 'walk', seconds: 1.3 * pace, stride: 4.9 * k * brisk, falls: falls.walk, down: 0.66, lift: 0.3 * k, bob: 0.04 * k, nod: 0.05, carry: [0.1, 0, 0.05] }),
       stepping(q, bones, { id: 'trot', seconds: 0.78 * pace, stride: 7 * k * brisk, falls: falls.trot, down: 0.45, lift: 0.5 * k, bob: 0.1 * k }),
       stepping(q, bones, { id: 'gallop', seconds: 0.5 * pace, stride: 12 * k * brisk, falls: falls.gallop, down: 0.28, lift: 0.9 * k, bob: 0.2 * k, arch: 0.16, carry: [0.25, 0, -0.1, -0.5] }),

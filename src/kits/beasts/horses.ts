@@ -80,7 +80,7 @@ function horse(b: Kind): Beast {
     also: b.wears === 'saddle' ? { saddle: { skin: (f) => saddle(f, q, k), paint: LEATHER_BROWN } } : b.wears ? { collar: { skin: (f) => collar(f, q, k), paint: LEATHER_BROWN } } : undefined,
     seat: { at: [0, seat[1] + seat[3] + 0.2 * k, -0.15 * k], wide: seat[2] * 2, foot: [1.02 * k, seat[1] + seat[3] - 2.05 * k, 0.2 * k], bone: 'chest' },
     gaits: [
-      resting(q, bones, 'stand', { spread: 0.12 * k }), resting(q, bones, 'graze', { down: bow(q, bones, 0.08), dip: 0.1, chew: 0.03, seconds: 5, spread: 0.45 * k }),
+      resting(q, bones, 'stand', { spread: 0.12 * k }), resting(q, bones, 'graze', { down: () => bow(q, bones, 0.08), dip: 0.1, chew: 0.03, seconds: 5, spread: 0.45 * k }),
       stepping(q, bones, { id: 'walk', seconds: 1.15 * Math.sqrt(k), stride: 5.6 * k * v, falls: falls.walk, down: 0.63, lift: 0.35 * k, bob: 0.05 * k, nod: 0.07, carry: [0.12, 0, 0.05] }),
       stepping(q, bones, { id: 'trot', seconds: 0.72 * Math.sqrt(k), stride: 8.4 * k * v, falls: falls.trot, down: 0.42, lift: 0.62 * k, bob: 0.13 * k, nod: 0.01, carry: [0, 0, 0.06, -0.5] }),
       stepping(q, bones, { id: 'gallop', seconds: 0.46 * Math.sqrt(k), stride: 17 * k * v, falls: falls.gallop, down: 0.24, lift: 1.05 * k, bob: 0.22 * k, nod: 0.1, arch: 0.13, carry: [0.42, 0, -0.2, -0.9, 0.3] }),

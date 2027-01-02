@@ -182,6 +182,11 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
 
   // ---------- Elsewhere in the Westlands
+  'dumais-wells': { place: 'dumais-wells', turns: [
+    { from: at('LoC', 55), is: 'battle', what: 'Aes Sedai have drawn up their wagons round the copse at Dumai’s Wells, and the Shaido come at them from every side. Many of the wagons are burning, and outside their ring the ground has been torn open.', basis: 'book', why: 'How many wagons there are, and which of them burn, is a guess.', src: book('LoC', 55) },
+    { from: at('ACoS', 1), is: 'graves', what: 'The fighting at Dumai’s Wells is over, and ravens cover the field. Those who won it have camped on a hill to the south, where the Banner of Light flies, and the graves of their own dead are on the slopes to either side. The Shaido lie where they fell.', basis: 'book', why: 'Where the hills lie follows the book. How each of them looks is a guess.', src: book('ACoS', 1, 2) },
+    { from: at('ACoS', 3), is: 'left', what: 'Everyone has gone from Dumai’s Wells except the dead and the birds. About a thousand Aiel are buried standing in the slope to the west, so that they can see the sun rise.', basis: 'inferred', why: 'The book shows the graves, and how everyone went away. It doesn’t come back to the place, so what stayed behind is our reading.', src: book('ACoS', 2, 3) },
+  ] },
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
   ] },
