@@ -12,6 +12,8 @@ import { dryRadius, floorFt, hollowsNear, knowHollows, type Hollow } from '../..
 import { laidOver, type Pad } from '../../core/pad';
 import { hillsIn, hillsNear, type Raised } from '../../core/hills';
 import { padsOf } from '../../core/pads';
+import { lookOfShaped, shapedNear, type Shaped } from '../../core/reshape';
+import { shapedIn } from '../../core/reshape/dated';
 import { updateWays } from '../../core/waypaint';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { isWorked } from '../../farmland/plots';
@@ -32,6 +34,8 @@ import { Workshop } from './workshop';
 
 const N = TILE_STRIDE;
 const FADE_SECONDS = 0.35;
+/** How long land takes that the story changes, from its old shape to the new one. */
+const CHANGE_SECONDS = 2.5;
 const MAX_PATCHES = 1024;
 /** Fast flight: this many times the height above ground in a second. A finger dragging the ground stays below it. */
 const HURRY = 6;
@@ -59,8 +63,8 @@ let hurried = false, last = { x: 0, y: 0, up: 0 };
 /** Miles a second, smoothed, in the scene's axes. */
 const pace = { x: 0, z: 0, up: 0 };
 let pads: Pad[] = [], hills: Raised[] = [];
-/** Holes in the land, those that are open at the map's date, and a number that changes with them. */
-let hollows: Hollow[] = [], open: Hollow[] = [], era = 0, behind = false;
+/** Holes in the land, those that are open at the map's date, land that a place shapes for itself, and a number that changes with them. */
+let hollows: Hollow[] = [], open: Hollow[] = [], shaped: Shaped[] = [], era = 0, behind = false;
 let channels: Channels, relief: ReliefMap, beds: Beds;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
@@ -127,9 +131,10 @@ function draw(time: number) {
     const u = (q & 1) * 128, v = (1 - (q >> 1)) * 128, p = n.parent;
     patch.setXYZW(i, x0, z0, size / cells, reach * tileSize(n.id.z));
     own.setXYZW(i, u, v, 128 / cells, n.layer);
-    if (p) far.setXYZW(i, (n.id.tx & 1) * 128 + u / 2, (1 - (n.id.ty & 1)) * 128 + v / 2, 64 / cells, p.layer);
+    if (n.was) far.setXYZW(i, u, v, 128 / cells, n.was.layer);
+    else if (p) far.setXYZW(i, (n.id.tx & 1) * 128 + u / 2, (1 - (n.id.ty & 1)) * 128 + v / 2, 64 / cells, p.layer);
     else far.setXYZW(i, u, v, 128 / cells, n.layer);
-    more.setXYZ(i, n.baseFt, (p ?? n).baseFt, Math.min(1, (time - n.readyAt) / FADE_SECONDS));
+    more.setXYZ(i, n.baseFt, (n.was ?? p ?? n).baseFt, Math.min(1, n.was ? (time - n.was.since) / CHANGE_SECONDS : (time - n.readyAt) / FADE_SECONDS));
     let at: Node = n, x = u, y = v, side = 128;
     for (let up = 1; up <= 4; up++) {
       if (at.parent) { x = (at.id.tx & 1) * 128 + x / 2; y = (1 - (at.id.ty & 1)) * 128 + y / 2; side /= 2; at = at.parent; }
@@ -163,13 +168,13 @@ async function fetchPng(n: Node, time: number) {
   fetching--;
 }
 
-const job = (n: Node, png: Uint8Array | null) => ({ id: n.id, png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, hills: hillsNear(hills, n.id), hollows: hollowsNear(open, n.id), channels: channels.near(n.id), relief: relief.near(n.id), roads: beds.near(n.id) });
-/** A tile grown from one that is behind the date is behind it too. */
-const eraOf = ({ parent: p }: Node) => (p && p.era !== era && hollowsNear(hollows, p.id).length ? p.era : era);
+const job = (n: Node, png: Uint8Array | null) => ({ id: n.id, png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, hills: hillsNear(hills, n.id), hollows: hollowsNear(open, n.id), shaped: shapedNear(shaped, n.id), channels: channels.near(n.id), relief: relief.near(n.id), roads: beds.near(n.id) });
+/** Does the story change anything in this tile, or in any that lie in it? */
+const dated = ({ id }: Node, within = false) => hollowsNear(hollows, id).length > 0 || shapedNear(shaped, id, within).length > 0;
 
 async function make(n: Node, time: number) {
   n.state = 'preparing';
-  n.era = eraOf(n);
+  n.era = era;
   try {
     n.prepared = await shop.run(job(n, n.png));
     n.png = null;
@@ -178,30 +183,48 @@ async function make(n: Node, time: number) {
   } catch (e) { if (!disposed) report(n, e, time); }
 }
 
-/** The story has opened or closed a hole. */
+/** The story has opened or closed a hole, or given a place other land. */
 function redate(now: When, settled: boolean) {
-  const then = hollows.filter((h) => stateOf(h.place, now) === 'gone');
-  if (!settled || then.length === open.length && then.every((h) => open.includes(h))) return;
+  if (!settled) return;
+  const then = hollows.filter((h) => stateOf(h.place, now) === 'gone'), forms = shapedIn(ctx!.world, now);
+  if (then.length === open.length && then.every((h) => open.includes(h)) && lookOfShaped(forms) === lookOfShaped(shaped)) return;
   open = then;
+  shaped = forms;
   era++;
   behind = true;
 }
 const remade: { n: Node; from: Kept; made: KeptTile; era: number }[] = [];
-let remaking = 0;
-/** Makes loaded tiles again that are behind the date, parents first. What they show stays until the new one is in. */
-function catchUp(time: number) {
+let remaking = 0, turning: Node[] = [];
+/** Makes loaded tiles again that are behind the date. What they show stays until all are made, and then they turn into their
+ *  new shape together, a few each frame. What a tile grows from holds nothing of the story, so they can be made in any order. */
+function catchUp(time: number, most: number) {
   behind = false;
+  let waits = remaking > 0;
   const look = (n: Node) => {
-    if (!hollowsNear(hollows, n.id).length) return;
+    if (!dated(n, true)) return;
     if (n.state !== 'ready') { behind ||= n.state === 'preparing' || n.state === 'prepared'; return; }
-    if (n.era === era) { for (const k of n.kids) if (k) look(k); return; }
-    behind = true;
-    if (!n.again && time >= n.retryAt && remaking < 6) void remake(n, time);
+    if (n.era !== era && dated(n)) {
+      behind = true;
+      if (!n.again) { waits ||= n.tries < 4; if (time >= n.retryAt && remaking < 6) void remake(n, time); }
+    }
+    for (const k of n.kids) if (k) look(k);
   };
   tree.roots.forEach(look);
+  while (!waits && most-- > 0 && remade.length) {
+    const { n, from, made, era: its } = remade.shift()!;
+    n.again = false;
+    n.tries = 0;
+    if (n.tree !== tree || n.state !== 'ready' || n.data !== from || its !== era) continue; // let go meanwhile, or too old already
+    // Both shapes are needed while the one turns into the other. Without room for that it changes at once.
+    const old = n.was || free.length ? null : tree.oldest(frame, true), spare = n.was ? undefined : free.pop() ?? (old && old !== n ? letGo(old) : undefined);
+    if (spare !== undefined) { n.was = { layer: n.layer, baseFt: n.baseFt, since: time }; turning.push(n); }
+    show(n, made, spare ?? n.layer);
+    n.era = its;
+    tell(n);
+  }
 }
 async function remake(n: Node, time: number) {
-  const from = n.data!, its = eraOf(n), source = n.baked ? tileSource(n.id, ctx!.world.meta.tiles[n.key]) : null;
+  const from = n.data!, its = era, source = n.baked ? tileSource(n.id, ctx!.world.meta.tiles[n.key]) : null;
   n.again = true;
   remaking++;
   try { remade.push({ n, from, made: await shop.run(job(n, source && await fetchTile(ctx!.asset(source.path), source))), era: its }); }
@@ -221,6 +244,7 @@ const held = () => uniforms.ground.image.depth - free.length;
 
 function letGo(n: Node): number {
   const { layer } = n;
+  if (n.was) free.push(n.was.layer);
   tree.drop(n);
   tell(n);
   return layer;
@@ -267,17 +291,11 @@ function stream(time: number, dt: number) {
     if (n.used < frame && n.wanted === frame) unseen.push(n);
     else if (upload(n, time)) left--;
   }
-  while (left > 0 && remade.length) {
-    const { n, from, made, era: its } = remade.shift()!;
-    n.again = false;
-    n.tries = 0;
-    if (n.tree !== tree || n.state !== 'ready' || n.data !== from) continue; // let go meanwhile
-    show(n, made, n.layer);
-    n.era = its;
-    tell(n);
-    left--;
-  }
-  if (behind) catchUp(time);
+  if (turning.length) turning = turning.filter((n) => {
+    if (n.was && time - n.was.since > CHANGE_SECONDS) { free.push(n.was.layer); n.was = null; }
+    return n.was;
+  });
+  if (behind) catchUp(time, most * 4);
   // Tiles out of view wait for a frame with nothing better to do.
   for (let spare = left === most ? Math.ceil(most / 2) : 0; spare > 0 && unseen.length;) if (upload(unseen.shift()!, time)) spare--;
   finished.unshift(...unseen);
@@ -306,7 +324,7 @@ function stream(time: number, dt: number) {
 /** Starts over with nothing loaded: at the start, and after a phone has taken the GPU's memory back. */
 function empty() {
   tree = new TileTree(ctx!.world.meta, tier.growTo);
-  finished.length = free.length = remade.length = 0;
+  finished.length = free.length = remade.length = turning.length = 0;
   for (let i = uniforms.ground.image.depth - 1; i >= 0; i--) free.push(i);
 }
 

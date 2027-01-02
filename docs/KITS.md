@@ -148,6 +148,8 @@ The fish market, the guild hall of horses and the bank of birds (`tar-valon/free
 
 **Stained glass** (`aiel/rhuidean.ts`). `great()` lays one part for each colour of glass over the one before, all of one size and all with the same `keep`. Its figure, sunrise, stars and hills can be dyed afresh for another window.
 
+**Rhuidean's palaces and plaza** (`aiel/`). `palaces.ts` makes the nameless ones out of a few masses and towers, each from a number, with windows from `windows.ts` and ragged masonry where the builders stopped. `columns.ts` has the glass columns, and `plaza.ts` what lies about in the square. The city itself, and what the story does to it, is `src/layers/settlements/rhuidean.ts`. Its chance numbers belong to each building by name, so taking one away moves none of the rest.
+
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
 
 **A fine window is several parts.** A surround in cut stone, a casement in wood and a balcony in iron can each be used with others, where one part could have only one material. Set each further out than what lies under it, and remember that a facing such as `ashlar` stands out from the wall too.

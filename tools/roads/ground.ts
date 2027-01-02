@@ -1,11 +1,12 @@
 // The ground of a baked world as the map draws it, for whoever lays something on it. It notes what is asked of it: see kept.ts.
 import { readFileSync } from 'node:fs';
 import { Biome, FEET_PER_MILE, type World, type XY } from '../../src/contracts';
+import { noise } from '../../src/core/noise';
 import { padsIn } from '../../src/core/pad';
 import { padsOf } from '../../src/core/pads';
 import { parseTileKey, TILE_STRIDE, tileKey, tilePath, tileSize, type TileId } from '../../src/core/tiles';
 import { Channels } from '../../src/layers/terrain/channels';
-import { noise, shape, type Grown, type Job } from '../../src/layers/terrain/prepare';
+import { shape, type Grown, type Job } from '../../src/layers/terrain/prepare';
 import { ReliefMap } from '../../src/layers/terrain/relief';
 import { Course } from '../../src/layers/water/course';
 import { hash, type Asked } from './kept';

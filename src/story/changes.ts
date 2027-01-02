@@ -38,6 +38,10 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('KoD', 0), is: 'melting', place: 'malden', what: 'The snow is nearly gone. Under it the grass has been pressed flat and brown, but a few flowers are already pushing through.', basis: 'book', src: book('KoD', 'prologue', 1, 4, 5) },
     { from: at('KoD', 10), is: 'gone', place: 'maderin', what: 'It is a green spring in southern Altara. The grass is a foot high already and full of wildflowers.', basis: 'book', why: 'How far north the green has come by then is a guess.', src: book('KoD', 10, 23) },
   ] },
+  'spring-rain': { place: 'caemlyn', first: 'gone', weather: true, turns: [
+    { from: at('KoD', 13), is: 'wet', what: 'The rain won’t leave Caemlyn alone. It pours on the walls and on the camps outside them.', basis: 'book', why: 'It also rains in Tear and Tar Valon. That all the lands between are as wet is inferred.', src: book('KoD', 13, 18, 20, 24, 35) },
+    { from: at('TGS', 0), is: 'gone', basis: 'guess', why: 'The next book has cloud, and hardly any rain.', src: [] },
+  ] },
   'failed-spring': { place: 'tar-valon', first: 'gone', weather: true, turns: [
     { from: at('TGS', 0), is: 'brown', what: 'Spring ought to be well on its way, but round Tar Valon the land stays brown. Clouds have settled over it and will not move on.', basis: 'book', why: 'The last book showed green in places. That it has all gone back to brown by one date is our way of telling it.', src: book('TGS', 'prologue', 1, 8, 30) },
     { from: at('ToM', 1), is: 'sickly', place: 'dragonmount', what: 'The orchards under Dragonmount did come into leaf, but the leaves are yellow and the fruit drops before it can grow.', basis: 'book', src: book('ToM', 1, 17, 44) },
@@ -138,6 +142,31 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   'ebou-dar-camps': { place: 'ebou-dar-camps', first: 'gone', turns: [
     { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
+  ] },
+
+  // ---------- The Aiel Waste
+  // The land itself follows this one: src/core/reshape/rhuidean.ts.
+  rhuidean: { place: 'rhuidean', first: 'fog', turns: [
+    { from: at('TSR', 58), is: 'lake', what: 'The fog over Rhuidean has blown away, and half its great buildings lie in heaps. A mountain that shut the valley in the north is gone. In the south, where the ground has sunk, a lake is rising out of the earth.', basis: 'book', why: 'Which buildings fell, and how the rift runs, is a guess.', src: book('TSR', 58) },
+  ] },
+  'rhuidean-folk': { place: 'rhuidean', first: 'gone', turns: [
+    { from: at('TFoH', 2), is: 'as-drawn', what: 'People are living in Rhuidean. Aiel have planted beans, squash and zemai down the middle of its broad streets, where nobody ever got round to planting trees.', basis: 'book', why: 'Which streets is a guess.', src: book('TFoH', 2, 3) },
+  ] },
+  'kaderes-wagons': { place: 'rhuidean', first: 'gone', turns: [
+    { from: at('TFoH', 2), is: 'as-drawn', basis: 'book', src: book('TFoH', 2) },
+    { from: at('TFoH', 7), is: 'gone', basis: 'book', src: book('TFoH', 7) },
+  ] },
+  'rhuidean-fountains': { place: 'rhuidean', first: 'dry', turns: [
+    { from: at('TFoH', 7), is: 'as-drawn', what: 'Water leaps in the fountains of Rhuidean, in the middle of the Waste.', basis: 'book', src: book('TFoH', 7) },
+  ] },
+  avendesora: { place: 'rhuidean', turns: [
+    { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: book('TSR', 58) },
+    { from: at('ToM', 48), is: 'as-drawn', what: 'Avendesora spreads its branches over the plaza as if it had never burned.', basis: 'book', why: 'The book shows it whole. When it healed is not told.', src: book('ToM', 48, 49) },
+  ] },
+  'access-keys': { place: 'rhuidean', turns: [{ from: at('ACoS', 33), is: 'gone', basis: 'book', src: book('ACoS', 33) }] },
+  'rhuidean-plaza': { place: 'rhuidean', turns: [
+    { from: at('TSR', 58), is: 'tumbled', basis: 'book', src: book('TSR', 58) },
+    { from: at('ToM', 48), is: 'clean', what: 'The great plaza of Rhuidean has been swept clean. Families have cleared much of the rubble out of the streets round it too, though a large part of the city still shows its scars.', basis: 'book', src: book('ToM', 48) },
   ] },
 
   // ---------- Elsewhere in the Westlands
