@@ -32,11 +32,23 @@ export const CROWD: Record<Size, { main: number; lane: number; door: number }> =
 export const CAMPED = 0.06;
 /** In a city far too large for the few who have moved in. */
 export const FEW = 0.25;
-/** Feet across from which a street is a main one. Wider ones hold more: see cellsOf() in index.ts. */
+/** Feet across from which a street is a main one. Wider ones hold more: see planOf() in index.ts. */
 export const MAIN = 30;
 /** The share of them still out in the dark. */
 export const LATE = 0.12;
 /** How many are out, 0 to 1, by how high the light stands: 0 at the horizon, 1 overhead. */
 export const outAt = (high: number): number => { const t = Math.min(1, Math.max(0, (high + 0.14) / 0.24)); return LATE + (1 - LATE) * t * t * (3 - 2 * t); };
+
+/** Strangers who hold a town: how many are out for each of its own people, how many of those still are, and whether they only stand and stare. */
+export interface Held { folk: string; /** By look, and how common each is. */ looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true }
+const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
+// There are more Falmen than soldiers in the streets (TGH 29). On the last day the townsfolk are behind their shutters (TGH 46), and after it
+// they stand about dazed (TGH 48).
+const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
+export function heldAt(place: string, now: When = START): Held | undefined {
+  if (place !== 'falme') return undefined;
+  const day = stateOf('falme-day', now);
+  return day === 'battle' || day === 'fog' ? FIGHT : day === 'flight' ? AFTER : stateOf('falme-held', now) === 'gone' ? undefined : HELD;
+}
 /** How full the streets of a place are, as a share of its like. */
 export const fullness = (p: Pick<Place, 'id'>) => (p.id in SETTLED ? FEW : 1);

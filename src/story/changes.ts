@@ -12,6 +12,10 @@ export interface Subject {
   turns: Turn[];
   /** It lies on whole lands: see seasons.ts. Nothing is built anew for it. */
   weather?: true;
+  /** A layer draws it, and no town is laid out anew for it. */
+  aloft?: true;
+  /** It is about the harbour there, and the town stays as it is. */
+  harbour?: true;
 }
 const book = (b: string, ...chs: (number | string)[]) => chs.map((ch) => ({ book: b, ch }));
 
@@ -170,6 +174,11 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
 
   // ---------- Elsewhere in the Westlands
+  'dumais-wells': { place: 'dumais-wells', turns: [
+    { from: at('LoC', 55), is: 'battle', what: 'Aes Sedai have drawn up their wagons round the copse at Dumai’s Wells, and the Shaido come at them from every side. Many of the wagons are burning, and outside their ring the ground has been torn open.', basis: 'book', why: 'How many wagons there are, and which of them burn, is a guess.', src: book('LoC', 55) },
+    { from: at('ACoS', 1), is: 'graves', what: 'The fighting at Dumai’s Wells is over, and ravens cover the field. Those who won it have camped on a hill to the south, where the Banner of Light flies, and the graves of their own dead are on the slopes to either side. The Shaido lie where they fell.', basis: 'book', why: 'Where the hills lie follows the book. How each of them looks is a guess.', src: book('ACoS', 1, 2) },
+    { from: at('ACoS', 3), is: 'left', what: 'Everyone has gone from Dumai’s Wells except the dead and the birds. About a thousand Aiel are buried standing in the slope to the west, so that they can see the sun rise.', basis: 'inferred', why: 'The book shows the graves, and how everyone went away. It doesn’t come back to the place, so what stayed behind is our reading.', src: book('ACoS', 2, 3) },
+  ] },
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
   ] },
@@ -194,6 +203,41 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TPoD', 5), is: 'as-drawn', what: 'On the hilltop over the Kin’s farm a circle of women is using the Bowl of the Winds to mend the weather.', basis: 'book', src: book('TPoD', 5) },
     { from: at('TPoD', 6), is: 'gone', basis: 'book', src: book('TPoD', 6) },
   ] },
+
+  // ---------- Falme: how it was held, the day that ended it, and a meeting there much later
+  'falme-held': { place: 'falme', first: 'gone', turns: [
+    { from: at('TGH', 29), is: 'as-drawn', what: 'Falme has been conquered from the sea. The Seanchan came over the ocean in more than two hundred great ships, and a golden hawk flies from the roof of the largest house, where the High Lord Turak lives. In the streets people bow when a soldier goes by.', basis: 'book', src: book('TGH', 29, 42) },
+    { from: at('TGH', 48), is: 'gone', basis: 'book', src: book('TGH', 48) },
+    { from: at('TGS', 31), is: 'again', what: 'Falme lies well inside the lands of the Seanchan again.', basis: 'book', why: 'No book tells of the day they came back. This is where we hear of it.', src: book('TGS', 31) },
+  ] },
+  'falme-day': { place: 'falme', first: 'gone', aloft: true, turns: [
+    { from: at('TGH', 46), is: 'battle', what: 'The streets of Falme have emptied and the shutters are closed. Lightning falls on the town out of a slate-gray sky. It has torn great holes in the cobbles, and some of the roofs are gone.', basis: 'book', why: 'Where it strikes is a guess.', src: book('TGH', 46) },
+    { from: at('TGH', 47), is: 'fog', what: 'Somebody has blown the Horn of Valere in the hills above Falme, and fog has covered the town and the whole Seanchan army. Over it two giants fight in the sky, one with a sword and one with a staff and a face of fire, and nobody in Falme can help seeing them.', basis: 'book', why: 'How tall they look is a guess.', src: book('TGH', 47, 49) },
+    { from: at('TGH', 48), is: 'flight', what: 'The Seanchan are going home. Some of their ships burn in the harbour and beyond its mouth, and the rest have set their ribbed sails toward the west, where the sun is going down.', basis: 'book', why: 'How many burn is a guess.', src: book('TGH', 48) },
+    { from: at('TGH', 49), is: 'gone', what: 'The street artists of Falme have taken up their chalks again, and what they draw is the fight in the sky. There isn’t a Seanchan ship left in the harbour.', basis: 'book', why: 'That the harbour is empty is inferred.', src: book('TGH', 49) },
+  ] },
+  'falme-sky': { place: 'falme', first: 'gone', weather: true, turns: [
+    { from: at('TGH', 46), is: 'gray', basis: 'book', why: 'How far the clouds reach is a guess.', src: book('TGH', 46) },
+    { from: at('TGH', 48), is: 'gone', basis: 'inferred', why: 'The sun goes down over the sea that evening, and everybody can see it.', src: book('TGH', 48) },
+  ] },
+  'falme-changed': { place: 'falme', first: 'gone', turns: [{ from: at('TGH', 29), is: 'as-drawn', basis: 'book', why: 'The garden walls that they tore down, and the new name of an inn. No book says that either was put back.', src: book('TGH', 42, 43) }] },
+  'falme-scars': { place: 'falme', first: 'gone', turns: [
+    { from: at('TGH', 46), is: 'as-drawn', basis: 'book', src: book('TGH', 46, 47) },
+    { from: at('TDR', 1), is: 'gone', what: 'In Falme the holes in the streets have been filled, and there are slates on the roofs again.', basis: 'guess', why: 'The town still stands, we hear. No book says when it was mended.', src: [] }, // TDR 11
+  ] },
+  'falme-fleet': { place: 'falme', harbour: true, first: 'gone', turns: [
+    { from: at('TGH', 29), is: 'as-drawn', basis: 'book', src: book('TGH', 29) },
+    { from: at('TGH', 48), is: 'gone', basis: 'book', src: book('TGH', 48) },
+  ] },
+  'falme-flight': { place: 'falme', harbour: true, first: 'gone', turns: [
+    { from: at('TGH', 48), is: 'as-drawn', basis: 'book', src: book('TGH', 48) },
+    { from: at('TGH', 49), is: 'gone', basis: 'inferred', why: 'They were small against the horizon by sunset.', src: book('TGH', 48) },
+  ] },
+  'parley-pavilion-falme': { place: 'falme', first: 'gone', turns: [
+    { from: at('TGS', 35), is: 'as-drawn', what: 'Just outside Falme a pavilion striped in black and white has been put up, with two chairs on a dais. The Dragon Reborn has come to talk of peace with the Daughter of the Nine Moons.', basis: 'book', src: book('TGS', 35) },
+    { from: at('TGS', 36), is: 'gone', basis: 'guess', why: 'It was put up for that one meeting.', src: [] },
+  ] },
+
   foregate: { place: 'cairhien-city', turns: [
     { from: at('TFoH', 30), is: 'burnt', what: 'The Foregate of Cairhien has burned.', basis: 'book', why: 'The book tells of the fire here, and later shows the ash around the walls.', src: book('TFoH', 30, 41, 46) },
   ] },
@@ -215,9 +259,11 @@ export function stateOf(id: string, now: When = START): State {
   for (const t of s.turns) if (t.from <= now) is = t.is; else break;
   return is;
 }
+/** Is a part there that exists `when` a subject does? After a "!", it is there while the subject isn't. */
+export const isThere = (when: string | undefined, now?: When) => !when || (when[0] === '!' ? stateOf(when.slice(1), now) !== 'as-drawn' : stateOf(when, now) === 'as-drawn');
 const byPlace = new Map<string, string[]>();
-for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather) byPlace.set(s.place, [...(byPlace.get(s.place) ?? []), id]);
-/** Everything dated about a place, in one word: the same at two dates if nothing about it has to be drawn anew. */
+for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { const at = s.harbour ? `harbour/${s.place}` : s.place; byPlace.set(at, [...(byPlace.get(at) ?? []), id]); }
+/** Everything dated about a place, in one word: the same at two dates if nothing about it has to be drawn anew. A harbour is `harbour/<place>`. */
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */

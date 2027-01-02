@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 344 to make, 32 that stand only in the gallery, and 52 that stand on the map, 43 of them with a next step written down. Of 408 finished models, 343 are on the map.
+80 jobs hold 428 things: 337 to make, 34 that stand only in the gallery, and 57 that stand on the map, 45 of them with a next step written down. Of 411 finished models, 345 are on the map.
 
 ## Levels
 
@@ -45,7 +45,7 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 | 23 | **Lay out Ebou Dar like the books** `ebou-dar` | 7 | large | 141 |  |
 | 24 | **Pitch Perrin’s camps** `camps-of-perrin` | 5 | middling | 103 |  |
 | 25 | **Fill out Cairhien’s towns** `needs-cairhien` | 3 | middling | ours | `town-parts` |
-| 26 | **Play out the day of Falme** `falme-day` | 4 | middling | 47 |  |
+| 26 | **Play out the day of Falme** `falme-day` | 1 | middling | 11 |  |
 | 27 | **Open the Waste: Alcair Dal, holds and stands** `aiel-waste` | 6 | middling | 42 |  |
 | 28 | **Fill out Tear and Mayene** `needs-tear-mayene` | 3 | small | ours | `town-parts` |
 | 29 | **Let wild animals live in the woods** `wildlife` | 6 | middling | 4 |  |
@@ -145,7 +145,6 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Seranda Palace’s garden of horses and bears cut from bushes (level 2). See that the topiary stands on the map’s slope.
 - The great stone hand and its crystal ball on a hill of Tremalking (level 2). Put the Amayar round the hill, who keep watch over the hand.
 - The Topless Towers, burned and jagged, far above the wall (level 2). Check their height against the wall from the river.
-- The striped pavilion on a dais, for its one day (level 2). It stands at every date now. Date it.
 - Four Kings in the rain (level 2). Lay out its wide wagon yards.
 - The Ogier Grove: Great Trees inside a ring of white arches, with a fenced Waygate (level 2). Add the arches, the iron fence and the Waygate, and use the stedding’s Great Trees.
 - Seven jagged stumps like hills, in a city of drowned gardens and lakes (level 2). What the houses and gardens left behind: cellars, wells, garden walls under water
@@ -160,6 +159,9 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
+- Three stone-coped wells in a copse on a low hill, on any day (level 3). Strip the trees of their leaves while the long drought lasts.
+- The ring of wagons, the broken ground and the dome of Air over it (level 3). Show the dome of Air by what it does: smoke that gathers under it and leaves by a hole at the top, and arrows that stop in mid-air.
+- The long graves on two hills afterwards (level 3). Let the earth of the graves settle and green over in the later books.
 - Broad empty avenues between unfinished palaces and towers, with no small house anywhere (level 3). Open a palace or two, so that one can look down on the plaza from Rand’s high room.
 - The two twisted redstone doorframes, one in the Stone’s Great Holding and one in Rhuidean’s plaza (level 3). Stand one in the Great Holding once visitors can go in, and let the other melt on Cairhien’s docks (TFoH 53).
 - The Crowning Stone (level 3). The Stone itself, closer, with what the years have done to it

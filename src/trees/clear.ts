@@ -13,12 +13,17 @@ export interface Room { road: number; water: number; middle: number }
 interface Square { fields: number[]; roads: number[]; rivers: number[]; shores: number[]; lakes: (readonly XY[])[] }
 
 const STRIDE = 5;
-/** `whole`: from the middle of the line, and not from its edge. */
-function nearest(s: readonly number[], x: number, y: number, whole = false): number {
+/** Miles from the middle of the nearest line, as the last call to nearest() found it. */
+let middle = 0;
+/** Miles from the edge of the nearest line among those from `i` up to `end`. */
+function nearest(s: Float64Array, i: number, end: number, x: number, y: number): number {
   let best = MARGIN;
-  for (let i = 0; i < s.length; i += STRIDE) {
-    const dx = s[i + 2] - s[i], dy = s[i + 3] - s[i + 1], t = Math.min(1, Math.max(0, ((x - s[i]) * dx + (y - s[i + 1]) * dy) / (dx * dx + dy * dy || 1)));
-    best = Math.min(best, Math.hypot(x - s[i] - t * dx, y - s[i + 1] - t * dy) - (whole ? 0 : s[i + 4]));
+  middle = MARGIN;
+  for (; i < end; i += STRIDE) {
+    const ax = x - s[i], ay = y - s[i + 1], dx = s[i + 2] - s[i], dy = s[i + 3] - s[i + 1], t = Math.min(1, Math.max(0, (ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    const u = ax - t * dx, v = ay - t * dy, far = Math.sqrt(u * u + v * v);
+    if (far < middle) middle = far;
+    if (far - s[i + 4] < best) best = far - s[i + 4];
   }
   return best;
 }
@@ -36,9 +41,11 @@ export function roomOf(world: Pick<World, 'meta'> & Partial<Pick<World, 'lines' 
   if (!look) looks.set(world, (look = read(world)));
   return look;
 }
-function read({ meta, lines = [], regions = [], clearings = [] }: Pick<World, 'meta'> & Partial<Pick<World, 'lines' | 'regions' | 'clearings'>>): Look {
+type Known = Parameters<typeof roomOf>[0];
+const key = (i: number, j: number) => (i + 65536) * 131072 + j + 65536;
+/** What lies in each square. By itself, or what reads it would keep these lists too. */
+function sorted({ meta, lines = [], regions = [], clearings = [] }: Known): Map<number, Square> {
   const lap = meta.xMax - meta.xMin, squares = new Map<number, Square>();
-  const key = (i: number, j: number) => (i + 65536) * 131072 + j + 65536, wrap = (x: number) => x - Math.floor((x - meta.xMin) / lap) * lap;
   /** Every square that a box reaches, and again a lap further on where it crosses the edge of the map. */
   const reach = (x0: number, y0: number, x1: number, y1: number, put: (s: Square, off: number) => void) => {
     for (const off of [-lap, 0, lap]) {
@@ -78,15 +85,35 @@ function read({ meta, lines = [], regions = [], clearings = [] }: Pick<World, 'm
     const moved = new Map<number, XY[]>();
     reach(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), (s, off) => { let r = moved.get(off); if (!r) moved.set(off, (r = ring.map(([x, y]): XY => [x + off, y]))); s.lakes.push(r); });
   }
+  return squares;
+}
+function read(world: Known): Look {
+  const { xMin, xMax } = world.meta, lap = xMax - xMin, { all, starts, places, lakes } = pack(sorted(world)), wrap = (x: number) => x - Math.floor((x - xMin) / lap) * lap;
   return ([px, y], into) => {
-    const x = wrap(px), s = squares.get(key(Math.floor(x / SIDE), Math.floor(y / SIDE)));
+    const x = wrap(px), k = places.get(key(Math.floor(x / SIDE), Math.floor(y / SIDE)));
     into.road = into.middle = into.water = MARGIN * FEET_PER_MILE;
-    if (!s) return into;
-    const shore = nearest(s.shores, x, y);
-    into.road = nearest(s.roads, x, y) * FEET_PER_MILE;
-    into.middle = nearest(s.roads, x, y, true) * FEET_PER_MILE;
-    for (let i = 0; i < s.fields.length; i += 3) if (Math.hypot(x - s.fields[i], y - s.fields[i + 1]) < s.fields[i + 2]) into.middle = 0;
-    into.water = Math.min(nearest(s.rivers, x, y), s.lakes.some((ring) => within(ring, x, y)) ? -shore : shore) * FEET_PER_MILE;
+    if (k === undefined) return into;
+    const fields = starts[k], roads = starts[k + 1], rivers = starts[k + 2], shores = starts[k + 3], end = starts[k + 4];
+    into.road = nearest(all, roads, rivers, x, y) * FEET_PER_MILE;
+    into.middle = middle * FEET_PER_MILE;
+    for (let i = fields; i < roads; i += 3) if (Math.hypot(x - all[i], y - all[i + 1]) < all[i + 2]) into.middle = 0;
+    const river = nearest(all, rivers, shores, x, y), shore = nearest(all, shores, end, x, y);
+    into.water = Math.min(river, lakes.get(k)?.some((ring) => within(ring, x, y)) ? -shore : shore) * FEET_PER_MILE;
     return into;
   };
+}
+/** The same in one piece: there are about fifty thousand squares, and lists of their own took them 22 MB. `starts` has where
+ *  the fields, roads, rivers and shores of each begin, from the number that `places` gives it. */
+function pack(squares: Map<number, Square>) {
+  let n = 0, k = 0;
+  for (const s of squares.values()) n += s.fields.length + s.roads.length + s.rivers.length + s.shores.length;
+  const all = new Float64Array(n), starts = new Uint32Array(squares.size * 4 + 1), places = new Map<number, number>(), lakes = new Map<number, (readonly XY[])[]>(), alone = new Map<readonly XY[], (readonly XY[])[]>();
+  n = 0;
+  for (const [at, s] of squares) {
+    places.set(at, k);
+    if (s.lakes.length === 1) { const ring = s.lakes[0]; let one = alone.get(ring); if (!one) alone.set(ring, (one = [ring])); lakes.set(k, one); } else if (s.lakes.length) lakes.set(k, s.lakes);
+    for (const list of [s.fields, s.roads, s.rivers, s.shores]) { starts[k++] = n; all.set(list, n); n += list.length; }
+  }
+  starts[k] = n;
+  return { all, starts, places, lakes };
 }

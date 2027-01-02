@@ -7,7 +7,7 @@ import type { Builder } from './plan';
 /** Feet outward from the middle of the wall to both sides of the moat, its depth, and that of the water in it. */
 export interface Moat { near: number; far: number; deep: number; water?: number; /** Where a road runs round outside it, from gate to gate. */ road: number }
 /** A straight stretch of land dug away: the ends of its middle line, and half its width. */
-export interface Pit { a: P2; b: P2; half: number; /** Its ends are round otherwise. */ square?: boolean }
+export interface Pit { a: P2; b: P2; half: number; /** Its ends are round otherwise. */ square?: boolean; /** Not dug: only the paving is gone, down to the earth. */ bare?: boolean }
 /** How thick its sides are, how far the land stands back over them, and how high the kerb outside is. */
 const SIDE = 4, OVER = 1.5, KERB = 3.2;
 /** The longest piece, as each leans with the ground under its middle. */

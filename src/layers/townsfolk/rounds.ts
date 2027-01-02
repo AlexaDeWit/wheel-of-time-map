@@ -8,8 +8,8 @@ export interface Stretch { pts: number[]; width: number; x: number; z: number; l
 /** Feet of a stretch, from a short one to a long one, and the least in which it is worth walking to and fro. */
 const LONG = [260, 640] as const, LEAST = 60;
 
-/** Cuts the ways of a town (see Walk in settlements/spot.ts) into stretches. */
-export function stretches(ways: Float32Array, seed: number, paved?: Uint8Array): Stretch[] {
+/** Cuts the ways of a town (see Walk in settlements/spot.ts) into stretches, some at a time. */
+export function* stretchSteps(ways: Float32Array, seed: number, paved?: Uint8Array): Generator<void, Stretch[]> {
   const out: Stretch[] = [], rng = seeded(seed);
   let pts: number[] = [], long = 0, goal = 0, width = 0, stony = false;
   const end = () => {
@@ -18,6 +18,7 @@ export function stretches(ways: Float32Array, seed: number, paved?: Uint8Array):
   };
   end();
   for (let i = 0; i < ways.length; i += 5) {
+    if (i % 1000 === 995) yield;
     let ax = ways[i], az = ways[i + 1];
     const bx = ways[i + 2], bz = ways[i + 3];
     if (pts.length && (pts.at(-2) !== ax || pts.at(-1) !== az || width !== ways[i + 4] || stony !== !!paved?.[i / 5])) end();
@@ -34,6 +35,9 @@ export function stretches(ways: Float32Array, seed: number, paved?: Uint8Array):
   return out;
 }
 
+/** The same in one go. */
+export function stretches(...of: Parameters<typeof stretchSteps>): Stretch[] { for (const steps = stretchSteps(...of);;) { const step = steps.next(); if (step.done) return step.value; } }
+
 /** A way that closes on itself, with a point every `step` feet. One point only for somebody who stays there. */
 export class Loop {
   /** Feet above the sea at each point, and the `grounds` (see index.ts) for which that was read. */
@@ -42,8 +46,8 @@ export class Loop {
   constructor(readonly at: Float32Array, readonly step: number) { this.n = at.length / 2; this.long = this.n * step; this.feet = new Float32Array(this.n); this.read = new Int32Array(this.n).fill(-1); }
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
-export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe';
+export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number; /** Somebody who isn't of the town: their people and look. */ as?: readonly [folk: string, look: string] }
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -171,6 +175,21 @@ export function onBench(x: number, z: number, turn: number, seed: number): Walke
   const rng = seeded(seed), dice = rng(), at = dice < 0.5 ? [] : dice < 0.8 ? [(rng() - 0.5) * 3] : [-1.3, 1.3], order = 0.4 + 0.6 * rng(), c = Math.cos(turn), s = Math.sin(turn);
   return at.map((u) => ({ loop: spot(x + u * c - AHEAD * s, z + u * s + AHEAD * c), from: 0, go: 0, yaw: -turn - Math.sign(u) * 0.25, does: 'sit', order, seed: Math.floor(rng() * 1e6) }));
 }
+
+/** Mixes those who hold a town in with its people. Only those who walk or stand about by themselves are ever strangers: sellers and
+ *  people in talk are the town's own. */
+export function held(all: Walker[], { folk, looks, share, locals, still }: { folk: string; looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true }): Walker[] {
+  const sum = Object.values(looks).reduce((a, b) => a + b, 0);
+  return all.flatMap((w): Walker[] => {
+    if (w.as) return [w];
+    const rng = seeded(w.seed + 77), alone = w.does === 'walk' || w.does === 'stand';
+    if (alone && rng() < share / (share + locals)) { let r = rng() * sum; return [{ ...w, as: [folk, Object.entries(looks).find(([, n]) => (r -= n) < 0)?.[0] ?? Object.keys(looks)[0]], order: w.order * 0.3 }]; }
+    if (rng() > locals || (still && w.does === 'walk')) return [];
+    return [w];
+  });
+}
+/** Somebody on guard at a spot. */
+export const onGuard = (x: number, z: number, yaw: number, seed: number, as: Walker['as']): Walker => ({ loop: spot(x, z), from: 0, go: 0, yaw, does: 'guard', order: 0, seed, as });
 
 /** Where somebody is at a moment, in seconds. `y` is how far between two points of the loop, for the ground there. */
 export interface Stand { x: number; z: number; yaw: number; /** The point before, the one after, and how far between them. */ a: number; b: number; k: number }

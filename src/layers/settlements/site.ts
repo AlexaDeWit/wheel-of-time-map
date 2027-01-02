@@ -124,6 +124,16 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
 export function* surveyPort(port: Harbour): Generator<void, { site: Site; shift: [number, number] }> {
   return { shift: [0, 0], site: { port, roads: [], drowned: false, rivers: [], clear: [], half: 1, n: 1, ground: new Uint8Array(1), trees: new Uint8Array(0) } };
 }
+/** Spots all over a town of radius R, each with whether it was water when its ground was looked at, to tell later if the coast has sharpened since. */
+export interface Shores { at: [number, number][]; wet: boolean[] }
+const SPOTS = 72;
+export function shoresOf({ half, n, ground }: Pick<Site, 'half' | 'n' | 'ground'>, R: number): Shores {
+  const at: [number, number][] = [], wet: boolean[] = [], cell = (v: number) => Math.min(n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * n))), mid = (i: number) => ((i + 0.5) / n * 2 - 1) * half;
+  for (let k = 0; k < SPOTS; k++) { const r = R * 1.3 * Math.sqrt((k + 0.5) / SPOTS), i = cell(r * Math.cos(k * 2.4)), j = cell(r * Math.sin(k * 2.4)); at.push([mid(i), mid(j)]); wet.push((ground[j * n + i] & WATER) !== 0); }
+  return { at, wet };
+}
+/** The share of those spots that have turned from land to water or back. */
+export const shoresMoved = (t: Terrain, pos: XY, { at, wet }: Shores) => at.reduce((a, [x, z], i) => a + +(isWet(t, [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]) !== wet[i]), 0) / at.length;
 /** Which of `n` by `n` points of a square are water now. The ground is often finer than when its town was laid out. */
 export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: number; half: number }, n: number): Uint8Array {
   const out = new Uint8Array(n * n);

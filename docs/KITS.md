@@ -21,6 +21,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/yards/` | What stands behind a house, for every people: privies, hens, washing, kitchen beds, fences, and the wings that houses grow. Also nine trades with their workshops and signs, and the market hall. Its buildings are samples. See "Yards and wings" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
+| `src/kits/toman-head/rooms.ts` | A room by itself, with its ceiling and one wall left off: Turak's, with the Horn. It waits in the gallery until visitors can go indoors |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
 | `src/kits/roofs.ts` | Makes roof parts of tile or slate in any size, for a pitched or a hip roof |
 | `src/kits/ruin.ts` | Turns any finished building into a ruin |
@@ -254,6 +255,10 @@ Ruins and wonders that belong to no one people's towns stand in `src/kits/old-st
 `src/kits/power` has the things of the One Power: Callandor, the twisted doorways, the keys to the great statues, the Bowl of the Winds, the cavern of the Eye, Far Madding's floor and Merrilor's crystal. Most belong inside a building that nobody can enter yet, so they wait in the gallery. When you build the room, put the part there by its name, from that kit's `parts`, and give it its date (`docs/TIME.md`).
 
 Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `crystal|7`). It is drawn solid, and the style paints a bent world into it, so it costs no more than stone and needs no sorting. What lies inside or behind it can't be seen: let it come up to the skin. From a shade of about 1.2 it starts to shine by itself, and at 3 it blazes. A dark dye needs more. Facets look best flat, and balls round: `ball()` in `model.ts` gives a smooth one.
+
+## Fields of battle
+
+`src/kits/war` has what a battle leaves behind: burnt wagons and flames, banks of torn earth, arrows, dropped spears, graves. `scenes.ts` puts them together, and `settlements/fields-of-battle.ts` lays out Dumai's Wells with them, a different field at each date. For the next field, add its parts and scenes to the kit and its ground to `world/hills.json`. Nothing of a battle may show before its chapter, not even a word on the card (`docs/TIME.md`). The dead are never drawn, only their graves. Smoke that should be seen from miles off goes in `src/layers/sky/fires.ts`.
 
 ## Limits the tests hold
 
