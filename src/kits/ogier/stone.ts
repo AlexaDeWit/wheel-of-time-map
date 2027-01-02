@@ -79,13 +79,14 @@ function briar(m: Model, rich: boolean) {
   }
 }
 /** A round branch through points, `r` thick at each. */
-export function tube(m: Model, pts: readonly V[], r: (t: number, a: number) => number, sides: number, tone = 1) {
+export function tube(m: Model, pts: readonly V[], r: (t: number, a: number) => number, sides: number, tone = 1, ends = false) {
   const n = pts.length - 1, rings = pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], d = [0, 1, 2].map((k) => b[k] - a[k]), l = Math.hypot(d[0], d[1], d[2]) || 1, flat = Math.hypot(d[0], d[2]);
     const s = flat < 1e-3 ? [1, 0, 0] : [-d[2] / flat, 0, d[0] / flat], u = [s[1] * d[2] - s[2] * d[1], s[2] * d[0] - s[0] * d[2], s[0] * d[1] - s[1] * d[0]].map((v) => v / l);
     return Array.from({ length: sides }, (_, j): V => { const t = (j / sides) * 2 * Math.PI, c = Math.cos(t) * r(i / n, t), e = Math.sin(t) * r(i / n, t); return [p[0] + s[0] * c + u[0] * e, p[1] + s[1] * c + u[1] * e, p[2] + s[2] * c + u[2] * e]; });
   });
   for (let i = 0; i < n; i++) for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; m.at(tone * (sides > 4 ? 0.94 + 0.12 * ((j + i) % 2) : 1)).quad(rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]); }
+  if (ends) for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; m.at(tone).tri(pts[0], rings[0][j], rings[0][k]).tri(pts[n], rings[n][k], rings[n][j]); }
 }
 
 export const stone: Forms = {
@@ -99,7 +100,7 @@ export const stone: Forms = {
   twig: { size: [6.2, 5.4, 0.35], stretch: 1.7, plain: 'bare', fine: (m) => { for (const [a, b, c, d, r] of TWIG) m.at(1.1).beam([a * 2.9, b * 5.1 + 0.1, 0.18], [c * 2.9, d * 5.1 + 0.1, 0.18], r * 1.5, 0.3, false); } },
   'chimney-grown': {
     size: [6, 10, 6], stretch: 2,
-    fine: (m) => { const n = 18, rows = 15, p = (i: number, j: number): V => { const a = ((i % n) / n) * 6.2832, y = -3 + (13 * Math.min(j, rows)) / rows, r = j > rows ? 1 : 1.75 + 1.2 * Math.max(0, 1 - (y + 3) / 7) ** 1.5 + 0.26 * water(i * 0.7 + (i % n === 0 ? 0 : 0), y * 1.1) * (i % n ? 1 : 1) + (j === rows ? 0.25 : 0); return [r * Math.cos(a), y + (j === rows ? 0.3 * Math.sin(a * 2) : 0) - (j > rows ? 1.4 : 0), r * Math.sin(a)]; }; for (let j = 0; j <= rows; j++) for (let i = 0; i < n; i++) m.at(j === rows ? 0.4 : [0.86, 1.05, 1.1, 0.95][j % 4]).quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1)); },
+    fine: (m) => { const n = 18, rows = 15, p = (i: number, j: number): V => { const a = ((i % n) / n) * 6.2832, y = -3 + (13 * Math.min(j, rows)) / rows, r = j > rows ? 1 : 1.75 + 1.2 * Math.max(0, 1 - (y + 3) / 7) ** 1.5 + 0.26 * water(i * 0.7 + (i % n === 0 ? 0 : 0), y * 1.1) * (i % n ? 1 : 1) + (j === rows ? 0.25 : 0); return [r * Math.cos(a), y + (j === rows ? 0.3 * Math.sin(a * 2) : 0) - (j > rows ? 1.4 : 0), r * Math.sin(a)]; }; for (let j = 0; j <= rows; j++) for (let i = 0; i < n; i++) m.at(j === rows ? 0.4 : [0.86, 1.05, 1.1, 0.95][j % 4]).quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1)); for (let i = 0; i < n; i++) m.at(0.3).tri([0, 8.3, 0], p(i + 1, rows + 1), p(i, rows + 1)); }, // soot down the flue, or one looks through it from above
     plain: (m) => m.lathe([[2.9, -3], [1.9, 2.5], [1.8, 10], [1, 10], [0, 8.6]], 8, [0.96, 1, 0.9, 0.4]),
   },
   /** One slab, all over leaves and vines in front and smooth behind. */
