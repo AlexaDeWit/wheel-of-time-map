@@ -133,7 +133,8 @@ function openNews() {
       older.length > 0 && h('details', {}, h('summary', {}, 'Earlier work'), h('ul', {}, ...older.map(newsItem))),
       h('h3', {}, 'How to read the map'),
       h('p', {}, 'A filled dot marks a place whose position is fairly sure. A ring marks one we could only place roughly.'),
-      h('p', {}, 'Each place card keeps four things apart: what the books say, what we inferred from them, what we imagined from real history, and what we only guessed.')),
+      h('p', {}, 'Each place card keeps four things apart: what the books say, what we inferred from them, what we imagined from real history, and what we only guessed.'),
+      h('p', {}, `This is release ${ctx.world.meta.release} of the map.`)),
   );
   panel.hidden = false;
   root.classList.add('reading');
