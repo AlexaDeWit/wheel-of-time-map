@@ -12,10 +12,11 @@ export const gear: Forms = {
   ...Object.fromEntries(Object.entries(some(great, 'baskets fish fruit sacks bollard crane')).map(([k, f]) => [k, k === 'crane' ? f : { ...f, stretch: 1.7 }])), ...some(shipParts, 'timber-stack sawpit shears try-pot embers windlass net-rack net-poles'),
   /** Flames of a great fire, tongue beside tongue. */
   blaze: form([34, 44, 30], (m, rich) => {
+    const sides = rich ? 5 : 4, turn = (2 * Math.PI) / sides;
     for (let i = 0; i < (rich ? 13 : 6); i++) {
       const a = i * 2.4, r = 3.4 * Math.sqrt(i), x = r * Math.cos(a) * 1.15, z = r * Math.sin(a), high = 44 * (1 - r / 18) * (0.72 + 0.28 * chance(i, 1)) + 6, wide = 4.2 + 2.4 * chance(i, 2), lx = 5 * (chance(i, 3) - 0.3), lz = 4 * (chance(i, 4) - 0.5);
-      const ring = (t: number, k: number): V[] => Array.from({ length: 5 }, (_, j): V => [x + lx * t * t + k * wide * Math.cos(j * 1.2566 + t), high * t, z + lz * t * t + k * wide * Math.sin(j * 1.2566 + t)]), rows = [ring(0, 0.7), ring(0.28, 1), ring(0.62, 0.55)], tip: V = [x + lx * 1.5, high, z + lz];
-      rows.forEach((row, n) => { m.at(1.25 - 0.28 * n); for (let j = 0; j < 5; j++) { const q = (j + 1) % 5, up = rows[n + 1]; if (up) m.quad(row[q], row[j], up[j], up[q]); else m.tri(row[q], row[j], tip); } });
+      const ring = (t: number, k: number): V[] => Array.from({ length: sides }, (_, j): V => [x + lx * t * t + k * wide * Math.cos(j * turn + t), high * t, z + lz * t * t + k * wide * Math.sin(j * turn + t)]), rows = [ring(0, 0.7), ring(0.28, 1), ring(0.62, 0.55)], tip: V = [x + lx * 1.5, high, z + lz];
+      rows.forEach((row, n) => { m.at(1.25 - 0.28 * n); for (let j = 0; j < sides; j++) { const q = (j + 1) % sides, up = rows[n + 1]; if (up) m.quad(row[q], row[j], up[j], up[q]); else m.tri(row[q], row[j], tip); } });
     }
   }, { stretch: 3 }),
   /** Two long poles swung out from the sides of a fishing boat. `net-out` hangs from them. */
