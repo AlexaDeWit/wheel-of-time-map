@@ -93,6 +93,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 | blight: what grows underfoot within 250 to 550 feet, and nothing anywhere else | 6 | 90,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+| wayfarers: two draw calls for each of three sorts in reach, and one for lanterns | 7 | 80,000 |
 | traffic: up to four draw calls for each kind of vessel in reach, and two more | 25 | 20,000 |
 
 ## Skipping what is off screen
@@ -218,6 +219,14 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
 - A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
 - Another sort of traffic is another `Mover`.
+
+On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts and riders:
+
+- `stretches.ts` cuts each road of `roads` in `world/trade.json` at towns, at water without a bridge and where two roads are one. `rounds.ts` sends everyone round and round on a stretch: out on the right, a turn through a field at the end, and back. All of one sort keep one pace, so nobody has to overtake in their own lane.
+- The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on the verge, on one side both ways, up to 39 ft from the middle. Houses and trees keep off that strip (`VERGE`). Where trains turn round, a tree may still stand in the way.
+- `teams.ts` draws each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
+- On a bridge everybody goes by the deck under the middle of the road, where the ground is the river bed. All are lifted and pulled towards the eye a little more than bridges and road lines (`PULL`, `LIFT`), or those paint over them. Once no road line is drawn near the ground, only bridges need it.
+- After a change of roads, towns or `roads`: `BAKE=public/world npx vitest run src/layers/traffic`.
 
 ## Journeys
 

@@ -1,0 +1,100 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import trade from '../../../world/trade.json';
+import { FEET_PER_MILE, type World } from '../../contracts';
+import { crossings } from '../roads/crossings';
+import { Course } from '../water/course';
+import { Round, SORTS, VERGE, gone, spread, train, type Party, type SortName, type Stand } from './rounds';
+import { wayfarers } from './stretches';
+import { LONG, TEAMS, WHEEL, teamsOf } from './teams';
+
+const flat = { elevFt: () => 0 }, a = {} as Stand, b = {} as Stand;
+const road = new Course({ id: 'r', name: 'r', type: 'road', importance: 1, confidence: 'high', points: [[0, 0, 0, 0.008], [6, 1, 0, 0.008], [10, -2, 0, 0.008], [20, 0, 0, 0.008]] }, 21900, flat);
+const round = (sort: SortName) => new Round(road, 2, 18, SORTS[sort]);
+
+describe('a round', () => {
+  it.each(['trains', 'riders', 'carts'] as const)('has no jump, and %s keep one pace all the way', (sort) => {
+    const r = round(sort), step = 20 / FEET_PER_MILE;
+    for (let d = 0; d < r.length + 1; d += step) {
+      const p = r.at(d, 0, a), q = r.at(d + step, 0, b), went = Math.hypot(q.x - p.x, q.y - p.y) * FEET_PER_MILE;
+      if (went < 17 || went > 23) throw new Error(`${went} ft instead of 20 at ${d}`);
+    }
+  });
+  it('keeps to the right on the way out', () => {
+    const p = round('trains').at(6, 0, a), m = road.place(p.s);
+    expect((p.x - m.x) * m.nx + (p.y - m.y) * m.ny).toBeLessThan(0);
+  });
+  it('keeps everybody clear of everybody else on the road, and trains and riders on a 34 ft bridge', () => {
+    // What each takes up across, in feet left of its middle as it goes: a cart's driver walks on its right.
+    const wide = { wagon: [-3.75, 3.75], rider: [-1.45, 1.45], cart: [-5.2, 3.4] }, sides: { name: string; lo: number; hi: number }[] = [];
+    for (const sort of ['trains', 'riders', 'carts'] as const) for (const k of [0, 1] as const) {
+      const members = sort === 'carts' ? [{ team: 'cart' as const, aside: 0 }] : train(sort === 'trains' ? 3 : 0, sort === 'trains' ? 4 : 2, 0.4).members, on = k ? -1 : 1, all = members.flatMap(({ team, aside }) => wide[team].map((v) => SORTS[sort].on[k] + on * (v + aside)));
+      sides.push({ name: `${sort} ${k}`, lo: Math.min(...all), hi: Math.max(...all) });
+    }
+    sides.sort((p, q) => p.lo - q.lo);
+    for (let i = 1; i < sides.length; i++) expect(sides[i].lo, `${sides[i - 1].name} and ${sides[i].name}`).toBeGreaterThan(sides[i - 1].hi);
+    for (const { name, lo, hi } of sides) { const far = Math.max(-lo, hi); expect(far, name).toBeLessThan(VERGE); if (!name.startsWith('carts')) expect(far, name).toBeLessThan(17); }
+  });
+  it('keeps two abreast at the same distance, round the turns too', () => {
+    const r = round('trains');
+    for (let d = 0; d < r.length; d += 0.001) { const p = r.at(d, 1.8, a), q = r.at(d, -1.8, b); expect(Math.abs(Math.hypot(p.x - q.x, p.y - q.y) * FEET_PER_MILE - 3.6)).toBeLessThan(0.4); }
+  });
+  it('never drives one party into the next', () => {
+    const r = round('trains'), all = spread(r, 'trains', 5, 0.3, (v) => train(12, 6, v)).sort((p, q) => p.phase - q.phase);
+    all.forEach((p, i) => { const next = all[(i + 1) % 5], gap = ((next.phase - p.phase + 1) % 1) * r.length * FEET_PER_MILE; expect(gap).toBeGreaterThan(next.long); });
+  });
+});
+
+describe('the shapes', () => {
+  it.each(TEAMS)('a %s stands on the road, is as long as it says, and grows lighter', (team) => {
+    const [rich, plain] = teamsOf(team);
+    for (const { at, move, dye } of [rich, plain]) {
+      const axis = (k: number) => Array.from(at).filter((_, i) => i % 3 === k), xs = axis(0), ys = axis(1);
+      const span = (v: number[]) => [v.reduce((p, q) => Math.min(p, q)), v.reduce((p, q) => Math.max(p, q))];
+      expect(Math.abs(span(ys)[0])).toBeLessThan(0.3);
+      expect(span(xs)[1] - span(xs)[0]).toBeGreaterThan(LONG[team] * 0.75);
+      expect(span(xs)[1] - span(xs)[0]).toBeLessThan(LONG[team] * 1.25);
+      expect(move.length).toBe(at.length); expect(dye.length).toBe(at.length / 3);
+      for (let i = 0; i < move.length; i += 3) if (move[i] === 2) expect(move[i + 2]).toBeGreaterThanOrEqual(WHEEL - 1e-5);
+    }
+    expect(plain.at.length).toBeLessThan(rich.at.length / 2.5);
+  });
+});
+
+const dir = process.env.BAKE;
+describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the world', () => {
+  const world = (dir && existsSync(`${dir}/world.json`) ? JSON.parse(readFileSync(`${dir}/world.json`, 'utf8')) : { lines: [] }) as World, all: Party[] = [];
+  it('works itself out in small steps', () => {
+    let steps = 0;
+    const work = wayfarers(world, flat);
+    for (;;) { const { value, done } = work.next(); steps++; if (done) break; if (value) all.push(...value); }
+    expect(steps).toBeGreaterThan(1500);
+    const seen = new Set(all.map((p) => p.round.road.line.id));
+    for (const r of trade.roads) expect(seen.has(r.id), r.id).toBe(true);
+  });
+  it('keeps out of wide water', () => {
+    const wide = world.lines.filter((l) => l.type === 'river').flatMap((l) => l.points.filter((p) => p[3] > 0.15));
+    for (const r of new Set(all.map((p) => p.round))) for (let s = r.from; s < r.to; s += 0.2) { const p = r.road.place(s); for (const w of wide) if (Math.abs(w[0] - p.x) < 1 && Math.hypot(w[0] - p.x, w[1] - p.y) < w[3] / 2) throw new Error(`${r.road.line.id} in water at ${s.toFixed(1)}`); }
+  });
+  it('goes over every bridge between its sides', () => {
+    const rivers = world.lines.filter((l) => l.type === 'river').map((l) => new Course(l, 21900, flat)), rounds = [...new Set(all.map((p) => p.round))];
+    let n = 0;
+    for (const road of new Set(rounds.map((r) => r.road))) for (const c of crossings([road], rivers, 21900)) if (rounds.some((r) => r.road === road && c.along > r.from && c.along < r.to)) {
+      n++;
+      for (const e of [-1, 0, 1]) { const p = road.place(c.along + (e * c.span) / 2), off = Math.abs((p.x - c.x) * c.dy - (p.y - c.y) * c.dx) * FEET_PER_MILE; expect(off, `${road.line.id} over ${c.river.line.id}`).toBeLessThan(9); console.log(off); }
+    }
+    expect(n).toBeGreaterThan(2);
+  });
+  it('never has two in one place', () => {
+    for (const time of [1.8e9, 1.8e9 + 54321]) {
+      const cells = new Map<string, { x: number; y: number; id: string; team: string }[]>();
+      let met = 0, n = 0;
+      for (const p of all) for (const m of p.members) {
+        const q = p.round.at(gone(p, time) - m.behind / FEET_PER_MILE, m.aside, a), k = (i = 0, j = 0) => `${Math.floor(q.x * 100) + i},${Math.floor(q.y * 100) + j}`; n++;
+        for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const o of cells.get(k(i, j)) ?? []) if (Math.hypot(o.x - q.x, o.y - q.y) * FEET_PER_MILE < 3.3) { met++; console.log(o.id, o.team, p.round.road.line.id, m.team); }
+        const c = cells.get(k()), one = { x: q.x, y: q.y, id: p.round.road.line.id, team: m.team }; if (c) c.push(one); else cells.set(k(), [one]);
+      }
+      expect(n).toBeGreaterThan(1000); expect(met).toBe(0);
+    }
+  });
+});

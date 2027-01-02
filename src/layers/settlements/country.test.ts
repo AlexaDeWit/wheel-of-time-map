@@ -29,6 +29,12 @@ describe('how settled the land is', () => {
     expect(lived.level(at('cairhien-city', 40, -5))).toBeLessThan(1.2);
     expect(lived.level(regions.find((r) => r.id === 'caralain-grass')!.labelAt)).toBeLessThan(1);
   });
+  it('leaves the small islands of the open sea to the birds', () => {
+    const ring: Line = { id: 'coast-wild-x-1', name: '', type: 'coast', importance: 5, confidence: 'low', stated: false, src: [], points: [[-4000, -2500, 0, 0], [-3995, -2500, 0, 0], [-3998, -2495, 0, 0], [-4000, -2500, 0, 0]] } as Line;
+    const there = livedIn({ places, regions, lines: [...lines, ring] });
+    expect([there.level([-3998, -2498]), there.once([-3998, -2498])]).toEqual([0, false]);
+    expect(there.level([-3980, -2498])).toBeGreaterThan(0);
+  });
   it('sends no houses out where nobody lives, or where the books leave the ground bare', () => {
     for (const p of places) if (p.status !== 'inhabited') expect(suburbs(p), p.id).toBe(0);
     for (const z of country.zones as { farms: string; place?: string }[]) if (z.farms === 'none' && z.place) expect(suburbs(places.find((p) => p.id === z.place)!), z.place).toBe(0);
