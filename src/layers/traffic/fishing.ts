@@ -47,7 +47,7 @@ export class Shoal implements Mover {
   constructor([x, y, ...boats]: readonly number[], seed: number) {
     this.at = boats.map((v, i) => (i % 2 ? y : x) + v / 100);
     this.round = { x, y, r: boats.reduce((n, v, i) => (i % 2 ? n : Math.max(n, Math.hypot(v, boats[i + 1]) / 100)), 0) };
-    this.fleet = { kind: 'fisher', track: { rough: Float64Array.from(this.at) }, count: boats.length / 2, seed, water: SEA };
+    this.fleet = { kind: 'fisher', track: { rough: Float64Array.from(this.at) }, count: boats.length / 2, seed, water: SEA, sea: true };
   }
   roughly(i: number): number { return i; }
   pose(i: number, time: number, out: Pose): Pose {

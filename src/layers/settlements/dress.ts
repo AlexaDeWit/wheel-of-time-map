@@ -13,12 +13,15 @@ import { isDated, isThere, stateOf } from '../../story/changes';
 import { burnsWith } from '../../story/towns';
 import type { When } from '../../story/when';
 import { cultureOf, own, SLATE, type Culture, type Kit, type Mat } from './kits';
+import { Use } from './basics';
 import { hashText, seeded, type Rng } from './random';
 
 export interface Dress {
   kit: string; quarter: Quarter;
   /** Only these recipes, and only these materials where a recipe has them. */
   houses?: readonly string[]; bodies?: readonly Mat[]; roofs?: readonly Mat[];
+  /** How much of a long front is one row of houses, if it isn't 0.7. */
+  rows?: number;
   /** The kit whose people keep its yards, if it isn't the one that builds its houses. */
   yards?: string;
   /** The share of doors with the Dragon's Fang on them. */
@@ -48,6 +51,8 @@ const PLACE: Record<string, Partial<Dress> | null> = {
   jualdhe: { quarter: 'outer' }, luagde: { quarter: 'outer' }, daghain: { quarter: 'outer' }, osenrein: { quarter: 'outer' },
   dorlan: { houses: ['dorlan-cottage'] },
   amador: { quarter: 'inner' }, abila: { quarter: 'city' },
+  // Streets like rulers (TGH 25): long even rows, and few houses that keep to themselves.
+  'cairhien-city': { rows: 0.93 },
   // White plaster, as on Altara's coast.
   'ebou-dar': { kit: 'altaran' }, 'so-tehar': { kit: 'altaran' }, maderin: { houses: ['maderin-house', 'altara-shop', 'altara-gate-house'] }, jurador: { houses: ['jurador-house', 'altara-gate-house'] },
   malden: { houses: ['malden-house'], bodies: undefined }, 'so-habor': { kit: 'ghealdanin', houses: ['jarra-house', 'samara-house'], roofs: [SLATE] },
@@ -158,7 +163,8 @@ export function standing(id: string, now?: When): Placed[] {
     }
     // It shares its town's fate, unless the story says something of its own about it.
     const fate = it.place && !isDated(id) ? burnsWith(id, it.place, now, seeded(hashText(id))()) : null;
-    return is === 'burnt' || fate ? burnt(parts, undefined, fate?.walls ? 0.8 : 0) : parts;
+    if (is === 'burnt' || fate) return burnt(parts, undefined, fate?.walls ? 0.8 : 0);
+    return it.inside && parts.length ? [...parts, { shape: 'block', mat: 'stone', use: Use.Wall, x: 0, z: 0, turn: 0, w: 0, h: 0, d: 0, up: 0, shade: 1, order: 0, rooms: id }] : parts; // its rooms, for Builder.build
   }
   throw new Error(`No kit has ${id}`);
 }

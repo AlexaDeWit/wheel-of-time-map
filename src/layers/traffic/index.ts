@@ -6,6 +6,7 @@ import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePac
 import { forget, wake } from '../../core/motion';
 import { isFilled } from '../../core/pad';
 import { padsOf } from '../../core/pads';
+import { galeAt } from '../../core/season';
 import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type F, type V3 } from '../../core/shader';
 import trade from '../../../world/trade.json';
 import { landings } from '../roads/landings';
@@ -19,7 +20,7 @@ import type { Cuts } from './hulls';
 import { FERRY, MPH, SIZE, type Kind } from './kinds';
 import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
 import { Track, legsOf, nearest } from './track';
-import { Trips, type Mover, type Pose } from './trips';
+import { atSea, putsOut, Trips, type Mover, type Pose } from './trips';
 import HullWorker from './worker?worker&inline';
 
 const FT = 1 / FEET_PER_MILE;
@@ -56,11 +57,11 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
   let seed = 0;
   const docks = new Map<string, number>();
   /** The fleets of one route, each in its own lane and with its own berths at both ends. */
-  function* sail(track: Track, r: { from: string; to: string; slot: number; ships: object }, down: number) {
+  function* sail(track: Track, r: { from: string; to: string; slot: number; ships: object }, down: number, sea?: Course) {
     yield* track.ready();
     let slot = r.slot;
     for (const [kind, count] of Object.entries(r.ships) as [Kind, number][]) {
-      const taken = Math.max(docks.get(r.from) ?? 0, docks.get(r.to) ?? 0), t = new Trips({ kind, track, count, out: MPH[kind][down], back: MPH[kind][1 - down], slot: slot++, taken, seed: (seed += 0.137) % 1 });
+      const taken = Math.max(docks.get(r.from) ?? 0, docks.get(r.to) ?? 0), t = new Trips({ kind, track, count, out: MPH[kind][down], back: MPH[kind][1 - down], slot: slot++, taken, seed: (seed += 0.137) % 1, sea });
       for (const at of [r.from, r.to]) docks.set(at, taken + t.berths + (count % t.berths));
       yield t;
     }
@@ -81,7 +82,7 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
     if (!points || points.length < 2 || !a) continue;
     const lane = new Course({ id: r.id, name: '', type: 'river', importance: 5, confidence: 'low', points: points.map(([x, y]) => [x, y, 0, LANE]) }, lap, flat), legs = [{ course: lane, from: 0, to: lane.length }];
     if (by) legs.unshift({ course: by, from: clear(by, (yield* nearest(by, a.pos, lap)).s, by.length, a.pos), to: by.length });
-    yield* sail(new Track(legs, lap), r, 0);
+    yield* sail(new Track(legs, lap), r, 0, lane);
   }
   const landed = yield* landings(world, flat);
   for (const land of landed) yield* new Ferry(land, lap, flat).fleets();
@@ -221,9 +222,9 @@ function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
   counts.set(mesh, n + 1);
 }
 /** One vessel: where it stands from the eye, its bow, and how much of it there is. */
-function draw(kind: Kind, seed: number, grown: number, plain: boolean, light: number) {
+function draw(kind: Kind, seed: number, grown: number, plain: boolean, light: number, gale: number) {
   const { x, y, z } = at, far = Math.hypot(x, y, z), { long, beam, lamp } = SIZE[kind], c = Math.cos(pose.heading), s = Math.sin(pose.heading);
-  const roll = Math.sin(now * 0.7 + seed * 40) * 0.012 + Math.sin(now * 0.43 + seed * 90) * 0.008, pitch = Math.sin(now * 0.55 + seed * 70) * 0.004, up = Math.sin(now * 0.62 + seed * 20) * 0.12 * FT;
+  const swell = 1 + 3 * gale, roll = (Math.sin(now * 0.7 + seed * 40) * 0.012 + Math.sin(now * 0.43 + seed * 90) * 0.008) * swell, pitch = Math.sin(now * 0.55 + seed * 70) * 0.004 * swell, up = Math.sin(now * 0.62 + seed * 20) * 0.12 * FT * swell;
   const k = FT * grown * (1 - PULL), lit = FT * light * (1 - PULL), rise = LIFT * far;
   const fore = [c, pitch, -s], mast = [s * roll - c * pitch, 1, c * roll + s * pitch], side = [s, -roll, c], own = [seed, pose.way, (now * 1.15 + seed * 50) % (2 * Math.PI), 0.82 + 0.3 * ((seed * 7.7) % 1)];
   const X = x * (1 - PULL), Y = (y + rise + up) * (1 - PULL), Z = z * (1 - PULL), m = [...fore.map((v) => v * k), 0, ...mast.map((v) => v * k), 0, ...side.map((v) => v * k), 0, X, Y, Z, 1];
@@ -276,9 +277,9 @@ const traffic: Layer = {
         const ft = fleet.water ? fleet.water.course.waterFt(fleet.water.s) : pose.course.waterFt(pose.s);
         space.toScene([pose.x, pose.y], ft, at);
         at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
-        const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), grown = come * ease(t), seed = (fleet.seed * 13 + i * 0.618034) % 1;
-        const spread = come * night * spreadOf(far, dot);
-        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, Math.max(grown, spread));
+        const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, open = atSea(fleet, pose), gale = open && galeAt([pose.x, pose.y]), out = 1 - open * (1 - putsOut(seed, gale)), grown = come * out * ease(t);
+        const spread = come * out * night * spreadOf(far, dot);
+        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, Math.max(grown, spread), gale);
       }
     }
     for (const { rich, plain } of crowds.values()) for (const { mesh } of [...rich, ...plain]) mesh.show(counts.get(mesh) ?? 0);

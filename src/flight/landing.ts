@@ -75,7 +75,7 @@ export class Landing {
     }
     // Someone who came down through a roof steps out into the street.
     if (rig.clear >= AFOOT) this.walking = false;
-    else if (idle && !rig.travelling && !this.walking) {
+    else if (idle && !rig.travelling && !this.walking && !rig.within) {
       this.walking = true;
       const out = isBlocked(rig.pos) ? rig.openNear(rig.pos, ASIDE / 2) : null;
       if (out) void rig.flyTo(out, { land: rig.outlook(out, rig.heading), seconds: 0.8 });

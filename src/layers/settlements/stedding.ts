@@ -6,6 +6,7 @@ import { Raise, type Placed } from '../../kits/format';
 import ogier from '../../kits/ogier';
 import { STEPS, gate, stump } from '../../kits/ogier/alone';
 import { greatTree, hall, house, tree } from '../../kits/ogier/build';
+import { PLACES, bed } from '../../kits/ogier/own/places';
 import { boulder, bramble, fragment, pool } from '../../kits/ogier/left';
 import { GRASS, GRAY, LANE, STONE, SUNG, TROD } from '../../kits/ogier/stuffs';
 import { ruin } from '../../kits/ruin';
@@ -35,6 +36,8 @@ class Near<T extends { x: number; z: number }> {
   /** All within `size` of a point, and some further off. */
   *at(x: number, z: number): Generator<T> { const i = Math.floor(x / this.size), j = Math.floor(z / this.size); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) yield* this.cells.get(this.key(i + a, j + b)) ?? []; }
 }
+/** Of the places that the Ogier range has, those that somebody lives in. */
+const HOUSES: ReadonlySet<string> = new Set(['sung', 'stone', 'pair', 'table']);
 interface Taken { x: number; z: number; r: number }
 interface Node { x: number; z: number; /** The way on, as a heading whose 0 is east and quarter turn south. */ dir: number }
 
@@ -151,22 +154,47 @@ export function* living(b: Builder, { radius: R, homes, waygate }: Stedding, see
       house(r, { wide, high: r.between(0.9, 1.1), windows: r.pick([[-2.5, -1.4, -0.62, 0.62, 1.5], [-1.5, -0.62, 0.62, 1.4, 2.5], [-2.2, -0.62, 0.62, 2.3], [-1.3, 0.62, 1.3]]), chimneys: r.pick([[[-0.24, -0.3]], [[0.3, -0.2]], [[-0.3, 0], [0.28, -0.35]]]) });
       if (r.rng() < 0.6) r.put('bench-sung', SUNG, r.pick([-1, 1]) * 20 * wide, 0, 48 * wide, { shade: 1.2, turn: r.between(-0.3, 0.3) });
       if (r.rng() < 0.35) { r.put('bucket', SUNG, 15 * wide, 0, 50 * wide); r.from(13 * wide, 0, 45.5 * wide, 0.2).put('tools', SUNG, 0, 0, 0, { shade: 1.1 }); }
+      if (r.rng() < 0.4) bed(r.from(r.pick([-1, 1]) * 35 * wide, 0, 42 * wide, r.between(-0.4, 0.4)));
     })) };
   });
   let many = 0;
-  for (let i = 0; i < homes * 60 && many < homes; i++) {
-    if (i % 2000 === 1999) yield;
-    const a = rng() * TAU, r = edge(a) * Math.sqrt(rng()) ** 1.25, x = r * Math.cos(a), z = r * Math.sin(a), design = designs[Math.floor(rng() * designs.length)], w = design.wide;
-    if (!free(x, z, 53 * w)) continue;
+  /** The nearest point of a path. */
+  const path = (x: number, z: number) => {
     let far = Infinity, at: P2 = [0, 0];
     for (const { a: p, c: q } of legs.at(x, z)) {
       const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.min(1, Math.max(0, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))), u = p[0] + dx * t, v = p[1] + dz * t, d = Math.hypot(u - x, v - z);
       if (d < far) { far = d; at = [u, v]; }
     }
+    return { far, at };
+  };
+  // What a town has besides plain houses takes its ground first, for it needs more of it. The largest come before the rest.
+  for (const [k, { id, r: room, door, per, sure, make }] of PLACES.entries()) {
+    yield;
+    const want = Math.max(sure ? 1 : 0, Math.round(homes / per)), kinds = Array.from({ length: Math.min(3, want) }, (_, n) => dressed(made(seed + 100 + 10 * k + n, make)));
+    for (let i = 0, n = 0; i < want * 200 && n < want; i++) {
+      if (i % 2000 === 1999) yield;
+      const a = rng() * TAU, r = edge(a) * Math.sqrt(rng()) * 0.94, x = r * Math.cos(a), z = r * Math.sin(a);
+      if (!free(x, z, room)) continue;
+      const { far, at } = path(x, z);
+      if (far < room + 8 || far > 140) continue;
+      const turn = Math.atan2(-(at[0] - x), at[1] - z);
+      b.build(kinds[n % kinds.length], x, z, turn);
+      lane([[x - Math.sin(turn) * door, z + Math.cos(turn) * door], at], 8);
+      for (let d = room; d < far; d += 18) clear.push({ x: x - Math.sin(turn) * d, z: z + Math.cos(turn) * d, r: 15 });
+      take(x, z, room, room + 6);
+      n++; if (HOUSES.has(id)) many++;
+    }
+  }
+  for (let i = 0; i < homes * 60 && many < homes; i++) {
+    if (i % 2000 === 1999) yield;
+    const a = rng() * TAU, r = edge(a) * Math.sqrt(rng()) ** 1.25, x = r * Math.cos(a), z = r * Math.sin(a), design = designs[Math.floor(rng() * designs.length)], w = design.wide;
+    if (!free(x, z, 53 * w)) continue;
+    const { far, at } = path(x, z);
     if (far < 52 * w + 8 || far > 140) continue;
     const turn = Math.atan2(-(at[0] - x), at[1] - z);
     b.build(design.parts, x, z, turn);
     if (far > 60 * w + 8) lane([[x - Math.sin(turn) * 46 * w, z + Math.cos(turn) * 46 * w], at], 7);
+    for (let d = 70 * w; d < far; d += 18) clear.push({ x: x - Math.sin(turn) * d, z: z + Math.cos(turn) * d, r: 14 }); // no tree in the way to the door
     take(x, z, 50 * w, 62 * w);
     many++;
   }

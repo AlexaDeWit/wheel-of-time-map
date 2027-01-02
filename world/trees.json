@@ -43,6 +43,7 @@
     "sea-folk-islands": { "trees": { "jungle": 2, "olive": 0.5, "fruit": 0.5 }, "basis": "guess", "why": "From its climate.", "src": [] },
     "land-of-the-madmen": { "trees": { "pine": 2, "ash": 1, "scrub": 2 }, "basis": "guess", "why": "From its climate.", "src": [] },
     "stedding": { "trees": { "oak": 3, "sourgum": 1.5, "ash": 3, "pine": 0.6, "paperbark": 0.4 }, "basis": "inferred", "why": "Oak, hickory, blackgum and beech, with here and there a pine or a paperbark. That is told of Stedding Tsofu, and we take the others that are lived in to be alike. Great Trees are drawn with the town.", "also": { "ash": "hickory and beech", "sourgum": "blackgum" }, "src": [{ "book": "TGH", "ch": 35 }] },
-    "abandoned-stedding": { "trees": { "oak": 1 }, "basis": "inferred", "why": "Massive old oaks are told of the one where Ituralde camps. We take the others to be alike.", "src": [{ "book": "TGS", "ch": 10 }] }
+    "abandoned-stedding": { "trees": { "oak": 1 }, "basis": "inferred", "why": "Massive old oaks are told of the one where Ituralde camps. We take the others to be alike.", "src": [{ "book": "TGS", "ch": 10 }] },
+    "eye-of-the-world": { "trees": { "oak": 3, "ash": 2, "fruit": 2, "leatherleaf": 1.5, "paperbark": 0.7 }, "basis": "inferred", "why": "The Green Man’s garden. The book names the apple trees in blossom, and none of its other trees but the oak.", "src": [{ "book": "EotW", "ch": 50 }] }
   }
 }

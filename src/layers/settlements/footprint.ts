@@ -4,7 +4,7 @@ import type { Place, XY } from '../../contracts';
 import type { Walkable } from './spot';
 
 export interface Footprint { pos: XY; /** Miles to the last house, and to the last field. */ houses: number; fields: number; /** Miles to the last thing of any kind, by direction. */ toward: number[];
-  /** For open country instead: circles round its villages and farms, in miles east and north of `pos`. */ spots?: { x: number; y: number; r: number }[] }
+  /** For open country instead: circles round its villages and farms, in miles east and north of `pos`. */ spots?: { x: number; y: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[] }
 export const SECTORS = 24;
 /** Which of them an angle falls in: 0 east, a quarter turn north. */
 export const sector = (a: number) => ((Math.floor((a / (2 * Math.PI)) * SECTORS) % SECTORS) + SECTORS) % SECTORS;
@@ -34,15 +34,15 @@ export function isBlocked(p: XY): boolean {
 
 type Spots = NonNullable<Footprint['spots']>;
 const grids = new WeakMap<Spots, Map<string, Spots>>(), CELL = 0.05;
-/** Is this, in miles from the middle of its town, in one of the circles? A stedding has thousands, so they are kept by where they are. */
-export function inSpots(spots: Spots, x: number, y: number): boolean {
+/** Is this, in miles from the middle of its town, in one of the circles? A stedding has thousands, so they are kept by where they are. `low`: for what may grow on the grassy ones. */
+export function inSpots(spots: Spots, x: number, y: number, low = false): boolean {
   let g = grids.get(spots);
   if (!g) {
     grids.set(spots, (g = new Map()));
     const at = (v: number) => Math.floor(v / CELL);
     for (const s of spots) for (let i = at(s.x - s.r); i <= at(s.x + s.r); i++) for (let j = at(s.y - s.r); j <= at(s.y + s.r); j++) { const k = `${i}/${j}`, c = g.get(k); if (c) c.push(s); else g.set(k, [s]); }
   }
-  return !!g.get(`${Math.floor(x / CELL)}/${Math.floor(y / CELL)}`)?.some((s) => Math.hypot(x - s.x, y - s.y) < s.r);
+  return !!g.get(`${Math.floor(x / CELL)}/${Math.floor(y / CELL)}`)?.some((s) => !(low && s.grassy) && Math.hypot(x - s.x, y - s.y) < s.r);
 }
 
 /** The circles that only one of the two has. A wide stretch of farms has thousands, and the page waits for this. */

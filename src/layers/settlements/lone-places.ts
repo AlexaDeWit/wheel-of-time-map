@@ -64,6 +64,8 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'rebel-snow-camp': { radius: 1500, stands: [], visit: 'Stand among the tents' },
   'rebel-lake': { radius: 2700, stands: [], visit: 'Stand by the lake' },
   'salidar-camp': { radius: 1700, stands: [], visit: 'Stand by the fires' },
+  // The clearing in the Green Man's garden, with a hill north of it that ends in a cliff. All of it is in green-mans-garden.ts.
+  'eye-of-the-world': { radius: 950, stands: [], visit: 'Stand before the arch' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
   'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
   'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },
