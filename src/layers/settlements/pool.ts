@@ -81,7 +81,7 @@ function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
 function pick(t: Thing) {
   const { ax, az, lod, root: flat, size, dry, seed } = standing(t), root = eyed(flat).toVar(), seen = size.greaterThan(0.004).and(dry).toVar() as any;
-  const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(az.w.max(lod.z)), reach = wide.add(high).toVar();
+  const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(abs(az.w).max(lod.z)), reach = wide.add(high).toVar();
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(reach.negate()))); });
   const kind = int(t.own[2].z).toVar() as any, form = (uForms.element(kind) as any).toVar(), apart = form.xyz.mul(vec3(length(ax.xyz), ax.w, length(az.xyz)));
   const tree = form.w.greaterThan(2.5), far = length(flat).div(ax.w);
