@@ -2,16 +2,20 @@
 // graves. From Lord of Chaos 55 and A Crown of Swords 1 and 2. How each is made is ours.
 import { Biome } from '../../contracts';
 import type { Form, Forms } from '../format';
+import { plaza } from '../aiel/plaza';
+import { baerlonParts } from '../andor/baerlon-parts';
 import { partsOf } from '../beasts/beast';
 import { beastOf } from '../beasts/list';
 import { Model, chance, type V } from '../model';
 import { parts as murandian } from '../murandian/parts';
+import { camp as seanchan } from '../seanchan/parts';
 import { beasts } from '../travelers/beasts';
 import { camp } from '../travelers/camp';
-import { tents } from '../travelers/tents';
 import { TAU, ball, cloth, limb, skin } from '../travelers/shapes';
 import type { Paint } from '../travelers/stuffs';
+import { tents } from '../travelers/tents';
 import { wrecked } from '../travelers/wagon';
+import { last } from './last-parts';
 
 /** Turned earth, still damp, and the same when it has dried. Charred wood, and canvas that the fire has browned. */
 export const LOAM: Paint = [`road|${Biome.Hills}`, 0.62], DRY: Paint = [`road|${Biome.Hills}`, 0.85], CHAR: Paint = [`stone|${Biome.Snow}`, 0.1], SCORCHED: Paint = [`sail|${Biome.City}`, 0.62];
@@ -104,7 +108,8 @@ const sapling = (m: Model, rich: boolean) => { const at = (t: number) => [0.35 *
 
 const pick = (from: Forms, test: (name: string) => boolean): Forms => Object.fromEntries(Object.entries(from).filter(([n]) => test(n)));
 export const parts: Forms = {
-  ...pick(murandian, (n) => n === 'wagon'), ...wrecked, ...pick(beasts, (n) => n === 'beast-horse'), ...partsOf(beastOf('raven')), ...partsOf(beastOf('vulture')), ...pick(camp, (n) => ['fire-ring', 'fire-ring-broken', 'faggots', 'embers', 'tripod', 'log-seat', 'horse-line'].includes(n)), ...pick(tents, (n) => n === 'tent-small' || n === 'tent-walled'), ...pick(beasts, (n) => n === 'beast-horse-grazing'),
+  ...pick(tents, (n) => n.startsWith('tent-')), ...pick(plaza, (n) => n === 'tent-low'), ...pick(baerlonParts, (n) => n === 'palisade' || n === 'wall-walk'), ...pick(seanchan, (n) => n === 'turf-wall' || n === 'stakes'), ...last,
+  ...pick(murandian, (n) => n === 'wagon'), ...wrecked, ...pick(beasts, (n) => n.startsWith('beast-horse')), ...partsOf(beastOf('raven')), ...partsOf(beastOf('vulture')), ...pick(camp, (n) => ['fire-ring', 'fire-ring-broken', 'faggots', 'embers', 'tripod', 'log-seat', 'horse-line', 'mast', 'crates', 'casks', 'sacks', 'hay', 'lances'].includes(n)),
   'wagon-hoops': both([LONG, HIGH, 2 * HALF], hoops, { keep: 0.3 }), 'wagon-tilt': both([LONG + 0.9, HIGH, 2 * HALF], tilt), 'wagon-rags': both([LONG, HIGH, 2 * HALF], rags),
   flames: both([12, 8, 4.6], flames, { stretch: 2 }),
   'earth-bank': both([24, 3.2, 9], bank, { stretch: [1.6, 2.6, 1.5] }), 'earth-clods': { ...both([18, 1, 18], clods, { stretch: 2.2 }), plain: 'bare' },

@@ -430,7 +430,8 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
   if (s.part) {
     const { land: cover, more } = weatherAt(s.part), away = off.sub(w.hatch.sub(0.5).mul(w.size)).toVar();
     // A river shrinks between banks of mud (TFoH 49, LoC 1). How wide they are is ours: the farther from its source, the wider.
-    const bank = more.z.mul(mix(0.005, 0.045, smoothstep(20, 600, run))).toVar();
+    // Where the river has been dammed (AMoL 37) the mud reaches nearly to its middle, 0.07 miles from either bank.
+    const bank = max(more.z.mul(mix(0.005, 0.045, smoothstep(20, 600, run))), more.w.mul(0.058)).toVar();
     If(flows.and(away.lessThan(bank)), () => { c.assign(mix(mud[0], mud[1], smoothstep(0.1, 1, away.div(bank)))); });
     // Lakes freeze from their shores (TPoD 17).
     If(s.biomeA.equal(Biome.Lake).and(flows.not()).and(cover.w.greaterThan(0.14)), () => { c.assign(mix(c, mix(iceDye[0], iceDye[1], w.hatch), smoothstep(0.14, 0.6, cover.w).mul(float(1).sub(smoothstep(0.4, 1.2, off))).mul(0.9))); });
