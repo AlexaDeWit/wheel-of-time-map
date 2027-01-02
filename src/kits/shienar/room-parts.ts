@@ -118,7 +118,5 @@ export const roomParts: Forms = {
   'daubed-cloth': two([11, 5.4, 0.1], (m) => { for (let r = 0; r < 4; r++) { let x = -5.3; for (let i = 0; x < 4.9 - r * 0.4; i++) { const k = r * 40 + i, w = 0.2 + 0.24 * chance(k, 1), y = 4.6 - r * 1.25 + 0.12 * (chance(k, 2) - 0.5); m.at(0.8 + 0.4 * chance(k, 8)); if (chance(k, 3) < 0.84) { stroke(m, 0.05, [x, y], [x + 0.1 * (chance(k, 4) - 0.5), y + 0.72], 0.1); stroke(m, 0.05, [x, y + 0.72 * chance(k, 5)], [x + w, y + 0.72 * chance(k, 6)], 0.09); if (chance(k, 7) < 0.25) stroke(m, 0.05, [x + 0.05, y - 0.55 * chance(k, 9)], [x + 0.05, y + 0.1], 0.045); } x += w + 0.1; } } }, 1.6),
   /** White morningstars, cut and set in a flat vase. */
   morningstars: two([1.1, 0.8, 1.1], (m) => { for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 0.1 + 0.4 * Math.sqrt(chance(i, 2)), x = r * Math.cos(a), z = r * Math.sin(a), y = 0.3 + 0.35 * chance(i, 5); m.at(0.45).beam([x * 0.4, 0, z * 0.4], [x, y, z], 0.03, 0.03, false).at(0.95 + 0.25 * chance(i, 6)).lathe([[0, y - 0.03], [0.11, y + 0.06], [0, y + 0.03]], 5, [0.8, 1.15], x, z); } }),
-  /** Strings of beads in a doorway. */
-  'bead-curtain': two([4.2, 7.6, 0.14], (m) => { m.at(0.8).box(-2.1, 7.45, -0.07, 2.1, 7.6, 0.07); for (let i = 0; i < 17; i++) { const x = -2 + i * 0.25; for (let j = 0; j < 9; j++) m.at(0.7 + 0.5 * ((i + j) % 2)).lathe([[0, 0.7 + j * 0.75], [0.05, 1.05 + j * 0.75], [0, 1.4 + j * 0.75]], 4, [0.9, 1.1], x, 0); } }, 1.4),
 };
 type V3 = [number, number, number];

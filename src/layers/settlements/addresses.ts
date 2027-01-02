@@ -44,7 +44,7 @@ export const ADDRESS: Record<string, Address> = {
   'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
   'blue-cat': { at: [0.1, -0.2], seat: false }, 'golden-birds-bank': { at: [0.13, 0.05] }, 'kandori-guild-hall': { at: [-0.1, 0.12], seat: false }, 'upriver-run': { at: [-0.05, -0.62] },
   // Far Madding: the Hall in the middle, the Heights over the water.
-  'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'palace' }, 'einion-avharin-statue': { at: [0, -0.6] }, 'golden-wheel': { at: [0.08, -0.55] }, 'zerams-boot-shop': { at: [0, 0.75], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.75, 0] }, 'far-madding-watchstand': { times: 5 },
+  'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'keep' }, 'einion-avharin-statue': { at: [0, -0.6] }, 'golden-wheel': { at: [0.08, -0.55] }, 'zerams-boot-shop': { at: [-0.58, 0.64], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.75, 0] }, 'far-madding-watchstand': { times: 5 },
   // Tanchico, west to east: the Calpene, the Maseta, the Verana. The hill of the palace is in the easternmost.
   'panarchs-palace': { at: [0.68, 0.18], instead: 'palace' }, 'carridins-palace-tanchico': { at: [0.82, 0.05] }, 'liandrins-house-tanchico': { at: [0.55, 0.05] }, 'garden-of-silver-breezes': { at: [-0.5, 0.05] }, 'three-plum-court': { at: [-0.5, 0.2] },
   'fortress-of-the-light': { at: [0, 0], instead: 'keep' }, 'seranda-palace': { at: [0.9, -0.95] }, 'amadician-merchant-house': { seat: true },
@@ -57,9 +57,11 @@ export const ADDRESS: Record<string, Address> = {
 
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
-  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'tanchico-ring-fort'],
-  'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
-    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
+  'is a corner of the wall that the town draws itself': ['cairhien-walls'],
+  'is laid out with the harbour: see works.ts': ['tear-docks', 'tear-shipyards', 'illian-shipyards', 'illian-breakwater', 'illian-fishing-boats', 'illian-bumboats', 'bandar-eban-docks', 'falme-docks', 'watchers-towers', 'medo-docks', 'mayene-shipyard', 'cairhien-docks', 'tanchico-ring-fort', 'taren-ferry-landing', 'carysford-bridge', 'far-madding-bridge'],
+  'is part of the bridges of Far Madding': ['far-madding-bridge-fort'],
+  'belongs on or over the water': ['causeway-northern-star',
+    'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands in a world that might have been': ['portal-stone-hollow'],
   'is laid out by hand with its village or farm': ['goose-and-pipe', 'white-boar', 'aybara-farm', 'aybara-graves', 'al-seen-farm', 'whitecloak-camp-watch-hill'],
@@ -68,6 +70,7 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
     'merrilor-pavilion', 'merrilor-palisade', 'merrilor-command-post', 'rebel-hall', 'rebel-study', 'rebel-quarter', 'rebel-stockade', 'rebel-snow-tents', 'frozen-lake-pavilion', 'salidar-army'],
   'is drawn by the garden itself': ['green-mans-garden', 'green-mans-oak'],
   'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian', 'turaks-rooms'],
+  'stands in a landmark': ['heart-of-the-stone', 'stone-river-gate'],
   'shows another time': ['seven-towers', 'abila-burnt-house', 'abila-pulled-down', 'bowl-of-the-winds-after'],
 };
 /** A gate from the kits that stands in its town's own wall. */
@@ -83,6 +86,7 @@ export const GATES: Record<string, { outer?: readonly Gate[]; inner?: readonly G
   caemlyn: { outer: [{ id: 'caemlyn-gate', half: 160, line: 0 }], inner: [{ id: 'origan-gate', half: 123, line: 0, faces: -2.36 }] }, // no book says on which side the Origan Gate lies
   'cairhien-city': { outer: [{ id: 'jangai-gate', half: 161, line: 0, faces: E }] }, // TFoH 46
   'ebou-dar': { outer: [{ id: 'moldine-gate', half: 165, line: 0, faces: S }] }, // ACoS 14
+  'far-madding': { outer: [{ id: 'far-madding-gate', half: 206, line: 36 }] },
   lugard: { outer: [{ id: 'shilene-gate', half: 198, line: 0, faces: S }] }, // a guess: Shilen lies south
   baerlon: { outer: [{ id: 'baerlon-caemlyn-gate', half: 74, line: 14, faces: E }, { id: 'baerlon-gate', half: 74, line: 44, faces: N }] }, // the road to Caemlyn runs east, and Taren Ferry lies the other way
   'fal-dara': { outer: [{ id: 'fal-dara-gate', half: 172, line: 11 }] }, samara: { outer: [{ id: 'samara-gate', half: 144, line: 1 }] },

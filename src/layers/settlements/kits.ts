@@ -2,6 +2,7 @@
 // leave open follows real towns that match on climate and materials, and is a guess for this map.
 // No colours here: a tint names a ground colour from the style pack.
 import { Biome, type Dye, type Role } from '../../contracts';
+import { wallOf } from '../../core/isles';
 import type { Dress } from './dress';
 
 /** A material: a role, or a role dyed with one of the pack's ground colours. */
@@ -140,6 +141,8 @@ export interface Own {
   ways?: number | readonly number[];
   /** Its walls stand in a rectangle: half its breadth and half its length from north to south, in shares of the radius. */
   box?: readonly [number, number];
+  /** Or its walls run along this line, in shares of the radius: x east and z south. */
+  outline?: readonly (readonly [number, number])[];
   walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
   /** The middle of town: an open square or green, in feet. */
   heart?: number;
@@ -170,6 +173,8 @@ export const own: Record<string, Own> = {
   chachin: { ways: 24, walls: [1, 0.93, 0.86], wall: { height: 48, thick: 20, tower: 'tower', cap: GREEN, ...KANDOR_STONE } },
   // As high as their gates in src/kits.
   canluum: { ways: 5, wall: { height: 52, thick: 20, tower: 'tower', cap: GREEN, ...KANDOR_STONE } }, maradon: { box: [0.76, 1.04], ways: [-Math.PI / 2, Math.PI / 2], wall: { height: 62, thick: 24, tower: 'tower', cap: DARK, mat: dyed('stone', Biome.Ice), shade: 0.54 } },
+  // The wall goes all round the island, and is as high as its gates.
+  'far-madding': { outline: wallOf('far-madding')!.outline, ways: wallOf('far-madding')!.gates, wall: { height: 46, thick: 16, tower: 'tower', every: 420, mat: dyed('stone', Biome.Ice), shade: 0.6 } },
   'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
   'fal-dara': { wall: { height: 50, thick: 18 } }, 'fal-moran': { wall: { height: 56, thick: 20, every: 300 }, inner: { radius: 0.2, high: 46, body: ['stone'], roof: [SLATE, 'wood'], wall: 'stone' } }, samara: { wall: { height: 30, thick: 12 } },
   godan: { kit: { walled: ['town'] } },
