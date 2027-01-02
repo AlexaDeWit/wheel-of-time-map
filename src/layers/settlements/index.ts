@@ -256,7 +256,6 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   };
   own[r + 1] = slope(own[r], own[r + 2]);
   own[lean] = slope(own[lean - 1], own[lean + 1]);
-  if (b.layered[i]) { own[e + 1] = own[e]; own[e + 2] = own[r + 1]; own[e + 3] = own[lean]; }
 }
 
 /** Blocks sent ahead in a frame, of 3 KB each. */

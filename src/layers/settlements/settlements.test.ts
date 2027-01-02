@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { type Part, type Town } from './plan';
-import { SHAPE, Way } from '../../core/ways';
-import { walk, type P2 } from './basics';
+import { isBedded, SHAPE, Way } from '../../core/ways';
+import { walk, YARD, type P2 } from './basics';
 import { hillsOf, riseFt } from '../../core/hills';
 import { isGround, paintSteps } from './paint';
+import { overlaps } from './plotted';
 import { streamAt } from './stream';
-import { BED_FT, closeUp, floorOf } from './close';
+import { closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
-import { CROPS, cultureOf, kits, own } from './kits';
+import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
 import { AT, Names, numberSteps, PART, upTo } from './stock';
 import { roadsOut } from './site';
@@ -48,6 +49,31 @@ describe('town plans', () => {
     expect(near(5e6, 0)).toEqual([0]);
     expect(near(-5e6, 5e6)).toHaveLength(2);
     expect(near(5e6, 2000)).toHaveLength(0);
+  });
+  it('lay no plot of Tar Valon over another', () => {
+    expect(overlaps(planTown(place({ id: 'tar-valon', type: 'city', culture: 'tar-valon', importance: 1 }), open).homes, 1.5).map(({ a, feet }) => `${feet.toFixed(1)} ft at ${a.x.toFixed()}, ${a.z.toFixed()}`)).toEqual([]);
+  });
+  it('have the ground draw a yard behind every row of houses, and no beds at the foot of a wall or on a lawn', () => {
+    const painted = (id: string, type: Place['type']) => {
+      const town = planTown(place({ id, type, importance: 1 }), open), steps = paintSteps(town);
+      let made = steps.next();
+      while (!made.done) made = steps.next();
+      const all = made.value, shapes = Array.from({ length: all.length / SHAPE }, (_, i) => all.subarray(i * SHAPE, (i + 1) * SHAPE)).filter((s) => s[5] >> 4 < 2);
+      /** What lies on top at a point, of grass, trodden ground and yards. */
+      const top = (x: number, z: number) => [0, 1].reduce((on, rank) => shapes.reduce((on, [ax, az, bx, bz, half, code]) => {
+        const dx = bx - ax, dz = bz - az, t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1);
+        return code >> 4 === rank && t >= 0 && t <= 1 && Math.floor(code % 8) !== Way.Green && Math.hypot(x - ax - t * dx, z - az - t * dz) <= half ? code : on;
+      }, on), -1);
+      return { town, shapes, top };
+    };
+    const { town, shapes, top } = painted('caemlyn', 'city'), yards = town.homes.filter((h) => h.d - h.deep >= YARD);
+    expect(shapes.filter((s) => Math.floor(s[5] % 8) === Way.Plots)).toHaveLength(yards.length);
+    for (const h of [yards[0], yards[yards.length >> 1]]) { const back = h.deep / 2 + 12; expect(Math.floor(top(h.x + back * Math.sin(h.turn), h.z - back * Math.cos(h.turn)) % 8)).toBe(Way.Plots); }
+    const palace = town.named!.reduce((a, b) => (b.w * b.d > a.w * a.d ? b : a)), u = palace.w * 0.46;
+    expect(Math.floor(top(palace.x + u * Math.cos(palace.turn), palace.z + u * Math.sin(palace.turn)) % 8)).toBe(Way.Grass); // its lawns
+    const walled = painted('baerlon', 'town'), walls = walled.town.parts.filter((p) => p.shape === 'curtain');
+    expect(walls.length).toBeGreaterThan(20);
+    expect(walls.some((p) => isBedded(walled.top(p.x, p.z)))).toBe(false);
   });
   it('leave blocked ground clear', () => {
     const s: Setting = { ...open, blocked: (x) => x > 300 };
@@ -241,7 +267,7 @@ describe('streets', () => {
   it('are part of the land, and no surface lies over them', () => {
     for (const [id, culture, type] of [['caemlyn', 'andoran', 'city'], ['baerlon', 'andoran', 'town'], ['emonds-field', 'two-rivers', 'village']]) {
       const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, -500, -500);
-      expect(parts.filter((p) => isGround(p) && !CROPS.includes(p.mat) && p.h !== BED_FT + 0.2).map((p) => `${p.mat} ${p.w} ${p.d}`)).toEqual([]); // garden beds stay things on the land
+      expect(parts.filter((p) => isGround(p)).map((p) => `${p.mat} ${p.w} ${p.d}`)).toEqual([]);
       const paint = paintNow(town), ways = town.streets.length ? town.streets.filter((s) => !s.canal) : town.lanes.slice(0, 3);
       const green = town.lanes.some((l) => l.over && l.way === Way.Grass);
       expect(ways.length).toBeGreaterThan(0);

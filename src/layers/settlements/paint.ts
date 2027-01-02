@@ -1,15 +1,15 @@
 // What a town makes of the ground: streets, squares, trodden earth and village grass. None of it is a part that stands on the
 // land. It goes to core/ways.ts as plain shapes, and the ground's own shader draws it. Pure, like plan.ts.
 import type { XY } from '../../contracts';
-import { codeOf, PIT, rounded, thinned, Way } from '../../core/ways';
-import { Use, type P2 } from './basics';
+import { BEDDED, codeOf, greenOf, isBedded, PIT, plotsOf, rounded, SHAPE, SWEPT, thinned, Way } from '../../core/ways';
+import { Use, YARD, type P2 } from './basics';
 import { EARTH, GRASS, GROUND, LANE, PAVING, WOODLAND, WORN, type Mat } from './kits';
 import type { Quarter } from '../../kits/format';
 import { boxOf } from './grown';
 import type { Part, Town } from './plan';
 
 /** A way through a town, or the strip of green along one. */
-export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
+export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** Trodden ground where nothing grows: no yard or bed reaches over it. */ worn?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
 
 /** Patches of bare earth lie over the grass, and have no corners. */
 const LIES: ReadonlyMap<Mat, { way: Way; patch?: true }> = new Map([
@@ -30,8 +30,54 @@ export function runs(town: Pick<Town, 'blocked' | 'floored'>, pts: readonly P2[]
   end();
   return out;
 }
+/** Feet along a piece of town that says from afar how green it is, and between the spots where beds are looked for. */
+const PIECE = 512, LOOK = 64;
+/** The yards behind the houses, and how green each piece of town is with them and its beds. */
+function* gardens({ homes, parts, beds, free, blocked, floored }: Pick<Town, 'homes' | 'parts' | 'beds' | 'free' | 'blocked' | 'floored'>, out: number[]): Generator<void, void> {
+  const green = new Map<number, number>(), add = (x: number, z: number, area: number) => { const k = Math.floor(z / PIECE) * 4096 + Math.floor(x / PIECE); green.set(k, (green.get(k) ?? 0) + area / PIECE ** 2); };
+  let n = 0;
+  for (const h of homes) {
+    if (++n % 1000 === 0) yield;
+    const deep = h.d - h.deep, c = Math.cos(h.turn), s = Math.sin(h.turn), back = -h.deep / 2, x = h.x - back * s, z = h.z + back * c, run = h.w / 2;
+    if (deep < YARD) continue;
+    out.push(x - run * c, z - run * s, x + run * c, z + run * s, deep / 2, plotsOf(h.was?.ash ? 0 : h.count, h.yard));
+    if (!h.was?.ash) for (const u of [-run / 2, run / 2]) add(x + u * c, z + u * s, (h.w * deep) / 2);
+  }
+  if (beds) for (const p of parts) if (p.shape === 'floor' && LIES.get(p.mat)?.way === Way.Trodden) {
+    yield;
+    for (let x = Math.ceil((p.x - p.w / 2) / LOOK) * LOOK; x < p.x + p.w / 2; x += LOOK) for (let z = Math.ceil((p.z - p.d / 2) / LOOK) * LOOK; z < p.z + p.d / 2; z += LOOK) if (free(x, z, 34, 34, 0)) add(x, z, LOOK * LOOK);
+  }
+  // Pieces in a row that are about as green are one shape.
+  const level = (k: number) => Math.round(Math.min(1, green.get(k) ?? 0) * 8), dry = (x: number, z: number) => !blocked(x, z) && floored?.(x, z) !== false;
+  for (const k of [...green.keys()].sort((a, b) => a - b)) {
+    const of = level(k), j = Math.round(k / 4096), i = k - j * 4096, z = (j + 0.5) * PIECE, clear = (i: number) => [0.1, 0.5, 0.9].every((u) => [0.1, 0.5, 0.9].every((v) => dry((i + u) * PIECE, (j + v) * PIECE)));
+    if (!of || !clear(i) || (level(k - 1) === of && clear(i - 1))) continue;
+    let to = i + 1;
+    while (level(k + to - i) === of && clear(to)) to++;
+    out.push(i * PIECE - LAP, z, to * PIECE + LAP, z, PIECE / 2 + LAP, greenOf(of / 8));
+  }
+}
+/** Would there be beds here, going by these shapes? 1 if so, -1 on a lawn, and 0 where neither is. */
+function bedded(all: readonly number[]): (x: number, z: number) => number {
+  const beds: number[] = [], lawns: number[] = [];
+  for (let i = 0; i < all.length; i += SHAPE) if (isBedded(all[i + 5])) beds.push(i); else if (all[i + 5] < 16) lawns.push(i);
+  const on = (list: number[], x: number, z: number) => list.some((i) => {
+    const dx = all[i + 2] - all[i], dz = all[i + 3] - all[i + 1], t = ((x - all[i]) * dx + (z - all[i + 1]) * dz) / (dx * dx + dz * dz || 1);
+    return t >= 0 && t <= 1 && Math.hypot(x - all[i] - t * dx, z - all[i + 1] - t * dz) <= all[i + 4];
+  });
+  return (x, z) => (on(beds, x, z) ? 1 : on(lawns, x, z) ? -1 : 0);
+}
+/** Clears the beds from under a thing and 12 ft round it. A lawn that it stands on stays. */
+function swept({ x, z, w, d, turn }: { x: number; z: number; w: number; d: number; turn: number }, grows: (x: number, z: number) => number, out: number[]) {
+  const c = Math.cos(turn), s = Math.sin(turn), run = w / 2 + 12, half = d / 2 + 12, n = Math.ceil(run / 32), at = (u: number, v = 0): P2 => [x + u * c - v * s, z + u * s + v * c];
+  for (let i = 0, from = -1; i <= n; i++) {
+    const on = i < n ? [-1, 0, 1].map((v) => grows(...at((((i + 0.5) / n) * 2 - 1) * run, v * half))) : [0], bare = Math.max(...on) > 0 && Math.min(...on) >= 0;
+    if (bare && from < 0) from = i;
+    if (!bare && from >= 0) { out.push(...at(((from / n) * 2 - 1) * run), ...at(((i / n) * 2 - 1) * run), half, codeOf(Way.Trodden, { square: true }) + SWEPT); from = -1; }
+  }
+}
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
-export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'markets' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
+export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free' | 'named' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'markets' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
   const out: number[] = [], rows = new Map<string, Part[]>();
   let n = 0;
   for (const p of town.parts) {
@@ -54,16 +100,21 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'stone' | 'par
       const { z, d } = row[i], from = row[i].x - row[i].w / 2;
       let to = row[i].x + row[i].w / 2;
       for (i++; i < row.length && row[i].x - row[i].w / 2 < to + 2; i++) to = Math.max(to, row[i].x + row[i].w / 2);
-      out.push(from - LAP, z, to + LAP, z, d / 2 + LAP, codeOf(Number(key.split(' ')[0]), { square: true, stone: town.stone }));
+      out.push(from - LAP, z, to + LAP, z, d / 2 + LAP, codeOf(Number(key.split(' ')[0]), { square: true, stone: town.stone }) + (town.beds && Number(key.split(' ')[0]) === Way.Trodden ? BEDDED : 0));
     }
   }
   // A great city has tens of thousands of stretches, so its streets bend in fewer and longer ones.
-  const lay = ({ pts, width, way, over, stone }: Lane) => {
-    for (const run of runs(town, pts)) thinned(run, width, codeOf(way, { over, stone }), out, town.radius > 3000 ? width * 0.1 : undefined);
+  const lay = ({ pts, width, way, over, stone, worn }: Lane) => {
+    const code = codeOf(way, { over, stone }) + (town.beds && way === Way.Trodden && !over && !worn ? BEDDED : 0);
+    for (const run of runs(town, pts)) thinned(run, width, code, out, town.radius > 3000 ? width * 0.1 : undefined);
   };
-  for (const m of town.markets ?? []) if (m.way !== undefined) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: m.stone });
+  for (const m of town.markets ?? []) if (m.way !== undefined) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: m.stone, worn: true }); // nobody plants cabbages in a market
   for (const s of town.streets) { if (++n % 20 === 0) yield; if (!s.canal) lay({ ...s, way: s.way ?? Way.Dirt }); }
-  for (const l of town.lanes) { if (++n % 20 === 0) yield; lay(l); }
+  for (const l of town.lanes) if (!l.worn) { if (++n % 20 === 0) yield; lay(l); }
+  yield* gardens(town, out); // after the trodden ground, which lies as high
+  for (const l of town.lanes) if (l.worn) lay(l);
+  // Nothing grows round a named building, or along the foot of a wall.
+  if (town.beds) { const grows = bedded(out); for (const p of [...town.named ?? [], ...town.parts.filter((p) => p.shape === 'curtain')]) if (p.d < 60) swept(p, grows, out); else for (const v of [-1, 1]) swept({ ...p, x: p.x - v * (p.d / 4 + 6) * Math.sin(p.turn), z: p.z + v * (p.d / 4 + 6) * Math.cos(p.turn), d: p.d / 2 - 12 }, grows, out); }
   return new Float32Array(out);
 }
 /** Lines that cover some ground of any shape: one along its edge, which has the corners, and others side by side within. */

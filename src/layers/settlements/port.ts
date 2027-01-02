@@ -22,5 +22,5 @@ export function portPlan(port: Harbour, now?: When): Town {
     // All that makes up a ship's outline comes in as one, while she is a few pixels long.
     if (p.seen) details.push({ ...p, root, use: Use.Wall, seen: Math.min(p.seen, SEEN) }); else parts.push({ ...p, root, use: Use.Mark, seen: Math.round(long * SHARE) });
   }
-  return { radius: portFt(port), parts, details, homes: [], streets: [], lanes: [], blocked: () => false, free: () => false, urban: false };
+  return { radius: portFt(port), parts, details, homes: [], streets: [], lanes: [], blocked: () => false, free: () => false, urban: false, beds: false };
 }
