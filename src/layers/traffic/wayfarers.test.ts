@@ -74,10 +74,10 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
   });
   it('keeps out of wide water', () => {
     const wide = world.lines.filter((l) => l.type === 'river').flatMap((l) => l.points.filter((p) => p[3] > 0.15));
-    for (const r of new Set(all.map((p) => p.round))) for (let s = r.from; s < r.to; s += 0.2) { const p = r.road.place(s); for (const w of wide) if (Math.abs(w[0] - p.x) < 1 && Math.hypot(w[0] - p.x, w[1] - p.y) < w[3] / 2) throw new Error(`${r.road.line.id} in water at ${s.toFixed(1)}`); }
+    for (const r of new Set(all.map((p) => p.round))) if (!r.gone) for (let s = r.from; s < r.to; s += 0.2) { const p = r.road.place(s); for (const w of wide) if (Math.abs(w[0] - p.x) < 1 && Math.hypot(w[0] - p.x, w[1] - p.y) < w[3] / 2) throw new Error(`${r.road.line.id} in water at ${s.toFixed(1)}`); }
   });
   it('goes over every bridge between its sides', () => {
-    const rivers = world.lines.filter((l) => l.type === 'river').map((l) => new Course(l, 21900, flat)), rounds = [...new Set(all.map((p) => p.round))];
+    const rivers = world.lines.filter((l) => l.type === 'river').map((l) => new Course(l, 21900, flat)), rounds = [...new Set(all.map((p) => p.round))].filter((r) => !r.gone);
     let n = 0;
     for (const road of new Set(rounds.map((r) => r.road))) for (const c of crossings([road], rivers, 21900)) if (rounds.some((r) => r.road === road && c.along > r.from && c.along < r.to)) {
       n++;

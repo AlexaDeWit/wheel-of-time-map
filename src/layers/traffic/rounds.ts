@@ -23,14 +23,27 @@ const PART = 0.07;
 
 /** One of a party: how many feet behind the first, and to the left of the others. */
 export interface Member { team: Team; behind: number; aside: number; seed: number }
-export interface Party { sort: SortName; round: Round; /** Share of the round that it is ahead. */ phase: number; long: number; members: Member[]; seed: number }
+export interface Party { sort: SortName; round: Way; /** Share of the round that it is ahead. */ phase: number; long: number; members: Member[]; seed: number }
 /** How one of them stands. Written over at each call. */
 export interface Stand { x: number; y: number; /** Miles along the road. */ s: number }
 
-const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
+export const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
 
+/** Miles of the half circle on which riders turn. */
+export const BULB = Math.PI * SORTS.riders.end[1] * FT;
+/** A way that goes on for ever. All but `road`, `from` and `to` go by miles of it. */
+export interface Way {
+  readonly road: Course; readonly from: number; readonly to: number; readonly length: number;
+  along(d: number): number;
+  middle(d: number, out: Stand): Stand;
+  at(d: number, aside: number, out: Stand): Stand;
+  /** Where part of the way is made by boat: the miles behind the middle of a party, those on foot, and how high on the deck one is. */
+  gone?(phase: number, time: number): number;
+  walked?(d: number): number;
+  aboard?(d: number): number;
+}
 /** There and back on one stretch of a road. */
-export class Round {
+export class Round implements Way {
   readonly length: number;
   private readonly turn: number; private readonly way: number;
   constructor(readonly road: Course, readonly from: number, readonly to: number, readonly sort: Sort) {
@@ -63,8 +76,14 @@ export class Round {
     return out;
   }
 }
+/** The fields at both ends of a way, with room beside the outermost horse, as circles. */
+export function fields({ road, from, to }: Way, { end }: Sort): [x: number, y: number, radius: number][] {
+  const r = Math.abs(end[1] - end[0]) / 2, mid = (end[0] + end[1]) / 2;
+  // They part before they turn, so a field is longer than it is wide.
+  return [[from, 1], [to, -1]].flatMap(([s, on]) => [[0, 14], [0.02, 9], [0.04, 0]].map(([back, more]): [number, number, number] => { const p = road.place(s + on * back); return [p.x + p.nx * mid * FT, p.y + p.ny * mid * FT, (r + more) * FT]; }));
+}
 /** Miles of the round that a party's first has behind it at a moment, in seconds. */
-export const gone = (p: Party, time: number) => p.phase * p.round.length + (time / 3600) * SORTS[p.sort].mph;
+export const gone = (p: Party, time: number) => p.round.gone ? p.round.gone(p.phase, time) + (p.long * FT) / 2 : p.phase * p.round.length + (time / 3600) * SORTS[p.sort].mph;
 
 export const chance = (i: number, seed: number) => { const v = Math.sin(i * 127.1 + seed * 311.7 + 7.3) * 43758.5453; return v - Math.floor(v); };
 /** Feet from the front of one to the front of the next in a train, and what a guard on horseback keeps. */

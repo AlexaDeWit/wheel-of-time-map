@@ -2,6 +2,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { World, XY } from '../../src/contracts';
 import { sea } from '../../world/trade.json';
+import { SORTS, fields } from '../../src/layers/traffic/rounds';
+import { wayfarers } from '../../src/layers/traffic/stretches';
 
 /** Miles across one cell of the chart. */
 const CELL = 2;
@@ -121,8 +123,21 @@ export function lanes(world: World, log: (s: string) => void = () => {}): NonNul
   return out;
 }
 
+/** Where wagons and riders turn round, so that no tree stands there. */
+export function clearings(world: World): NonNullable<World['clearings']> {
+  const seen = new Set<object>(), out: NonNullable<World['clearings']> = [], short = (v: number) => Math.round(v * 1e5) / 1e5;
+  for (const parties of wayfarers(world, { elevFt: () => 0 })) for (const { round, sort } of parties ?? []) {
+    if (seen.has(round)) continue;
+    seen.add(round);
+    for (const [x, y, r] of fields(round, SORTS[sort])) out.push([short(x), short(y), short(r)]);
+  }
+  return out;
+}
+
 export function run(out: string) {
   const file = `${out}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World;
   world.lanes = lanes(world, (s) => console.log(s));
+  world.clearings = clearings(world);
+  console.log(`${world.clearings.length} clearings where travellers turn round`);
   writeFileSync(file, JSON.stringify(world));
 }

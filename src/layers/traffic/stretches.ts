@@ -7,6 +7,7 @@ import { WIDEST } from '../roads/span';
 import { crossing } from '../roads/crossings';
 import { isTown, radiusFt } from '../settlements/size';
 import { Course } from '../water/course';
+import { Ferry, Passage, seedOf } from './ferries';
 import { Round, SORTS, spread, train, type Party } from './rounds';
 
 /** Miles past the edge of a town, and of a village, where its traffic turns round. */
@@ -17,6 +18,8 @@ const SHORT = 0.35, MARKET = 11;
 const BANK = 0.5;
 /** A stretch shorter than this stays empty. */
 const LEAST = 2.5;
+/** Miles between the riders of a ferry and the others, where both turn. */
+const CLEAR = 0.25;
 /** Two roads closer than this, in miles, are one. */
 const SAME = 0.06;
 /** Farm carts out of a place at any time, by importance from 1 to 5. */
@@ -52,12 +55,23 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
     for (const [x, y] of taken) { const k = cell(x, y), all = cells.get(k); if (all) all.push([x, y]); else cells.set(k, [[x, y]]); }
     // Water. One goes over it only where there is a bridge to go over.
     yield;
-    const bridges: number[] = [];
+    const bridges: number[] = [], landings: Ferry[] = [];
     for (const c of yield* crossing([road], rivers, lap)) {
       const none = c.span > WIDEST || trade.unbridged.some((u) => u.river === c.river.line.id && u.road === r.id) || spans.some(({ pos: [x, y] }) => Math.hypot(apart(c.x, x), c.y - y) < 3);
+      const boat = trade.ferries.find((f) => 'road' in f && f.road === r.id && f.river === c.river.line.id);
+      if (boat) landings.push(new Ferry(c, seedOf(boat.id), lap, flat));
       if (none) cuts.push({ from: c.along - c.span / 2 - BANK, to: c.along + c.span / 2 + BANK, carts: 0 }); else bridges.push(c.along);
     }
     cuts.sort((a, b) => a.from - b.from);
+    // The ferries' own riders. They go as far as the next town or ferry, or as far as they get in a day's errand, and have the lane to themselves.
+    const own: { from: number; to: number }[] = [];
+    for (const ferry of landings) {
+      yield;
+      const { low, high } = ferry, far = cuts.find((o) => o.from > high)?.from ?? road.length, near = cuts.filter((o) => o.to < low).reduce((n, o) => Math.max(n, o.to), 0), bank = ferry.c.span / 2 + BANK;
+      const p = new Passage(ferry, [far - high, low - near], [ferry.c.along - bank, ferry.c.along + bank]);
+      own.push(p);
+      yield Array.from({ length: p.slots }, (_, i): Party => { const mine = (seed += 0.137) % 1; return { sort: 'riders', round: p, phase: i / p.slots, seed: mine, ...train(0, 1 + Math.floor(mine * 3.6), mine) }; });
+    }
     let last = cuts[0];
     for (const next of cuts.slice(1)) {
       if (next.from > last.to) {
@@ -65,7 +79,8 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
         const a = last.to, b = next.from, long = b - a, some = (per: number) => Math.max(1, Math.round((per * long) / 100));
         if (long >= LEAST) {
           if (r.trains) yield spread(new Round(road, a, b, SORTS.trains), 'trains', some(r.trains), (seed += 0.137) % 1, (v) => train(Math.round(r.wagons[0] + v * (r.wagons[1] - r.wagons[0])), r.guards, v));
-          if (r.riders) yield spread(new Round(road, a, b, SORTS.riders), 'riders', some(r.riders), (seed += 0.137) % 1, (v) => train(0, 1 + Math.floor(v * 2.6), v));
+          const from = own.reduce((n, o) => (o.from < a && o.to > a ? Math.max(n, o.to + CLEAR) : n), a), to = own.reduce((n, o) => (o.to > b && o.from < b ? Math.min(n, o.from - CLEAR) : n), b);
+          if (r.riders && to - from > LEAST) yield spread(new Round(road, from, to, SORTS.riders), 'riders', some(r.riders), (seed += 0.137) % 1, (v) => train(0, 1 + Math.floor(v * 2.6), v));
           bridges.sort((u, v) => u - v);
           const first = bridges.find((s) => s > a), before = bridges.filter((s) => s < b).at(-1);
           for (const [count, lo, hi] of [[last.carts, a + SHORT, Math.min(a + MARKET, a + long / 2, first ?? Infinity) - SHORT], [next.carts, Math.max(b - MARKET, b - long / 2, before ?? -Infinity) + SHORT, b - SHORT]] as const)
