@@ -23,6 +23,7 @@ export const roles: Record<Role, { dyes: Dyes; share: number }> = {
   glow: { dyes: ['#ffcf6b', '#ff9b45'], share: 0.3 }, trunk: { dyes: ['#5a2c24', '#4a2a2b'], share: 0.4 },
   leaf: { dyes: ['#265c45', '#668038'], share: 0.4 }, road: { dyes: ['#e6c280', '#d3a868'], share: 0.4 },
   sail: { dyes: ['#fff0d2', '#e8b95c'], share: 0.25 }, blighted: { dyes: ['#5a4030', '#40283a'], share: 0.4 },
+  crystal: { dyes: ['#ffffff', '#ffffff'], share: 0 }, // it takes its colours from `through`
 };
 
 /** Banners: the strongest yarn on the loom, so that they show over a whole city. */
@@ -65,6 +66,10 @@ export const thread = {
   shade: '#75618f', // what shadow does to a dye: a multiplier, not a colour to see
   foam: '#94b8b8', plum: ['#8a5480', '#4b2f5a'], ember: '#f2732b', smoke: ['#99859c', '#705c7a'],
 } as const;
+
+/** What is seen in clear crystal, from straight down to straight up: the ground, the bright edge of the world and the sky. Then its
+ *  sparks, and the heart of a piece that holds the One Power. */
+export const through = ['#74869b', '#a2b6bf', '#f3e2bd', '#dcebe8', '#9cc6d0', '#5f97b8'] as const, sparks = { glint: '#fffaf0', heart: '#fff3cf', rim: '#f7d98a' } as const;
 
 /** What grows in a field: two dyes for its strips. */
 export const crops: StylePack['crops'] = {

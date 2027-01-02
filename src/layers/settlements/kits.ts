@@ -5,8 +5,8 @@ import { Biome, type Dye, type Role } from '../../contracts';
 import type { Dress } from './dress';
 
 /** A material: a role, or a role dyed with one of the pack's ground colours. */
-/** A style's material, one dyed like a kind of land, the cloth of a banner, or that of the trees in trees.ts, which bring their own colours. */
-export type Mat = Role | `${Role}|${number}` | `sail|${Dye}` | 'tree';
+/** A style's material, one dyed like a kind of land, the cloth of a banner or a crystal in one of its dyes, or that of the trees in trees.ts, which bring their own colours. */
+export type Mat = Role | `${Role}|${number}` | `${'sail' | 'crystal'}|${Dye}` | 'tree';
 const dyed = (role: Role, b: Biome): Mat => `${role}|${b}`;
 /** Things to choose from, repeated to weight them. */
 type Mix<T> = readonly T[];

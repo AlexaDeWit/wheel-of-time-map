@@ -8,7 +8,7 @@ import { EAVES } from '../layers/settlements/plan';
 import { shape } from '../layers/settlements/shapes';
 import { common } from './common';
 import { EAVE, Raise, SAG, type Form, type Forms, type Placed, type Say } from './format';
-import { apart, facing, modelled } from './shapes';
+import { apart, facing, modelled, shaped } from './shapes';
 import { Model } from './model';
 import { PANTILE, SLATES, hipped, pitched } from './roofs';
 import { alone, lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
@@ -43,6 +43,12 @@ it('turns the light on every triangle the way three.js does', () => {
   expect(ours.length).toBe(theirs.length);
   ours.forEach((v, i) => expect(v).toBeCloseTo(theirs[i], 5));
   expect([...facing(new Float32Array(9))]).toEqual(new Array(9).fill(0)); // no size, no way to face
+});
+
+it('turns a ball’s skin away from its middle, and leaves the rest flat', () => {
+  const { fine } = shaped({ size: [4, 4, 4], fine: (m) => m.box(3, 0, 3, 4, 1, 4).ball(0, 2, 0, 2, 12, 6), plain: 'bare' }), flat = 36 * 3;
+  for (let i = flat; i < fine.at.length; i += 3) [fine.at[i] / 0.5, (fine.at[i + 1] - 0.5) / 0.5, fine.at[i + 2] / 0.5].forEach((v, k) => expect(fine.out[i + k]).toBeCloseTo(v, 4));
+  expect([...fine.out.slice(0, flat)].every((v) => Math.abs(v) < 1e-6 || Math.abs(Math.abs(v) - 1) < 1e-6)).toBe(true);
 });
 
 const sets: [string, Forms][] = [['common', common], ...allKits.map((k): [string, Forms] => [k.id, k.parts])];
