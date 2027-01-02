@@ -61,37 +61,6 @@ const galleryRoof = (m: Model, rich: boolean) => {
   for (const s of [-1, 1]) { m.at(0.7); const a: V = [s * w, 0, D], b: V = [s * w, 0, 0], c: V = [s * w, H, 0]; if (s > 0) m.tri(a, b, c); else m.tri(a, c, b); }
 };
 
-// ---------- The hawk ----------
-/** A hawk in flight, wings up, seen from the front: 16 wide, 10 high, its back at z = 0. */
-const hawk = (m: Model, rich: boolean) => {
-  const n = rich ? 11 : 4;
-  for (const s of [1, -1]) {
-    const q = (x: number, y: number, z: number): V => [s * x, y, z], face = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
-    for (let i = 0; i < n; i++) { // long feathers, from the body out to the tip, each over the next
-      const t = i / (n - 1), a = 0.02 + 1.02 * t, l = 4.2 + 3.1 * Math.sin(t * 1.9), x = 0.5 + 2.9 * t, y = 4.6 + 2.1 * Math.sin(t * 1.7), w = rich ? 0.62 : 1.35, z = 0.12 + 0.3 * (rich ? (i % 2) * 0.5 + 0.3 : 0.5), c = Math.cos(a - 0.25), d = Math.sin(a - 0.25);
-      m.at(rich ? 0.86 + 0.14 * (i % 2) + 0.12 * t : 0.97); face(q(x + d * w, y - c * w, z), q(x + c * l + d * w * 0.3, y + d * l - c * w * 0.3, z), q(x + c * l - d * w * 0.3, y + d * l + c * w * 0.3, z), q(x - d * w, y + c * w, z));
-    }
-    if (rich) for (let i = 0; i < 7; i++) { const t = i / 6, x = 0.5 + 3 * t, y = 4.9 + 2.3 * Math.sin(t * 1.7), a = 0.1 + 0.9 * t, c = Math.cos(a), d = Math.sin(a), w = 0.5, l = 1.9; m.at(1.08 - 0.1 * (i % 2)); face(q(x + d * w, y - c * w, 0.55), q(x + c * l, y + d * l, 0.5), q(x + c * l - d * w, y + d * l + c * w, 0.5), q(x - d * w, y + c * w, 0.6)); }
-  }
-  for (let i = rich ? -3 : -1; i <= (rich ? 3 : 1); i += rich ? 1 : 2) { const a = i * (rich ? 0.15 : 0.4), w = rich ? 0.36 : 0.6, x = 3 * Math.sin(a), y = 2.9 - 2.9 * Math.cos(a); m.at(0.9 + 0.12 * Math.abs(i % 2)).quad([x - w, y, 0.3], [x + w, y, 0.3], [0.3, 3.2, 0.4], [-0.3, 3.2, 0.4]); } // the tail
-  m.at(1.05).stone(0, 4.5, 1.05, 2.4, rich ? 1 : 0.6, rich ? 12 : 4, Math.PI / 2).stone(0.15, 7, 0.72, 0.85, rich ? 1.2 : 0.7, rich ? 9 : 4); if (rich) m.at(0.75).tri([0.6, 7.4, 0.9], [0.6, 6.75, 0.9], [1.5, 6.85, 0.8]);
-  if (rich) for (const s of [1, -1]) m.at(0.8).slab(s * 0.6 - 0.14, 1.8, 0.3, s * 0.6 + 0.14, 2.9, 0.7).slab(s * 0.6 - 0.4, 1.6, 0.3, s * 0.6 + 0.4, 1.9, 0.9);
-};
-const wave = (x: number) => 0.55 * Math.sin(x * 0.55) * Math.min(1, x / 5);
-const FW = 18, FH = 11;
-const flag = (m: Model, rich: boolean) => { const n = rich ? 12 : 4; for (let i = 0; i < n; i++) { const a = (FW * i) / n, b = (FW * (i + 1)) / n; m.at(0.96 + 0.06 * Math.cos(a * 0.55)).quad([a, 0, wave(a) + 0.05], [b, 0, wave(b) + 0.05], [b, FH, wave(b) + 0.05], [a, FH, wave(a) + 0.05]).quad([b, 0, wave(b) - 0.05], [a, 0, wave(a) - 0.05], [a, FH, wave(a) - 0.05], [b, FH, wave(b) - 0.05]); } };
-const fringe = (m: Model, rich: boolean) => {
-  const n = rich ? 36 : 4, strip = (a: number, b: number, y0: number, y1: number) => m.quad([a, y0, wave(a) + 0.09], [b, y0, wave(b) + 0.09], [b, y1, wave(b) + 0.09], [a, y1, wave(a) + 0.09]).quad([b, y0, wave(b) - 0.09], [a, y0, wave(a) - 0.09], [a, y1, wave(a) - 0.09], [b, y1, wave(b) - 0.09]);
-  for (let i = 0; i < n; i++) { const a = (FW * i) / n, b = (FW * (i + 1)) / n; m.at(rich ? 0.85 + 0.25 * (i % 2) : 0.97); strip(a, rich ? b - 0.08 : b, -0.9, 0.3); strip(a, rich ? b - 0.08 : b, FH - 0.3, FH + 0.3); }
-  m.at(0.97); strip(FW - 0.3, FW + 0.7, 0, FH);
-};
-/** The hawk on a flag, bent as the cloth is. Lies over `flag`, and reads from both sides. */
-const flagHawk = (m: Model, rich: boolean) => {
-  const from = m.pos.length / 3, was = m.shade.length; hawk(m, rich);
-  const pos = m.pos.splice(from * 3), shade = m.shade.splice(was);
-  for (const s of [1, -1]) for (let t = 0; t < pos.length; t += 9) { const c: V[] = [0, 1, 2].map((k) => { const x = s * pos[t + k * 3] * 0.9 + FW / 2; return [x, pos[t + k * 3 + 1] * 0.9 + 1, wave(x) + s * (0.32 + 0.1 * pos[t + k * 3 + 2])] as V; }); m.at(shade[t / 3]).tri(c[0], c[1], c[2]); }
-};
-
 // ---------- Rooms on the roof ----------
 /** A watcher's room above the roof: an opening to every side. Its floor is at y = 0, and it goes on below, through the tiles. */
 const lookout = (m: Model, rich: boolean) => {
@@ -260,10 +229,6 @@ export const parts: Forms = {
   /** A shop's wide window, with its counter and shelves. Glass goes in it: `glassware`. */
   shopfront: { size: [11, 8.4, 1.6], stretch: [1.5, 1.25, 1.3], ...two((m, rich) => { m.at(0.16); pane(m, -5.1, 2.4, 5.1, 7.5, 0.06); m.at(0.95).slab(-5.5, 0, 0, 5.5, 2.1, 0.9).at(1.07).slab(-5.5, 2.1, 0, 5.5, 2.45, 1.6).slab(-5.5, 7.5, 0, 5.5, 8.4, 1.1); for (const x of [-5.5, 5.05]) m.at(1).slab(x, 2.4, 0, x + 0.45, 7.5, 0.9); if (!rich) return; m.at(0.7).slab(-5.05, 4.55, 0.06, 5.05, 4.72, 1); for (let i = 1; i < 6; i++) m.at(1).slab(-5.1 + i * 1.7 - 0.07, 2.45, 0.85, -5.1 + i * 1.7 + 0.07, 7.5, 0.98); for (let i = 0; i < 4; i++) m.at(1.06).slab(-5.1 + i * 2.6, 0.4, 0.9, -2.8 + i * 2.6, 1.7, 1); }) },
   glassware: { size: [7.4, 4, 1.4], stretch: 1.5, ...two(glassware) },
-
-  // ---------- The hawk ----------
-  hawk: { size: [16, 10.4, 1.3], stretch: 2.4, keep: 0.5, ...two(hawk) },
-  flag: { size: [FW, FH, 1.2], stretch: 1.6, ...two(flag) }, 'flag-hawk': { size: [FW, FH, 1.4], stretch: 1.6, keep: 0.5, ...two(flagHawk) }, 'flag-fringe': { size: [FW + 1, FH + 1, 1.3], stretch: 1.6, keep: 0.5, ...two(fringe) },
 
   // ---------- The palace ----------
   sash: { size: [WW, WH, 0.5], stretch: 1.5, keep: 0.4, ...two(sash) }, 'sash-pane': { size: [WW, WH, 0.1], stretch: 1.5, keep: 0.4, ...two(sashPane) },

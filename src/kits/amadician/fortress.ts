@@ -11,6 +11,7 @@ import { curtain, gateway, parapet, roundTower, steps } from '../shienar/forts';
 import { CEILING, COLUMN, COLUMNS, EAVES, GOLD_R, HOOPS, RISE, ROWS, side, SIDES, SPRING, THICK, WALL } from './fortress-parts';
 import { GRAY, SLATE, SLATED } from './mats';
 import { book, lamp, stable } from './shell';
+import { fly, hang } from '../heraldry/banner';
 
 const WHITE: Mat = 'whitestone', CLOTH: Mat = `sail|${Biome.Snow}`, GOLD: Mat = 'metal', GOLDEN: Mat = `sail|${Biome.Beach}`, RED: Mat = `roof|${Biome.Rock}`, OAK: Mat = `wood|${Biome.Rock}`, /** Worn flagstones. */ FLAGS: Mat = `stone|${Biome.Snow}`, /** Trodden earth. */ DIRT: Mat = `road|${Biome.Hills}`;
 /** How bright the gray stone is laid: the outer walls, the ranges, the yard walls, and the dark stone of the barracks. */
@@ -29,10 +30,9 @@ function gray(b: Raise, shade: number, build: () => void) {
 }
 /** The Children's flag on a mast. The wind is the same for all of them. */
 function flag(b: Raise, x: number, y: number, z: number, big = 1) {
-  const tall = 34 * big, c = b.from(x, y + tall - 11.6 * big, z, 0.5), size = [18 * big, 10.8 * big, 2.6 * big] as const;
-  b.put('flag-mast', 'wood', x, y, z, { size: [big, tall, big], seen: 6 }); c.put('sun-flag', CLOTH, 0, 0, 0, { size, seen: 5 }).put('sun-flag-gold', GOLDEN, 0, 0, 0, { size, seen: 5 });
+  fly(b, 'children', x, y, z, 12 * big, { turn: 0.5, staff: 34 * big });
 }
-const hanging = (wall: Raise, x: number, y: number, z: number, big = 1) => { const size = [12 * big, 30 * big, undefined] as const; wall.put('sun-cloth', CLOTH, x, y, z, { size, seen: 10 }).put('sun-gold', GOLDEN, x, y, z, { size, seen: 8 }); };
+const hanging = (wall: Raise, x: number, y: number, z: number, big = 1) => hang(wall, 'children', x, y, z, 27 * big, 0);
 /** An arched doorway of a great building, its two leaves shut. */
 function portal(wall: Raise, x: number, k = 1, shut = true) {
   wall.put('archway', 'stone', x, 0, 0.2, { size: [15 * k, Math.max(18.6, 20 * k), undefined], seen: 8, shade: 1.08 });
@@ -110,7 +110,7 @@ function domeOfTruth(b: Raise) {
     if (DOORS.includes(i)) { // a real way in
       for (const s of [-1, 1]) out.put('block', WHITE, s * 15.1, 0, -THICK / 2, { size: [10.2, EAVES, THICK], seen: 0 }); out.put('box', WHITE, 0, 27.5, -THICK / 2, { size: [20.2, EAVES - 27.5, THICK], seen: 0 });
       out.put('archway', WHITE, 0, 0, -0.6, { size: [26, 33, undefined], seen: 0 }); within.put('archway', WHITE, 0, 0, 0, { size: [26, 33, undefined], seen: 0 });
-      for (const s of [-1, 1]) { out.put('box', WHITE, s * 9.4, 0, -THICK / 2, { size: [2.8, 27.6, THICK - 0.4], seen: 0, shade: 0.9 }); out.from(s * 8.6, 0.3, 1.6, s > 0 ? 0.35 : Math.PI - 0.35).from(3.9, 0, 0).put('gate-leaf', WHITE, 0, 0, 0, { size: [7.6, 20, undefined], seen: 5, shade: 0.93 }); out.from(s * 14.6, 0, 0).put('sun-cloth', CLOTH, 0, 13, 1.7, { size: [7.4, 18.5, undefined], seen: 7 }).put('sun-gold', GOLDEN, 0, 13, 1.7, { size: [7.4, 18.5, undefined], seen: 5 }); }
+      for (const s of [-1, 1]) { out.put('box', WHITE, s * 9.4, 0, -THICK / 2, { size: [2.8, 27.6, THICK - 0.4], seen: 0, shade: 0.9 }); out.from(s * 8.6, 0.3, 1.6, s > 0 ? 0.35 : Math.PI - 0.35).from(3.9, 0, 0).put('gate-leaf', WHITE, 0, 0, 0, { size: [7.6, 20, undefined], seen: 5, shade: 0.93 }); hang(out, 'children', s * 14.6, 15, 1.7, 13.5); }
       out.put('sun-disc', GOLD, 0, 33.3, 1.4, { size: [6.4, 6.4, undefined], seen: 3 }); out.put('box', WHITE, 0, 40, 0, { size: [wide, 2, 3.4], seen: 3, shade: 1.06 });
     } else {
       out.put('block', WHITE, 0, 0, -THICK / 2, { size: [wide, EAVES, THICK], seen: 0 }).put('truth-bay', WHITE, 0, 0, 0, { seen: 0 });
