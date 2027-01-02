@@ -538,7 +538,7 @@
    {"id":"worlds-end","what":"World’s End: the cliffs at the sea’s edge of Saldaea","kind":"terrain","size":"S","from":["worlds-end-saldaea"],"state":"missing","level":0}
   ]},
   {"id":"andor-towns","name":"Tell Andor’s road towns apart","size":"M","why":"Rand and Mat’s road, where many stops have only a house or two of their own.","touches":["src/kits/andor/towns.ts","src/layers/settlements/charts.ts#andor"],"items":[
-   {"id":"whitebridge","what":"Whitebridge and its square at the foot of the bridge","kind":"town","size":"M","from":["whitebridge-square","wayfarers-rest","white-bridge"],"state":"map","level":2,"next":"Lay the square out by hand, with the Wayfarers’ Rest open."},
+   {"id":"whitebridge","what":"Whitebridge and its square at the foot of the bridge","kind":"town","size":"M","from":["whitebridge-square","wayfarers-rest","white-bridge"],"state":"map","level":2,"next":"Open the Wayfarers’ Rest, and let the crowd of the day on the square."},
    {"id":"baerlon","what":"Baerlon inside its palisade","kind":"town","size":"S","from":["baerlon-street","baerlon-gate"],"state":"map","level":2,"next":"Walk from the gate to the Stag and Lion, and fill what is missing."},
    {"id":"four-kings","what":"Four Kings in the rain","kind":"town","size":"S","from":["dancing-cartman"],"src":[{"book":"EotW","ch":32}],"state":"map","level":2,"next":"Lay out its wide wagon yards."},
    {"id":"aringill-docks","what":"Aringill’s timber docks inside high wing walls","kind":"harbour","size":"S","from":["aringill-docks","aringill-stable"],"state":"missing","level":0},

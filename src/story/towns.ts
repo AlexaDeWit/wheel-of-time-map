@@ -7,7 +7,7 @@ import type { State, When } from './when';
 export interface Fate {
   /** The share of its houses that fire has taken. */
   burnt?: number;
-  /** Where they are, if not all over: the town's southern half, or round its square. Counted in parts of the town's radius. */
+  /** Where they are, if not all over: the town's southern half, or round its chief square. */
   where?: 'south' | 'square';
   /** Houses of stone stand on without roofs, black with soot. Without this, little more than hearths is left. */
   walls?: boolean;
@@ -26,7 +26,8 @@ const FATES: Record<string, Partial<Record<State, Fate>>> = {
   taien: { burnt: gutted }, selean: { burnt: gutted },
   eianrod: { 'as-drawn': { is: 'inhabited' }, shells: { burnt: 0.6, walls: true, is: 'abandoned' } },
   samara: { burning: { burnt: 0.3, walls: true, smoke: [3, 45] }, scarred: { burnt: 0.3, walls: true } },
-  whitebridge: { scarred: { burnt: 1, where: 'square', walls: true } },
+  // Half a dozen buildings round the square are heaps of black timber (EotW 28).
+  whitebridge: { scarred: { burnt: 0.14, where: 'square' } },
   salidar: { mending: { is: 'inhabited' }, lived: { is: 'inhabited' }, emptied: { is: 'abandoned' } },
   'star-juggler-village': { emptied: { is: 'abandoned' } }, // three of its houses are rubble: src/kits/toman-head/village-inn.ts
   malden: { taken: { burnt: 0.95, where: 'south', walls: true, is: 'ruined' } },
@@ -67,10 +68,10 @@ export function fateOf(place: string, now?: When): Fate {
 }
 /** What a place is at a date: inhabited, abandoned and so on. */
 export const statusOf = (p: Pick<Place, 'id' | 'status'>, now?: When): Place['status'] => fateOf(p.id, now).is ?? p.status;
-/** How likely a house burns, by where it stands from the middle of town: x east and z south, in parts of the town's radius. */
-export function burnsAt({ burnt = 0, where }: Fate, [x, z]: XY): number {
+/** How likely a house burns, by where it stands from the middle of town: x east and z south, in parts of the town's radius. `off`: how far from its chief square. */
+export function burnsAt({ burnt = 0, where }: Fate, [x, z]: XY, off = Infinity): number {
   if (where === 'south') return z > 0.02 + 0.1 * Math.sin(x * 7) ? burnt : 0;
-  return where === 'square' && Math.hypot(x, z) > 0.2 ? 0 : burnt;
+  return where === 'square' && off > 0.04 ? 0 : burnt;
 }
 /** Great halls, keeps, walls and gates that outlast the fire, or of which no book says that they burned. */
 const OUTLASTS = new Set(['fal-dara-keep', 'malden-fortress', 'heeth-tower', 'royal-palace-caemlyn', 'aesdaishar-palace', 'maradon-hill-fort', 'maradon-avenue']), STURDY = /gate|wall|bridge|dock/;
