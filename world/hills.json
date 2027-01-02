@@ -175,5 +175,11 @@
     {"at": [2000, -5760], "rise": [[260, 55], [1800, 0]]},
     {"at": [6300, 940], "rise": [[200, 40], [1500, 0]]}
    ]
-  }
+  },
+  "show-sienda": {"why": "A large clearing by the road (TFoH 13). That it is level is ours.", "level": [620, 2400], "hills": []},
+  "show-samara": {"why": "A large meadow in sight of the walls (TFoH 38). Level enough for a rope between two poles.", "level": [850, 2400], "hills": []},
+  "show-ebou-dar": {"why": "Nothing is said of a slope in the show itself (WH 15, CoT 2). There are low hills round about.", "level": [850, 2400], "hills": []},
+  "show-jurador": {"why": "A field by the road (CoT 29). That it is level is ours.", "level": [850, 2400], "hills": []},
+  "show-runnien-crossing": {"why": "A clearing near the river (KoD 8). That it is level is ours.", "level": [850, 2400], "hills": []},
+  "show-maderin": {"why": "A pasture (KoD 11). That it is level is ours.", "level": [850, 2400], "hills": []}
 }

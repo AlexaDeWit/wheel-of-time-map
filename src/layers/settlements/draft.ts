@@ -12,7 +12,7 @@ import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
 import { districtFt, planSteps, Use, type Home, type Part, type Town } from './plan';
 import { portPlan } from './port';
-import { posted } from './falme';
+import { inTheOpen, posted } from './falme';
 import { settingOf, type Site } from './site';
 import { Walkable, walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
@@ -99,7 +99,7 @@ export class Draughtsman {
     yield;
     const open = new Walkable(walk), laying = country || distant ? undefined : yield* laySteps(place, plan, (x, z, room) => open.solid(x, z, room), !LIVES.has(statusOf(place, now)));
     if (laying?.things.length) walk = { ...(yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] })), ...keepers(laying) };
-    if (!distant) walk.posts = posted(place.id, plan.named, now, (x, z) => open.solid(x, z, 1));
+    if (!distant) walk.posts = plan.posts ? inTheOpen(plan.posts, (x, z) => open.solid(x, z, 0.8)) : posted(place.id, plan.named, now, (x, z) => open.solid(x, z, 1));
     yield;
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = plan.details.length = 0; // its districts hold what is still needed

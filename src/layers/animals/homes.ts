@@ -33,4 +33,4 @@ export const homes: readonly Home[] = [
   { ...village, beast: 'goose', many: 14, gap: 4, patch: common(-190, 48, 23), habits: PECKING, night: ROOSTING },
 ];
 /** A beast that keeps watch at one spot, and never leaves it. */
-export const onWatch = (beast: string, yaw: number): Kept => ({ beast, many: 1, gap: 1, yaw, patch: { spot: () => [0, 0], free: () => true }, habits: { stand: [1, 4, 9] }, night: { stand: [1, 4, 9] } });
+export const onWatch = (beast: string, yaw: number, habits: Kept['habits'] = { stand: [1, 4, 9] }): Kept => ({ beast, many: 1, gap: 1, yaw, patch: { spot: () => [0, 0], free: () => true }, habits, night: { stand: [1, 4, 9] } });

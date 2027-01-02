@@ -130,6 +130,7 @@ export interface Town {
   stone?: number;
   /** Its market places, and the greens of villages, where no house stands. */
   markets?: readonly Market[];
+  /** Who has a place of their own there: see Walk in spot.ts. */ posts?: Float32Array<ArrayBuffer>;
   /** Nobody lives here any more, so nobody hangs out washing. */ empty?: boolean;
   /** The kinds of tree that grow round it. */
   trees?: readonly Species[];
@@ -737,7 +738,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false, beds: false }; } // no gardens between the houses
   if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
   if (place.id === 'seven-towers') { const { stand, clear } = yield* sevenTowers(b); return { ...done([], false, stand), clear }; }
-  if (place.id in LONE) { const { stand, clear, streets = [] } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear }; }
+  if (place.id in LONE) { const { stand, clear, streets = [], posts } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear, posts }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { const { stand, streets } = yield* hold(b, place.id, hashText(place.id), R * 1.4); return done(streets, false, stand); }

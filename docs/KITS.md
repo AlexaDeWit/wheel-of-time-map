@@ -275,6 +275,10 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
 
+## Luca's show
+
+`src/kits/lucas-show` has the show at two ages: `early.ts` while it was one menagerie among others, and `show.ts` once it had grown to the size of a village. `settlements/show.ts` pitches it in six places, each for its own chapters, with its way in towards the road. A scene takes a `Cast`, where it writes down who belongs where: a beast, a performer, or somebody who came to watch. Those become a place's `posts`, and the layers of people and animals read them back through `settlements/acts.ts`. To give another place somebody with a fixed task, add an act there and a look in `src/people/folk/`.
+
 ## Limits the tests hold
 
 | What | At most |

@@ -7,7 +7,7 @@ import { EAVE, L, WAGON, out, top } from '../travelers/wagon';
 const form = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more: Partial<Form> = {}): Form => ({ size, stretch: 1.3, fine: (m) => draw(m, true), plain: (m) => draw(m, false), ...more });
 
 // ---------- The banner ----------
-const LONG = 84, TALL = 13;
+const LONG = 84, TALL = 13, WORD = 40;
 /** How the wind moves it. It hangs a little between its poles. */
 const blow = (x: number, y: number) => 0.4 * Math.sin(x * 0.21) * Math.cos((x / LONG) * Math.PI) + 0.02 * y;
 const sag = (x: number) => -1.1 * Math.cos((x / LONG) * Math.PI);
@@ -120,6 +120,9 @@ export const show: Forms = {
   /** The cloth between two poles, and the name on it. */
   'show-banner': form([LONG, TALL, 1.8], (m, rich) => { const at = (u: number, v: number): V => { const x = (u - 0.5) * LONG, y = v * TALL; return [x, y + sag(x) + 0.5 * (rich && v < 0.05 ? Math.abs(Math.sin(u * 40)) : 0), blow(x, y)]; }; cloth(m, rich ? 40 : 8, rich ? 4 : 1, at, (u, v) => 0.97 + 0.07 * Math.cos(u * 17.6 + v)); }),
   'show-letters': form([LONG, TALL, 1.8], (m, rich) => { if (rich) { write(m, 'VALAN LUCA’S', 7, 4.2, true); write(m, 'GRAND TRAVELING SHOW', 2.1, 3.3, true); } else { words(m, [[-23, -3], [-0.3, 21]], 7, 4.2); words(m, [[-30, -14.3], [-11, 13.8], [17, 30]], 2.1, 3.3); } }, { keep: 1.5 }),
+  /** What the show had before it could afford the banner: a wide board of cloth with one line on it, to be read from both sides. */
+  'show-sign': form([WORD, 6.4, 1.8], (m, rich) => { const at = (u: number, v: number): V => { const x = (u - 0.5) * WORD, y = v * 6.4; return [x, y + sag(x), blow(x, y)]; }; cloth(m, rich ? 20 : 5, rich ? 3 : 1, at, (u) => 0.97 + 0.06 * Math.cos(u * 11)); }),
+  'show-sign-name': form([WORD, 6.4, 1.8], (m, rich) => { if (rich) write(m, 'VALAN LUCA', 1.3, 3.9, true); else words(m, [[-16, -2.4], [1.6, 15.6]], 1.3, 3.9); }, { keep: 1.5 }),
   'show-gate': form([GATE.w, GATE.h, 1], gate), 'show-gate-trim': form([GATE.w, GATE.h, 1], gateTrim),
   'gold-stars': wagon(stars, 1), 'silver-moons': wagon(moons, 0.6),
   /** Rings of a second paint on the chimney. */
@@ -131,6 +134,8 @@ export const show: Forms = {
   /** A rope that sags between two poles, for swinging on. */
   'slack-rope': form([44, 20, 8], (m, rich) => { for (const s of [-1, 1]) { m.at(0.95).beam([s * 15, -1, 0], [s * 15, 20, 0], 0.7, 0.7, false); for (const z of [-4, 4]) m.at(0.7).beam([s * 15, 19, 0], [s * 22, 0, z], 0.16, 0.16, false); } const n = rich ? 12 : 4, p = (i: number): V => { const u = (2 * i) / n - 1; return [u * 15, 13 + 6 * u * u, 0]; }; for (let i = 0; i < n; i++) m.at(1).beam(p(i), p(i + 1), 0.24, 0.24, false); }),
   'egg-wheel': form([21, 19.5, 10.4], egg),
+  /** A piece of wooden fence for an archer to shoot at, two paces wide and as high. Its front is +z. */
+  'archery-fence': form([6, 6, 2.4], (m, rich) => { const n = rich ? 9 : 1; for (let i = 0; i < n; i++) m.at(rich ? 0.9 + 0.2 * chance(i, 7) : 1).box(-2.9 + (5.8 * i) / n, 0, -0.15, -2.9 + (5.8 * (i + 1)) / n - (rich ? 0.06 : 0), 5.8, 0.05); for (const y of [1.3, 4.5]) m.at(0.8).box(-2.9, y, -0.4, 2.9, y + 0.4, -0.15); for (const x of [-2.3, 2.3]) m.at(0.7).beam([x, 4.6, -0.3], [x, 0, -2], 0.28, 0.24, false); }),
   /** A round board to throw knives at, with rings on it. Its front is +z. */
   target: form([6, 7, 3], (m, rich) => { const n = rich ? 18 : 8; m.at(1).plate(disc(0, 3.9, 2.9, n), 0, 0.35); m.at(0.6).plate(disc(0, 3.9, 2.9, n).reverse(), 0, 0); if (rich) for (const [r, t] of [[2.2, 0.55], [1.5, 1.15], [0.7, 0.45]] as const) m.at(t).plate(disc(0, 3.9, r, 14), 0.35, 0.37 + 0.02 * (3 - r)); for (const x of [-2, 2]) m.at(0.8).beam([x, 0, 1.2], [x * 0.6, 6.6, -0.2], 0.3, 0.25, false); m.at(0.8).beam([0, 0, -1.8], [0, 5.5, -0.15], 0.3, 0.25, false); }),
   /** A wooden horse on wheels, a hoop, a ball, left where children dropped them. */

@@ -26,6 +26,8 @@ const standing = (t: number, rest: Partial<Stance> = {}): Stance => {
   const b = wave(t, 1);
   return { hips: 0.985, shift: [0.03, 0, 0], pelvis: [0, 0, -2], waist: [0.5 * b, 0, 2], chest: [0.8 * b, 0, 1], head: [0, wave(t, 6, 0.3), 0], left: { fwd: 2, out: 3, bend: 12 + b }, right: { fwd: -2, out: 4, bend: 16 + b }, footL: planted(-0.02, 0), footR: planted(0.03, 0.06, 16), ...rest };
 };
+/** Feet under the shoulders, as on somebody else's. */
+const SQUARE: Partial<Stance> = { shift: [0, 0, 0], pelvis: [0, 0, 0], waist: [0, 0, 0], chest: [0, 0, 0], head: [0, 0, 0], footL: planted(0.07, 0, 10), footR: planted(0.07, 0, 10) };
 const holding: V = [0.3, -0.56, 0.5];
 
 /** Each with the seconds that one round takes. */
@@ -56,6 +58,16 @@ const moves = {
   hoe: [2.1, (t) => { const k = ease(0.5 - 0.5 * Math.cos(t * TAU)), d = 1 - k; return { hips: 0.93 - 0.05 * d, shift: [0, 0, -0.06 * d], pelvis: [10 + 10 * d, -8, 0], waist: [6 + 8 * d, -4, 0], chest: [6 + 8 * d, 0, 0], neck: [6, 0, 0], left: { to: [0.06, -0.62 + 0.3 * k, 0.66] }, right: { to: [0.3, -0.52 + 0.1 * k, 0.26] }, footL: planted(0.03, 0.24), footR: planted(0.06, -0.16, 22), tool: { both: true } }; }],
   /** Striking on an anvil or a stake. The left hand holds the piece. */
   hammer: [1.5, (t) => { const k = t < 0.62 ? ease(t / 0.62) : 1 - ease((t - 0.62) / 0.38) ** 2; return { hips: 0.95, pelvis: [5, 0, 0], waist: [8 - 4 * k, -8 * k, 0], chest: [8 - 6 * k, -10 * k, 0], neck: [8, 6 * k, 0], left: { to: [0.16, -0.6, 0.56] }, right: { to: [0.24 + 0.12 * k, -0.52 + 0.72 * k, 0.6 - 0.24 * k], elbow: [0.8, -0.4, -0.3] }, footL: planted(0.05, 0.14), footR: planted(0.08, -0.12, 20), tool: { nod: 82 - 92 * k } }; }],
+  /** What only showfolk do: see SHOW. Keeping six balls in a circle. */
+  juggle: [2.4, (t) => standing(t, { head: [-10, 0, 0], left: { to: [0.3, -0.48 + wave(t * 6, 0.07), 0.55] }, right: { to: [0.3, -0.48 + wave(t * 6, 0.07, 0.5), 0.55] }, load: { at: [0, 0.16, 0.62], spin: 360 * t } })],
+  /** The arms held out, and swaying a little. */
+  balance: [3.5, (t) => standing(t, { ...SQUARE, left: { to: [0.93, 0.06 + wave(t, 0.07), 0.1], elbow: [0, 0, -1] }, right: { to: [0.93, 0.06 - wave(t, 0.07), 0.1], elbow: [0, 0, -1] } })],
+  /** With somebody on the shoulders, whose ankles one holds. */
+  prop: [5, (t) => standing(t, { ...SQUARE, left: { to: [0.3, 0.27, 0.1], elbow: [1, -0.3, 0.2] }, right: { to: [0.3, 0.27, 0.1], elbow: [1, -0.3, 0.2] } })],
+  /** Along a rope, one foot before the other and the arms out. */
+  teeter: [1.5, (t) => { const s = wave(t, 0.1), line = (f: Foot): Foot => ({ ...f, at: [-0.1, f.at[1], f.at[2]], out: 0 }); return walking(t, { chest: [0, 0, wave(t, 3)], left: { to: [0.92, 0.08 + s, 0.12], elbow: [0, 0, -1] }, right: { to: [0.92, 0.08 - s, 0.12], elbow: [0, 0, -1] }, footL: line(step(t)), footR: line(step(t + 0.5)) }); }],
+  /** Side on to the mark, with a bow drawn. */
+  draw: [6, (t) => standing(t, { shift: [0, 0, 0], pelvis: [0, -78, 0], waist: [0, 0, 0], chest: [0, 0, 0], neck: [0, 30, 0], head: [0, 42, 0], left: { to: [0.98, 0.07, 0.08], elbow: [0, -1, 0] }, right: { to: [-0.02, 0.12, 0.3], elbow: [1, 0.1, -0.3] }, footL: { at: [-0.1, 0, 0.3], out: -40 }, footR: { at: [-0.1, 0, -0.3], out: 80 }, tool: { both: true } })],
   /** In the saddle, the reins in the hands. The seat is where the hips are. */
   ride: [0.9, (t) => { const b = wave(t * 2, 0.012); return { hips: 1, shift: [0, b, 0], pelvis: [2, 0, 0], waist: [3 + b * 90, 0, 0], chest: [0, 0, 0], left: { to: [0.1, -0.56 - b, 0.52] }, right: { to: [0.14, -0.58 - b, 0.5] }, footL: { at: [0.31, 0.3, 0.16], heel: -8, out: 22 }, footR: { at: [0.31, 0.3, 0.16], heel: -8, out: 22 }, cape: [6, 9] }; }],
 } satisfies Record<string, [number, (t: number) => Stance]>;
@@ -63,7 +75,7 @@ export type MoveName = keyof typeof moves;
 export const MOVES = Object.keys(moves) as MoveName[];
 /** Seconds in one round. */
 export const roundOf = (m: MoveName): number => moves[m][0];
-export const walks = (m: MoveName): boolean => m === 'walk' || m === 'dance' || m === 'carry' || m === 'shoulder' || m === 'staff';
+export const walks = (m: MoveName): boolean => m === 'walk' || m === 'teeter' || m === 'dance' || m === 'carry' || m === 'shoulder' || m === 'staff';
 export const stanceAt = (m: MoveName, t: number): Stance => moves[m][1](t);
 /** How high the seat is above the ground under the feet, in heights of the figure: for a bench or a saddle. */
 export const seatOf = (frame: Frame, m: 'sit' | 'ride'): number => { const { hip, ankle } = measures[frame]; return ankle + (stanceAt(m, 0).hips ?? 1) * (hip - ankle) - 0.055; };
@@ -71,10 +83,20 @@ export const seatOf = (frame: Frame, m: 'sit' | 'ride'): number => { const { hip
 /** How high the right hand holds a shaft that stands on the ground, in heights of the figure: for `guard` and `staff`. */
 export const gripOf = (frame: Frame): number => (frame === 'elder' ? 0.632 : frame === 'child' ? 0.675 : 0.707);
 
+/** What showfolk do is only baked for a man and a woman, as every row of the table costs memory on every page with people. Anybody
+ *  else does the nearest plain thing. */
+const SHOW: Partial<Record<MoveName, MoveName>> = { juggle: 'stand', balance: 'stand', prop: 'stand', draw: 'stand', teeter: 'walk' };
+const PLAIN = MOVES.filter((m) => !(m in SHOW)), ACTS = Object.keys(SHOW) as MoveName[], ACTORS: readonly Frame[] = ['man', 'woman'];
+
 /** Every movement of every frame, one table after another: see placeOf(). */
 export function bakeAll(): Float32Array[] {
-  return FRAMES.map((f) => bake(bonesOf(f), MOVES.map((m): Move => (j: Joints, t) => pose(j, f, stanceAt(m, t)))));
+  const table = (f: Frame, which: readonly MoveName[]) => bake(bonesOf(f), which.map((m): Move => (j: Joints, t) => pose(j, f, stanceAt(m, t))));
+  return [...FRAMES.map((f) => table(f, PLAIN)), ...ACTORS.map((f) => table(f, ACTS))];
 }
 /** Which row of movements in the joined table. */
-export const placeOf = (frame: Frame, m: MoveName): number => FRAMES.indexOf(frame) * MOVES.length + MOVES.indexOf(m);
+export const placeOf = (frame: Frame, m: MoveName): number => {
+  const plain = SHOW[m];
+  if (!plain) return FRAMES.indexOf(frame) * PLAIN.length + PLAIN.indexOf(m);
+  return ACTORS.includes(frame) ? FRAMES.length * PLAIN.length + ACTORS.indexOf(frame) * ACTS.length + ACTS.indexOf(m) : placeOf(frame, plain);
+};
 export type { Arm };
