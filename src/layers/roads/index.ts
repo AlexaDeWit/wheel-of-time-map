@@ -10,6 +10,7 @@ import { layWays } from '../../core/ways';
 import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
 import { Bridges } from './bridges';
+import { Causeways } from './causeways';
 import { Ferries } from './ferries';
 import { kitBridges } from './kit-bridges';
 import { banksOf, toldOf } from './landings';
@@ -35,7 +36,7 @@ const look = (style: StylePack): RibbonLook => {
   };
 };
 
-let ribbons: Ribbons | undefined, bridges: Bridges | undefined, ferries: Ferries | undefined, lift: (() => void)[] = [];
+let ribbons: Ribbons | undefined, bridges: Bridges | undefined, ferries: Ferries | undefined, causeways: Causeways | undefined, lift: (() => void)[] = [];
 const roads: Layer = {
   name: 'roads',
   init(ctx) {
@@ -48,10 +49,11 @@ const roads: Layer = {
     for (const c of ways) c.cuts.push(...inside(c, towns, lap), ...kits.over(c));
     const laid = (bridges = new Bridges(ctx, met.filter((c) => !kits.carries(c))));
     ferries = new Ferries(ctx, met);
-    lift = [layGround((p) => laid.deckFt(p)), layGround(kits.deckFt), ...sheetsOf(ways).map(layWays)];
+    const dams = (causeways = new Causeways(ctx, ways));
+    lift = [layGround((p) => laid.deckFt(p)), layGround(kits.deckFt), layGround(dams.deckFt), ...[...sheetsOf(ways), ...dams.sheets].map(layWays)];
   },
-  update(f) { ribbons?.update(f); bridges?.update(f.dt); ferries?.update(f.dt); },
-  restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); ferries?.restyle(style); },
-  dispose() { ribbons?.dispose(); bridges?.dispose(); ferries?.dispose(); for (const off of lift) off(); lift = []; ribbons = bridges = ferries = undefined; },
+  update(f) { ribbons?.update(f); bridges?.update(f.dt); ferries?.update(f.dt); causeways?.update(f.dt); },
+  restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); ferries?.restyle(style); causeways?.restyle(style); },
+  dispose() { ribbons?.dispose(); bridges?.dispose(); ferries?.dispose(); causeways?.dispose(); for (const off of lift) off(); lift = []; ribbons = bridges = ferries = causeways = undefined; },
 };
 export default roads;

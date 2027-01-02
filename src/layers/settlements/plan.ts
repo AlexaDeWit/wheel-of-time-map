@@ -8,6 +8,7 @@
 import type { Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import { charts, laid, rim, sharedGate, type Chart } from './charts';
+import { bridged, knit } from './canal-bridges';
 import { emondsField } from './emonds-field';
 import type { Species } from '../../trees/species';
 import { grownTo, kindFor, type Sort } from './trees';
@@ -897,6 +898,9 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   yield* seatOnStreets(b, known, around, laidOut, plots);
   yield* plant(b, parks, sight);
   const streets = yield* clear(laidOut, [...plots, ...stands]);
+  // Illian's streets go over its canals.
+  const spans = base === kits.illianer && !village && !ruined, taken = [...plots, ...stands], dry = (x: number, z: number) => !set.blocked(x, z) && !taken.some((p) => Math.hypot(p.x - x, p.z - z) < Math.hypot(p.w, p.d) / 2 + 20) && !markets.some((m) => inRing(m.ring, x, z) || toRing(m.ring, x, z) < 30);
+  if (spans) yield* knit(streets, dry);
   const lanes = yield* clear(b.lanes.map((l) => ({ ...l, canal: false })), [...plots, ...stands]);
   b.lanes.splice(0, Infinity, ...lanes);
   // The road runs on through a gate that has a moat, over its bridge.
@@ -907,12 +911,15 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     let run: P2[] = [];
     const end = () => { if (run.length > 1) b.lanes.push({ pts: run, width: st.width * 0.85, way: Way.Water }); run = []; };
     const step = Math.max(16, st.width) * (st.canal && R > 7000 ? 2.5 : 1);
-    for (const [x, z, turn] of walk(st.pts, () => step)) {
+    // A canal reaches to its ends, where it meets the next one or comes up to a street. Its round end must not show on the other side of that.
+    const steps = [...walk(st.pts, () => step)], tip = ([x, z]: P2, [u, v]: P2, n: number): [number, number, number] => { const d = Math.hypot(u - x, v - z) || 1, k = Math.min(0.5, (st.width * 0.45) / d); return [x + (u - x) * k, z + (v - z) * k, steps.at(n)?.[2] ?? 0]; };
+    for (const [x, z, turn] of st.canal ? [tip(st.pts[0], st.pts[1], 0), ...steps, tip(st.pts.at(-1)!, st.pts.at(-2)!, -1)] : steps) {
       if (st.canal && !paved(x, z) && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z) && (village || tiles.some((p) => Math.abs(p.x - x) < p.w / 2 && Math.abs(p.z - z) < p.d / 2))) run.push([x, z]); else end();
       b.ground.take(x, z, step, st.width * 0.8, turn);
     }
     end();
   }
+  if (spans) yield* bridged(b, streets.filter((s) => !s.canal), around.water, dry);
   yield;
   if (square) b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
 

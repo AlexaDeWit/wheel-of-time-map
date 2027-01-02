@@ -163,14 +163,18 @@ export function run(kept: Kept, from: string, root: string, only?: string[]) {
   // The great roads first: the lesser ones join them.
   const roads = [...all, ...more].filter((l) => l.points.length > 1 && !STRAIGHT.test(l.id) && (!only || only.includes(l.id)))
     .map((l) => ({ id: l.id, points: l.points, line: world.lines.find((w) => w.id === l.id)! })).sort((a, b) => a.line.importance - b.line.importance || (a.id < b.id ? -1 : 1));
+  const dams = all.filter((l) => STRAIGHT.test(l.id)).map((l) => l.points), near = (p: XY, [x, y]: number[]) => Math.hypot(p[0] - x, p[1] - y) < 0.02;
+  /** Do other roads go out over the whole of a causeway here? */
+  const onDam = (p: XY, q: XY) => dams.some((d) => (near(p, d[0]) && near(q, d.at(-1)!)) || (near(q, d[0]) && near(p, d.at(-1)!)));
   const wrong: string[] = [], laid = new Map<string, Point[]>();
+  for (const l of all) if (STRAIGHT.test(l.id)) { const line = world.lines.find((w) => w.id === l.id)!, width = l.points[0][3] ?? 0; line.points = l.points.slice(1).flatMap(([x, y], n) => across(ground, [l.points[n][0], l.points[n][1]], [x, y]).slice(n ? 1 : 0)).map(([x, y, ft]) => [+x.toFixed(3), +y.toFixed(3), Math.max(0, Math.round(ft)), width]); }
   for (const { id, points, line } of roads) {
-    const began = Date.now(), stops = through(points.map(([x, y]): XY => [x, y]), bridges), at = stops.map((s) => s.at), out: Point[] = [], isStop = (p: XY) => isPlace(p) || bridges.some((b) => isOn(b, p));
+    const began = Date.now(), stops = through(points.map(([x, y]): XY => [x, y]), bridges), at = stops.map((s) => s.at), out: Point[] = [], isStop = (p: XY) => isPlace(p) || bridges.some((b) => isOn(b, p)) || dams.some((d) => near(p, d.at(-1)!));
     for (let a = 0, b = 1; b < at.length; b++) {
       if (b < at.length - 1 && !isStop(at[b])) continue;
       const key = at.slice(a, b + 1).join(' '), back = at.slice(a, b + 1).reverse().join(' ');
       let way = laid.get(key);
-      if (!way) { const over = !!stops[b].over, from = at.slice(a, b + 1); way = kept.of(`way ${key}`, [over, from], ground, () => (over ? across(ground, from[0], from.at(-1)!) : lay(ground, from))); laid.set(key, way); laid.set(back, [...way].reverse()); ground.tread(way); }
+      if (!way) { const over = !!stops[b].over || (b === a + 1 && onDam(at[a], at[b])), from = at.slice(a, b + 1); way = kept.of(`way ${key}`, [over, from], ground, () => (over ? across(ground, from[0], from.at(-1)!) : lay(ground, from))); laid.set(key, way); laid.set(back, [...way].reverse()); ground.tread(way); }
       out.push(...way.slice(out.length ? 1 : 0));
       a = b;
     }
