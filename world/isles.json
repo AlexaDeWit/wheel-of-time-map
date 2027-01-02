@@ -1,0 +1,15 @@
+{
+  "far-madding": {
+    "why": "Three flat stone bridges, each about three quarters of a mile long, are the only way onto the island, and the road comes to the northern one over a spit half a mile long or more (WH 23, TGS 44). The lake is ten miles long at most and less than that wide. Which ways the Tear and Illian Gates look, and the shapes of the lake and of the island, are ours.",
+    "src": [{"book": "WH", "ch": 23}, {"book": "TGS", "ch": 44}],
+    "lake": "far-madding-lake",
+    "radiusFt": 8400,
+    "strandFt": 260,
+    "bridge": "far-madding-bridge",
+    "longFt": 4500,
+    "bridges": [{"to": "caemlyn", "heading": 0}, {"to": "tear-city", "heading": 138}, {"to": "illian-city", "heading": 222}],
+    "spit": {"tipFt": 1250, "rootFt": 2100},
+    "wall": [[9, 1.012], [24, 0.973], [36, 0.979], [48, 1.022], [60, 1.023], [72, 1.055], [84, 1.055], [96, 1.04], [108, 1.042], [120, 1.004], [129, 1.012], [147, 1.012], [156, 0.98], [168, 0.926], [180, 0.926], [192, 0.948], [204, 0.994], [213, 1.012], [231, 1.012], [240, 1.014], [252, 1.044], [264, 1.065], [276, 1.072], [288, 1.044], [300, 1.017], [312, 1.013], [324, 0.956], [336, 0.975], [351, 1.012]],
+    "shore": [[0, 2.75], [18, 2.9], [38, 3.3], [58, 4.05], [78, 4.75], [98, 4.8], [113, 4.15], [126, 3.3], [138, 2.85], [152, 2.75], [166, 2.9], [180, 2.8], [195, 2.65], [208, 2.7], [222, 2.9], [238, 3.6], [254, 4.35], [270, 4.55], [288, 4.3], [305, 3.85], [322, 3.3], [341, 2.85]]
+  }
+}

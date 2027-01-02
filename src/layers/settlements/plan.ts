@@ -44,6 +44,7 @@ import { choose, dressOf, lookOf, houseOf, isAlone, keep, kindOf, tonesOf, withi
 import type { House, Placed, Quarter } from '../../kits/format';
 import type { Trade } from '../../kits/yards/work';
 import { LIFT } from '../../kits/yards/hall';
+import { commons, WATERED, type Common } from './commons';
 import { employ, IN_A_FORT } from './trades';
 import { hillsOf, riseFt, terracesOf } from '../../core/hills';
 import { isStony, SOOT, SOOTY } from '../../kits/burnt';
@@ -60,7 +61,7 @@ import { holed, ROOFLESS } from './falme';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
 import { goRound, ruled, ruledWidth, scattered, shareOut, type Goods } from './squares';
 import { boxOf, deal, grown, inRing, over, roadsOf, toRing, type Block, type Market } from './grown';
-import { lightOf, madeOf, SQUARE, stonesIn, LIVES } from './paved';
+import { lightOf, madeOf, peopleOf, SQUARE, stonesIn, LIVES } from './paved';
 import type { Lane } from './paint';
 import { foregate, granaries } from './foregate';
 import { alleys, faceTerraces, fronts, terracedMarkets, terracedStreets } from './terraces';
@@ -146,6 +147,8 @@ export interface Town {
   floored?(x: number, z: number): boolean;
   /** What else stands there that nobody can walk through. */
   solid?: { x: number; z: number; turn: number; w: number; d: number }[];
+  /** Its wells and washing places. */
+  commons?: readonly Common[];
   /** Its buildings that one can walk into. */
   insides?: Inside[];
   /** The ground of its named buildings from the kits. */
@@ -783,7 +786,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
 
   const square = kit.layout === 'grid', city = R > 2500, village = place.type === 'village', fort = place.type === 'fortress';
   const plotted = charts[place.id], chart = plotted && laid(plotted, set.roads);
-  const { box } = mine, edge = chart ? rim(chart.outline) : box ? (a: number) => 1 / Math.max(Math.abs(Math.cos(a)) / box[0], Math.abs(Math.sin(a)) / box[1]) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
+  const { box } = mine, edge = chart ? rim(chart.outline) : mine.outline ? rim(mine.outline as P2[]) : box ? (a: number) => 1 / Math.max(Math.abs(Math.cos(a)) / box[0], Math.abs(Math.sin(a)) / box[1]) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
   const gates = mine.ways && typeof mine.ways !== 'number' ? [...mine.ways] : square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : chart ? chart.avenues.filter((a) => a.gate).map(({ pts: [[x, z]] }) => Math.atan2(z, x)) : gatesFor(rng, roads, mine.ways ?? (city ? 7 : village ? 3 : 4));
   const known = ruined ? [] : addressed(place), middle = known.find((a) => a.seat && a.at?.[0] === 0 && a.at[1] === 0);
   const named = ruined ? { seats: [] } : seatsOf(place), heart = mine.heart ?? named.heart ?? Math.max(city ? 230 : village ? 105 : 120, middle ? Math.max(middle.w, middle.d) / 2 + 30 : 0), wild = !square && !chart, walled = (kit.walled as readonly string[]).includes(place.type);
@@ -1020,7 +1023,9 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (chart?.across) {
     yield* rahad(b, kit, chart.across.look, [chart.across.at[0] * R, chart.across.at[1] * R], hashText('rahad'));
   }
-  return done(streets, !village, undefined, (x, z) => !!mine.inner && (oval ? inward(x, z) < 1 : Math.hypot(x, z) < R * edge(Math.atan2(z, x)) * mine.inner.radius), markets);
+  const people = ruined || WATERED.has(place.id) ? undefined : peopleOf(place);
+  const shared = people && (yield* commons({ streets, lanes: b.lanes, homes: b.homes, markets, parts: b.parts, blocked: set.blocked, free: (...at) => b.ground.free(...at) }, R, people, village, hashText(`${place.id} wells`), ({ x, z, turn }, long, deep) => b.ground.take(x, z, long, deep, turn)));
+  return { commons: shared, ...done(streets, !village, undefined, (x, z) => !!mine.inner && (oval ? inward(x, z) < 1 : Math.hypot(x, z) < R * edge(Math.atan2(z, x)) * mine.inner.radius), markets) };
 }
 
 /** Mixed evenly, so that the first few houses already sketch the whole town. A roof keeps its walls' order. */

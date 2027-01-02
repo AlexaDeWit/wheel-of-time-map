@@ -2,7 +2,7 @@
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { ball, cloth, limb, skin, TAU } from '../travelers/shapes';
-import { form } from './stalls';
+import { form, small } from './stalls';
 
 /** A ring of `n` flat sides with a moulding, its first side facing +z. */
 const ngon = (m: Model, profile: readonly (readonly [number, number])[], n: number, tones?: readonly number[]) => {
@@ -26,7 +26,7 @@ export const furniture: Forms = {
     if (rich) { m.at(0.95).beam([-0.9, 11.4, 0], [0.9, 11.4, 0], 0.13, 0.13); for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) m.at(0.8).beam([x, 13.1, z], [x * 1.2, 15, z * 1.2], 0.1, 0.1, false); }
     m.lathe([[0.6, 15], [0.95, 15], [0.4, 15.7], [0.1, 15.85], [0, 16]], 4, [0.5, 1, 1.05, 1]);
   }),
-  flame: form([0.8, 1.5, 0.8], (m, rich) => m.lathe([[0.3, 0], [0.38, 0.6], [0.2, 1.1], [0, 1.5]], rich ? 8 : 4), { stretch: 1.5 }),
+  flame: small([0.8, 1.5, 0.8], (m, rich) => m.lathe([[0.3, 0], [0.38, 0.6], [0.2, 1.1], [0, 1.5]], rich ? 8 : 4), { stretch: 1.5 }),
 
   // ---------- Water ----------
   /** A wide basin with eight sides, as high as a seat. The water in it is `basin-water`. */
@@ -45,7 +45,7 @@ export const furniture: Forms = {
   /** A fish with its mouth open. Its tail is in the wall at z = 0. */
   'bronze-fish': form([1.3, 1.7, 2], (m, rich) => { limb(m, [[0, 0.3, 0, 0.12, 0.3], [0, 0.5, 0.35, 0.4, 0.5], [0, 0.85, 0.95, 0.5, 0.6], [0, 0.95, 1.5, 0.36, 0.45], [0, 0.9, 1.85, 0.27, 0.34], [0, 0.88, 1.6, 0.16, 0.2]], rich ? 11 : 5, (u, v) => 0.92 + (rich ? 0.16 * Math.sin(u * 40) * Math.sin(v * 37) : 0)); if (rich) m.at(1).tri([0, 1.3, 0.5], [0.05, 1.7, 0.7], [0, 1.4, 1.3]).tri([0, 1.4, 1.3], [-0.05, 1.7, 0.7], [0, 1.3, 0.5]); }),
   /** Water from a spout: falls 2.6 ft, out from z = 0. */
-  spout: form([0.5, 2.7, 1.1], (m, rich) => { const n = rich ? 6 : 2; for (let i = 0; i < n; i++) { const p = (t: number): V => [0, 2.7 - 2.7 * t * t, 1 * t]; m.at(1.1).beam(p(i / n), p((i + 1) / n), 0.22, 0.24, false); } }, { keep: 0.3 }),
+  spout: small([0.5, 2.7, 1.1], (m, rich) => { const n = rich ? 6 : 2; for (let i = 0; i < n; i++) { const p = (t: number): V => [0, 2.7 - 2.7 * t * t, 1 * t]; m.at(1.1).beam(p(i / n), p((i + 1) / n), 0.22, 0.24, false); } }, { keep: 0.3 }),
   /** A hand pump: a post with a spout, a long handle, and a stone to stand a bucket on. */
   pump: form([3.4, 7.2, 4.4], (m, rich) => {
     m.at(0.95).lathe([[0.55, -0.5], [0.55, 5.6], [0.72, 5.75], [0.72, 6], [0, 6.5]], rich ? 8 : 4, [0.95, 1.1, 1.05, 1.1]);
@@ -53,14 +53,25 @@ export const furniture: Forms = {
     m.at(1.05).box(-1.2, -0.6, 0.9, 1.2, 0.7, 2.5, 'b');
   }),
 
+  // ---------- For trade ----------
+  /** The town's own scales: a beam on a post, with a pan at either end big enough for a sack. */
+  balance: form([8.4, 8.2, 2.8], (m, rich) => {
+    m.at(0.9).box(-0.9, -0.3, -0.9, 0.9, 0.4, 0.9, 'b').box(-0.22, 0.4, -0.22, 0.22, 7.9, 0.22, 'b'); if (rich) for (const s of [-1, 1]) m.at(0.8).beam([s * 0.8, 0.4, 0], [0, 2.2, 0], 0.22, 0.22);
+    const y = (x: number) => 7.2 - x * 0.07;
+    m.at(1.1).beam([-3.1, y(-3.1), 0.3], [3.1, y(3.1), 0.3], 0.34, 0.18);
+    for (const s of [-1, 1]) { const x = s * 3, floor = y(x) - 5, n = rich ? 12 : 5; for (const [u, v] of rich ? [[-0.95, 0], [0.95, 0], [0, 0.95], [0, -0.95]] : [[-0.95, 0], [0.95, 0]]) m.at(0.6).beam([x, y(x), 0.3], [x + u, floor + 0.1, 0.3 + v], 0.07, 0.07, false); m.lathe(rich ? [[0, floor], [0.9, floor], [1.05, floor + 0.15], [0.95, floor + 0.15], [0, floor + 0.08]] : [[0, floor], [1.05, floor + 0.12], [0, floor + 0.1]], n, rich ? [0.7, 0.9, 1.2, 1] : [0.75, 1], x, 0.3); }
+  }, { stretch: 1.2 }),
+  /** A lead weight with its ring. */
+  weights: small([2.6, 1.1, 0.9], (m, rich) => { for (const [x, k] of [[-0.9, 1], [0, 0.75], [0.75, 0.55]] as const) { m.lathe([[0.42 * k, 0], [0.36 * k, 0.75 * k], [0, 0.78 * k]], rich ? 8 : 4, [1, 1.15], x); if (rich) m.at(0.8).beam([x - 0.12 * k, 0.78 * k, 0], [x + 0.12 * k, k, 0], 0.07, 0.07); } }),
+
   // ---------- Seats, steps and posts ----------
-  'stone-bench': form([7, 1.6, 2], (m, rich) => { m.at(1.05).box(-3.5, 1.2, -1, 3.5, 1.6, 1); if (rich) m.at(0.9).box(-3.35, 1.05, -0.88, 3.35, 1.2, 0.88, 't'); for (const x of [-2.4, 2.4]) { m.at(0.92).box(x - 0.5, -0.4, -0.75, x + 0.5, 1.05, 0.75, 'bt'); if (rich) m.at(1).box(x - 0.62, -0.4, -0.85, x + 0.62, 0.22, 0.85, 'b'); } }),
+  'stone-bench': small([7, 1.6, 2], (m, rich) => { m.at(1.05).box(-3.5, 1.2, -1, 3.5, 1.6, 1); if (rich) m.at(0.9).box(-3.35, 1.05, -0.88, 3.35, 1.2, 0.88, 't'); for (const x of [-2.4, 2.4]) { m.at(0.92).box(x - 0.5, -0.4, -0.75, x + 0.5, 1.05, 0.75, 'bt'); if (rich) m.at(1).box(x - 0.62, -0.4, -0.85, x + 0.62, 0.22, 0.85, 'b'); } }),
   /** Two steps of stone to get up on a horse from. */
-  'mounting-block': form([2.6, 2.2, 3.6], (m, rich) => { m.at(0.96).box(-1.3, -0.5, -1.8, 1.3, 2.1, 0.1, 'bt').at(0.98).box(-1.2, -0.5, 0.1, 1.2, 1, 1.8, 'btk'); m.at(1.1).box(-1.35, 2.1, -1.85, 1.35, rich ? 2.2 : 2.18, 0.16).box(-1.25, 1, 0.16, 1.25, 1.1, 1.86); }),
+  'mounting-block': small([2.6, 2.2, 3.6], (m, rich) => { m.at(0.96).box(-1.3, -0.5, -1.8, 1.3, 2.1, 0.1, 'bt').at(0.98).box(-1.2, -0.5, 0.1, 1.2, 1, 1.8, 'btk'); m.at(1.1).box(-1.35, 2.1, -1.85, 1.35, rich ? 2.2 : 2.18, 0.16).box(-1.25, 1, 0.16, 1.25, 1.1, 1.86); }),
   /** A stone post. Its iron ring is `ring`. */
-  'hitching-stone': form([1.3, 4.3, 1.3], (m, rich) => m.lathe([[0.72, -0.8], [0.68, 0.6], [0.55, 0.8], [0.5, 3.6], [0.66, 3.75], [0.62, 4.1], [0, 4.3]], rich ? 8 : 4, [0.9, 1.08, 0.97, 1.05, 1, 1.1])),
+  'hitching-stone': small([1.3, 4.3, 1.3], (m, rich) => m.lathe([[0.72, -0.8], [0.68, 0.6], [0.55, 0.8], [0.5, 3.6], [0.66, 3.75], [0.62, 4.1], [0, 4.3]], rich ? 8 : 4, [0.9, 1.08, 0.97, 1.05, 1, 1.1])),
   /** It hangs on a wall or a post at z = 0. */
-  ring: form([0.9, 1.1, 0.4], (m, rich) => { const n = rich ? 12 : 6, p = (i: number): V => { const a = (i / n) * TAU; return [0.36 * Math.sin(a), 0.42 - 0.36 * Math.cos(a), 0.2]; }; for (let i = 0; i < n; i++) m.at(1).beam(p(i), p(i + 1), 0.11, 0.11, false); m.at(0.85).slab(-0.14, 0.7, 0, 0.14, 1.05, 0.26); }),
+  ring: small([0.9, 1.1, 0.4], (m, rich) => { const n = rich ? 12 : 6, p = (i: number): V => { const a = (i / n) * TAU; return [0.36 * Math.sin(a), 0.42 - 0.36 * Math.cos(a), 0.2]; }; for (let i = 0; i < n; i++) m.at(1).beam(p(i), p(i + 1), 0.11, 0.11, false); m.at(0.85).slab(-0.14, 0.7, 0, 0.14, 1.05, 0.26); }),
   /** A bay of walk made of planks, on sleepers, above the mud. People walk along x. */
   boardwalk: form([10, 1.05, 7], (m, rich) => {
     const n = rich ? 15 : 1;
@@ -68,7 +79,7 @@ export const furniture: Forms = {
     for (const z of [-2.7, 0, 2.7]) m.at(0.62).box(-5, 0.4, z - 0.2, 5, 0.83, z + 0.2, 'tb'); for (const x of [-4.2, 0, 4.2]) for (const z of [-2.7, 2.7]) m.at(0.55).box(x - 0.25, -1, z - 0.25, x + 0.25, 0.42, z + 0.25, 'tb');
   }, { stretch: [1.35, 1.4, 1.35] }),
   /** Planks laid over the mud where people cross. */
-  planks: form([3.4, 0.35, 12], (m, rich) => { const n = rich ? 4 : 2; for (let i = 0; i < n; i++) { const w = 3.2 / n, x = -1.6 + i * w; m.at(0.9 + 0.2 * chance(i, 91)).box(x + 0.04, 0.02, -5.9 + 0.5 * chance(i, 92), x + w - 0.04, 0.24 + 0.06 * chance(i, 93), 5.9 - 0.5 * chance(i, 94), 'b'); } }),
+  planks: small([3.4, 0.35, 12], (m, rich) => { const n = rich ? 4 : 2; for (let i = 0; i < n; i++) { const w = 3.2 / n, x = -1.6 + i * w; m.at(0.9 + 0.2 * chance(i, 91)).box(x + 0.04, 0.02, -5.9 + 0.5 * chance(i, 92), x + w - 0.04, 0.24 + 0.06 * chance(i, 93), 5.9 - 0.5 * chance(i, 94), 'b'); } }),
   /** Split logs stacked crosswise to a wall, with a stake at each end. It can stand free. */
   woodpile: form([7, 3.9, 2.4], (m, rich) => {
     for (const x of [-3.35, 3.35]) for (const z of rich ? [-0.7, 0.7] : [0]) m.at(0.75).beam([x, -0.5, z], [x * 1.02, 3.9, z], 0.2, 0.2);
@@ -122,7 +133,7 @@ export const furniture: Forms = {
   /** Halberds in a stand. */
   'pole-rack': form([6, 9.4, 1.8], (m, rich) => { for (const x of [-2.7, 2.7]) m.at(0.8).box(x - 0.16, -0.3, -0.5, x + 0.16, 4.4, 0.5, 'b'); for (const y of [0.9, 4]) m.at(0.85).beam([-2.9, y, 0], [2.9, y, 0], 0.28, 0.24); const n = rich ? 6 : 4; for (let i = 0; i < n; i++) { const x = -2.2 + (i * 4.4) / (n - 1); m.at(1).beam([x, 0, 0.5], [x, rich ? 8 : 9.4, rich ? -0.1 : -0.2], 0.14, 0.14, false); if (rich) m.at(1.7).beam([x, 7.9, -0.1], [x, 9.4, -0.2], 0.1, 0.2); if (rich) m.plate([[x + 0.05, 7.3], [x + 0.8, 7.1], [x + 0.9, 8.1], [x + 0.05, 7.9]], -0.16, -0.06); } }),
   /** A chair to be carried in, closed, with doors and a curtained window. Its poles lie beside it in their loops. People carry it along z. */
-  'sedan-chair': form([3.4, 6.4, 3.8], (m, rich) => {
+  'sedan-chair': small([3.4, 6.4, 3.8], (m, rich) => {
     m.at(0.98).box(-1.45, 0.5, -1.6, 1.45, 5.2, 1.6, 't'); for (const x of [-1.25, 1.25]) for (const z of [-1.4, 1.4]) m.at(0.7).box(x - 0.15, 0, z - 0.15, x + 0.15, 0.5, z + 0.15, 'tb');
     const p = [[-1.65, 5.15, 1.8], [1.65, 5.15, 1.8], [1.65, 5.15, -1.8], [-1.65, 5.15, -1.8]] as V[], q = [[-0.9, 6.1, 1], [0.9, 6.1, 1], [0.9, 6.1, -1], [-0.9, 6.1, -1]] as V[]; for (let i = 0; i < 4; i++) m.at(0.86).quad(p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i]); m.at(1.1).quad(q[0], q[1], q[2], q[3]).at(0.5).quad(p[2], p[1], p[0], p[3]);
     if (rich) for (const s of [-1, 1]) for (const [z0, z1, y0, y1, t] of [[-1.35, 1.35, 0.7, 2.9, 0.84], [-1.35, 1.35, 3.1, 4.95, 1.14]]) { const x = s * 1.5; m.at(t).box(Math.min(x, x - s * 0.06), y0, z0, Math.max(x, x - s * 0.06), y1, z1); }

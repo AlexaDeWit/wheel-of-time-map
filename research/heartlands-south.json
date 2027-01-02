@@ -4490,6 +4490,7 @@
    "path": [
     "lugard",
     "four-kings",
+    "carysford",
     "caemlyn"
    ],
    "src": [
@@ -4815,6 +4816,79 @@
    "confidence": "high",
    "stated": true,
    "look": "It is a road of raised earth, and straight. Its bridges are flat, and made of stone."
+  },
+  {
+   "id": "far-madding-lake",
+   "name": "Lake of Far Madding",
+   "kind": "region",
+   "type": "lake",
+   "region": "plains-of-maredo",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "far-madding",
+     "how": "near"
+    }
+   ],
+   "look": "The hills end a mile or so to the north, and brown grassland runs flat to the horizon on the other side. Reeds grow along the western shore. At most the lake is ten miles long. Fishermen here row, because a boat with a mast would not fit under the bridges.",
+   "note": "Descriptive label, no canon name",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 23
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "far-madding-caemlyn-road",
+   "name": "Far Madding to Caemlyn road",
+   "kind": "line",
+   "type": "road",
+   "region": "plains-of-maredo",
+   "importance": 3,
+   "path": [
+    "far-madding",
+    "caemlyn"
+   ],
+   "look": "It is a wide road of packed dirt. It comes out of the wooded hills in the north and bends towards the lake. Merchants use it, but how it runs through the hills is not told.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 22,
+     "note": "merchants from Caemlyn"
+    },
+    {
+     "book": "WH",
+     "ch": 23,
+     "note": "the road down to the lake"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "far-madding-tear-road",
+   "name": "Far Madding to Tear road",
+   "kind": "line",
+   "type": "road",
+   "region": "plains-of-maredo",
+   "importance": 3,
+   "path": [
+    "far-madding",
+    "tear-city"
+   ],
+   "look": "The books tell of a Tear Gate and of merchants from Tear, so there must be a road. Where it runs is a guess.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 22,
+     "note": "the Tear Gate, and merchants from Tear"
+    }
+   ],
+   "confidence": "low",
+   "stated": false
   },
   {
    "id": "gold-road",

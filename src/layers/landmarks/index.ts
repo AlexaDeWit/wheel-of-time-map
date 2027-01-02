@@ -8,9 +8,10 @@ import type { Pad } from '../../core/pad';
 import { layGround } from '../../core/ground';
 import { layWays } from '../../core/ways';
 import { forget, wake } from '../../core/motion';
-import { openCave, type Cave } from '../../core/caves';
+import { openCave, openDeck, type Cave } from '../../core/caves';
+import { layRooms } from '../../core/rooms';
 import { Instances, warm, warmth } from '../../core/shader';
-import { groundData, type Ground, type Part, type PlacedLandmark, type Steps } from '../../landmarks/kit';
+import { deckUnder, groundData, type Ground, type Part, type PlacedLandmark, type Steps } from '../../landmarks/kit';
 import { stateOf } from '../../story/changes';
 import { story } from '../../story/date';
 import type { When } from '../../story/when';
@@ -22,7 +23,7 @@ const found = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/i
 const folder = (id: string) => `../../landmarks/${id}/index.ts`;
 
 /** A landmark, or one part of it, which stands by itself. */
-type Model3D = Pick<PlacedLandmark, 'build' | 'sizeFt' | 'levelOverFt' | 'river' | 'dated'>;
+type Model3D = Pick<PlacedLandmark, 'build' | 'sizeFt' | 'levelOverFt' | 'river' | 'dated' | 'decks'>;
 interface Model {
   object: Object3D; riders: Object3D[]; level: Level;
   /** Its height above the sea, which its riders were fitted to. */
@@ -166,6 +167,17 @@ function caveAt(p: XY, ft: number): Cave | null {
     const { cave } = groundData(o), c = cave?.(...worldToModel(s.stand, p, xMax - xMin), ft);
     if (c) return c;
   }
+  for (const s of all) for (const d of s.landmark.decks ?? []) {
+    const base = baseOf(s), c = deckUnder(d, ...worldToModel(s.stand, p, xMax - xMin), ft - base);
+    if (c) return { ...c, floorFt: c.floorFt + base };
+  }
+  return null;
+}
+/** Feet above the sea of a model's own y = 0, as it is drawn. */
+const baseOf = (s: Standing) => s.shown?.levelFt ?? s.levelFt;
+function deckAt(p: XY): number | null {
+  const { xMin, xMax } = ctx.world.meta;
+  for (const s of all) for (const { x, z, y } of s.landmark.decks ?? []) { const [u, v] = worldToModel(s.stand, p, xMax - xMin); if (u >= x[0] && u <= x[1] && v >= z[0] && v <= z[1]) return y + baseOf(s); }
   return null;
 }
 
@@ -179,19 +191,21 @@ const landmarks: Layer = {
       return path in found ? [{ pos: p.pos as XY, path, pad: padsOf(c.world).get(p.landmark ?? p.id) }] : [];
     });
     const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
-    const ways: (() => void)[] = [];
+    const ways: (() => void)[] = [], homes: (() => void)[] = [];
     all = (await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing[]> => {
       const landmark = (await found[path]()).default, stand = standAt(landmark, pos, rivers, lap);
       if (landmark.ways) ways.push(layWays({ pos: stand.pos, ...landmark.ways }));
       const on = (landmark: Model3D, stand: Stand): Standing => ({ landmark, stand, levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad, look: '' });
-      return [on(landmark, stand), ...(landmark.parts ?? []).map((part: Part) => on(part, { ...stand, pos: modelToWorld(stand, ...part.at) }))];
+      const whole = on(landmark, stand);
+      for (const { id, x, y, z, turn, ground } of landmark.rooms ?? []) homes.push(layRooms({ id, pos: modelToWorld(stand, x, z), turn: turn - stand.turn, elevFt: () => baseOf(whole) + y, ground }));
+      return [whole, ...(landmark.parts ?? []).map((part: Part) => on(part, { ...stand, pos: modelToWorld(stand, ...part.at) }))];
     }))).flat();
     day = story.now; // it may have moved while the models loaded
     for (const s of all) s.look = lookNow(s.landmark, day);
     stops = [
       ...ways,
       layGround(laidAt),
-      openCave(caveAt),
+      openCave(caveAt), openDeck(deckAt), ...homes,
       story.on((now, settled) => {
         if (!settled) return; // while someone drags the strip, nothing is built
         day = now;
