@@ -38,7 +38,7 @@ function wheels(m: Model, rich: boolean) {
   for (const x of AXLES) for (const s of [-1, 1]) {
     const z = s * OUT, p = (t: number, r: number, o: number): V => [x + r * Math.cos(t * TAU), WHEEL + r * Math.sin(t * TAU), z + o];
     for (let i = 0; i < n; i++) {
-      const a = i / n, b = (i + 1) / n, r0 = WHEEL - 0.42, r1 = WHEEL, h = 0.17;
+      const a = i / n, b = (i + 1) / n, r0 = WHEEL - 0.42, r1 = WHEEL, h = rich ? 0.17 : 0; // from afar a rim is flat, so no gap shows through it
       m.at(0.85).quad(p(a, r0, h), p(a, r1, h), p(b, r1, h), p(b, r0, h)).quad(p(b, r0, -h), p(b, r1, -h), p(a, r1, -h), p(a, r0, -h)); if (rich) m.at(0.55).quad(p(a, r1, h), p(a, r1, -h), p(b, r1, -h), p(b, r1, h)).quad(p(b, r0, h), p(b, r0, -h), p(a, r0, -h), p(a, r0, h));
     }
     for (let i = 0; i < spokes; i++) { const t = (i + 0.5) / spokes; m.at(0.98).beam(p(t, 0.3, 0), p(t, WHEEL - 0.4, 0), 0.2, 0.2, false); }
