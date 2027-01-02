@@ -4,7 +4,7 @@ Small, true-size people in each land's dress, for the map's streets, where `src/
 
 ## Look at them
 
-Run `npm run build`, then `node tools/gallery/look.mjs OUT --page people tear/all`. Items are `<people>/all`, `<people>/street`, `<people>/<look>`, `moves/<frame>` and `crowd/500`, `2000` or `5000`. `--level 1` or `2` shows a plainer degree of detail from close by: always look at all three.
+Run `npm run build`, then `node tools/gallery/look.mjs OUT --page people tear/all`. Items are `<people>/all`, `<people>/street`, `<people>/<look>`, `moves/<frame>` and `crowd/500`, `2000` or `5000`. `--level 1` or `2` shows a plainer degree of detail from close by: always look at all three. `tools/gallery/round.mjs` draws one sheet from all round: see "All round" in [KITS.md](KITS.md).
 
 ## Add a people
 

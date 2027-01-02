@@ -8,7 +8,8 @@ import { BROWN, CANVAS, GRAY, OAK, PAINT, PINE, TARRED, SEA, afloat, type Look }
 import { gear } from '../../kits/ships/parts';
 import { SHIPS, vessels } from '../../kits/ships/vessels';
 import { facing, type Cut } from './cut';
-import { SIZE, type Kind } from './kinds';
+import { crook } from './crook';
+import { SIZE, hookOf, type Kind } from './kinds';
 
 export interface Cuts { kind: Kind; /** Rich and simple. */ hull: [Cut, Cut]; sails: [Cut, Cut] | null }
 
@@ -28,11 +29,12 @@ const LOOKS: Record<Kind, Look> = {
 /** Feet under the water at which a hull ends. What lies deeper is never seen, and would show through the water from afar. */
 const KEEL = -1.2;
 
-const POLE = 5.5; // feet
+/** Feet of a ship's pole, and of a boat's, which ends in its bottom. */
+const POLE = { 1.7: 5.5, 1: 3.4 } as const;
 const FORMS: Forms = {
   ...vessels, 'poles-out': gear['poles-out'], 'net-out': gear['net-out'],
-  /** What the lantern stands on. */
-  pole: { size: [0.3, POLE, 0.3], stretch: 1, fine: (m) => m.beam([0, 0, 0], [0, POLE - 1, 0], 0.25, 0.25), plain: 'bare' },
+  /** What the lantern hangs from: of a boat, and of a ship. */
+  ...Object.fromEntries(([1, 1.7] as const).map((big) => [`pole-${big}`, { size: [0.3, POLE[big] + big, 0.3], stretch: 1, fine: (m: Model) => crook(m, [0, 0, 0], [0, POLE[big] + 0.55 * big, 0], [0.75 * big, POLE[big] + 0.5 * big, 0], 0.16 * big), plain: 'bare' as const }])),
 };
 
 /** For each corner of some sails, the top edge of its own sail above it. */
@@ -63,7 +65,8 @@ export function cutsOf(kind: Kind): Cuts {
   const at = afloat(b, kind, 0, 0, 0, LOOKS[kind]);
   if (kind === 'fisher') at.put('poles-out', PINE, 1.5, 0.7, 0).put('net-out', `wall|${Biome.Steppe}`, 1.5, 0.2, 0, { shade: 1.1 });
   const [x, y] = SIZE[kind].lamp;
-  at.put('pole', PINE, x, y - POLE, 0);
+  const { big } = hookOf(kind);
+  at.put(`pole-${big}`, PINE, x, y - POLE[big], 0);
   const cut = (cloth: boolean, rich: boolean): Cut => {
     const at: number[] = [], shade: number[] = [], dye: number[] = [], sweep: number[] = [];
     for (const p of b.parts) {
@@ -72,7 +75,7 @@ export function cutsOf(kind: Kind): Cuts {
       const form = FORMS[p.shape.slice('ships:'.length)], m = new Model();
       if (rich) form.fine(m); else if (form.plain !== 'bare') form.plain(m);
       for (let i = 0; i < m.pos.length; i += 3) {
-        at.push(m.pos[i], Math.max(KEEL, m.pos[i + 1] + p.up - SEA), m.pos[i + 2]);
+        at.push(m.pos[i] + p.x, Math.max(KEEL, m.pos[i + 1] + p.up - SEA), m.pos[i + 2] + p.z);
         shade.push(m.shade[i / 3] * p.shade); dye.push(biome === undefined ? Biome.Hills : Number(biome));
         sweep.push(p.shape.endsWith('-oars') ? Math.abs(m.pos[i + 2]) - rail : 0);
       }
