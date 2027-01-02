@@ -1,14 +1,15 @@
-// The ruins, statues and stones of the books that stand by themselves, on the map's own ground: which and where is in
-// lone-places.ts. What of it comes or goes with the story is in story/changes.ts.
+// What the books tell of that stands by itself, on the map's own ground: ruins, statues and stones, and houses with no village
+// round them. Which and where is in lone-places.ts. What of it comes or goes with the story is in story/changes.ts.
 import kit from '../../kits/old-stones';
 import { Raise, type Placed } from '../../kits/format';
 import { common } from '../../kits/common';
 import { allKits } from '../../kits/found';
 import { ruin, type Decay } from '../../kits/ruin';
 import { BARE, STONE, TURF } from '../../kits/old-stones/stuffs';
+import { Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
 import { digPit } from './dig';
-import { standing } from './dress';
+import { floorsOf, onFloor, standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
 import { LONE } from './lone-places';
 import type { Builder, P2 } from './plan';
@@ -28,6 +29,27 @@ export function settled(parts: readonly Placed[]): Placed[] {
 /** What a scene has for the gallery only: a river, where the map has one, and the door of a tower that has none until somebody draws it (ToM 53). */
 const only = (p: Placed) => p.shape !== 'strip' && !/:wild-door/.test(p.shape);
 
+const ruins = new Set(kit.buildings.map((b) => b.id));
+/** Lays the yards, lanes and ditches of a home into the land. As flat sheets, as the gallery has them, they would part from a slope. */
+function floors(b: Builder, id: string, x: number, z: number, turn: number, road: boolean) {
+  for (const p of floorsOf(id)) {
+    if (p.mat.startsWith('leaf') || p.mat.startsWith('stone|') || road && p.shape === 'strip' && p.w > 200) continue; // grass and moss grow anyway, and the road is there
+    const long = p.w >= p.d, far = (long ? p.w : p.d) / 2, wide = long ? p.d : p.w, a = p.turn + (long ? 0 : Math.PI / 2), run = Math.max(1, far - wide / 2);
+    const to = (k: number): P2 => { const u = p.x + k * run * Math.cos(a), v = p.z + k * run * Math.sin(a), c = Math.cos(turn), s = Math.sin(turn); return [x + u * c - v * s, z + u * s + v * c]; };
+    b.lane([to(-1), to(1)], wide, p.mat.startsWith('metal') ? Way.Water : p.mat.startsWith('stone') || p.mat.startsWith('whitestone') ? Way.Paved : wide < 30 ? Way.Dirt : Way.Trodden);
+  }
+}
+/** The point of the nearest road, if one passes. */
+function roadBy(b: Builder): P2 | undefined {
+  let best: P2 | undefined, least = Infinity;
+  for (const { pts } of b.set.arms ?? []) for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az, t = Math.max(0, Math.min(1, -(ax * dx + az * dz) / (dx * dx + dz * dz || 1))), p: P2 = [ax + t * dx, az + t * dz], d = Math.hypot(...p);
+    if (d < least) { least = d; best = p; }
+    // Right on the road, the way to its side is square to it.
+    if (d < 1) best = [dz / Math.hypot(dx, dz), -dx / Math.hypot(dx, dz)];
+  }
+  return best;
+}
 /** At the bottom of a pit, where no tree grows yet. */
 const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
 
@@ -36,25 +58,35 @@ export interface Found { stand: P2; clear?: { x: number; z: number; r: number }[
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
-  const { stands, radius, left, dig } = LONE[place], clear: Found['clear'] = [], open = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
+  const { stands, radius, open, road, left, dig } = LONE[place], clear: Found['clear'] = [], dug = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
-  for (const [k, [id, x, z, turn]] of stands.entries()) {
+  for (const [k, [id, ...spot]] of stands.entries()) {
     yield;
+    let [x, z, turn] = spot;
+    const by = road && roadBy(b);
+    if (by) { const d = Math.hypot(...by), [u, v] = [by[0] / d, by[1] / d]; x = by[0] - u * road; z = by[1] - v * road; turn = Math.atan2(-u, v); }
+    if (open !== undefined && !ruins.has(id)) { // somebody's home
+      floors(b, id, x, z, turn, !!road);
+      b.build(settled(standing(id, b.set.now).filter((p) => !onFloor(p))), x, z, turn);
+      clear.push({ x, z, r: open });
+      continue;
+    }
     const again = k > 0 && id === stands[0][0];
     if (b.set.blocked(x, z) || again && b.set.roads.some((a) => Math.abs(x * Math.sin(a) - z * Math.cos(a)) < 190 && x * Math.cos(a) + z * Math.sin(a) > 0)) continue; // copies keep off the road
     const parts = settled(left ? wrecked(id, left, hashText(place)) : standing(id, b.set.now).filter(only));
     // One sword. The rest of the ground is like it, without one. Manetheren's Waygate is a place of its own.
     const mine = parts.filter((p) => !(again && p.shape.endsWith(':wild-stone-sword')) && !(place === 'manetheren-city' && p.shape.endsWith(':waygate')));
-    b.build(open && !dig.after ? sunk(mine, dig.deep) : mine, x, z, turn);
+    b.build(dug && !dig.after ? sunk(mine, dig.deep) : mine, x, z, turn);
     clear.push({ x, z, r: 190 });
   }
   if (isWaygate(place)) { const found = yield* waygate(b, place); return { stand: found.stand, clear: found.clear }; }
-  if (open) {
+  if (dug) {
     yield* digPit(b, dig);
     clear.push({ x: 0, z: 0, r: dig.radius + 90 });
     return { stand: [0, -dig.radius - 40], clear };
   }
+  if (open) { const { x, z, r } = clear[0]; return { stand: [x, z + r], clear }; }
   return { stand: [0, Math.min(radius * 0.8, 320)], ...(stands.length > 1 && { clear }) }; // the wood goes on between them
 }
 

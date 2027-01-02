@@ -177,6 +177,53 @@
    "worth": 4
   },
   {
+   "id": "portal-stone-rockfall",
+   "name": "The Portal Stone under the rockfall",
+   "kind": "portal stone",
+   "place": "kinslayers-dagger-portal-stone",
+   "people": "westlands",
+   "where": "Against a mountainside on the north of Kinslayer’s Dagger, where Rand brings the others home.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "The column lies against the mountain, half buried under rocks that have come down on it. Its signs are worn by wind and water.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 17
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "There are no steps round the hollow, but some pieces of stone in it are oddly smooth, and red or blue.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 17
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How high the fallen rock is heaped, and how many coloured pieces show.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book gives no measure of either."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "Portal Stone",
+     "rockfall"
+    ]
+   },
+   "worth": 4
+  },
+  {
    "id": "portal-stone-hardan",
    "name": "The half-buried stone in Hardan",
    "kind": "portal stone",

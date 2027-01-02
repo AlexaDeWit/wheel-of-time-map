@@ -58,7 +58,7 @@ function tear(s: Site, is: string): Found {
   s.gate('waygate', 1);
   const found = is !== 'as-drawn', open = (x: number, z: number) => found && z > 1 && Math.abs(x) < 15;
   inBrush(s, (x, z) => !open(x, z), 7, 19, 30, [11, 14]);
-  for (let i = 0; i < 26; i++) { const a = i * 2.4 + 0.7, q = s.old.between(6.5, 17), x = q * Math.cos(a), z = q * Math.sin(a); if (!open(x, z)) s.old.apart(x, z).tree(0, 0, s.old.between(13, 16.5), { kind: 'scrub', wide: s.old.between(9, 13) }); }
+  for (let i = 0; i < 26; i++) { const a = i * 2.4 + 0.7, q = s.old.between(6.5, 17), x = q * Math.cos(a), z = q * Math.sin(a); if (!open(x, z)) s.old.apart(x, z).tree(0, 0, s.old.between(12, 15), { kind: 'oak', wide: s.old.between(11, 15) }); }
   if (found) for (let i = 0; i < 9; i++) s.old.apart(-31 + s.old.between(-8, 8), 12 + s.old.between(-10, 10)).put('wild-bramble', BRUSH, 0, i % 3, 0, { size: [12, s.old.between(3.5, 5.5), 9], turn: i * 1.7, seen: 0, shade: 0.72 });
   if (is === 'guarded') {
     fire(s.war.apart(20, 40), { logs: 3 }); s.yards.apart(44, 24, -0.9).put('shelter', 'wood', 0, 0, 0, { seen: 0 }).put('sacks', 'wood', 0, 0.2, 0, { seen: 2 }); s.war.apart(-20, 36, 0.4).put('horse-line', 'wood', 0, 0, 0, { seen: 1.5 });

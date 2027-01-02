@@ -24,8 +24,8 @@ describe.each(alone.map((p) => [p.id, p] as const))('%s', (id, p) => {
     expect(Math.hypot(...t.stand!)).toBeLessThan(radiusFt(p));
     for (const q of all(id)) expect(Math.hypot(q.x, q.z), q.shape).toBeLessThan(radiusFt(p) * 1.35);
   });
-  it('has nothing in the water', () => {
-    for (const q of all(id, undefined, { ...open, blocked: (x) => x > 40 })) if (!/^cairhien:|^common:/.test(q.shape)) expect(q.root?.x ?? q.x).toBeLessThan(41);
+  if (id !== 'cairhien-waygate') it('has nothing in the water', () => { // a manor is built where it is dry
+    for (const q of all(id, undefined, { ...open, blocked: (x) => x > 40 })) expect(q.root?.x ?? q.x).toBeLessThan(41);
   });
 });
 it('follows the story at Fal Dara, Tear and Manetheren', () => {
