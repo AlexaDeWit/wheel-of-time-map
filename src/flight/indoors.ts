@@ -1,7 +1,7 @@
 // Walking through doors and about in rooms: what one stands on there, what is in the way, and how one always gets out again.
 // The camera's own rules are in rig.ts. Where rooms are is in core/rooms.ts.
 import { FEET_PER_MILE, type XY } from '../contracts';
-import { headingOf, into, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
+import { headingOf, into, isHigh, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
 import { EXAGGERATION } from '../core/scale';
 import { EYE, footing, HEAD, roomAt } from '../kits/rooms';
 import type { Quarters, Rig, Pose } from './rig';
@@ -20,6 +20,8 @@ const PRESSED = 0.7;
 const OFFERS = 70, LOW = 30;
 /** Nearer than this to a building, in feet from its middle, its doors are looked at. */
 const CLOSE = 600;
+/** Feet of height in a room at which one walks as in a small house. In a great hall one gets on faster, up to three times. */
+const LOW_ROOM = 9;
 
 export class Indoors {
   /** The floor that somebody in there stands on, in the building's frame. */
@@ -75,9 +77,10 @@ export class Indoors {
     const was = open.indoors, door = nearest(o, x, z, eye);
     // Rooms may come to be round somebody who is there already, as when the page starts anew. And whoever is in the thickness of a wall is still in.
     open.indoors = isInside(o, x, z, eye) ? was || placed || fresh || o.gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out > -5; }) : was && !placed && !fresh && !this.isOut(o, x, z) && this.amid(o, x, z, eye);
-    const f = footing(o.plan, x, z, eye, open.indoors && was && !placed ? this.floor : undefined);
+    let f = footing(o.plan, x, z, eye, open.indoors && was && !placed ? this.floor : undefined);
+    if (fresh && was && open.indoors && !f?.free) { const free = this.roomNear(o, x, z, eye); if (free) { rig.place(outOf(o, free.x, free.z), EYE / FEET_PER_MILE, rig.heading, rig.pitch); f = footing(o.plan, free.x, free.z, eye, this.floor); } } // the story went on, and something was put where one stood
     if (open.indoors && f) this.floor = f.floor;
-    const k = open.indoors ? 1 : smooth(1.3 - door.feet / NEARS), q: Quarters | null = k > 0 ? { arm: (ARM + (7.8 - ARM) * (1 - k)) / FEET_PER_MILE, pace: 0.36 + 0.64 * (1 - k), inside: open.indoors, top: Infinity } : null;
+    const k = open.indoors ? 1 : smooth(1.3 - door.feet / NEARS), q: Quarters | null = k > 0 ? { arm: (ARM + (7.8 - ARM) * (1 - k)) / FEET_PER_MILE, pace: (0.36 + 0.64 * (1 - k)) * (open.indoors && f ? Math.min(3, Math.max(1, (Math.min(f.top, 99) - f.floor) / LOW_ROOM)) : 1), inside: open.indoors, top: Infinity } : null;
     if (q && f && (open.indoors || (f.out && door.past.out < 4)) && f.top < Infinity) {
       const under = (g: NonNullable<typeof f>) => Math.max(g.top - HEAD, g.floor + EYE);
       let top = under(f); // and of what is a step away, so that one ducks in time
@@ -89,6 +92,20 @@ export class Indoors {
     if (!open.indoors) rig.bump = 0;
     open.close = open.indoors ? 1 : k;
   }
+  /** A free spot near a point of a floor. */
+  private roomNear(o: Open, x: number, z: number, eye: number): { x: number; z: number } | null {
+    for (let far = 1; far < 24; far++) for (let i = 0; i < 12; i++) { const u = x + far * Math.cos((i * Math.PI) / 6), v = z + far * Math.sin((i * Math.PI) / 6), f = footing(o.plan, u, v, eye, this.floor); if (f?.free && !f.out) return { x: u, z: v }; }
+    return null;
+  }
+  /** Rooms that one can be taken to, in the order of the recipe. */
+  get rooms(): { id: string; name: string }[] { return open.now?.plan.rooms.filter((r) => r.spot).map(({ id, name }) => ({ id, name })) ?? []; }
+  /** The pose of somebody in the middle of things in one of them. */
+  spotIn(id: string): Pose | null {
+    const o = open.now, r = o?.plan.rooms.find((q) => q.id === id && q.spot);
+    if (!o || !r) return null;
+    const [x, z, turn] = r.spot!, f = footing(o.plan, x, z, r.y[0] + EYE);
+    return { p: outOf(o, x, z), y: ((f?.floor ?? r.y[0]) + EYE + o.house.elevFt()) * FT, heading: headingOf(o, turn), pitch: 0 };
+  }
   /** Has somebody pushed so long against the ceiling that they want out? */
   get pressed(): boolean { return open.indoors && (this.rig()?.bump ?? 0) > PRESSED; }
 
@@ -96,7 +113,7 @@ export class Indoors {
   doorstep(): { p: XY; heading: number } | null {
     const rig = this.rig(), o = open.now;
     if (!rig || !o || !o.gates.length) return null;
-    const [x, z] = into(o, rig.pos), { gate } = nearest(o, x, z, this.eye(o)), spot = (out: number) => outOf(o, gate.at[0] - Math.sin(gate.turn) * out, gate.at[2] + Math.cos(gate.turn) * out);
+    const [x, z] = into(o, rig.pos), low = o.gates.filter((g) => !isHigh(g)), { gate } = nearest({ gates: low.length ? low : o.gates }, x, z, this.eye(o)), spot = (out: number) => outOf(o, gate.at[0] - Math.sin(gate.turn) * out, gate.at[2] + Math.cos(gate.turn) * out);
     for (const out of [9, 12, 16, 22, 30, 7]) if (!this.outsideBlocked(spot(out))) return { p: spot(out), heading: headingOf(o, gate.turn) };
     return { p: spot(9), heading: headingOf(o, gate.turn) };
   }
@@ -106,8 +123,8 @@ export class Indoors {
     if (!rig || !o || !o.gates.length) return null;
     const [x, z] = into(o, rig.pos), eye = this.eye(o);
     if (open.indoors) return { in: true, house: o.name, room: roomAt(o.plan, x, z, this.floor)?.name };
-    const { feet, past: { out } } = nearest(o, x, z, eye);
-    return feet < OFFERS && out > 0 && eye < LOW ? { in: false, house: o.name } : null;
+    const { gate, feet, past: { out } } = nearest(o, x, z, eye);
+    return feet < OFFERS && out > 0 && eye - gate.at[1] < LOW && eye > gate.at[1] - 12 ? { in: false, house: o.name } : null;
   }
   /** A way in by the nearest door, for FlightService.follow. */
   enter(): ((dt: number) => Pose | null) | null {
@@ -130,7 +147,7 @@ export class Indoors {
   }
 }
 /** The doorway nearest to a point. `feet` counts from its sill. */
-function nearest(o: Open, x: number, z: number, y: number): { gate: Entrance; feet: number; past: ReturnType<typeof past> } {
+function nearest(o: Pick<Open, 'gates'>, x: number, z: number, y: number): { gate: Entrance; feet: number; past: ReturnType<typeof past> } {
   let best = { gate: o.gates[0], feet: Infinity, past: { out: 0, off: 0 } };
   for (const gate of o.gates) { const at = past(gate, x, z), feet = Math.hypot(at.out, at.off, Math.max(0, y - gate.at[1] - gate.h, gate.at[1] - y)); if (feet < best.feet) best = { gate, feet, past: at }; }
   return best;

@@ -44,5 +44,5 @@ export const citadel: Building = {
     for (const u of [-20, -10, 0, 10, 20]) own.back.put('window-frame', STONE, u, 2.6, 0, { seen: 2 });
     b.put('box', PAVING, 0, -0.4, 262, { size: [330, 0.4, 104], seen: 0, shade: 0.9 });
   },
-  inside: { says: [...heart.says, ...kings.says], build(r) { heart.build(r); kings.build(r); } },
+  inside: { says: [...heart.says, ...kings.says], build(r, now) { heart.build(r, now); kings.build(r, now); } },
 };

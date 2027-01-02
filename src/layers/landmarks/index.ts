@@ -197,7 +197,7 @@ const landmarks: Layer = {
       if (landmark.ways) ways.push(layWays({ pos: stand.pos, ...landmark.ways }));
       const on = (landmark: Model3D, stand: Stand): Standing => ({ landmark, stand, levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad, look: '' });
       const whole = on(landmark, stand);
-      for (const { id, x, y, z, turn, reach } of landmark.rooms ?? []) homes.push(layRooms({ id, pos: modelToWorld(stand, x, z), turn: turn - stand.turn, elevFt: () => baseOf(whole) + y, reach }));
+      for (const { id, x, y, z, turn, ground } of landmark.rooms ?? []) homes.push(layRooms({ id, pos: modelToWorld(stand, x, z), turn: turn - stand.turn, elevFt: () => baseOf(whole) + y, ground }));
       return [whole, ...(landmark.parts ?? []).map((part: Part) => on(part, { ...stand, pos: modelToWorld(stand, ...part.at) }))];
     }))).flat();
     day = story.now; // it may have moved while the models loaded

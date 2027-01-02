@@ -38,7 +38,7 @@ export interface PlacedLandmark extends Landmark {
 }
 
 /** Where the recipe of a building has its middle, in feet in the model's own axes, and how far it is turned, as for Raise.from. */
-export interface LandmarkRooms { id: string; x: number; y: number; z: number; turn: number; /** Feet from there to its furthest door to the open air. */ reach?: number }
+export interface LandmarkRooms { id: string; x: number; y: number; z: number; turn: number; /** As for layRooms(). */ ground?: readonly [number, number] }
 /** A level place to stand, in the model's own axes. Somebody on foot doesn't step off its edge, but for the sides in `open`, and the walls round it let them through at `gaps`. */
 export interface Deck { x: readonly [number, number]; z: readonly [number, number]; y: number; open?: string; gaps?: readonly { x: number; z: number; r: number }[] }
 /** Feet over a deck up to which one is on it, feet under it from which one is lifted onto it, and the height and thickness of what fences it in. */

@@ -26,15 +26,15 @@ const inside: Inside = {
   ],
   build(r) {
     const rock = (shade = 0.8) => seamless(shade, 4);
-    r.room({ id: 'gate-passage', name: 'Inside the river gate', x: [-5, 5], z: [-14, 20], y: [0, 10], floor: rough(0.8), walls: rock(0.84), ceiling: rock(0.74) });
-    r.room({ id: 'gate-stair', name: 'The dungeon stair', x: [-5, 5], z: [-45, -14.8], y: [DUNGEON, 9], floor: rough(0.78), walls: rock(), ceiling: rock(0.7) });
-    r.room({ id: 'guardroom', name: 'The guardroom', x: [-15, 15], z: [-69, -45.8], y: [DUNGEON, -5], floor: rough(0.84), walls: rock(0.84), ceiling: rock(0.72) });
-    r.room({ id: 'cells', name: 'The corridor of cells', x: [-4, 4], z: [-142, -69.8], y: [DUNGEON, -7], floor: rough(0.78), walls: rock(0.82), ceiling: rock(0.7) });
-    for (const [z, side, name] of OPEN) r.room({ id: `cell${z}`, name, x: side > 0 ? [5, 15] : [-15, -5], z: [z - 5.5, z + 5.5], y: [DUNGEON, -7.6], floor: rough(0.74), walls: rock(0.74), ceiling: rock(0.64) });
-    r.room({ id: 'deep-stair', name: 'The stair to the Great Holding', x: [-4, 4], z: [-188, -142.8], y: [HOLDING, -7], floor: rough(0.68), walls: rock(0.72), ceiling: rock(0.6) });
-    r.room({ id: 'holding-hall', name: 'The hallway to the Great Holding', x: [-3.5, 3.5], z: [-236, -188.8], y: [HOLDING, HOLDING + 8.6], floor: rough(0.66), walls: rock(0.7), ceiling: rock(0.58) });
-    r.room({ id: 'great-holding', name: 'The Great Holding', x: [-34, 30], z: [-290, -236.8], y: [HOLDING, HOLDING + 15], floor: rough(0.64), walls: rock(0.72), ceiling: rock(0.56) });
-    r.room({ id: 'holding-store', name: 'A room of the Great Holding', x: [4.3, 26], z: [-226, -202], y: [HOLDING, HOLDING + 10], floor: rough(0.62), walls: rock(0.68), ceiling: rock(0.56) });
+    r.room({ id: 'gate-passage', part: 'gate', name: 'Inside the river gate', x: [-5, 5], z: [-14, 20], y: [0, 10], floor: rough(0.8), walls: rock(0.84), ceiling: rock(0.74) });
+    r.room({ id: 'gate-stair', part: 'gate', name: 'The dungeon stair', x: [-5, 5], z: [-45, -14.8], y: [DUNGEON, 9], floor: rough(0.78), walls: rock(), ceiling: rock(0.7) });
+    r.room({ id: 'guardroom', part: 'gate', spot: [0, -49, Math.PI], name: 'The guardroom', x: [-15, 15], z: [-69, -45.8], y: [DUNGEON, -5], floor: rough(0.84), walls: rock(0.84), ceiling: rock(0.72) });
+    r.room({ id: 'cells', part: 'cells', spot: [0, -72, Math.PI], name: 'The corridor of cells', x: [-4, 4], z: [-142, -69.8], y: [DUNGEON, -7], floor: rough(0.78), walls: rock(0.82), ceiling: rock(0.7) });
+    for (const [z, side, name] of OPEN) r.room({ id: `cell${z}`, part: 'cells', name, x: side > 0 ? [5, 15] : [-15, -5], z: [z - 5.5, z + 5.5], y: [DUNGEON, -7.6], floor: rough(0.74), walls: rock(0.74), ceiling: rock(0.64) });
+    r.room({ id: 'deep-stair', part: 'deep', name: 'The stair to the Great Holding', x: [-4, 4], z: [-188, -142.8], y: [HOLDING, -7], floor: rough(0.68), walls: rock(0.72), ceiling: rock(0.6) });
+    r.room({ id: 'holding-hall', part: 'deep', name: 'The hallway to the Great Holding', x: [-3.5, 3.5], z: [-236, -188.8], y: [HOLDING, HOLDING + 8.6], floor: rough(0.66), walls: rock(0.7), ceiling: rock(0.58) });
+    r.room({ id: 'great-holding', part: 'holding', spot: [0, -240, Math.PI], name: 'The Great Holding', x: [-34, 30], z: [-290, -236.8], y: [HOLDING, HOLDING + 15], floor: rough(0.64), walls: rock(0.72), ceiling: rock(0.56) });
+    r.room({ id: 'holding-store', part: 'deep', name: 'A room of the Great Holding', x: [4.3, 26], z: [-226, -202], y: [HOLDING, HOLDING + 10], floor: rough(0.62), walls: rock(0.68), ceiling: rock(0.56) });
 
     r.door({ at: [0, 22], turn: 0, w: 4.8, h: 8, y: 0, out: 4.2, mat: STONE, shade: 0.75, leaf: { part: 'great-door-leaf', mat: WOOD, shade: 0.9, out: 1.4, size: [4.8, 8] } });
     const way = (x: number, z: number, turn: number, y: number, w: number, h: number) => r.door({ at: [x, z], turn, w, h, y, mat: STONE, shade: 0.74 });

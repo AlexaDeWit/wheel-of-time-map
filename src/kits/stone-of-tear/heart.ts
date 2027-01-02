@@ -4,11 +4,13 @@
 // and among them, under a dome far overhead, the open floor where the High Lords stood in a ring. Golden lamps hang on golden chains. The
 // floorstones are pale and worn. And the sword: in the air, then driven into the floor, then gone. Ours: every other measure, how many
 // columns there are, the vaults between them, and the stair.
+import { groinsRise, type Groins } from '../groins';
 import type { Inside } from '../rooms';
-import { COLUMN, CRYSTAL, FLOOR, hung, Q, seamless, stand, STONE, tapestry, TO, worn } from './stuffs';
+import { COLUMN, CRYSTAL, FLOOR, hung, seamless, stand, STONE, tapestry, TO, worn } from './stuffs';
 
 /** Feet: from the middle of the hall to its walls, from column to column, its floor, where its vaults spring, and half the width of what is open under the dome. */
 export const HALL = { half: 121, bay: 22, floor: -28, spring: 26, open: 55 } as const;
+const VAULT: Groins = { bay: HALL.bay, high: 11, open: HALL.open, drum: 8, dome: 43 };
 /** Feet from the middle to each line of columns. */
 const LINES = [-99, -77, -55, -33, -11, 11, 33, 55, 77, 99];
 
@@ -21,9 +23,9 @@ export const heart: Inside = {
   ],
   build(r) {
     const { half, floor, spring } = HALL;
-    r.room({ id: 'guard-hall', name: 'The guard hall', x: [-24, 24], z: [176, 202], y: [0, 26], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
-    r.room({ id: 'great-stair', name: 'The great stair', x: [-13, 13], z: [124, 174], y: [floor, 24], floor: worn(4), walls: seamless(0.9), ceiling: seamless(0.8) });
-    r.room({ id: 'heart', name: 'The Heart of the Stone', x: [-half, half], z: [-half, half], y: [floor, spring], floor: worn(7.33, 1.02), walls: seamless(0.86, 7.5), ceiling: seamless(0.9, 4) });
+    r.room({ id: 'guard-hall', part: 'door', spot: [0, 198, Math.PI], name: 'The guard hall', x: [-24, 24], z: [176, 202], y: [0, 26], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
+    r.room({ id: 'great-stair', part: 'door', name: 'The great stair', x: [-13, 13], z: [124, 174], y: [floor, 24], floor: worn(4), walls: seamless(0.9), ceiling: seamless(0.8) });
+    r.room({ id: 'heart', part: 'heart', spot: [0, 30, Math.PI], name: 'The Heart of the Stone', x: [-half, half], z: [-half, half], y: [floor, spring], vault: { rise: groinsRise(VAULT), groins: VAULT }, floor: worn(7.33, 1.02), walls: seamless(0.86, 7.5), ceiling: seamless(0.9, 4) });
     r.door({ at: [0, 204], turn: 0, w: 9, h: 15, y: 0, out: 4.2, mat: STONE, shade: 0.8, leaf: { part: 'great-door-leaf', mat: 'wood', shade: 1.1, out: 1.4, size: [9, 15] } });
     r.door({ at: [0, 175], turn: 0, w: 14, h: 18, y: 0, mat: STONE, shade: 0.9, trim: STONE });
     r.door({ at: [0, 122.5], turn: 0, w: 12, h: 31, y: floor, mat: STONE, shade: 0.9, trim: STONE });
@@ -50,6 +52,5 @@ export const heart: Inside = {
     h.put('callandor-sunk', CRYSTAL, 0, 0, 0, { turn: 0.3, shade: 1.45, when: 'callandor-in-the-floor' }).put('floor-cracks', FLOOR, 0, 0, 0, { shade: 0.5, when: 'callandor-in-the-floor' });
     h.put('sword-hole', STONE, 0, 0, 0, { turn: 0.3, when: 'callandor-taken' }).put('floor-cracks', FLOOR, 0, 0, 0, { shade: 0.5, when: 'callandor-taken' });
     r.light(0, floor + 9, 0, 1.6);
-    void Q;
   },
 };

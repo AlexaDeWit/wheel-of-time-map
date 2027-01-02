@@ -359,7 +359,7 @@ export class Rig {
 
   /** A step on foot. The walls between rooms are thin, so there it is made of shorter ones. */
   private stride(dx: number, dy: number) {
-    const n = this.quarters ? Math.min(12, Math.max(1, Math.ceil(Math.hypot(dx, dy) / (this.arm * 0.25)))) : 1;
+    const n = this.quarters ? Math.min(36, Math.max(1, Math.ceil(Math.hypot(dx, dy) / (this.arm * 0.25)))) : 1;
     for (let i = 0; i < n; i++) this.walk(dx / n, dy / n);
   }
   /** The push and the last step of someone on foot, and how much they were just sent back near `at`. */

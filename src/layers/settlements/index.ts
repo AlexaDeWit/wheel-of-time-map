@@ -203,7 +203,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
   const lifts = paint.length ? [laying(t, paint)] : [], { pos } = t;
-  for (const { id, x, z, turn, up } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, elevFt: () => ctx.terrain.elevFt(at) + up })); }
+  for (const { id, x, z, turn, up, ground } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, ground, elevFt: () => ctx.terrain.elevFt(at) + up })); }
   t.laid = { key, distant: far, urban, drowned: site.drowned, lift: () => { for (const lift of lifts) lift(); } };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);
   t.districts = list;
@@ -566,7 +566,7 @@ const settlements: Layer = {
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
     desk = new Desk();
-    drawer.of = (id) => { const by = desk, job = by.rooms(id); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
+    drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
     for (const key of USUAL) pool.kind(key);

@@ -88,7 +88,7 @@ export const parts: Forms = {
   'stand-flames': both([2.5, 0.5, 2.5], (m, rich) => { for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; m.at(1).lathe([[0.03, 0], [0.11, 0.16], [0, 0.5]], rich ? 6 : 3, [0.9, 1.25], 1.05 * Math.cos(a), 1.05 * Math.sin(a)); } }, { stretch: 1.4 }),
   /** The hole that the sword left in a floorstone. */
   'sword-hole': both([0.3, 0.02, 0.09], (m) => m.at(0.1).quad([-0.13, 0.015, 0.04], [0.13, 0.015, 0.04], [0.13, 0.015, -0.04], [-0.13, 0.015, -0.04]), { stretch: 2 }),
-  callandor: power.callandor, 'callandor-sunk': power['callandor-sunk'], 'callandor-laid': power['callandor-laid'], 'sword-stand': power['sword-stand'], 'stand-gems': power['stand-gems'], 'stand-gems-b': power['stand-gems-b'], 'redstone-doorway': power['redstone-doorway'],
+  'floor-cracks': power['floor-cracks'], callandor: power.callandor, 'callandor-sunk': power['callandor-sunk'], 'callandor-laid': power['callandor-laid'], 'sword-stand': power['sword-stand'], 'stand-gems': power['stand-gems'], 'stand-gems-b': power['stand-gems-b'], 'redstone-doorway': power['redstone-doorway'],
 
   // ---------- Halls and the king's rooms ----------
   /** Cloth on a wall, and what is woven into it: a border, hills, and a rider under a rising sun. */

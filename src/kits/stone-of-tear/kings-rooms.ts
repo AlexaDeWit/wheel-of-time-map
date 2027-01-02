@@ -22,10 +22,10 @@ export const kings: Inside = {
     { what: 'The corridor, and where each piece of furniture stands. There are thirty lamps here in place of a hundred.', basis: 'guess', why: 'The books say what is in the rooms, not how they lie. A hundred lamps would hide the ceiling in a room that one can see whole.' },
   ],
   build(r) {
-    r.room({ id: 'corridor', name: 'A corridor of the Stone', x: [25, 148], z: [184, 200], y: [0, 18], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
-    r.room({ id: 'river-corridor', name: 'A corridor of the Stone', x: [133, 148], z: [-120, 183], y: [0, 18], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
-    r.room({ id: 'anteroom', name: 'The kings’ anteroom', plan: Array.from({ length: N }, (_, i) => { const a = ((i + 0.5) / N) * 2 * Math.PI; return [X + R * Math.cos(a), Z + R * Math.sin(a)] as const; }), y: [0, 38], floor: { mat: BLACK, shade: 0.34, size: 5 }, walls: seamless(0.95, 4.8), ceiling: seamless(0.86, 5) });
-    r.room({ id: 'bedchamber', name: 'The king’s bedchamber', x: BED.x, z: BED.z, y: [0, 21], floor: worn(3.4, 0.9), walls: { mat: MARBLE, shade: 0.9, size: 4 }, ceiling: { mat: MARBLE, shade: 0.84, size: 5 } });
+    r.room({ id: 'corridor', part: 'way', name: 'A corridor of the Stone', x: [25, 148], z: [184, 200], y: [0, 18], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
+    r.room({ id: 'river-corridor', part: 'river', name: 'A corridor of the Stone', x: [133, 148], z: [-120, 183], y: [0, 18], floor: worn(4), walls: seamless(0.92), ceiling: seamless(0.84) });
+    r.room({ id: 'anteroom', part: 'kings', spot: [X, Z + 60, Math.PI], name: 'The kings’ anteroom', plan: Array.from({ length: N }, (_, i) => { const a = ((i + 0.5) / N) * 2 * Math.PI; return [X + R * Math.cos(a), Z + R * Math.sin(a)] as const; }), y: [0, 38], floor: { mat: BLACK, shade: 0.34, size: 5 }, walls: seamless(0.95, 4.8), ceiling: seamless(0.86, 5) });
+    r.room({ id: 'bedchamber', part: 'kings', spot: [X, BED.z[1] - 6, Math.PI], name: 'The king’s bedchamber', x: BED.x, z: BED.z, y: [0, 21], floor: worn(3.4, 0.9), walls: { mat: MARBLE, shade: 0.9, size: 4 }, ceiling: { mat: MARBLE, shade: 0.84, size: 5 } });
     r.door({ at: [24.5, 192], turn: -Math.PI / 2, w: 9, h: 13, y: 0, mat: STONE, shade: 0.9, trim: STONE });
     r.door({ at: [140.5, 183.5], turn: 0, w: 10, h: 14, y: 0, mat: STONE, shade: 0.9, trim: STONE });
     r.door({ at: [148.5, Z], turn: -Math.PI / 2, w: 12, h: 18, y: 0, mat: STONE, shade: 0.9, trim: GILT });
