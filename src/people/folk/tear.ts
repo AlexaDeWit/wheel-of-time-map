@@ -64,6 +64,61 @@ const folk: Folk = {
       wear: (t) => t.flesh({ arms: true }).breeches('c', { baggy: 0.09, to: 0.9, tied: true }).barefoot().vest('a', { open: 10 }).sash('a', { tail: false }).hair('short'),
       says: [inferred('Barefoot, in breeches tied like a man\'s.', 'Most of the city\'s poor go like this.', 'TDR 48')],
     },
+    // ---------- In the Stone ----------
+    {
+      id: 'captain', name: 'An officer of the Defenders', build: { frame: 'man', girth: 1.08 }, tall: [5.7, 6.1], weight: 0, moves: ['proud'],
+      dyes: {},
+      wear: (t) => t.flesh({ fists: true }).breeches('black', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'black', split: 4, sleeves: { puff: 'gold', cuff: 'black' } }).plate('steel', { trim: 'gold' }).sword().hair('short').helmet('ridged', 'steel', { plume: 'white' }),
+      says: [book('Short white plumes on the helmet show an officer. He carries no spear.', 'TSR 3'), guess('Gold on the breastplate.', 'To tell him from his men.')],
+    },
+    {
+      id: 'off-duty', name: 'A Defender off duty', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0, moves: ['walk', 'sit', 'lean', 'talk', 'listen'],
+      dyes: { b: ['cream', 'white'] },
+      wear: (t) => t.flesh().shirt('b').breeches('black', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'black', split: 10, open: 20, sleeves: { puff: 'gold', cuff: 'black' } }).hair('short'),
+      says: [book('Off duty they go bareheaded, without arms, and with their coats undone.', 'TSR 3')],
+    },
+    {
+      id: 'servant', name: 'A servant of the Stone', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 0, moves: ['stand', 'walk', 'listen'],
+      dyes: { b: ['white', 'cream'] },
+      wear: (t) => t.flesh().shirt('b').breeches('white', { to: 0.94 }).breeches('black', { to: 0.72, baggy: 0.05 }).shoes('black').coat({ hem: 0.45, ink: 'black', trim: 'gold', collar: 'high', sleeves: { cuff: 'gold' }, buttons: 'gold' }).hair('back'),
+      says: [book('The servants of the Stone wear black and gold.', 'TSR 3', 'KoD 21'), guess('The cut of the coat.', 'The books only give the colors.')],
+    },
+    {
+      id: 'waiter', name: 'A servant with a tray', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 0, moves: ['hold', 'carry'],
+      dyes: { b: ['white', 'cream'] },
+      wear: (t) => t.flesh().shirt('b').breeches('white', { to: 0.94 }).breeches('black', { to: 0.72, baggy: 0.05 }).shoes('black').coat({ hem: 0.45, ink: 'black', trim: 'gold', collar: 'high', sleeves: { cuff: 'gold' }, buttons: 'gold' }).hair('back').tray('silver', ['olive', 'cream', 'rust']),
+      says: [book('The servants of the Stone wear black and gold.', 'TSR 3', 'KoD 21'), book('They carry olives, cheese and nuts about on silver trays.', 'TSR 2')],
+    },
+    {
+      id: 'lords-man', name: 'A servant of a High Lord', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 0, moves: ['hold', 'carry', 'stand'],
+      dyes: { b: ['white', 'cream'] },
+      wear: (t) => t.flesh().shirt('b').breeches('white', { to: 0.94 }).breeches('red', { to: 0.72, baggy: 0.05 }).shoes('black').coat({ hem: 0.45, ink: 'red', trim: 'gold', collar: 'high', sleeves: { cuff: 'gold' }, buttons: 'gold' }).hair('back').tray('silver', ['olive', 'cream', 'rust']),
+      says: [book('Each High Lord dresses his servants in colors of his own. Those who wait on the card players wear red and gold.', 'TSR 2', 'TSR 3')],
+    },
+    {
+      id: 'maid', name: 'A maid of the Stone', build: { frame: 'woman' }, tall: [5, 5.5], weight: 0, moves: ['walk', 'stand', 'talk'],
+      dyes: { b: ['white', 'cream'] },
+      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.05, ink: 'black', flare: 0.3, trim: 'gold', sleeves: { cuff: 'gold' } }).apron('b', { hem: 0.3, flare: 0.3 }).hair('back').bun(),
+      says: [book('The women wear the black and gold as well.', 'TSR 3', 'KoD 21'), guess('The apron.', 'For the work they do.')],
+    },
+    {
+      id: 'linen-maid', name: 'A maid with the washing', build: { frame: 'woman' }, tall: [5, 5.5], weight: 0, moves: ['carry', 'hold'],
+      dyes: { b: ['white', 'cream'] },
+      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.05, ink: 'black', flare: 0.3, trim: 'gold', sleeves: { cuff: 'gold' } }).apron('b', { hem: 0.3, flare: 0.3 }).hair('back').bun().basket('straw', 'white'),
+      says: [book('The women wear the black and gold as well.', 'TSR 3', 'KoD 21'), guess('The basket of linen.', 'So large a house has washing every day.')],
+    },
+    {
+      id: 'cook', name: 'A cook', build: { frame: 'woman', girth: 1.22 }, tall: [5, 5.5], weight: 0, moves: ['knead', 'stand', 'talk'],
+      dyes: { a: ['graybrown', 'russet', 'gray'], b: ['white', 'cream', 'undyed'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.08, flare: 0.28, sleeves: { to: 0.5 } }).apron('b', { hem: 0.18, flare: 0.28, bib: true }).hair('back').bun().kerchief('b', { cover: true }),
+      says: [book('The Stone has a kitchen with several cooks.', 'TSR 9'), guess('Her clothes.', 'The books don’t describe them.')],
+    },
+    {
+      id: 'scullion', name: 'A kitchen boy', build: { frame: 'child' }, tall: [4.1, 4.9], weight: 0, moves: ['carry', 'knead', 'squat', 'stand'],
+      dyes: { a: ['undyed', 'gray', 'graybrown'], b: ['cream', 'undyed'], c: ['graybrown', 'gray'] },
+      wear: (t) => t.flesh().shirt('a').breeches('c', { baggy: 0.05, to: 0.9 }).barefoot().apron('b', { hem: 0.3, flare: 0.12 }).hair('short').basket('straw', 'rust'),
+      says: [guess('Children who fetch and carry.', 'Every great kitchen had them.')],
+    },
   ],
 };
 export default folk;

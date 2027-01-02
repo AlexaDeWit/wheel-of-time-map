@@ -34,11 +34,12 @@ export function inside(m: Mass, x: number, y: number, z: number): boolean {
   const c = Math.cos(m.turn), s = Math.sin(m.turn), dx = x - m.x, dz = z - m.z, k = wideAt(m, y) / 2;
   return Math.abs(dx * c - dz * s) < m.w * k && Math.abs(dx * s + dz * c) < m.d * k;
 }
-/** How high a block may be there, so that the king's windows still look down on the river, and the terrace on the city. */
+/** How high a block may be there, so that the king's windows still look down on the river, the terrace on the city, and the guest rooms to the north. */
 export function roomFor(x: number, z: number, reach: number): number {
-  const river = CITADEL.x - 200 - x, city = x - TERRACE.x[1];
+  const river = CITADEL.x - 200 - x, city = x - TERRACE.x[1], north = -424 - z;
   if (river > -reach && Math.abs(z + 223) < 260 + 0.4 * river + reach) return TOP - 20 - 0.17 * Math.max(0, river);
   if (city > -reach && Math.abs(z) < 190 + 0.5 * city + reach) return TOP - 14 - 0.17 * Math.max(0, city);
+  if (north > -reach && Math.abs(x + 96) < 90 + 0.5 * north + reach) return TOP - 120 - 0.17 * Math.max(0, north);
   // The citadel itself, and the tower beside it.
   return x + reach > -480 && x - reach < 200 && z + reach > -340 && z - reach < 420 ? TOP - 12 : Infinity;
 }
