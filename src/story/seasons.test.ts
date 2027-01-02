@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import places from '../../world/skeleton/places.json';
-import { SUMMER, weatherOver, type Patch } from '../core/season';
+import { SUMMER, uHere, uHereToo, weatherOver, type Patch } from '../core/season';
 import { SUBJECTS } from './changes';
 import { patchesOn, weatherOn } from './seasons';
 import { ALL, at, START } from './when';
@@ -8,6 +8,9 @@ import { ALL, at, START } from './when';
 const posOf = (id: string) => (places as unknown as { id: string; pos: [number, number] }[]).find((p) => p.id === id)!.pos;
 const over = (id: string, when: number) => weatherOver(weatherOn(when), posOf(id), patchesOn(when).map((p): Patch => ({ ...p, pos: posOf(p.place) })));
 
+it('is summer where nobody sets a season, as in the gallery', () => {
+  for (const u of [uHere, uHereToo]) expect(u.value.toArray()).toEqual([0, 0, 0, 0]);
+});
 it('opens in winter, and spring breaks at the end of the first book', () => {
   for (const id of ['emonds-field', 'baerlon', 'caemlyn', 'fal-dara']) expect(over(id, START).dead, id).toBeGreaterThan(0.99);
   expect(over('caemlyn', at('EotW', 52)).bare).toBeGreaterThan(0.99);

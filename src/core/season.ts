@@ -41,7 +41,8 @@ const SOUTH = [-1650, -950] as const;
  *  Madding (WH 35). In Illian, Tear and Ebou Dar it rains (TPoD 13 and 21, WH 29, CoT 23), and in southern Altara too (CoT 28). */
 const SNOW = [-1460, -1180] as const;
 
-const v4 = () => uniform(new Vector4()).setGroup(renderGroup);
+/** Summer until someone sets a season, as in the gallery: a bare Vector4 would have w at 1, and that is deep snow. */
+const v4 = () => uniform(new Vector4(0, 0, 0, 0)).setGroup(renderGroup);
 /** The scene's origin in miles. */
 const uFrom = uniform(new Vector3()).setGroup(renderGroup);
 /** dead, bare, fields, snow; then parch, gold, dry, mild; then the places with idle fields and with green land: where, and how many miles, or 0. */
