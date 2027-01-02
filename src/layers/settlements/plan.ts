@@ -945,6 +945,8 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     }
     end();
   }
+  // Nobody builds on the causeways where the streets end.
+  if (spans) for (const { pts } of set.arms ?? []) for (const [x, z, turn] of walk(pts, () => 30)) if (Math.hypot(x, z) > R * edge(Math.atan2(z, x))) b.ground.take(x, z, 31, 100, turn);
   if (spans) yield* bridged(b, streets.filter((s) => !s.canal), around.water, dry);
   yield;
   if (square) b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);

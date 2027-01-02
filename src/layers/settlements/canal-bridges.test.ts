@@ -58,3 +58,8 @@ test('Illian has many, with one gray and by the port, and whoever goes over one 
   // No house on a bridge, and water under each.
   for (const p of spans) { expect(t.homes.some((h) => Math.hypot(h.x - p.x, h.z - p.z) < 20)).toBe(false); expect(t.lanes.some((l) => l.way === Way.Water && l.over && Math.abs(l.pts[0][0] + l.pts[1][0] - 2 * p.x) < 60)).toBe(true); }
 });
+test('no house stands on the road out of Illian', () => {
+  const place = { id: 'illian-city', name: 'Illian', type: 'city', culture: 'illianer', importance: 1, status: 'inhabited', pos: [0, 0] } as unknown as Place, out = Array.from({ length: 76 }, (_, i): P2 => [0, -i * 200]);
+  const t = planTown(place, { roads: [-Math.PI / 2], arms: [{ heading: -Math.PI / 2, pts: out }], blocked: () => false });
+  expect(t.homes.filter((h) => Math.abs(h.x) < 20 && h.z < -2000)).toEqual([]);
+});

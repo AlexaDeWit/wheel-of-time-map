@@ -66,7 +66,8 @@ function marsh(c: Course, from: number, bridges: readonly number[], first: numbe
       for (let z = -far, off = between(-90, 90); z <= far; z += 40) pts.push(at(s + (Math.abs(z) < 50 ? 0 : off * Math.sin(((Math.abs(z) - 50) / 200) * Math.sign(z))), z));
       run(pts, between(20, 25));
     }
-    for (let s = first * LONG; s < last * LONG; s += between(90, 260)) {
+    // None near the last houses of the city.
+    for (let s = Math.max(first, 14) * LONG; s < last * LONG; s += between(90, 260)) {
       const side = rng() < 0.5 ? -1 : 1, half = between(9, 34), z = side * (HALF + 24 + half + between(0, 260)), turn = between(-60, 60);
       run([at(s, z), at(s + between(30, 110), z + side * Math.abs(turn) * 0.5)], half);
     }
