@@ -31,7 +31,7 @@ export const heeth: Building = {
     const wall = (a: number, out = 0) => t.from((R + out) * Math.sin(a), 0, (R + out) * Math.cos(a), -a);
     t.put('drum', STONE, 0, 0, 0, { size: [THICK, HIGH, THICK], seen: 0, shade: GRAY }).put('drum-top', STONE, 0, HIGH - 4.6, 0, { size: [84, 12, 84], seen: 0, shade: GRAY });
     // The one door on the ground, and the floors of the trap.
-    strongDoor(wall(0, 2.6), 0, { wide: 6.2, high: 10.2 }); wall(0, 2.2).put('box', STONE, 0, 0, -1.6, { size: [11, 12.6, 4], seen: 0, shade: GRAY * 1.12 }); lamps(wall(0, 2.4), [-7.4, 7.4], 9);
+    strongDoor(wall(0, 2.6), 0, { wide: 6.2, high: 10.2 }); wall(0, 2.2).put('box', STONE, 0, 0, -1.6, { size: [11, 12.6, 4], seen: 0, shade: GRAY * 1.12 }); lamps(wall(0, 2.4), [-5.2, 5.2], 9);
     for (const [y, n, from] of [[5, 7, 0.45], [FLOORS[1] + 4, 8, 0.2], [FLOORS[2] + 4, 9, 0.5]] as const) for (let i = 0; i < n; i++) wall(from + (i / n) * Math.PI * 2, y < 8 ? 2 : 0).put('arrowslit', STONE, 0, y, -0.2, { size: [undefined, 6, undefined], shade: GRAY * 1.1 });
     // The ramp: it leaves a door on the second level and winds past slits to a door on the fourth.
     const a0 = 0.62, bays = 9, each = 0.292, lift = (FLOORS[3] - FLOORS[1]) / bays;
@@ -48,7 +48,7 @@ export const heeth: Building = {
     for (let i = -4; i <= 4; i++) { const a = Math.PI + i * 0.285; t.from(39.4 * Math.sin(a), 0, 39.4 * Math.cos(a), -a).put('hoarding', 'wood', 0, HIGH - 2, 0, { seen: 0 }).put('box', 'wood', 0, HIGH + 9.4, 2.6, { size: [13, 0.6, 9], seen: 0, shade: 0.85 }); }
     const on = t.from(0, top, 0), big = 1.36, up = on.from(0, 5, 0);
     on.put('block', STONE, 0, 0, 0, { size: [34, 5, 34], seen: 0, shade: GRAY * 1.05 }); up.put('signal-works', DARK, 0, 0, 0, { size: [24 * big, 18.6 * big, 24 * big], seen: 0, shade: 1.3 });
-    for (let k = -1; k <= 1; k++) { const a = k * Math.PI / 2, at = up.from(8.4 * big * Math.sin(a), 0, 8.4 * big * Math.cos(a), -a); at.put('mirror', STEEL, 0, 2.5, -2.4, { size: [14, 14, 5.4], seen: 0, shade: 1.35 }); at.put('lamp-shelf', DARK, 0, 0.1, 4.4, { size: [7.6, undefined, undefined], shade: 1.3, seen: 3 }); for (const x of [-2.85, -0.95, 0.95, 2.85]) at.put('lamplight', 'glow', x, 1, 4.4, { seen: 1 }); }
+    for (let k = -1; k <= 1; k++) { const a = k * Math.PI / 2, at = up.from(8.4 * big * Math.sin(a), 0, 8.4 * big * Math.cos(a), -a); at.put('mirror', STEEL, 0, 2.5, -2.4, { size: [14, 14, 5.4], seen: 0, shade: 1.35 }); at.put('box', DARK, 0, -0.4, -0.7, { size: [0.9, 10.2, 0.9], seen: 0 }).put('box', DARK, 0, -0.6, 4.4, { size: [1.2, 1, 1.2], seen: 0 }); at.put('lamp-shelf', DARK, 0, 0.1, 4.4, { size: [7.6, undefined, undefined], shade: 1.3, seen: 3 }); for (const x of [-2.85, -0.95, 0.95, 2.85]) at.put('lamplight', 'glow', x, 1, 4.4, { seen: 1 }); }
     for (const a of [2.2, 2.8, 3.5, 4.1]) { const at = on.from(31 * Math.sin(a), 0, 31 * Math.cos(a), -a); at.put('kettle', DARK, 0, 0, 0, { shade: 1.15 }).put('lamplight', 'glow', 0, 0.4, 0, { size: [0.6, 1, 0.6], seen: 1.5 }); }
     for (const [x, z] of [[-20, 16], [-22.5, 14.5], [-19, 19], [22, -12], [24, -9]]) on.put('barrel', 'wood', x, 0, z);
     on.put('box', STONE, 21, 0, 21, { size: [10, 9.5, 10], seen: 0, shade: GRAY }).put('box', 'wood', 21, 9.5, 21, { size: [11.4, 0.7, 11.4], seen: 3, shade: 0.9 }); on.from(21, 0, 16, Math.PI).put('door-strapped', 'wood', 0, 0.1, 0, { size: [4.2, 7.4, undefined] });

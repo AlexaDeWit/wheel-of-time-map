@@ -118,7 +118,7 @@ function crown(m: Model, rich: boolean) {
     m.at(1).quad(p(a, 22, 65), p(b, 22, 65), p(b, top, 65.6), p(a, top, 65.6)); if (!rich) { m.at(0.84).quad(p(b, 22, 61), p(a, 22, 61), p(a, top, 65.6), p(b, top, 65.6)); continue; }
     m.at(0.84).quad(p(b, 22, 61), p(a, 22, 61), p(a, top, 61), p(b, top, 61)).at(0.9).quad(p(b, 22, 65), p(b, 22, 61), p(b, top, 61), p(b, top, 65.6)).quad(p(a, 22, 61), p(a, 22, 65), p(a, top, 65.6), p(a, top, 61));
     m.at(1.08).tri(p(a, top, 65.6), p(b, top, 65.6), p(c, top + 3, 63.4)).tri(p(b, top, 65.6), p(b, top, 61), p(c, top + 3, 63.4)).tri(p(b, top, 61), p(a, top, 61), p(c, top + 3, 63.4)).tri(p(a, top, 61), p(a, top, 65.6), p(c, top + 3, 63.4));
-    m.at(0.2).quad(p(c - 0.0016, 23, 65.9), p(c + 0.0016, 23, 65.9), p(c + 0.0016, 28.5, 66.1), p(c - 0.0016, 28.5, 66.1));
+    m.at(0.2).quad(p(c - 0.0016, 23, 64.75), p(c + 0.0016, 23, 64.75), p(c + 0.0016, 28.5, 65.25), p(c - 0.0016, 28.5, 65.25));
     for (const q of [i / teeth, (i + 0.5) / teeth]) m.at(1.04).quad(p(q - 0.006, 3, 58.4), p(q + 0.006, 3, 58.4), p(q + 0.006, 16, 65.4), p(q - 0.006, 16, 65.4)).at(0.66).quad(p(q + 0.006, 3, 58.4), p(q + 0.006, 3, 55), p(q + 0.006, 16, 60), p(q + 0.006, 16, 65.4)).quad(p(q - 0.006, 3, 55), p(q - 0.006, 3, 58.4), p(q - 0.006, 16, 65.4), p(q - 0.006, 16, 60));
   }
 }
@@ -167,7 +167,7 @@ function flame(m: Model, rich: boolean) {
 function post(m: Model, rich: boolean) {
   const n = rich ? 16 : 5; m.at(1).lathe([[3.4, -2], [3.4, 1.4], [2.3, 2.6], [1.5, 7], [1.3, 15], [1.9, 20], [3.2, 22.6], [2.8, 23.2], [0, 23.2]], n, [0.95, 1.06, 0.94, 0.98, 1, 0.84, 1.08, 1]);
   if (rich) for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, c = Math.cos(a), s = Math.sin(a); m.at(1.04).beam([1.8 * c, 19, 1.8 * s], [4.2 * c, 24.4, 4.2 * s], 0.5, 1.1).beam([4.2 * c, 24.4, 4.2 * s], [3.1 * c, 28.6, 3.1 * s], 0.4, 0.9).beam([3.1 * c, 28.6, 3.1 * s], [0, 31, 0], 0.4, 0.8); }
-  else m.at(0.98).lathe([[3.8, 29], [0, 31]], 5);
+  else { for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; m.at(1).beam([2.4 * Math.cos(a), 22, 2.4 * Math.sin(a)], [2.8 * Math.cos(a), 29.4, 2.8 * Math.sin(a)], 0.6, 0.6, false); } m.at(0.98).lathe([[3.8, 29], [0, 31]], 5); }
 }
 
 /** A banner 30 by 20 on a pole at its left, in the wind. Seven arms of cloth wind out from a flame, each a part in its own color. */

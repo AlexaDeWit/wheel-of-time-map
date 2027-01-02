@@ -113,7 +113,7 @@ function domeOfTruth(b: Raise) {
       for (const s of [-1, 1]) out.put('block', WHITE, s * 15.1, 0, -THICK / 2, { size: [10.2, EAVES, THICK], seen: 0 }); out.put('box', WHITE, 0, 27.5, -THICK / 2, { size: [20.2, EAVES - 27.5, THICK], seen: 0 });
       out.put('archway', WHITE, 0, 0, -0.6, { size: [26, 33, undefined], seen: 0 }); within.put('archway', WHITE, 0, 0, 0, { size: [26, 33, undefined], seen: 0 });
       for (const s of [-1, 1]) { out.put('box', WHITE, s * 9.4, 0, -THICK / 2, { size: [2.8, 27.6, THICK - 0.4], seen: 0, shade: 0.9 }); out.from(s * 8.6, 0.3, 1.6, s > 0 ? 0.35 : Math.PI - 0.35).from(3.9, 0, 0).put('gate-leaf', WHITE, 0, 0, 0, { size: [7.6, 20, undefined], seen: 5, shade: 0.93 }); hang(out, 'children', s * 14.6, 15, 1.7, 13.5, 4, `!${HELD}`); }
-      out.put('sun-disc', GOLD, 0, 33.3, 1.4, { size: [6.4, 6.4, undefined], seen: 3 }); out.put('box', WHITE, 0, 40, 0, { size: [wide, 2, 3.4], seen: 3, shade: 1.06 });
+      out.put('sun-disc', GOLD, 0, 33.3, 1.05, { size: [6.4, 6.4, undefined], seen: 3 }); out.put('box', WHITE, 0, 40, 0, { size: [wide, 2, 3.4], seen: 3, shade: 1.06 });
     } else {
       out.put('block', WHITE, 0, 0, -THICK / 2, { size: [wide, EAVES, THICK], seen: 0 }).put('truth-bay', WHITE, 0, 0, 0, { seen: 0 });
       within.put('alcove-bay', WHITE, 0, 0, 0, { seen: 9, shade: 0.78 });

@@ -20,14 +20,15 @@ const tier = (m: Model, rich: boolean) => {
   if (rich) m.at(1).lathe([[R + 1.5, -0.5], [R + 1.5, 2.5], [R, 3.5], [R - 1, T - 4], [R + 1.6, T - 2], [R + 1.6, T], [0, T]], N, [1.08, 1.05, 0.97, 0.78, 1.12, 1]);
   else m.at(1).lathe([[R + 0.8, -0.5], [R - 0.8, T - 4], [R + 1.6, T], [0, T]], N, [0.98, 0.95, 1]);
   for (let i = 0; i < N; i++) {
-    const c = on(R, (i / N) * TAU), f = on(R * Math.cos(Math.PI / N), ((i + 0.5) / N) * TAU), w = 2.6;
+    const c = on(R, (i / N) * TAU), flat = on(R * Math.cos(Math.PI / N), ((i + 0.5) / N) * TAU), w = 2.6;
+    const f = (u: number, y: number, o: number) => flat(u, y, rich ? o - Math.max(0, Math.min(1, (y - 3.5) / (T - 7.5))) : o); // the wall leans in
     m.at(1.1).quad(c(-w, 0, 2.6), c(w, 0, 2.6), c(w * 0.8, T - 4, 1.4), c(-w * 0.8, T - 4, 1.4)).at(0.86).quad(c(w, 0, 2.6), c(w, 0, -2), c(w * 0.8, T - 4, -2.6), c(w * 0.8, T - 4, 1.4)).quad(c(-w, 0, -2), c(-w, 0, 2.6), c(-w * 0.8, T - 4, 1.4), c(-w * 0.8, T - 4, -2.6));
     for (const u of [-4.4, 4.4]) {
       const at = (x: number, y: number, o: number) => f(u + x, y, o);
       if (!rich) { m.at(0.25).quad(at(-1.6, 16, 0.3), at(1.6, 16, 0.3), at(0.9, 41, 0.3), at(-0.9, 41, 0.3)); continue; }
       m.at(0.2).quad(at(-1.5, 16, 0.25), at(1.5, 16, 0.25), at(1.5, 37, 0.2), at(-1.5, 37, 0.2)).tri(at(-1.5, 37, 0.2), at(1.5, 37, 0.2), at(0, 42, 0.2));
-      for (const s of [-1, 1]) { m.at(1.16); const q = [at(s * 1.5, 15, 0.9), at(s * 2.5, 15, 0.9), at(s * 2.5, 37.4, 0.8), at(s * 1.5, 37, 0.8)], p = [at(s * 1.5, 37, 0.8), at(s * 2.5, 37.4, 0.8), at(0, 44.6, 0.8), at(0, 42.4, 0.8)]; for (const [a, b, d, e] of [q, p]) if (s > 0) m.quad(a, b, d, e); else m.quad(b, a, e, d); }
-      m.at(1.14).quad(at(-2.8, 14, 1.3), at(2.8, 14, 1.3), at(2.8, 15.2, 1.3), at(-2.8, 15.2, 1.3)).at(1).quad(at(-0.14, 16, 0.5), at(0.14, 16, 0.5), at(0.14, 41, 0.5), at(-0.14, 41, 0.5));
+      for (const s of [-1, 1]) { m.at(1.16); const q = [at(s * 1.5, 15, 0.9), at(s * 2.5, 15, 0.9), at(s * 2.5, 37.4, 0.8), at(s * 1.5, 37, 0.8)], p = [at(s * 1.5, 37, 0.8), at(s * 2.5, 37.4, 0.8), at(0, 44.6, 0.8), at(0, 42.4, 0.8)]; for (const [a, b, d, e] of [q, p]) if (s > 0) m.quad(a, b, d, e); else m.quad(b, a, e, d); m.at(0.85).lined((n) => n.quad(q[1], [...at(s * 2.5, 15, -0.3)], [...at(s * 2.5, 37.4, -0.3)], q[2]), 1); }
+      m.at(1.14).quad(at(-2.8, 14, 1.3), at(2.8, 14, 1.3), at(2.8, 15.2, 1.3), at(-2.8, 15.2, 1.3)).lined((n) => n.quad(at(-2.8, 15.2, 1.3), at(2.8, 15.2, 1.3), at(2.8, 15.2, -0.3), at(-2.8, 15.2, -0.3)), 0.7).at(1).quad(at(-0.14, 16, 0.5), at(0.14, 16, 0.5), at(0.14, 41, 0.5), at(-0.14, 41, 0.5));
     }
     if (rich) for (let k = 0; k < 9; k++) { const y = 3 + k * 6.2, w0 = 2.6 - 0.009 * y + 0.12, o = 2.6 - 0.021 * y + 0.12; m.at(0.7).quad(c(-w0, y, o), c(w0, y, o), c(w0, y + 0.35, o), c(-w0, y + 0.35, o)); }
     if (rich) for (let j = 0; j < 34; j++) { const y = 4.4 + Math.floor(j / 2) * 3.2, x = -9.4 + 9.6 * (j % 2) + 4 * chance(i, j), long = 2.4 + 2.6 * chance(j, i); if (y > 11 && y < 43 && Math.abs(x + long / 2) > 1.6) continue; m.at(0.9 + 0.2 * chance(i, j + 20)).quad(f(x, y, 0.35), f(x + long, y, 0.35), f(x + long, y + 2.6, 0.35), f(x, y + 2.6, 0.35)).at(0.72).quad(f(x, y - 0.3, -0.2), f(x + long, y - 0.3, -0.2), f(x + long, y, 0.35), f(x, y, 0.35)); }
@@ -50,9 +51,9 @@ const crown = (m: Model, rich: boolean) => {
   const r = 40, n = 24;
   if (rich) m.at(1).lathe([[0, 0], [r - 5, 0], [r - 4.4, 5], [r, 10], [r, 15], [r - 2, 15], [r - 2, 12], [0, 12]], 36, [0.6, 0.9, 0.7, 1, 1.1, 0.7, 0.9]); else m.at(1).lathe([[0, 0], [r - 4.6, 0], [r - 0.3, 10], [r - 0.6, 15], [0, 13]], N, [0.6, 0.85, 1, 0.9]);
   for (let i = 0; i < n; i++) {
-    const f = on(r * (rich ? 1 : 0.985), ((i + 0.5) / n) * TAU), w = 3.1, d = (s: number): [number, number][] => [[s * w, 15], [s * w * 1.25, 20], [s * w * 0.4, 18.2]];
+    const f = on(r * (rich ? 1 : 0.985), ((i + 0.5) / n) * TAU), w = 3.1, low = rich ? 15 : 13, d = (s: number): [number, number][] => [[s * w, low], [s * w * 1.25, 20], [s * w * 0.4, 18.2]];
     m.at(1.06); const [a, b, c] = d(1), [p, q, t] = d(-1), z = (k: readonly [number, number], o: number) => f(k[0], k[1], o);
-    if (!rich) { m.quad(z(p, 0.3), z(a, 0.3), z(b, 0.3), z(q, 0.3)).tri(z(b, 0.3), z(a, 0.3), z(q, 0.3)); continue; }
+    if (!rich) { m.quad(z(p, -0.8), z(a, -0.8), z(b, -0.8), z(q, -0.8)).tri(z(b, -0.8), z(a, -0.8), z(q, -0.8)); continue; }
     m.quad(z(p, 0), z(a, 0), z(c, 0), z(t, 0)).tri(z(a, 0), z(b, 0), z(c, 0)).tri(z(q, 0), z(p, 0), z(t, 0));
     m.at(0.72).quad(z(a, -1.6), z(p, -1.6), z(t, -1.6), z(c, -1.6)).tri(z(b, -1.6), z(a, -1.6), z(c, -1.6)).tri(z(p, -1.6), z(q, -1.6), z(t, -1.6)).at(1.15).quad(z(c, 0), z(b, 0), z(b, -1.6), z(c, -1.6)).quad(z(q, 0), z(t, 0), z(t, -1.6), z(q, -1.6)).quad(z(t, 0), z(c, 0), z(c, -1.6), z(t, -1.6));
     for (const e of [0, 0.5]) { const g = on(r - 4, ((i + e) / n) * TAU); m.at(1.02).quad(g(-0.9, 1, 1), g(0.9, 1, 1), g(0.9, 10, 4.6), g(-0.9, 10, 4.6)).at(0.75).quad(g(0.9, 1, 1), g(0.9, 1, -1), g(0.9, 10, -1), g(0.9, 10, 4.6)).quad(g(-0.9, 1, -1), g(-0.9, 1, 1), g(-0.9, 10, 4.6), g(-0.9, 10, -1)); }

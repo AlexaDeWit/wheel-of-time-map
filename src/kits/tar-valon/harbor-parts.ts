@@ -59,7 +59,7 @@ function shed(m: Model, rich: boolean) {
   }
 }
 /** Lamps under the beams of a shed. */
-const lamps = (m: Model, rich: boolean) => { for (let i = 0; i < 5; i++) for (const z of [-14, 14]) m.at(1).lathe(rich ? [[0.3, 9], [0.45, 9.2], [0.45, 10.2], [0.1, 10.7]] : [[0.5, 9], [0.5, 10.4]], rich ? 7 : 3, undefined, -RING / 2 + (i * 2 + 1) * (RING / 10) + 1.2, z); };
+const lamps = (m: Model, rich: boolean) => { for (let i = 0; i < 5; i++) for (const z of [-14, 14]) m.at(1).lathe(rich ? [[0.3, 10.5], [0.45, 10.7], [0.45, 11.7], [0.1, 12.2]] : [[0.5, 10.5], [0.5, 12.2]], rich ? 7 : 3, undefined, -RING / 2 + (i * 2 + 1) * (RING / 10) + 1.2, z); };
 
 /** Half the chain, from the tower at -x to the middle, where it hangs lowest: links a pace long, every other one on edge. */
 const HALF = MOUTH + 6, SAG = 3.2;
@@ -96,7 +96,7 @@ export const harborParts: Forms = {
   'ring-arch': two([RING, WAY.H, THICK], (m, rich) => arched(m, rich ? 21 : 9, rich, WAY), { stretch: 1.2 }),
   'redstone-arch': two([RED.W, RED.H, RED.D], (m, rich) => arched(m, rich ? 21 : 9, rich, RED)),
   'terrace-quay': two([RING, QUAY + 10, WHARF], quay, { stretch: 1.3 }),
-  'wharf-shed': two([RING, 22, 34], shed, { stretch: 1.3 }), 'shed-lamps': two([RING, 11, 28], lamps, { stretch: 1.3 }),
+  'wharf-shed': two([RING, 22, 34], shed, { stretch: 1.3 }), 'shed-lamps': two([RING, 12.2, 28], lamps, { stretch: 1.3 }),
   'steps-harbor': two([35, STREET - QUAY + 2.6, 29], stairs),
   'harbor-chain': two([HALF, 2.4, 2], chain, { keep: 1 }), 'chain-slack': two([8, 13, 1.8], slack), 'chain-port': two([12, 13, 5], port),
   'wharf-bollard': { size: [2.4, 3, 2.4], stretch: 1.4, fine: (m) => m.at(1).lathe([[1, 0], [0.8, 0.5], [0.7, 2], [1.15, 2.5], [1, 3], [0, 3.05]], 10), plain: (m) => m.at(1).lathe([[0.9, 0], [1, 3], [0, 3.05]], 5) },

@@ -57,6 +57,6 @@ export const granary: Building = {
     for (let i = 0; i < n; i += 2) for (const z of [-14, 14]) { const q = P.from((i + 0.5) * one - L / 2, 8, z + 0.5); lamp(q, 0, 0); }
     for (const [x, z, k] of [[-80, 4, 0], [-50, -3, 1], [-30, 6, 0], [34, 2, 1], [60, -4, 0], [88, 5, 0]]) if (k) P.put('grain-cart', 'wood', x, 0, z, { turn: 1.4, seen: 0 }).put('sacks', SACK, x, 2.7, z, { turn: 1.4 + Math.PI / 2, size: [7.2, 3.1, 4.2] }); else P.put('sacks', SACK, x, 0, z, { seen: 3 });
     for (let i = 0; i < 8; i++) P.put('barrel', 'wood', b.between(-98, 98), 0, b.between(-8, -3), { shade: b.between(0.88, 1.12) });
-    b.put('strip', CREAM, 0, 0.06, -77, { size: [226, 0.5, 4], seen: 0, shade: 0.8 }).put('strip', POOL, 0, 0.05, -101, { size: [226, 0.1, 44], seen: 0 });
+    b.put('box', CREAM, 0, 0.06, -77, { size: [226, 0.5, 4], seen: 0, shade: 0.8 }).put('strip', POOL, 0, 0.05, -101, { size: [226, 0.1, 44], seen: 0 });
   },
 };

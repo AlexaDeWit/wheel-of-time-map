@@ -109,7 +109,7 @@ const shellFrame = (blind: boolean) => (m: Model, rich: boolean) => {
 const scrolls = (m: Model, rich: boolean) => {
   const w = 3.9, H = 12.4, z = (y: number) => 0.7 + 0.9 * Math.sin(Math.PI * Math.min(1, y / 6));
   for (let i = -3; i <= 3; i++) { const x = (i * w) / 3, k = rich ? 6 : 2; for (let j = 0; j < k; j++) m.at(0.95).beam([x, (H * j) / k, z((H * j) / k)], [x, (H * (j + 1)) / k, z((H * (j + 1)) / k)], 0.17, 0.17, false); }
-  for (const y of [0.3, 4.2, 8.2, 12.2]) m.at(1.1).beam([-w, y, z(y) + 0.06], [w, y, z(y) + 0.06], 0.22, 0.14);
+  for (const y of [0.3, 4.2, 8.2, 12.2]) m.at(1.1).beam([-w, y, rich ? z(y) + 0.06 : 0.76], [w, y, rich ? z(y) + 0.06 : 0.76], 0.22, 0.14);
   if (!rich) return;
   for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) for (const s of [1, -1]) { // paired curls between the bars
     const cx = -w + ((i + 0.5) * w) / 3, cy = 2.3 + j * 4 + s * 0.9; let p: V | null = null;
@@ -196,7 +196,7 @@ const nine = (draw: (m: Model) => void, plain: (m: Model) => void): Form => ({ s
 const patches = (kind: number) => (m: Model) => { const r = [1.2, 1.2, 0.55][kind], y = 0.45 - 0.05 * kind; m.at(1.05); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x = -15 + i * 6, z = -15 + j * 6; m.quad([x - r, y, z - r], [x + r, y, z - r], [x + r, y, z + r], [x - r, y, z + r]); } };
 /** A long table with a bench on either side, laid for a feast. */
 const board = (m: Model, rich: boolean) => {
-  m.at(1).box(-5, 2.6, -1.9, 5, 2.85, 1.9); for (const x of [-4, 4]) m.at(0.8).box(x - 0.2, 0, -1.5, x + 0.2, 2.6, 1.5, 'bt'); for (const s of [-1, 1]) { m.at(0.95).box(-4.7, 1.45, s * 3.3 - 0.5, 4.7, 1.65, s * 3.3 + 0.5); if (rich) for (const x of [-3.8, 3.8]) m.at(0.75).box(x - 0.15, 0, s * 3.3 - 0.4, x + 0.15, 1.45, s * 3.3 + 0.4, 'bt'); }
+  m.at(1).box(-5, 2.6, -1.9, 5, 2.85, 1.9); for (const x of [-4, 4]) m.at(0.8).box(x - 0.2, 0, -1.5, x + 0.2, 2.6, 1.5, 'bt'); for (const s of [-1, 1]) { m.at(0.95).box(-4.7, 1.45, s * 3.3 - 0.5, 4.7, 1.65, s * 3.3 + 0.5); for (const x of [-3.8, 3.8]) m.at(0.75).box(x - 0.15, 0, s * 3.3 - 0.4, x + 0.15, 1.45, s * 3.3 + 0.4, 'bt'); }
   if (rich) for (let i = 0; i < 8; i++) { const x = -4.3 + i * 1.23; for (const s of [-1, 1]) m.at(1.35).lathe([[0.42, 2.86], [0.46, 2.95], [0, 2.9]], 8, [1.1, 0.8], x, s * 1.3).at(0.7).lathe([[0.14, 2.86], [0.18, 3.3], [0, 3.1]], 6, undefined, x + 0.55, s * 0.95); if (i % 3 === 1) m.at(1.2).lathe([[0.5, 2.86], [0.8, 3.2], [0.4, 3.5], [0, 3.6]], 8, undefined, x, 0); }
 };
 const tile = pitched(PANTILE, pitchedSize(9, 30, 11)), hallTile = pitched(PANTILE, pitchedSize(15, 52, 18)), low = pitched(PANTILE, pitchedSize(9, 20, 7));

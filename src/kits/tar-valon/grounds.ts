@@ -51,7 +51,7 @@ export function palaceWorks(b: Raise) {
   for (const [x, z, t] of [[-124, 146, 0.3], [-60, 152, 1.9], [30, 150, 2.8]] as const) b.put('grain-cart', 'wood', x, 0, z, { turn: t, seen: 0 });
   // The model. People go in and out of it at a crouch.
   const m = b.from(92, 0, 166, 0.2), part = (shape: 'block' | 'cone' | 'tower', x: number, z: number, w: number, h: number, d: number, up = 0, shade = 1) => m.put(shape, 'wood', x, up, z, { size: [w, h, d], seen: 0, shade }); part('block', 0, 0, 74, 7, 26); part('block', 0, -4, 40, 11, 14, 0, 1.06);
-  for (const s of [-1, 1]) { part('block', s * 30, 0, 14, 9, 32, 0, 1.06); for (const t of [-1, 1]) { part('tower', s * 34, t * 14, 5, 13, 5); part('cone', s * 34, t * 14, 6, 5, 6, 13, 0.8); } for (let i = 0; i < 3; i++) m.put('window-small', 'wood', s * (8 + i * 5), 2, 13.1, { size: [2.6, undefined, undefined], shade: 0.5 }); } part('tower', 0, -4, 12, 20, 12); part('cone', 0, -4, 14, 7, 14, 20, 0.8);
+  for (const s of [-1, 1]) { part('block', s * 30, 0, 14, 9, 32, 0, 1.06); for (const t of [-1, 1]) { part('tower', s * 34, t * 14, 5, 13, 5); part('cone', s * 34, t * 14, 6, 5.7, 6, 12.3, 0.8); } for (let i = 0; i < 3; i++) m.put('window-small', 'wood', s * (8 + i * 5), 2, 13.1, { size: [2.6, undefined, undefined], shade: 0.5 }); } part('tower', 0, -4, 12, 20, 12); part('cone', 0, -4, 14, 7.8, 14, 19.2, 0.8);
 }
 
 /** The largest of the Tower's gardens: ponds full of lilies and fish, beds, a great fountain, and three bridges like hoops. */

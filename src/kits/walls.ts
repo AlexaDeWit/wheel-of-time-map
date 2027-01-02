@@ -160,14 +160,14 @@ export const walls: Forms = {
   'gate-leaf': {
     size: [6, 16, 0.9], stretch: [1.6, 1.5, 1.5],
     fine: (m) => {
-      m.at(0.9).box(-3, 0.3, -0.3, 3, 16, 0.3);
+      m.at(0.9).box(-3, 0.3, -0.3, 3, 16, 0.3).box(-3, -0.3, -0.25, -2.5, 0.3, 0.25, 't');
       for (const s of [1, -1]) {
         const q = (x0: number, y0: number, x1: number, y1: number, o: number) => (s > 0 ? m.box(x0, y0, 0.3, x1, y1, o, 'k') : m.box(x0, y0, -o, x1, y1, -0.3, 'f'));
         for (let i = 0; i < 5; i++) { m.at(1.05 + 0.12 * (i % 2)); q(-2.95 + i * 1.19, 0.35, -2.95 + i * 1.19 + 1.05, 15.9, 0.36); }
         for (let j = 0; j < 5; j++) { m.at(1.3); q(-3, 1 + j * 3.4, 3, 1.9 + j * 3.4, 0.43); for (let i = 0; i < 5; i++) { m.at(1.6); const x = -2.42 + i * 1.19, y = 1.45 + j * 3.4; q(x - 0.14, y - 0.14, x + 0.14, y + 0.14, 0.55); } }
       }
     },
-    plain: (m) => { m.at(1.1).box(-3, 0.3, -0.36, 3, 16, 0.36); for (let j = 0; j < 5; j++) m.at(1.3).box(-3.02, 1 + j * 3.4, -0.43, 3, 1.9 + j * 3.4, 0.43, 'lrtb'); },
+    plain: (m) => { m.at(1.1).box(-3, 0.3, -0.36, 3, 16, 0.36).box(-3, -0.3, -0.25, -2.5, 0.3, 0.25, 't'); for (let j = 0; j < 5; j++) m.at(1.3).box(-3.02, 1 + j * 3.4, -0.43, 3, 1.9 + j * 3.4, 0.43, 'lrtb'); },
   },
   /** A grating of iron that drops in front of a gate. Its points are at y = 0. */
   portcullis: {

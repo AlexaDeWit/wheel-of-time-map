@@ -53,7 +53,7 @@ export const frameHouse: Building = {
     SIZES,
   ],
   build(b) {
-    b.put('yard', YARD, 0, 0, 0, { size: [60, 0.1, 44], seen: 0 }).put('house-frame', 'wood', 0, 0.4, -4, { seen: 0, shade: 1.5 });
+    b.put('yard', YARD, 0, 0, 0, { size: [60, 0.1, 44], seen: 0 }).put('house-frame', 'wood', 0, 0, -4, { seen: 0, shade: 1.5 });
     for (const [x, z, t] of [[-20, 16, 0.2], [-9, 18, 0.1]]) b.put('reed-stack', THATCH, x, 0, z, { turn: t });
     b.put('firewood', 'wood', 12, 0, 16, { shade: 1.5 }).put('firewood', 'wood', 21, 0, 17, { shade: 1.4 });
   },

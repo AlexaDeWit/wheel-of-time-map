@@ -123,7 +123,7 @@ function horse(m: Model, sides: number) {
 
 /** A bush clipped into a bear that stands on its hands. */
 function bear(m: Model, rich: boolean) {
-  const [n, k] = rich ? [12, 7] : [6, 2], b = (x: number, y: number, z: number, r: V, t = 1) => ball(m, [x, y, z], r, n, k, t);
+  const [n, k] = rich ? [12, 7] : [6, 2], b = (x: number, y: number, z: number, r: V, t = 1) => ball(m, [x, y, z], rich ? r : [r[0] * 1.2, r[1] * 1.2, r[2] * 1.2], n, k, t);
   m.at(0.85).box(-2.6, 0, -2, 2.6, 1.5, 2, 'b'); b(0, 5.6, 0, [1.9, 2.7, 1.7]); b(1.5, 3.3, 0, [1.25, 1.1, 1.1], 1.08);
   for (const s of [-1, 1]) { b(0.3, 2.5, s * 1.25, [0.62, 1.6, 0.6], 0.94); b(-0.5 - s * 0.7, 8.9, s * 0.95, [0.75, 1.9, 0.75], 1.05); if (rich) b(1.7, 2.35, s * 0.8, [0.35, 0.4, 0.35], 1.1); }
   if (rich) b(2.7, 3.1, 0, [0.6, 0.5, 0.5], 1.12);
@@ -139,7 +139,9 @@ function charred(m: Model, rich: boolean) {
 /** Broken timbers, laths and door posts thrown on a heap of stones. */
 /** The boards that reach furthest out, which are all one sees from far away. */
 const HEAP = [3, 14, 0, 1, 7, 15, 2, 5, 17, 18, 12];
-function wreck(m: Model, rich: boolean) { for (let i = 0; i < 22; i++) { if (!rich && !HEAP.includes(i)) continue; const a = 6.28 * chance(i, 31), q = 1.5 + 5 * chance(i, 32), x = q * Math.cos(a) * 1.3, z = q * Math.sin(a) * 0.8, t = 6.28 * chance(i, 33), l = 2.4 + 4 * chance(i, 34), y = 4.6 * (1 - q / 7.5) + 0.4, r = 0.25 + 0.3 * chance(i, 35); m.at(0.75 + 0.5 * chance(i, 36)).beam([x - Math.cos(t) * l * 0.5, Math.max(0.1, y - l * 0.16), z - Math.sin(t) * l * 0.5], [x + Math.cos(t) * l * 0.5, y + l * (0.1 + 0.35 * chance(i, 37)), z + Math.sin(t) * l * 0.5], r, r * 1.5, rich); } }
+function wreck(m: Model, rich: boolean) {
+  for (let i = 0; i < 8; i++) { const p = (k: number): V => [10 * Math.cos((k / 8) * 6.28319), -0.3, 6.4 * Math.sin((k / 8) * 6.28319)]; m.at(0.55 + 0.1 * (i % 2)).tri([0, 5, 0], p(i + 1), p(i)); }
+  for (let i = 0; i < 22; i++) { if (!rich && !HEAP.includes(i)) continue; const a = 6.28 * chance(i, 31), q = 1.5 + 5 * chance(i, 32), x = q * Math.cos(a) * 1.3, z = q * Math.sin(a) * 0.8, t = 6.28 * chance(i, 33), l = 2.4 + 4 * chance(i, 34), y = 4.6 * (1 - q / 7.5) + 0.4, r = 0.25 + 0.3 * chance(i, 35); m.at(0.75 + 0.5 * chance(i, 36)).beam([x - Math.cos(t) * l * 0.5, Math.max(0.1, y - l * 0.16), z - Math.sin(t) * l * 0.5], [x + Math.cos(t) * l * 0.5, y + l * (0.1 + 0.35 * chance(i, 37)), z + Math.sin(t) * l * 0.5], r, r * 1.5, rich); } }
 export const parts: Forms = {
   'clipped-bear': { size: [5, 10.8, 4], stretch: 1.4, fine: (m) => bear(m, true), plain: (m) => bear(m, false) },
   charred: { size: [22, 14.5, 8], stretch: 1.5, keep: 0.8, fine: (m) => charred(m, true), plain: (m) => charred(m, false) },
@@ -207,11 +209,11 @@ export const parts: Forms = {
     size: [5, 8.4, 0.7], stretch: 1.4,
     fine: (m) => {
       m.at(0.2); pane(m, -1.55, 0.9, 1.55, 6.4, 0.08); m.at(0.85); bars(m, -1.55, 0.9, 1.55, 6.4, 0.14, 4, 6);
-      m.at(0.98).slab(-2, 0.6, 0, -1.5, 6.7, 0.35).slab(1.5, 0.6, 0, 2, 6.7, 0.35).slab(-0.12, 0.9, 0, 0.12, 6.4, 0.26).at(1.08).slab(-2.4, 0.3, 0, 2.4, 0.75, 0.7).slab(-2.3, 6.4, 0, 2.3, 6.9, 0.55);
+      m.at(0.98).slab(-2, 0.6, -0.35, -1.5, 6.7, 0.35).slab(1.5, 0.6, -0.35, 2, 6.7, 0.35).slab(-0.12, 0.9, 0, 0.12, 6.4, 0.26).at(1.08).slab(-2.4, 0.3, 0, 2.4, 0.75, 0.7).slab(-2.3, 6.4, 0, 2.3, 6.9, 0.55);
       m.at(0.98).plate([[-2.3, 6.9], [2.3, 6.9], [2, 7.45], [1, 7.5], [0.45, 8.15], [0, 8.4], [-0.45, 8.15], [-1, 7.5], [-2, 7.45]], 0, 0.32).at(1.18).stone(0, 7.55, 0.4, 0.4, 0.5, 8);
       for (const s of [-1, 1]) m.at(0.9).plate([[s * 1.75 - 0.28, 0.3], [s * 1.75 - 0.05, -0.3], [s * 1.75 + 0.05, -0.3], [s * 1.75 + 0.28, 0.3]], 0, 0.4);
     },
-    plain: (m) => { m.at(0.95).slab(-2, 0.4, 0, 2, 7.1, 0.2).at(1).plate([[-2.3, 6.9], [2.3, 6.9], [1, 7.6], [0, 8.4], [-1, 7.6]], 0, 0.32); m.at(0.34); pane(m, -1.55, 0.9, 1.55, 6.4, 0.26); },
+    plain: (m) => { m.at(0.95).slab(-2, 0.4, -0.35, 2, 7.1, 0.2).at(1).plate([[-2.3, 6.9], [2.3, 6.9], [1, 7.6], [0, 8.4], [-1, 7.6]], 0, 0.32); m.at(0.34); pane(m, -1.55, 0.9, 1.55, 6.4, 0.26); },
   },
   /** Double doors carved all over with a vine. */
   'door-vines': {
@@ -248,7 +250,7 @@ export const parts: Forms = {
     fine: (m) => { for (let i = 0; i < 26; i++) { const r = 0.4 * Math.sqrt(chance(i, 41)), a = chance(i, 42) * 6.28, x = r * Math.cos(a) * (0.6 + 0.4 * chance(i, 43)), y = 0.15 + 0.62 * chance(i, 44); m.at(0.9 + 0.35 * chance(i, 45)).stone(x, y, 0.1, 0.1, 0.16 + 0.22 * (1 - r * 2), 5); } for (const k of [-1, 0, 1]) m.at(1.05).quad([0.12 + k * 0.1, 0.72 - 0.05 * k, 0.42], [0.2 + k * 0.1, 0.72 - 0.05 * k, 0.42], [0.1 + k * 0.03, 1.5, 0.36], [0.04 + k * 0.03, 1.5, 0.36]); },
     plain: (m) => m.at(1.05).plate([[-0.38, 0.3], [0, 0.05], [0.38, 0.3], [0.3, 0.75], [-0.3, 0.75]], 0, 0.3).quad([0, 0.7, 0.4], [0.3, 0.7, 0.4], [0.13, 1.5, 0.36], [0.01, 1.5, 0.36]),
   },
-  'signal-ribbon': { size: [0.3, 1.3, 0.4], stretch: 1.3, fine: (m) => { for (let i = 0; i < 8; i++) m.at(i % 2 ? 0.88 : 1.05).lathe([[0.15 - i * 0.008, i * 0.15], [0.14 - i * 0.008, i * 0.15 + 0.16]], 7, undefined, 0, 0.18); }, plain: (m) => m.at(0.97).lathe([[0.15, 0], [0.09, 1.25]], 4, undefined, 0, 0.18) },
+  'signal-ribbon': { size: [0.3, 1.3, 0.4], stretch: [1.3, 1.3, 3], fine: (m) => { m.at(0.6).beam([0, 1.2, 0.18], [0, 1.2, -0.5], 0.06); for (let i = 0; i < 8; i++) m.at(i % 2 ? 0.88 : 1.05).lathe([[0.15 - i * 0.008, i * 0.15], [0.14 - i * 0.008, i * 0.15 + 0.16]], 7, undefined, 0, 0.18); }, plain: (m) => m.at(0.97).lathe([[0.15, 0], [0.09, 1.25]], 4, undefined, 0, 0.18) },
   /** A leaf of a yard gate: rough boards on a frame. Hinged at x = -3, and the same from behind. */
   'plank-gate': {
     size: [6, 7.5, 0.5], stretch: 1.5,
@@ -301,7 +303,7 @@ export const parts: Forms = {
       face((u, v, o) => [(u - 0.5) * 4.8, 5.3 + o * 0.5, (0.5 - v) * 4.8], 90, false);
     },
   },
-  'clipped-ball': { size: [5, 5.2, 5], stretch: 1.5, fine: (m) => leafy(m, 2.5, 2.7), plain: (m) => m.at(0.98).lathe([[1.2, 0.4], [2.35, 1.9], [2.35, 3.5], [1.3, 4.8], [0, 5.15]], 8, [0.75, 0.95, 1, 1.08]) },
+  'clipped-ball': { size: [5, 5.2, 5], stretch: 1.5, fine: (m) => { leafy(m, 2.5, 2.7); m.at(0.5).lathe([[0.35, -0.3], [0.3, 0.5]], 6); }, plain: (m) => m.at(0.98).lathe([[0.9, -0.3], [1.2, 0.4], [2.35, 1.9], [2.35, 3.5], [1.3, 4.8], [0, 5.15]], 8, [0.5, 0.75, 0.95, 1, 1.08]) },
   /** A bush clipped into a horse that leaps. */
   'clipped-horse': {
     size: [11, 10, 3.2], stretch: 1.3,

@@ -143,7 +143,7 @@ function build(whole: Raise) {
   const rail = b.from(X - 1.5, 0, 0, Math.PI / 2); lay(rail, 'balustrade', 250, 0, { seen: 3, shade: S }); lay(b.from(108, 0, BACK + 1.5), 'balustrade', 150, 0, { seen: 3, shade: S });
   // The sea tower, where a lamp burns for the boats.
   const light = b.from(-49, 0, -118), high = 96;
-  light.put('shaft', STONE, 0, 0, 0, { size: [21, high, 21], seen: 0, shade: S }).put('tower-ring', STONE, 0, high - 6.7, 0, { size: [20, 6.7, 20], seen: 0, shade: S }).put('beacon', BRONZE, 0, high, 0, { seen: 0, shade: 1.15 }).put('beacon-flame', GLOW, 0, high + 1, 0, { seen: 0 });
+  light.put('shaft', STONE, 0, 0, 0, { size: [21, high, 21], seen: 0, shade: S }).put('tower-ring', STONE, 0, high - 6.7, 0, { size: [20, 6.7, 20], seen: 0, shade: S }).put('beacon', BRONZE, 0, high, 0, { seen: 0, shade: 1.15 }).put('beacon-flame', GLOW, 0, high + 0.2, 0, { seen: 0 });
   colours(light, 0, high + 18.5, 0, { pole: 27, k: 1.2 });
 
   // The guardhouses at the head of the stair, for the Winged Guards, and the garden of figs between them and the hall.

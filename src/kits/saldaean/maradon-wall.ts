@@ -58,7 +58,7 @@ export const wall: Building = {
       for (const s of [-1, 1]) {
         const near = s * (g.w / 2 + 18), far = 168; tower(w, near, -12, 42, 100); w.put('block', 'stone', s * (g.w / 2 + 15), 0, -26, { size: [30, 78, 28], seen: 0 });
         curtain(w, s * (Math.abs(near) + 19 + far - 16) / 2, far - Math.abs(near) - 35, WALK, { thick: THICK }); curtain(w, s * (far + 16 + X) / 2, X - far - 16, WALK, { thick: THICK }); tower(w, s * far, -8, 36, 90);
-        for (const x of [74, 104, 134]) w.put('arrowslit', 'stone', s * x, 30, 0.3); fishBanner(w, near, 40, 9.4, 1.35);
+        for (const x of [74, 104, 134]) w.put('arrowslit', 'stone', s * x, 30, 0.3); fishBanner(w, near, 40, 6.9, 1.35);
         lamp(w, s * (g.clear + 3.4), 10, 0.3); lamp(w.from(0, 0, -40, Math.PI), s * (g.clear + 3.4), 10, 0.3);
         // Galleries on the inner side, to shoot down into the court.
         for (const x of [92, 130]) w.from(0, 0, -THICK, Math.PI).put('archers-balcony', 'stone', s * x, 30, 0);

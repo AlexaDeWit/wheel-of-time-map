@@ -8,7 +8,7 @@ import { arch, band, halfAt, lace } from './curves';
 const WALL = (u: number, v: number, o: number): V => [u, v, o];
 /** A dark pointed opening in a moulded frame. */
 const opening = (w: number, spring: number, rise: number, edge: number, out: number) => ({
-  fine: (m: Model, n = 6) => band(m.at(0.2).plate(arch(w, spring, rise, n), 0.05, 0.05).at(1.02), arch(w, spring, rise, n), arch(w + edge * 2, spring, rise + edge * 1.3, n), 0, out),
+  fine: (m: Model, n = 6) => band(m.at(0.2).plate(arch(w, spring, rise, n), 0.05, 0.05).at(1.02), arch(w, spring, rise, n), arch(w + edge * 2, spring, rise + edge * 1.3, n), -0.35, out),
   plain: (m: Model, tone = 0.36) => m.at(1).plate(arch(w + edge * 2, spring, rise + edge * 1.3, 2), 0, out * 0.4).at(tone).plate(arch(w, spring, rise, 2), out * 0.4, out * 0.4 + 0.08),
 });
 
@@ -166,9 +166,9 @@ export const walls: Forms = {
         m.at(i % 2 ? 1.06 : 0.84).quad(at(a, t), at(b, t), at(b, s), at(a, s)).at(0.6).quad(at(b, s), at(b, t), at(a, t), at(a, s));
         if (k === 3) { const [, y, z] = at(0, 1); m.at(i % 2 ? 1 : 0.8).tri([a, y, z], [a + 0.5, y - 0.9, z + 0.02], [b, y, z]).tri([b, y, z], [a + 0.5, y - 0.9, z + 0.02], [a, y, z]); }
       }
-      for (const x of [-4.8, 4.8]) m.at(0.5).box(x - 0.1, -0.5, 5.9, x + 0.1, 7.2, 6.1, 'b');
+      for (const x of [-4.8, 4.8]) m.at(0.5).box(x - 0.1, -1.7, 5.9, x + 0.1, 7.2, 6.1, 'b');
     },
-    plain: (m) => { m.at(0.95).quad([-5, 7.2, 6.2], [5, 7.2, 6.2], [5, 9.4, 0], [-5, 9.4, 0]).at(0.6).quad([5, 9.4, 0], [5, 7.2, 6.2], [-5, 7.2, 6.2], [-5, 9.4, 0]); for (const x of [-4.8, 4.8]) m.at(0.5).box(x - 0.1, -0.5, 5.9, x + 0.1, 7.2, 6.1, 'tb'); },
+    plain: (m) => { m.at(0.95).quad([-5, 7.2, 6.2], [5, 7.2, 6.2], [5, 9.4, 0], [-5, 9.4, 0]).at(0.6).quad([5, 9.4, 0], [5, 7.2, 6.2], [-5, 7.2, 6.2], [-5, 9.4, 0]); for (const x of [-4.8, 4.8]) m.at(0.5).box(x - 0.1, -1.7, 5.9, x + 0.1, 7.2, 6.1, 'tb'); },
   },
   /** Washing on a pole out of a window. */
   laundry: {

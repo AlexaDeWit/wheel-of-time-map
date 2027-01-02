@@ -8,7 +8,7 @@ import { lane, quartersOf, raiseBuilding } from './plots';
 // The roof of a farm well once hung in the air above its posts. Every part has to stand on the ground or touch something that is
 // held up, near by and in the simple form that is seen from afar.
 /** Flowers, fruit and leaves: they hang on stalks too thin to draw. They aren't measured at all, which also saves the time. */
-const SOFT = /wild-|leaf-|meadow|bush|bramble|creeper|-leaves|flowers|roses|-bloom|blossoms|grass|weeds|fruit-|crop-|iris-heads|lilies/;
+const SOFT = /wild-(?!hill)|leaf-|meadow|bush|bramble|creeper|-leaves|flowers|roses|-bloom|blossoms|grass|weeds|fruit-|crop-|zemai-ears|iris-heads|lilies/;
 /** What may float, each for its own reason. */
 const MAY: readonly RegExp[] = [
   /:(embers|flame|fire|smoke)/, // sparks and smoke rise
@@ -45,5 +45,5 @@ it.each(Array.from({ length: TURNS }, (_, i) => [i]))('holds up every part of ev
 afterAll(() => {
   // Only said, not failed: somebody may mend one while another pull request waits.
   const mended = [...KNOWN].filter((name) => !found.has(name));
-  if (turns === TURNS && mended.length) console.warn(`Mended, so take them out of held-known.ts: ${mended.join(' ')}`);
+  if (turns === TURNS && mended.length) process.stdout.write(`Mended, so take them out of held-known.ts: ${mended.join(' ')}\n`);
 });

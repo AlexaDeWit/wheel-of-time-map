@@ -93,7 +93,7 @@ export function inn(b: Raise, o: Inn): { walls: Walls; at: Raise; m: Main } {
 
   // The yard: its gate beside the house, and walls down both sides to the stable.
   const gate = x + o.w / 2, wide = right - gate, middle = gate + wide / 2;
-  for (const s of [-1, 1]) b.put('block', STONE, middle + s * 9.5, 0, street - 2, { size: [3, 11, 3], seen: 0, shade: GRAY * 1.05 }).put('box', STONE, middle + s * 9.5, 11, street - 2, { size: [3.8, 0.8, 3.8], seen: 0, shade: GRAY * 1.12 }).put('box', 'wood', middle + s * 8.2, 0.5, street - 8.2, { size: [0.4, 7.2, 8.4], seen: 4 });
+  for (const s of [-1, 1]) b.put('block', STONE, middle + s * 9.5, 0, street - 2, { size: [3, 11, 3], seen: 0, shade: GRAY * 1.05 }).put('box', STONE, middle + s * 9.5, 11, street - 2, { size: [3.8, 0.8, 3.8], seen: 0, shade: GRAY * 1.12 }).put('box', 'wood', middle + s * 8.2, 0.5, street - 7.6, { size: [0.4, 7.2, 8.4], seen: 4 });
   const bit = wide / 2 - 11;
   if (bit > 6.6) { yardWall(b, [gate, street - 2], [gate + bit, street - 2], 8); yardWall(b, [right - bit, street - 2], [right, street - 2], 8); }
   yardWall(b, [right, street - 2], [right, rear + 12], 8); yardWall(b, [-gw / 2 + 5, street - o.deep], [-gw / 2 + 5, rear + 12], 8);

@@ -14,7 +14,7 @@ function cavern(b: Raise, glow: number) {
   for (let i = 0; i < 64; i++) {
     // Out of the vault. What is high up in it hangs down.
     const a = Math.PI * (1.03 + 0.94 * spot(i, 1)), e = 0.24 + 0.98 * spot(i, 2), c = 0.955 * Math.cos(e) ** 0.8, k = 0.5 + 1.3 * spot(i, 3) ** 2, up = e < 0.6, dyed = i % 5 === 1 ? ROSE : i % 5 === 3 ? SKY : null;
-    b.put(up ? 'crystal-clump' : 'crystal-hung', dyed ?? CRYSTAL, 45 * c * Math.cos(a), 34 * 0.97 * Math.sin(e) - (up ? 0.6 : 3 * k - 0.6), 35.5 * c * Math.sin(a), { size: [4 * k, 3 * k, 4 * k], turn: i, seen: 0, shade: i % 6 === 4 ? 0.42 : dyed ? glow * 1.7 : glow });
+    b.put(up ? 'crystal-clump' : 'crystal-hung', dyed ?? CRYSTAL, 45 * c * Math.cos(a), 34 * 0.97 * Math.sin(e) - (up ? 0.6 : 3 * k - 0.95), 35.5 * c * Math.sin(a), { size: [4 * k, 3 * k, 4 * k], turn: i, seen: 0, shade: i % 6 === 4 ? 0.42 : dyed ? glow * 1.7 : glow });
   }
   for (let i = 0; i < 16; i++) { const a = Math.PI * (1 + (i + 0.5) / 16), k = 0.35 + 0.6 * spot(i, 5); b.put('crystal-clump', CRYSTAL, 38.5 * Math.cos(a), 7, 28.5 * Math.sin(a), { size: [4 * k, 3 * k, 4 * k], turn: i, seen: 0, shade: i % 4 === 2 ? 0.42 : glow }); }
 }

@@ -66,7 +66,7 @@ export const palace: Building = {
     stones(st.front, 'stone', 210, 28, 0, VAST); for (let i = 0; i < 4; i++) { const x = -78 + i * 52; st.front.put('door-wagon', 'wood', x, 0, 0.4, { size: [11, 11.5, undefined], shade: 1.15 }).put('window-shuttered', 'wood', x + 26, 4, 0.4, { size: [7.4, 5.9, 0.9] }).put('window-shuttered', 'wood', x, 17, 0.4, { size: [7.4, 5.9, 0.9] }); lamp(st.front, x + 8, 9, 0.4); }
     const men = hall(b.from(196, 0, 176), 170, 60, 38, { rise: 46, every: 1.1, sides: ['front', 'back'] }); for (const x of [-40, 40]) men.back.put('door-strapped', 'wood', x, 0.2, 0.3, { size: [5.6, 9, undefined] }); for (const x of [-56, 0, 56]) men.back.put('forge', 'stone', x * 0.9, 0, 0.2).put('little-roof', SHINGLE, x * 0.9, 11.5, 6, { size: [15, 9, 13], shade: 1.1 });
     const watch = b.from(176, 0, -214); roundTower(watch, 0, 0, 52, 128, { slits: 3 });
-    watch.from(0, 128, 0, 0.35).put('mirror-frame', IRON, 0, 0, 0, { seen: 7, shade: 1.2 }).put('mirror', STEEL, 0, 2.6, -2.2, { seen: 7, shade: 1.3 }).put('brazier', IRON, 12, 0, 6, { size: [3.4, 4.4, 3.4] }).put('lamplight', 'glow', 12, 4.2, 6, { size: [0.63, 1.2, 0.63] });
+    watch.from(0, 128, 0, 0.35).put('mirror-frame', IRON, 0, 0, 0, { seen: 7, shade: 1.2 }).put('mirror', STEEL, 0, 2.6, -2.2, { seen: 7, shade: 1.3 }).put('brazier', IRON, 12, 0, 6, { size: [3.4, 4.4, 3.4] }).put('lamplight', 'glow', 12, 3.5, 6, { size: [0.63, 1.2, 0.63] });
     for (const x of [90, 130]) b.put('hitchrail', 'wood', x, 0, 60); b.put('trough', 'stone', 110, 0, 66).put('well', 'stone', 110, 0, -120);
     for (const x of [-60, 60]) for (const z of [110, 190]) streetLamp(b, x, z);
   },

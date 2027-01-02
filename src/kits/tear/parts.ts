@@ -109,7 +109,7 @@ export const parts: Forms = {
     fine: (m) => {
       const on = (x: number, t: number, l: number): V => [x, 3.4 * (1 - t) + l, 4 * t];
       const edge: [number, number][] = [[-2.5, 0.35], [-1.7, 0.95], [-0.2, 0.8], [0.6, 1], [2.1, 0.7], [2.5, 0.25], [1.1, 0], [-1.2, 0.05]];
-      for (let i = 0; i < 8; i++) { const [a, t] = edge[i], [b, u] = edge[(i + 1) % 8]; m.at(0.3).tri(on(0, 0.5, 0.62), on(a, t, 0.58), on(b, u, 0.58)); }
+      for (let i = 0; i < 8; i++) { const [a, t] = edge[i], [b, u] = edge[(i + 1) % 8]; m.at(0.3).tri(on(0, 0.5, 0.55), on(a, t, 0.5), on(b, u, 0.5)); }
       for (const t of [0.22, 0.5, 0.76]) m.at(0.75).beam(on(-1.9, t, 0.68), on(1.9, t, 0.68), 0.14, 0.2);
       for (const [x, t, r] of [[-1.2, 0.62, 0.25], [1, 0.34, -0.2]]) m.at(1.05).quad(on(x - 0.5, t + 0.2, 0.85), on(x + 0.5, t + 0.2 + r * 0.3, 0.85), on(x + 0.5 + r, t, 0.8), on(x - 0.5 + r, t - r * 0.3, 0.8));
     },

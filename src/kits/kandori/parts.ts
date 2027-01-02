@@ -67,7 +67,7 @@ const onRoof = (m: Model, rich: boolean) => {
   for (const s of [1, -1]) {
     const at = (u: number, t: number, lift = 0.62): V => [s * u, RH * (1 - t) + lift * ny, s * ((RD / 2) * t + lift * nz)];
     const shape = (cu: number, ct: number, ru: number, rt: number) => {
-      if (!rich) { m.at(0.97).quad(at(cu - ru, ct), at(cu, ct + rt), at(cu + ru, ct), at(cu, ct - rt)); return; }
+      if (!rich) { const q = [[cu - ru, ct], [cu, ct + rt], [cu + ru, ct], [cu, ct - rt]] as const; m.at(0.97).quad(at(...q[0]), at(...q[1]), at(...q[2]), at(...q[3])); q.forEach((a, i) => { const b = q[(i + 1) % 4]; m.quad(at(...a, -0.5), at(...b, -0.5), at(...b), at(...a)); }); return; }
       const rows = Math.max(3, Math.round((rt * 2 * run) / 1.15));
       for (let k = 0; k < rows; k++) { // tiles in courses, each lapping the next
         const a = ct - rt + (2 * rt * k) / rows, b = ct - rt + (2 * rt * (k + 1)) / rows, w = ru * (1 - Math.abs((a + b) / 2 - ct) / rt);

@@ -72,8 +72,8 @@ export const foregate: Forms = {
   },
   /** Little flags on a line, from wall to pole. */
   bunting: {
-    size: [18, 3, 0.2], stretch: [1.6, 1.5, 2], plain: 'bare', keep: 1,
-    fine: (m) => { const y = (x: number) => 1.6 + 1.3 * (x / 9) ** 2; for (let i = 0; i < 8; i++) { const a = -9 + i * 2.25, b = a + 2.25; m.at(0.4).beam([a, y(a), 0], [b, y(b), 0], 0.08, 0.08, false); } for (let i = 0; i < 16; i++) { const x = -8.6 + i * 1.145, t = y(x); m.at([0.62, 1.25, 0.9][i % 3]); for (const s of [1, -1]) m.tri([x - s * 0.42, t, s * 0.04], [x, t - 1.35, s * 0.1], [x + s * 0.42, t, s * 0.04]); } },
+    size: [18, 3, 0.2], stretch: [1.6, 1.5, 14], plain: 'bare', keep: 1,
+    fine: (m) => { const y = (x: number) => 1.6 + 1.3 * (x / 9) ** 2; for (const x of [-9, 9]) m.at(0.5).beam([x, y(x), 0.1], [x, y(x), -1.1], 0.14); for (let i = 0; i < 8; i++) { const a = -9 + i * 2.25, b = a + 2.25; m.at(0.4).beam([a, y(a), 0], [b, y(b), 0], 0.08, 0.08, false); } for (let i = 0; i < 16; i++) { const x = -8.6 + i * 1.145, t = y(x); m.at([0.62, 1.25, 0.9][i % 3]); for (const s of [1, -1]) m.tri([x - s * 0.42, t, s * 0.04], [x, t - 1.35, s * 0.1], [x + s * 0.42, t, s * 0.04]); } },
   },
   /** The painted front board of a hall: a player with a flute, a harper, one who tumbles and one who juggles. */
   'players-board': {

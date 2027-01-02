@@ -10,7 +10,7 @@ const both = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more:
 
 /** A crossbow as wide as a man is tall and half as much again, on a stand that turns. It points to +z, a little down. */
 const crossbow = (m: Model, rich: boolean) => {
-  for (const s of [-1, 1]) for (const z of [-1.9, 1.5]) m.at(0.82).beam([0, 2.9, z * 0.2], [s * 1.9, 0, z], 0.34, 0.34, rich);
+  for (const s of [-1, 1]) for (const z of [-1.9, 1.5]) m.at(0.82).beam([0, rich ? 2.9 : 3.6, z * 0.2], [s * 1.9, 0, z], 0.34, 0.34, rich);
   if (rich) m.at(0.95).box(-0.3, 2.7, -0.3, 0.3, 3.6, 0.3, 'bt');
   const at = (u: number, z: number, up = 0): V => [u, 4 + up - z * 0.07, z];
   m.at(1.05).beam(at(0, -4.2), at(0, 3.6), 0.62, 0.55);

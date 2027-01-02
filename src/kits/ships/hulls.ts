@@ -103,7 +103,7 @@ export const ships: Forms = {
   'raker-hull': made(RAKER, 22, 8, (m, rich) => {
     m.at(0.95).box(-147, 12, -13, -104, 23, 13, 'b').at(1.1).box(-148, 23, -14, -103, 23.8, 14); // the stern deck
     if (rich) { for (const z of [-9, -3, 3, 9]) m.at(0.2).quad([-103.9, 14, z + 1.3], [-103.9, 14, z - 1.3], [-103.9, 20, z - 1.3], [-103.9, 20, z + 1.3]); for (const x of [-62, -8, 50]) m.at(0.72).box(x, 11.5, -5, x + 13, 13.4, 5, 'b').at(1).box(x - 0.4, 13.4, -5.4, x + 13.4, 13.9, 5.4); }
-    m.at(1).beam([126, 20, 0], [149, 30, 0], 1.4);
+    m.at(1).beam([112, 13.5, 0], [149, 30, 0], 1.4);
   }, 30),
   'greatship-hull': made(GREAT, 20, 8, (m, rich) => { if (rich) for (const x of [-46, 0, 44]) m.at(0.72).box(x, 20, -8, x + 15, 23, 8, 'b'); }, 30),
   /** The tower at either end of a greatship. Its foot is the deck. */

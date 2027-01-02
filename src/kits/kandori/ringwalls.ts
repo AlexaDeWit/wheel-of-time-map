@@ -32,7 +32,7 @@ function ring(b: Raise, { z, walk, thick, gate, tower: high, wide, roof }: (type
     const a = near + wide / 2 - 4, c = far - wide / 2 + 5, d = far + wide / 2 - 5;
     curtain(w, (s * (a + c)) / 2, c - a, walk, { thick }); if (X - d > 6) curtain(w, (s * (d + X)) / 2, X - d, walk, { thick });
     for (const x of [a + 12, (a + c) / 2, c - 12]) w.put('arrowslit', 'stone', s * x, walk * 0.5, 0.3);
-    hang(w, 'kandor', s * near, gate * 0.42, wide * 0.37, 18, 0);
+    hang(w, 'kandor', s * near, gate * 0.42, wide * 0.45 - 9.9, 18, 0);
     lamp(w, s * (g.clear + 3.6), 10, 0.3); lamp(w.from(0, 0, -thick - 12, Math.PI), s * (g.clear + 3.6), 10, 0.3);
   }
   const inside = w.from(0, 0, -thick, Math.PI); steps(inside, -150, 0, walk); steps(inside, 62, 0, walk);

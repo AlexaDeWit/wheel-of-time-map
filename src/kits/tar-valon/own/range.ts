@@ -38,7 +38,7 @@ function carter(b: Raise, p: Plot) {
 }
 function cheese(b: Raise, p: Plot) {
   const { walls: { front }, beside, floor, wide } = bridgeTown(b, p, true, true);
-  front.put('awning', 'wood', beside, 0, 0.3, { size: [Math.min(15, wide - 1), Math.min(9.2, floor - 1), undefined], shade: 1.1 }).put('cheeses', 'wood', beside, 0, 1.6, { shade: 1.5 }).put('window', 'wood', beside, 5.8, 0.22, { size: [undefined, 4, undefined] });
+  front.put('awning', 'wood', beside, 0, 0.3, { size: [Math.min(15, wide - 1), Math.min(9.2, floor - 1), undefined], shade: 1.1 }).put('cheese-shelf', 'wood', beside, 0, 1.58, { size: [8.7, 5.6, 2] }).put('cheeses', 'wood', beside, 0, 1.6, { shade: 1.5 }).put('window', 'wood', beside, 5.8, 0.22, { size: [undefined, 4, undefined] });
 }
 /** Hay by the gable, for the beasts of the farm. */
 function byre(b: Raise, p: Plot) {

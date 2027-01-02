@@ -9,7 +9,7 @@ const both = (draw: (m: Model, rich: boolean) => void): Pick<Form, 'fine' | 'pla
 
 /** Einion Avharin, 36 feet high. She strides along +z and points there with her right arm; her left gathers her cloak. */
 const einion = (m: Model, rich: boolean) => {
-  const n = rich ? 26 : 6, line: P[] = [[6.2, 0], [6, 1.2], [5.2, 6], [4.3, 12], [3.4, 17.5], [3, 20.5], [3.5, 23.5], [4, 26.2], [3.6, 28], [1.8, 29.2], [1.1, 30], [1.05, 31.2]], keep = rich ? line : [0, 3, 5, 7, 9].map((i) => line[i]);
+  const n = rich ? 26 : 6, line: P[] = [[6.2, 0], [6, 1.2], [5.2, 6], [4.3, 12], [3.4, 17.5], [3, 20.5], [3.5, 23.5], [4, 26.2], [3.6, 28], [1.8, 29.2], [1.1, 30], [1.05, 31.2]], keep = rich ? line : [0, 3, 5, 7, 9, 11].map((i) => line[i]);
   const at = (k: number, i: number): V => { const a = ((i % n) / n) * TAU, [r, y] = keep[k], f = rich && y < 20 ? 1 + 0.08 * Math.sin((i % n) * 2.4 + y * 0.05) * (1 - y / 24) : 1; return [r * f * Math.cos(a), y, r * f * Math.sin(a) * 0.78 + 1.6 * Math.max(0, 1 - y / 14) * Math.sin(a) ** 2 * Math.sign(Math.sin(a))]; };
   for (let k = 1; k < keep.length; k++) for (let i = 0; i < n; i++) m.at(rich ? 0.93 + 0.05 * ((i * 7) % 3) : 0.97).quad(at(k - 1, i + 1), at(k - 1, i), at(k, i), at(k, i + 1));
   m.at(1.02); const limb = (a: V, b: V, t: number) => m.beam(a, b, t, t, rich);

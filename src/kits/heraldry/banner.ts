@@ -89,7 +89,7 @@ export function cast(d: Drawing, [w, h]: P, { proud = 0.05, flat = false } = {})
 /** A flag from a staff at (x, y, z), y being its foot. It streams along +x, `high` feet from edge to edge. The staff is yours to put up, unless you ask for one: then (x, y, z) is its foot, `staff` feet below its top. */
 export function fly(b: Raise, who: Bearer, x: number, y: number, z: number, high = 12, { turn = 0, seen = 0, staff, of = 'wood', when }: Pick<How, 'turn' | 'seen' | 'when'> & { staff?: number; of?: Mat } = {}): void {
   const [w, h] = flagOf(who), k = high / h, thick = 0.075 * high;
-  if (staff) { b.put('banner-staff', of, x, y, z, { size: [thick, staff, thick], seen: 0 }); y += staff * 0.97 - high; }
+  if (staff) { b.put('banner-staff', of, x, y - 0.8, z, { size: [thick, staff + 0.8, thick], seen: 0 }); y += staff * 0.97 - high; }
   for (const d of dyesOf(armsOf(who).layers(w, h))) b.put(`banner-${who}-${d}`, `sail|${d}`, x, y, z, { size: [w * k, high, 2 * k], turn, seen, when });
 }
 /** A banner down a wall, its foot at (x, y), `high` feet long and a little over half as wide. */

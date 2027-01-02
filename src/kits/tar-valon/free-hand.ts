@@ -53,7 +53,7 @@ export const guildHall: Building = {
     const at = b.from(0, 0, -18); at.put('terrace-wave', CREAM, 0, 0, 0, { shade: 0.72, seen: 0 }).put('surf-foam', WHITE, 0, 0, 0, { shade: 1.04, seen: 0 });
     // Those in front touch the street. Those behind are still up in the wave.
     for (const [x, y, z, k, t] of [[-58, 0, 16, 0.86, -0.16], [-36, 0, 24, 1, -0.08], [-14, 0, 20, 0.94, -0.03], [12, 0, 26, 1.06, 0.04], [36, 0, 20, 0.95, 0.06], [59, 0, 15, 0.86, 0.15], [-47, 9, 7, 0.86, -0.1], [0, 11, 9, 0.9, 0], [47, 9, 7, 0.86, 0.1]] as const) { const h = at.from(x, y, z, t); h.put('surf-horse', WHITE, 0, 0, 0, { size: [13 * k, 37 * k, 36 * k], seen: 0, shade: 1.02 }).put('surf-mane', WHITE, 0, 0, 0, { size: [10 * k, 36 * k, 30 * k], seen: 1, shade: 0.84 }); if (y === 0) at.from(x, 0, z, t).put('terrace-spray', WHITE, 0, 0, 6 * k, { size: [22 * k, 7 * k, 20 * k], seen: 1, shade: 0.98 }); }
-    for (const x of [-25, 0, 24]) { const d = at.from(x, 0, 3.4); way(d, WHITE, 0.9, 10); for (const s of [-1, 1]) lamp(d, s * 6.4, 6.4); }
+    for (const x of [-25, 0, 24]) { const d = at.from(x, 0, 3.4); way(d, WHITE, 0.9, 10); for (const s of [-1, 1]) lamp(d.from(0, 0, 1.1), s * 4.4, 6.4); }
     const back = at.from(0, 0, 0, Math.PI); for (const [y, z, n] of [[3, 33.6, 12], [13, 29.4, 11], [23.5, 22.4, 9]] as const) for (let i = 0; i < n; i++) { const x = ((i + 0.5) / n - 0.5) * (y > 20 ? 88 : 108); if (y === 3 && (i === 5 || i === 6)) continue; back.put('lid-window', CREAM, x, y, z, { size: [5.6, 7, 12], shade: 0.8, seen: 4 }).put('lid-pane', 'wood', x, y + 0.45, z, { size: [3.7, 5.7, undefined], seen: 3 }); }
     way(back.from(0, 0, 35.6), WHITE, 0.95, 10);
     for (const s of [-1, 1]) b.put('bench', WHITE, s * 84, 0, 40, { turn: Math.PI / 2, size: [7, undefined, undefined] });
@@ -78,7 +78,7 @@ export const birdBank: Building = {
         for (let i = 0; i < n; i++) { const x = (i + 0.5) * one - long / 2, k2 = Math.min(0.94, one / 25); if (!(f === 0 && k === 'front' && i === 1)) fowl(walls[k], x, f ? -1 : 0, 4, k2); }
         for (let i = 1; i < n; i++) { const x = i * one - long / 2; walls[k].put('lid-window', GILT, x, 4, 0.6, { size: [5, 6.6, 8], shade: T * 1.1, seen: 3 }).put('lid-pane', 'wood', x, 4.42, 0.6, { size: [3.3, 5.4, undefined], seen: 3 }); }
       }
-      if (f === 0) { const g = walls.front.from(0, 0, 0.6); g.put('portal', WHITE, 0, 0, 0, { size: [9.4, 12.6, 1.6], shade: 0.95 }).put('door-arched', 'wood', 0, 0, 0.2, { size: [5.4, 11, undefined], shade: 0.95 }).put('steps', WHITE, 0, -1.6, 0, { size: [6.6, 1.6, 3.2], shade: 0.95, seen: 0 }); for (const s of [-1, 1]) lamp(g, s * 5.9, 6.6); }
+      if (f === 0) { const g = walls.front.from(0, 0, 0.6); g.put('portal', WHITE, 0, 0, 0, { size: [9.4, 12.6, 1.6], shade: 0.95 }).put('door-arched', 'wood', 0, 0, 0.2, { size: [5.4, 11, undefined], shade: 0.95 }).put('steps', WHITE, 0, -1.6, 0, { size: [6.6, 1.6, 3.2], shade: 0.95, seen: 0 }); for (const s of [-1, 1]) lamp(g.from(0, 0, 1.3), s * 4.1, 6.6); }
     });
     fowl(at, 0, 47, 1, 1.15); for (const s of [-1, 1]) fowl(at, s * 9, 46, -6, 0.64, s * 0.7);
   },

@@ -101,7 +101,7 @@ export const shore: Building[] = [
       { what: 'That this ship is a skimmer, her rolled sails, the awnings and the number of boats.', basis: 'guess', why: 'All four kinds of ship lie there, and any would do.' },
     ],
     build(b) {
-      water(b, 320, 200); const s = afloat(b, 'skimmer', -6, -14, 0, { wood: BROWN, band: PAINT.teal }); for (const x of [-30, 34]) s.put('rope-ladder', FLAX, x, 0.3, x > 0 ? 20.6 : 20.9, { size: [undefined, 13, undefined], seen: 2 });
+      water(b, 320, 200); const s = afloat(b, 'skimmer', -6, -14, 0, { wood: BROWN, band: PAINT.teal }); for (const x of [-30, 34]) s.put('rope-ladder', FLAX, x, 0.3, x > 0 ? 20.4 : 20.9, { size: [undefined, 13, undefined], seen: 2 });
       for (const [x, z, t] of [[-62, 20, 0.1], [-34, 18, 0.05], [-4, 21, -0.06], [26, 19, 0.02], [58, 24, 2.9], [-48, 44, 0.5], [-14, 42, 2.7], [18, 46, 0.3], [50, 52, -0.4], [-20, -48, 0.08], [20, -50, 3.1], [-96, 52, 0.7], [92, 62, 2.4]] as const) bumboat(b, x, z, t);
     },
   },

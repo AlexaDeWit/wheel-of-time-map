@@ -9,7 +9,7 @@ const both = (m: Model, a: V, b: V, c: V) => m.tri(a, b, c).tri(c, b, a);
 /** An arched opening, anticlockwise from its lower right corner. */
 const arched = (w: number, spring: number, n: number, y0 = 0): P[] => [[w / 2, y0], ...Array.from({ length: n + 1 }, (_, i): P => { const a = (i / n) * Math.PI; return [(w / 2) * Math.cos(a), spring + (w / 2) * Math.sin(a)]; }), [-w / 2, y0]];
 /** The frame between two such lines, standing out from the wall. */
-const frame = (m: Model, a: readonly P[], b: readonly P[], z: number) => { for (let i = 1; i < a.length; i++) { const [p, q, r, s] = [a[i - 1], a[i], b[i], b[i - 1]], t = m.tone; m.quad([p[0], p[1], z], [s[0], s[1], z], [r[0], r[1], z], [q[0], q[1], z]).at(t * 0.7).quad([p[0], p[1], 0], [p[0], p[1], z], [q[0], q[1], z], [q[0], q[1], 0]).at(t * 0.95).quad([s[0], s[1], z], [s[0], s[1], 0], [r[0], r[1], 0], [r[0], r[1], z]).at(t); } };
+const frame = (m: Model, a: readonly P[], b: readonly P[], z: number) => { for (let i = 1; i < a.length; i++) { const [p, q, r, s] = [a[i - 1], a[i], b[i], b[i - 1]], t = m.tone; m.quad([p[0], p[1], z], [s[0], s[1], z], [r[0], r[1], z], [q[0], q[1], z]).at(t * 0.7).quad([p[0], p[1], -0.4], [p[0], p[1], z], [q[0], q[1], z], [q[0], q[1], -0.4]).at(t * 0.95).quad([s[0], s[1], z], [s[0], s[1], -0.4], [r[0], r[1], -0.4], [r[0], r[1], z]).at(t); } };
 
 // ---------- A palace front: two storeys high, with a great pane in it ----------
 const BW = 40, BH = 56;
@@ -88,7 +88,7 @@ const needle = (m: Model, rows: number, sides: number) => { for (let j = 0; j < 
 const bole = (m: Model, n: number, twigs: boolean) => {
   const line: P[] = twigs ? [[9, -1], [6.4, 2], [5.2, 8], [4.8, 18], [5.4, 27], [3.6, 34]] : [[8, -1], [5.2, 7], [3.9, 34]], r = (k: number, i: number) => line[k][0] * (1 + (k < 2 ? 0.22 : 0.07) * Math.sin(((i % n) / n) * TAU * 6)), p = (k: number, i: number): V => { const a = ((i % n) / n) * TAU; return [r(k, i) * Math.cos(a), line[k][1], r(k, i) * Math.sin(a)]; };
   for (let k = 1; k < line.length; k++) for (let i = 0; i < n; i++) m.at(0.92 + (twigs ? 0.16 * chance(i, k + 260) : 0.08)).quad(p(k - 1, i + 1), p(k - 1, i), p(k, i), p(k, i + 1));
-  for (const [x, y, z, s] of LIMBS) { const q: V = [x * 0.5, 30 + (y - 30) * 0.6, z * 0.5], e: V = [x, y, z]; if (!twigs) { m.at(0.99).beam([x * 0.05, 24, z * 0.05], e, 2.6 * s, 2.6 * s, false); continue; } m.at(0.97).beam([x * 0.05, 24, z * 0.05], q, 3.4 * s, 3.4 * s, false); m.beam(q, e, 2 * s, 2 * s, false); for (let k = 0; k < 6; k++) { const a = k * 1.05 + x; m.at(1.05).beam(e, [x + 8 * Math.cos(a), y + 2 + 3 * chance(k, 261), z + 8 * Math.sin(a)], 0.7, 0.7, false); } }
+  for (const [x, y, z, s] of LIMBS) { const q: V = [x * 0.5, 30 + (y - 30) * 0.6, z * 0.5], e: V = [x, y, z]; if (!twigs) { m.at(0.99).beam([x * 0.05, 24, z * 0.05], e, 2.6 * s, 2.6 * s, false); continue; } m.at(0.97).beam([x * 0.05, 24, z * 0.05], q, 3.4 * s, 3.4 * s); m.beam(q, e, 2 * s, 2 * s, false); for (let k = 0; k < 6; k++) { const a = k * 1.05 + x; m.at(1.05).beam(e, [x + 8 * Math.cos(a), y + 2 + 3 * chance(k, 261), z + 8 * Math.sin(a)], 0.7, 0.7, false); } }
 };
 /** Where the limbs of Avendesora end: each carries a cloud of leaves. */
 export const LIMBS: readonly (readonly [number, number, number, number])[] = [[0, 82, 0, 1.1], [26, 58, 8, 1], [-24, 60, 12, 1], [6, 62, 27, 1], [-8, 60, -27, 1], [20, 70, -18, 0.9], [-19, 74, -10, 0.9], [34, 48, -14, 0.8], [-36, 47, -6, 0.8], [18, 46, 32, 0.8], [-22, 46, 31, 0.8], [38, 20, 16, 0.65], [-33, 20, 24, 0.65], [-28, 21, -29, 0.65], [27, 21, -32, 0.65]];
@@ -136,7 +136,7 @@ export const rhuidean: Forms = {
   'steps-stride': { size: [30, 14, 60], stretch: [1.5, 1.4, 1.4], fine: strideSteps, plain: (m) => m.at(0.95).quad([-15, 0, 30.5], [15, 0, 30.5], [15, 14, -28.5], [-15, 14, -28.5]).quad([15, -1, 30.5], [15, -1, -30], [15, 14, -28.5], [15, 0, 30.5]).quad([-15, -1, -30], [-15, -1, 30.5], [-15, 0, 30.5], [-15, 14, -28.5]) },
 
   /** The stone round a great window, with bars across it. */
-  'window-great': { size: [20, 25, 1.5], stretch: [2.6, 2.6, 2.6], fine: (m) => { frame(m.at(1), win(20), arched(18.2, SPR + Y0, 20, 0.6), 1); frame(m.at(1.05), arched(18.2, SPR + Y0, 20, 0.6), arched(20, SPR + Y0, 20, 0), 1.5); m.at(1.06).slab(-10, 0, 0, 10, 1.5, 1.5); }, plain: (m) => { frame(m.at(1), win(6), arched(20, SPR + Y0, 6, 0), 1.3); m.at(1.06).slab(-10, 0, 0, 10, 1.5, 1.4); } },
+  'window-great': { size: [20, 25, 1.5], stretch: [2.6, 2.6, 2.6], fine: (m) => { frame(m.at(1), win(20), arched(18.2, SPR + Y0, 20, 0.6), 1); frame(m.at(1.05), arched(18.2, SPR + Y0, 20, 0.6), arched(20, SPR + Y0, 20, 0), 1.5); m.at(1.06).slab(-10, 0, -0.4, 10, 1.5, 1.5); }, plain: (m) => { frame(m.at(1), win(6), arched(20, SPR + Y0, 6, 0), 1.3); m.at(1.06).slab(-10, 0, -0.4, 10, 1.5, 1.4); } },
   'glass-ground': glass(0.3, pieces, (m) => m.at(1).plate(win(8), 0.2, 0.2)),
   'glass-robe': glass(0.5, (m) => robe(m, true), (m) => robe(m, false)),
   'glass-skin': glass(0.5, (m) => skin(m, 14), (m) => skin(m, 6)),

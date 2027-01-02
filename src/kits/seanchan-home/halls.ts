@@ -36,6 +36,7 @@ export function moonGate(b: Raise, k: number, phase: number | null, roof: Mat, {
   if (phase !== null) for (const turn of [0, Math.PI]) {
     const at = b.from(0, h * 0.665, 0, turn), r = 19 * k, z = d / 2 - 0.4; lay(at, 'moon-dark', BLACK, 0, 0, z, { size: [r, r, 1.1], seen: 0 }); lay(at, `moon-${phase}`, SILVER, 0, 0, z, { size: [r, r, 1.4], seen: 0 });
   }
+  if (double) lay(b, 'box', WHITE, 0, h - 1, 0, { size: [W - 0.2, 6.2 * Math.min(1.5, k * 1.05), thick - 0.2], seen: 0 });
   if (double) skirt(b, W, thick, h - 1, 11 * Math.min(1.5, k * 1.05), 6.4 * Math.min(1.5, k * 1.05), roof, { great: true });
   const up = double ? h + 9 * k : h, t = { w: W - (double ? 10 : 0), deep: d + (double ? 2 : 6), rise: Math.max(13.5, 15 * k), up };
   if (double) { lay(b, 'block', WHITE, 0, h, 0, { size: [t.w, 9 * k, t.deep], seen: 0 }); const s = b.from(0, h, 0).walls(t.w, t.deep); for (const q of ['front', 'back'] as const) bays(s[q], 'brackets', paint, t.w, 9 * k - 4, { size: [undefined, 4, undefined], seen: 4 }); }

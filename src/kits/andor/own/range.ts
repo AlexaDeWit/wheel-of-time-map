@@ -63,7 +63,7 @@ function lodgings(b: Raise, p: Plot) {
   front.put('coach-arch', 'stone', 0, 0, 0.1, { size: [11.8, 11.8, undefined] }).put('box', DARK, 0, 0, 0.12, { size: [7.4, 7.4, 0.2], shade: 0.4, seen: 5 });
   for (let k = 1; k < p.storeys; k++) back.bays('gallery', 'wood', p.w - 1, k * floor, { size: [undefined, Math.min(floor, 10.4), 4.9], seen: 6, shade: b.between(0.8, 0.95) });
   for (let k = 0; k < p.storeys; k++) for (const x of [-0.3, 0.3]) back.put('door', 'wood', x * p.w, k * floor + 0.1, 0.2, { size: [3.8, 7, undefined], shade: b.between(0.75, 1.2), seen: 3 });
-  if (b.rng() < 0.7) back.put('laundry', 'sail', p.w * 0.17, floor * (p.storeys - 1) + 3.4, 5.4, { shade: b.between(0.85, 1.05) });
+  if (b.rng() < 0.7) back.put('laundry', 'sail', p.w * 0.17, floor * (p.storeys - 1) - 0.15, 5.4, { shade: b.between(0.85, 1.05) });
   stack(b, p, 0.3, true);
   for (const x of [-0.16]) dormer(b, x * p.w, 0.26, { ...p, up: p.h }, p.roof, TILED, 1, 0.85);
 }

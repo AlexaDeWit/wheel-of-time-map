@@ -134,7 +134,7 @@ const bank: Building = {
     const mid = hall(0, 44, 44, 23, CREAM, ['front', 'back']);
     for (const s of [-1, 1]) {
       const { c } = hall(s * 42, 42, 52, H, RED, ['front', 'back', s < 0 ? 'left' : 'right']);
-      c.put('cupola-drum', 'whitestone', 0, H + 1.4, 0, { size: [27, 19, 27], seen: 0 }).put('dome-helm', 'whitestone', 0, H + 20, 0, { size: [30, 36, 30], seen: 0, shade: 1.03 });
+      c.put('box', 'whitestone', 0, H - 0.2, 0, { size: [27, 1.9, 27], seen: 0 }).put('cupola-drum', 'whitestone', 0, H + 1.4, 0, { size: [27, 19, 27], seen: 0 }).put('dome-helm', 'whitestone', 0, H + 20, 0, { size: [30, 36, 30], seen: 0, shade: 1.03 });
     }
     mid.q.front.put('block', 'whitestone', 0, 0, 5, { size: [26, 1.2, 10], seen: 4 }).put('steps', 'whitestone', 0, -0.1, 10, { size: [6.7, 1.3, 3.2] });
     for (const x of [-11, -5, 5, 11]) mid.q.front.put('column', 'whitestone', x, 1.2, 8.6, { size: [2.2, 12, 2.2], seen: 5 });

@@ -38,7 +38,7 @@ function throneHall(b: Raise) {
   for (const s of [-1, 1]) for (const x of [64, 104]) for (const z of spread(5, 150)) lay(h, 'lacquer-column', x === 64 ? RED : BLACK, s * x, 0.3, z, { size: [5.2, HIGH - 1.1, 5.2], seen: 0, shade: x === 64 ? 1 : 1.4 });
   // Nine steps, the throne, and the full moon behind it.
   const end = h.from(0, 0.3, -52); for (let i = 0; i < 9; i++) lay(end, 'box', i % 2 ? WHITE : STONE, 0, i, -3, { size: [84 - i * 5.4, 1, 52 - i * 4], seen: 0, shade: 1.06 });
-  lay(end, 'crystal-throne', CRYSTAL, 0, 9, -6, { size: [15.4, 23, 9.6], seen: 0 }); const moon = end.from(0, 0, -30.4); lay(moon, 'box', BLACK, 0, 9, 0.4, { size: [46, 20, 1.2], seen: 0, shade: 1.3 }); lay(moon, 'moon-dark', BLACK, 0, 31, 0, { size: [32, 31, 1.2], seen: 0 }); lay(moon, 'moon-9', SILVER, 0, 32.5, 0.3, { size: [29, 28, 1.5], seen: 0 });
+  lay(end, 'crystal-throne', CRYSTAL, 0, 9, -6, { size: [15.4, 23, 9.6], seen: 0 }); const moon = end.from(0, 0, -30.4); lay(moon, 'box', BLACK, 0, 9, 0.1, { size: [46, 20, 1.2], seen: 0, shade: 1.3 }); lay(moon, 'moon-dark', BLACK, 0, 31, 0, { size: [32, 31, 1.2], seen: 0 }); lay(moon, 'moon-9', SILVER, 0, 32.5, -0.15, { size: [29, 28, 1.5], seen: 0 });
   for (const s of [-1, 1]) { screen(h, s * 84, -72, 0, SILK, 'birds', INDIGO, 1.5); screen(h, s * 128, -58, s * -0.7, PAPER, 'blooms', ROSE, 1.5); for (const z of [-16, 20, 56]) { screen(h, s * 138, z, s * -Math.PI / 2, z === 20 ? SILK : PAPER, z === 20 ? 'blooms' : 'birds', z === 20 ? GREEN : INDIGO, 1.5); } for (const z of [-34, 2, 38]) lamp(h, s * 44, z, BLUE_GLOW, 1.3, 0.3); }
 }
 /** What lies between the walls and the nine courts, on the side s. */
