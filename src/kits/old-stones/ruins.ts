@@ -10,7 +10,7 @@ export const hillFort: Building = {
   says: [
     { what: 'Tall ramparts of stone round the top of a hill, and roofless stone houses inside.', basis: 'book', src: E23 },
     { what: 'The forest has all of it. Trees grow in the houses and on the walls, and webs of old creeper hold the blocks together.', basis: 'book', src: E23 },
-    { what: 'Perrin, Egwene and Elyas pass it on their way with the wolves. Nobody says who built it.', basis: 'book', src: E23 },
+    { what: 'Perrin and Egwene pass it on foot, some days before they meet Elyas. Nobody says who built it.', basis: 'book', src: E23 },
     { what: 'The ring with one gate, and the number of houses.', basis: 'history', why: 'Hill forts follow the edge of their hill, with huts close under the wall.', read: [{ work: 'Iron Age Communities in Britain', author: 'Barry Cunliffe', note: 'Ramparts along the contour, one or two gates, and round or square huts inside.' }] },
     { what: 'How the trees hold the walls.', basis: 'history', why: 'Strangler roots both break and hold old stone.', read: [{ work: 'Angkor and the Khmer Civilization', author: 'Michael D. Coe', note: 'At Ta Prohm the trees were left standing on the walls.' }] },
   ],

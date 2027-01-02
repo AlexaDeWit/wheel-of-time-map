@@ -262,7 +262,7 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
-    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['cold-rocks', 'aiel', 'town', 5], ['shadar-logoth', 'shadow', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
+    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['cold-rocks', 'aiel', 'town', 5], ['harad-dakar', 'generic', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
       const a = await start([place(id, [0, 0], culture, type)], 'low', [narrow(x)]);
       a.look([0, 0], 1.7 * MILE, 0, -1.57); await a.run(500); // where none has given way to its near self
       const cover = (of: (use: number) => boolean) => a.shown().filter(({ use, size, data: d }) => of(use) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 5 / MILE);

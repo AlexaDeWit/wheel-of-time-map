@@ -535,7 +535,7 @@
     },
     {
      "about": "as told",
-     "what": "Perrin, Egwene and Elyas pass it on their way with the wolves. Nobody says who built it.",
+     "what": "Perrin and Egwene pass it on foot, some days before they meet Elyas. Nobody says who built it.",
      "basis": "book",
      "src": [
       {
@@ -730,11 +730,20 @@
    "worth": 4,
    "changes": [
     {
-     "what": "The armies of most nations camp on the field round the ruins, and the Dragon's Peace is signed there.",
+     "what": "The armies of most nations camp on the field round the ruins.",
      "src": [
       {
        "book": "ToM",
        "ch": 56
+      }
+     ]
+    },
+    {
+     "what": "The rulers sign the Dragon's Peace on the field.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 6
       }
      ]
     },
@@ -1222,7 +1231,7 @@
    "looks": [
     {
      "about": "as told",
-     "what": "In the forested hills of Altara the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.",
+     "what": "In forested hills somewhere between Caemlyn and Salidar the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.",
      "basis": "book",
      "src": [
       {

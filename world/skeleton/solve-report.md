@@ -98,9 +98,9 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - altara-statue-head: 601 miles
 - tremonsien-statue: 600 miles
 - altara-column-forest: 600 miles
-- maredo-stone-face: 600 miles
 - shiotan-queen: 600 miles
 - coremanda-arch: 600 miles
+- maredo-stone-face: 120 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles

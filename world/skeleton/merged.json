@@ -1787,8 +1787,9 @@
     {
      "to": "altara",
      "how": "in",
+     "note": "our reading: the book says only that it comes between Caemlyn and Salidar",
      "stated": true,
-     "confidence": "high",
+     "confidence": "medium",
      "src": [
       {
        "book": "LoC",
@@ -1798,7 +1799,7 @@
      "file": "heartlands-south"
     }
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "stated": true,
    "files": [
     "heartlands-south"

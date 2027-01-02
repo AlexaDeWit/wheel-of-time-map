@@ -6157,7 +6157,8 @@
    "rel": [
     {
      "to": "altara",
-     "how": "in"
+     "how": "in",
+     "note": "our reading: the book says only that it comes between Caemlyn and Salidar"
     }
    ],
    "terrain": "Forested hills.",
@@ -6168,7 +6169,7 @@
      "ch": 34
     }
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "stated": true
   },
   {

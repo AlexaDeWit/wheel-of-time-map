@@ -70,7 +70,7 @@ const MEADOW_STONE = 'stone|5' as const;
 export const head: Building = {
   id: 'altara-statue-head', name: 'The stone giant up to his shoulders', place: 'altara-statue-head', ground: [170, 150], sign: null,
   says: [
-    { what: 'In the forested hills of Altara the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.', basis: 'book', src: src(['LoC', 34]) },
+    { what: 'In forested hills somewhere between Caemlyn and Salidar the head and shoulders of an enormous figure come up out of the earth, with a grimace that weather has worn.', basis: 'book', src: src(['LoC', 34]) },
     { what: 'Whether the rest of him is still below, nobody in the story asks.', basis: 'inferred', src: src(['LoC', 34]), why: 'The scene passes it by in a line.' },
     { what: 'His size.', basis: 'guess', why: 'Enormous is all that is told. This head is sixteen feet high.' }, WHO,
   ],
