@@ -35,7 +35,7 @@ export interface MapHandle { ctx: Ctx; flight: FlightService; ready: Promise<voi
 export class NoWebGPU extends Error {}
 
 /** The renderer, or null where there is no WebGPU. */
-async function startDrawing(trackTimestamp: boolean): Promise<WebGPURenderer | null> {
+async function startDrawing(trackTimestamp: boolean, onLost: () => void): Promise<WebGPURenderer | null> {
   const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
   if (!card) return null;
   // Without a graphics card, smoothing edges makes every triangle take four times as long.
@@ -47,6 +47,9 @@ async function startDrawing(trackTimestamp: boolean): Promise<WebGPURenderer | n
   renderer.outputColorSpace = ColorManagement.workingColorSpace;
   await renderer.init();
   if (!(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend) return null; // three fell back to WebGL
+  // A phone may take the graphics card away, for example from a page in the background. Nothing brings it back but a new start.
+  const report = renderer.onDeviceLost;
+  renderer.onDeviceLost = (info) => { report.call(renderer, info); renderer.setAnimationLoop(null); onLost(); };
   countRight(renderer);
   sideBySide(renderer);
   return renderer;
@@ -54,7 +57,8 @@ async function startDrawing(trackTimestamp: boolean): Promise<WebGPURenderer | n
 
 export async function startApp(root: HTMLElement, onLost: () => void, { times = false }: { /** Time the graphics card's work, for the recorder. */ times?: boolean } = {}): Promise<MapHandle> {
   const params = new URLSearchParams(location.search);
-  const layout = import('../../world/skeleton/globe.json'), drawing = startDrawing(times); // while the world is still on its way
+  let lost = false;
+  const layout = import('../../world/skeleton/globe.json'), drawing = startDrawing(times, () => { lost = true; onLost(); }); // while the world is still on its way
   drawing.catch(() => {}); // heard below
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')).then(fetchFirst), loadStyle(params.get('style'))]);
   if (await pageIsOld(world.meta.page, [...document.scripts].map((s) => s.src), location.href)) {
@@ -68,9 +72,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   applyCss(style, document.documentElement); // first, because what one reads when there is no WebGPU wears it too
   const renderer = await drawing;
   if (!renderer) throw new NoWebGPU();
-  // A phone may take the graphics card away, for example from a page in the background. Nothing brings it back but a new start.
-  const report = renderer.onDeviceLost;
-  renderer.onDeviceLost = (info) => { report.call(renderer, info); renderer.setAnimationLoop(null); onLost(); };
+  if (lost) return new Promise(() => {}); // onLost has said so
   renderer.info.autoReset = false;
   root.append(renderer.domElement);
   const ui = document.createElement('div');
@@ -152,6 +154,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, (now - last) / 1000);
     last = now;
+    if (opening?.step(now, late.ground, warmth.missed)) { opening = null; void keepFiles(ctx); } // about the last frame, so that one which fails can't keep the bar up
     const { tier } = quality;
     if (!locked && slow.step(dt, quality)) { if (quality.tier === tier) resize(); else bus.emit('quality', quality); }
     const f: Frame = { dt: clock.step(dt), time: (now - time0) / 1000, altitudeMiles: 0 };
@@ -192,7 +195,6 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     stats.frames++;
     stats.waiting = warmth.waiting + warmth.missed;
     stats.missing = late.ground;
-    if (opening?.step(now, stats.missing, warmth.missed)) { opening = null; void keepFiles(ctx); }
     stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = renderer.info.render.triangles;
     for (const p of pickers) stats.triangles += p.triangles;

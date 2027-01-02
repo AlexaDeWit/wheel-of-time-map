@@ -7,10 +7,10 @@ import { packsNear } from './packs';
 import { parseTileKey, tileSource } from './tiles';
 
 /** What tools/opening.mjs writes into the page: its files by name, with their sizes. */
-interface Files { first: Record<string, number>; later: Record<string, number> }
+interface Files { first: Record<string, number>; later: Record<string, number>; /** Of the gallery and the people's page alone. */ others: string[] }
 const files = (): Files | null => { const list = document.getElementById('files'); return list && JSON.parse(list.textContent!) as Files; };
 
-/** Bytes to fetch ahead on one visit. GitHub Pages asks a site to stay under some 100 GB a month, so this can't be the whole world. */
+/** Bytes to fetch on one visit without being asked. The ground of a place whose card is opened comes on top. GitHub Pages asks a site to stay under some 100 GB a month, so this can't be the whole world. */
 const AHEAD = 16e6;
 
 /** Called once the map has opened. Nothing here may hold anything up, and where the browser refuses, all goes on as before. */
@@ -22,7 +22,7 @@ export async function keepFiles({ world, asset, bus, quality }: Ctx): Promise<vo
     await navigator.serviceWorker.register(`${site}sw.js`);
     if (!navigator.serviceWorker.controller) await new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }));
     const packs = new Set(Object.entries(tiles).map(([k, v]) => asset(tileSource(parseTileKey(k), v).path)));
-    const own = new Set([...Object.keys({ ...mine.first, ...mine.later }).map((f) => site + f), ...packs]);
+    const own = new Set([...[...Object.keys({ ...mine.first, ...mine.later }), ...mine.others].map((f) => site + f), ...packs]);
     const store = await caches.open(`map-files ${new URL(site).pathname}`), has = new Set((await store.keys()).map((r) => r.url));
     for (const url of has) if (!own.has(url)) void store.delete(url);
 

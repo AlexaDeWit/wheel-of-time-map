@@ -1,7 +1,7 @@
 // The bar that fills while the map opens. index.html draws it and fills its first half while the code comes in. From there on
 // each part is measured too: the world's data by the letter, and the ground and the sky by what the first view still lacks.
 
-/** Where each part ends on the bar. Roughly the time each takes on a first visit: see docs/RELEASE.md. */
+/** Where each part ends on the bar. Roughly the share of the time that each takes on a first visit. */
 export const PARTS = { code: 0.5, world: 0.65, ground: 0.9, sky: 1 } as const;
 const WORDS: Record<keyof typeof PARTS, string> = { code: 'Fetching the map…', world: 'Unrolling the map…', ground: 'Laying out the land…', sky: 'Hanging the Wheel in the sky…' };
 const order = Object.keys(PARTS) as (keyof typeof PARTS)[];
@@ -10,7 +10,7 @@ const PATIENCE = 12_000;
 
 declare global {
   /** From the script in index.html. */
-  interface Window { __opening?: { show(words: string, share: number): void }; __world?: Promise<Response> }
+  interface Window { __opening?: { show(words: string, share: number): void; /** The code runs, and speaks for itself. */ taken?: boolean }; __world?: Promise<Response> }
 }
 
 /** Says how much of a part is done, 0 to 1. The bar never goes back. */

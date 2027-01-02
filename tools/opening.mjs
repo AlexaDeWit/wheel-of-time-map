@@ -30,10 +30,14 @@ export const opening = ({ list = true } = {}) => ({
         for (const c of soon) look(c.fileName, first, false);
         const sizes = (names) => Object.fromEntries([...names].filter((n) => bundle[n]).map((n) => [n, gzipSync(bundle[n].code ?? bundle[n].source).length]));
         const later = [...all].filter((n) => !first.has(n));
+        const others = Object.keys(bundle).filter((n) => n.startsWith('assets/') && !all.has(n) && !first.has(n));
         tags.push(...soon.map((c) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `./${c.fileName}` }, injectTo: 'head' })),
-          { tag: 'script', attrs: { type: 'application/json', id: 'files' }, children: JSON.stringify({ first: sizes(first), later: sizes(later) }), injectTo: 'head' });
+          { tag: 'script', attrs: { type: 'application/json', id: 'files' }, children: JSON.stringify({ first: sizes(first), later: sizes(later), others }), injectTo: 'head' });
       }
-      return { html, tags };
+      // A style sheet in the head would hold back the bar, and the script below it, until it has come.
+      const sheets = list ? html.match(/<link rel="stylesheet"[^>]*>/g) ?? [] : [];
+      for (const s of sheets) html = html.replace(s, '');
+      return { html: html.replace('</body>', () => `${sheets.join('')}</body>`), tags };
     },
   },
 });

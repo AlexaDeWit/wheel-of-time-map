@@ -55,7 +55,7 @@ GitHub Pages lets a browser hold on to a file for ten minutes, and gives us no s
 - A file with a hash in its name never changes, so it is kept for good. That is all the code and all the ground.
 - The page itself and `world.json`, which names every other file, are asked for anew on each visit. So a new release reaches everybody at once, and only what changed is downloaded.
 - Once the map has opened, `src/core/kept.ts` throws out what the new release no longer names.
-- After that, and only while nothing else is loading, it fetches ahead: first the ground round a place whose card is open, then the rest of the code and the ground round the best known places, 16 MB a visit at the most. Phones and slow or metered lines are spared this. GitHub asks a site to stay near 100 GB a month, which is why it stops there.
+- After that, and only while nothing else is loading, it fetches ahead: first the ground round a place whose card is open, then the rest of the code and the ground round the best known places, 16 MB a visit at the most for those. Phones are spared this, and so is anybody whose browser says that the line is slow or that they want to save data. GitHub asks a site to stay near 100 GB a month, which is why it stops there.
 
 A new kind of file with a hash in its name has to match `LASTING` in `sw.js`, and `kept.ts` has to know it belongs to the release, or it is thrown out on the next visit. Where a browser refuses service workers, the map works as it did before there was one.
 

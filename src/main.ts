@@ -11,6 +11,7 @@ declare global {
   interface Window { __map?: MapHandle & { story: StoryDate; rooms: typeof rooms } }
 }
 
+if (window.__opening) window.__opening.taken = true;
 const root = document.getElementById('app')!;
 function tell(text: string, again = false) {
   endOpening();

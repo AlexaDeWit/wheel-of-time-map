@@ -24,7 +24,7 @@ describe('the worker that keeps files', () => {
     return got;
   };
   it('asks only once for code and ground, whose names change with them', async () => {
-    for (const f of ['assets/index-BnnSshoD.js', 'assets/almendra-CcSzIg09.woff2', 'assets/a-Xb_c-d1.css', 'world/packs/1_-1_0.fa42622343.png']) {
+    for (const f of ['assets/index-BnnSshoD.js', 'assets/almendra-CcSzIg09.woff2', 'assets/a-Xb_c-d12.css', 'world/packs/1_-1_0.fa42622343.png']) {
       await ask(f);
       net.mockClear();
       expect(await ask(f), f).toBe(site + f);

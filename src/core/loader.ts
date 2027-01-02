@@ -1,6 +1,7 @@
 import type { World } from '../contracts';
 import { opened } from '../opening';
 import { packsNear } from './packs';
+import { fetchTile } from './tiles';
 
 export interface LoadedWorld { world: World; asset(path: string): string }
 
@@ -20,7 +21,7 @@ async function tryLoad(folder: string): Promise<LoadedWorld | null> {
 const LETTERS = 4_000_000;
 /** What an answer holds, filling the bar as it comes. */
 async function text(res: Response): Promise<string> {
-  if (!res.body) return res.text();
+  if (!res.body || typeof TextDecoderStream === 'undefined') return res.text();
   const read = res.body.pipeThrough(new TextDecoderStream()).getReader(), parts: string[] = [];
   for (let n = 0; ;) {
     const { done, value } = await read.read();
@@ -41,6 +42,6 @@ export async function loadWorld(forced: string | null): Promise<LoadedWorld> {
 /** Asks for the ground of the opening view while the rest still starts. The ground layer then finds it on its way or in the browser's store. */
 export function fetchFirst(loaded: LoadedWorld): LoadedWorld {
   const { world: { meta }, asset } = loaded, { tiles } = meta, broad = Object.fromEntries(Object.entries(tiles).filter(([k, v]) => /^[01]\//.test(k) && v.includes('@')));
-  for (const pack of packsNear(broad, meta.start.pos)) void fetch(asset(pack)).then((r) => r.arrayBuffer()).catch(() => {}); // the layer asks again, and says what went wrong
+  for (const pack of packsNear(broad, meta.start.pos)) void fetchTile(asset(pack)).catch(() => {}); // the layer asks again, and says what went wrong
   return loaded;
 }

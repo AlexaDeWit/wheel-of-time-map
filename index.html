@@ -20,11 +20,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <style>
-    /* Shown before any other file has come. The colours are the map's own: see tools/opening.mjs. */
+    /* Shown before any code has come. The colours are the map's own: see tools/opening.mjs. */
     html { background: var(--ui-bg); }
-    #opening { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 1rem; background: var(--ui-bg); color: var(--ui-text); font: 1rem var(--ui-font); transition: opacity 0.6s; }
+    #opening { position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 1rem; background: var(--ui-bg); color: var(--ui-text); font: 1rem var(--ui-font); transition: opacity 0.6s; }
     #opening.over { opacity: 0; pointer-events: none; }
-    #opening p { margin: 0; }
+    #opening p { margin: 0 1rem; text-align: center; }
     #opening div { width: min(16rem, 70vw); height: 4px; border-radius: 2px; overflow: hidden; background: var(--ui-border); }
     #opening i { display: block; height: 100%; background: var(--ui-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
   </style>
@@ -45,6 +45,16 @@
         box.querySelector('i').style.transform = 'scaleX(' + share + ')';
         box.setAttribute('aria-valuenow', Math.round(share * 100));
       } };
+      // Once src/main.ts runs, it says itself what goes wrong. Until then nobody else would.
+      addEventListener('error', function (e) {
+        var box = document.getElementById('opening'), b = document.createElement('button');
+        if (!box || window.__opening.taken || !(/\/assets\//.test(e.filename || '') || (e.target && e.target.type === 'module'))) return;
+        window.__opening.taken = true;
+        box.innerHTML = '<p>The map didn’t arrive. Loading the page again often helps.</p>';
+        b.textContent = 'Reload';
+        b.onclick = function () { location.reload(); };
+        box.append(b);
+      }, true);
       if (all && window.PerformanceObserver) new PerformanceObserver(function (l) {
         l.getEntries().forEach(function (e) { var n = e.name.slice(e.name.lastIndexOf('/assets/') + 1); if (sizes[n]) got[n] = sizes[n]; });
         var sum = 0;

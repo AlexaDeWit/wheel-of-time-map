@@ -9,6 +9,7 @@ import {
 } from 'three/tsl';
 import type { Ctx, Placing, Surface } from '../contracts';
 import { globe } from './globe';
+import { breath } from './motion';
 
 export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = Node<'vec3'>; export type V4 = Node<'vec4'>;
 
@@ -79,8 +80,12 @@ let writing = false;
 async function write() {
   writing = true;
   await null; // so that all that is asked for together is sorted first
+  let spent = 0;
   for (let next; (next = urgent.shift() ?? others.shift());) {
+    const from = performance.now();
     await next();
+    // three.js lets a frame through after 8 ms, but counts anew for each object, and here several may follow at once.
+    if ((spent += performance.now() - from) > 8) { spent = 0; await (warmth.opening || document.hidden ? breath() : new Promise(requestAnimationFrame)); }
     while (making.size >= (urgent.length ? 2 * ABREAST : ABREAST)) await Promise.race(making);
   }
   writing = false;
@@ -105,6 +110,7 @@ export function sideBySide(renderer: WebGPURenderer) {
       const all = Promise.all(mine).finally(() => { making.delete(all); begun.delete(pipeline); });
       making.add(all);
       begun.set(pipeline, all);
+      if (promises && making.size > ABREAST) promises.push(all); // one object of many materials: three.js then holds back by itself
     }
     const on = begun.get(pipeline); // perhaps begun for another object, which doesn't make it ready for this one
     if (on) { if (promises) onCard.push(on); else warmth.missed++; }
