@@ -4,29 +4,29 @@ import { BANNERS, FLAT, OURS, SQUARE, WALK, balcony, boardwalk, book, clear, fly
 import { BLACK, BLUE, GOLD, GREEN, ORANGE, PINE, ROSE, TEAL, THATCH, WASH, WHITE, WOOD, YELLOW } from './mats';
 import { logs } from './logs';
 
-const FAMILIES = ['mark-star', 'mark-gull'], TRADES = ['mark-carpet', 'mark-goblet', 'mark-fish', 'mark-candles'];
+export const FAMILIES = ['mark-star', 'mark-gull'], TRADES = ['mark-carpet', 'mark-goblet', 'mark-fish', 'mark-candles'];
 const DYES: readonly Omit<Cloth, 'mark'>[] = [{ cloth: BLUE, ink: WHITE, light: 1.25 }, { cloth: TEAL, ink: WHITE, light: 1.2 }, { cloth: GOLD, ink: BLACK, light: 1.05 }, { cloth: 'roof', ink: GOLD, light: 1.15 }, { cloth: ORANGE, ink: BLUE, light: 1.1 }, { cloth: WHITE, ink: BLUE }, { cloth: GREEN, ink: GOLD, light: 1.35 }, { cloth: ROSE, ink: WHITE, light: 1.15 }];
-const TRIMS = [WASH, WOOD, YELLOW] as const;
+export const TRIMS = [WASH, WOOD, YELLOW] as const;
 
 /** What stands on the roof, over the back half of the house. */
-function aloft(b: Raise, p: Plot, c: Pick<Cloth, 'cloth' | 'light'>, tall = b.between(17, 25)) {
+export function aloft(b: Raise, p: Plot, c: Pick<Cloth, 'cloth' | 'light'>, tall = b.between(17, 25)) {
   const s = b.rng() < 0.5 ? -1 : 1;
   b.put('hut', p.body, s * p.w * 0.24, p.h + 0.2, -p.deep * 0.18, { seen: 5 }).put('chimney', 'stone', -s * p.w * 0.3, p.h - 1, -p.deep * 0.32, { size: [3.6, b.between(7.5, 10), 3.2], seen: 4 });
   if (b.rng() < 0.5) b.put('barrel', WOOD, s * p.w * 0.24 + s * 4.6, p.h + 0.2, -p.deep * 0.1, { shade: 1.3 });
   fly(b, -s * p.w * b.between(0.02, 0.2), p.h, p.deep * b.between(0.15, 0.3), c, { tall, long: b.between(10, 15), turn: b.between(0.35, 0.75) });
 }
 /** Windows on the back and on the free ends, and a back door. */
-function rest(b: Raise, p: Plot, s: Sides, trim: Cloth['ink'], most = 3) {
+export function rest(b: Raise, p: Plot, s: Sides, trim: Cloth['ink'], most = 3) {
   const n = Math.min(most, Math.max(2, Math.floor(p.w / 11))), at = Math.floor(b.rng() * n), o = open(p);
   windows(p, s.back, p.w, n, trim, (k, i) => !k && i === at);
   s.back.put('door', WOOD, ((at + 0.5) / n - 0.5) * p.w * 0.96, 0.4, 0.15, { size: [4.6, 6.9, undefined], shade: 1.2 });
   for (const [side, there] of [[s.left, o.left], [s.right, o.right]] as const) if (there) windows(p, side, p.deep, 2, trim, (k) => !k && (most < 3 || b.rng() < 0.5));
 }
-const cloth = (b: Raise, marks: readonly string[]): Cloth => ({ ...b.pick(DYES), mark: b.pick(marks) });
+export const cloth = (b: Raise, marks: readonly string[]): Cloth => ({ ...b.pick(DYES), mark: b.pick(marks) });
 /** The banner down the front takes the place of the last column of windows above the ground floor. */
-function sideBanner(p: Plot, s: Sides, x: number, c: Cloth, wide: number) { const one = p.h / p.storeys, foot = p.storeys > 2 ? one * 1.15 : one * 0.95; hang(s.front, x, foot, p.h - 1.4 - foot, c, wide); }
+export function sideBanner(p: Plot, s: Sides, x: number, c: Cloth, wide: number) { const one = p.h / p.storeys, foot = p.storeys > 2 ? one * 1.15 : one * 0.95; hang(s.front, x, foot, p.h - 1.4 - foot, c, wide); }
 
-const CITY = { w: [30, 38], deep: [30, 37], shape: 'flat', bodies: [WOOD, PINE, PINE], roofs: [WOOD] } as const;
+export const CITY = { w: [30, 38], deep: [30, 37], shape: 'flat', bodies: [WOOD, PINE, PINE], roofs: [WOOD] } as const;
 const COTTAGE: Say = { what: 'The houses are of painted yellow wood under thatch, a single storey high, with shutters.', basis: 'inferred', src: book(['TGS', 37]), why: 'The gatekeeper’s cottage at Lady Chadmar’s is built so. That villages have its like is our step.' };
 
 export const houses: House[] = [
@@ -36,7 +36,7 @@ export const houses: House[] = [
     build(b, p) {
       const trim = b.pick(TRIMS), s = shell(b, p), c = cloth(b, FAMILIES), n = 3, flip = b.rng() < 0.5 ? 0 : 2, col = (i: number) => ((i + 0.5) / n - 0.5) * p.w * 0.96, up = 1 + Math.floor(b.rng() * 2), both = b.rng() < 0.3;
       windows(p, s.front, p.w, n, trim, (k, i) => (k ? i === flip || (i === 1 && (k === up || both)) : i === 1));
-      for (const k of [1, 2]) if (k === up || both) balcony(p, s.front, col(1), k, Math.min(12.5, p.w * 0.36), trim === YELLOW ? WASH : trim, trim);
+      for (const k of [1, 2]) if (k < p.storeys && (k === up || both)) balcony(p, s.front, col(1), k, Math.min(12.5, p.w * 0.36), trim === YELLOW ? WASH : trim, trim);
       s.front.put('door', WOOD, col(1), 1.05, 0.15, { size: [5, clear(p, 0).high - 0.1, undefined], shade: b.between(1.1, 1.6) });
       sideBanner(p, s, col(flip), c, 6.5); boardwalk(p, s); rest(b, p, s, trim); aloft(b, p, c);
       if (b.rng() < 0.5) s.front.put('bench', WOOD, col(2 - flip), 1.05, 1.5, { size: [5, undefined, undefined], shade: 1.3 });

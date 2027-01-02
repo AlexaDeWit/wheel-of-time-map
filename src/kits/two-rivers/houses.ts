@@ -11,7 +11,7 @@ const SAYS: Say[] = [
 ];
 
 /** What all of them share. It covers the plain house that stands here from afar: one box, one roof. */
-function shell(b: Raise, p: Plot) {
+export function shell(b: Raise, p: Plot) {
   const { w, deep, h, rise, roof, body } = p;
   b.put('body', body, 0, 0, 0, { size: [w, h, deep], as: 'walls' });
   b.roof('thatch', roof, { w, deep, rise, up: h, as: 'roof', place: p.place }).gables(body, { w, deep, rise, up: h, as: 'roof' });
@@ -45,7 +45,7 @@ function openings(b: Raise, p: Plot, sides: ReturnType<Raise['walls']>) {
   if (b.rng() < 0.65) sides.back.put('firewood', 'wood', at(many - 1 - door === 0 ? many - 1 : 0), 0, 0.5, { size: [6.5, 3.4, undefined] });
 }
 /** An overlay on every wall that stands free. */
-function face(p: Plot, sides: ReturnType<Raise['walls']>, part: string, mat: Parameters<Raise['put']>[1], from: number) {
+export function face(p: Plot, sides: ReturnType<Raise['walls']>, part: string, mat: Parameters<Raise['put']>[1], from: number) {
   const floor = (p.h - from) / p.storeys;
   for (const [side, wide, free] of [[sides.front, p.w, true], [sides.back, p.w, true], [sides.left, p.deep, p.place === 'alone' || p.place === 'left'], [sides.right, p.deep, p.place === 'alone' || p.place === 'right']] as const)
     if (free) for (let k = 0; k < p.storeys; k++) side.bays(part, mat, wide, from + k * floor, { size: [undefined, floor], seen: 0 });

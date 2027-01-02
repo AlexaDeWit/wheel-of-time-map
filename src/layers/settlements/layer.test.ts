@@ -389,11 +389,11 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
   it('lets people stand in the street and not walk through walls', async () => {
     const a = await start([CAEMLYN]);
     a.look([0.4, -2.4], 40); await a.run(500);
-    // among houses: nearer the middle there are lawns and gardens
-    const spot = standingSpot([0.4, -2.4])!;
+    const spot = standingSpot([0.3, -2.1])!;
     expect(isBlocked(spot.pos)).toBe(false);
+    // Round that spot, where the houses of the New City stand close. Farther out half of it is gardens.
     let hits = 0;
-    for (let i = 0; i < 400; i++) if (isBlocked([0.35 + (i % 20) / 200, -2.45 + Math.floor(i / 20) / 200])) hits++;
+    for (let i = 0; i < 400; i++) if (isBlocked([spot.pos[0] - 0.05 + (i % 20) / 200, spot.pos[1] - 0.05 + Math.floor(i / 20) / 200])) hits++;
     expect(hits).toBeGreaterThan(20);
     expect(standingSpot([50, 50])).toBeNull();
   });
