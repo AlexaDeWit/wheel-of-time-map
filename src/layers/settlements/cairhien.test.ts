@@ -27,6 +27,10 @@ describe('the terraces of Cairhien', () => {
     expect(stairs.length).toBeGreaterThan(1000);
     for (const p of stairs) expect(whole.parts.find((q) => q !== p && q.use === Use.Mark && q.shape === 'block' && q.h > 12 && Math.abs(q.x - p.x) < q.w / 2 && Math.abs(q.z - p.z) < q.d / 2)).toBeUndefined();
   });
+  it('leave whole level blocks for the markets', () => {
+    expect(whole.markets!.length).toBeGreaterThanOrEqual(6);
+    for (const { ring } of whole.markets!) expect(new Set(ring.map(([x, z]) => terraceFt(cut, x, z))).size).toBe(1);
+  });
   it('have room for three hundred thousand people', () => {
     const houses = whole.homes.filter((h) => !outside(h)).reduce((n, h) => n + h.count, 0);
     expect(300_000 / houses).toBeGreaterThan(3.5);

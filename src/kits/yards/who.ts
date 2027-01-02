@@ -5,7 +5,7 @@ import type { Quarter } from '../format';
 import type { Dye } from '../streets/stuffs';
 import { BLUE, LINEN, OCHRE, RED, SAND } from '../streets/stuffs';
 
-export const THINGS = ['privy', 'hens', 'pigs', 'oven', 'hives', 'wash', 'greens', 'poles', 'heap', 'wood', 'chopping', 'tub', 'jars', 'ladder', 'butt', 'shed'] as const;
+export const THINGS = ['privy', 'hens', 'pigs', 'oven', 'hives', 'wash', 'greens', 'poles', 'heap', 'wood', 'chopping', 'tub', 'jars', 'ladder', 'butt', 'shed', 'curing'] as const;
 export type Kept = (typeof THINGS)[number];
 export interface Ways {
   /** What of it there is behind a house, as a share of all houses. */
@@ -28,7 +28,8 @@ const DELTA: Ways = { fence: ['wattle', 'boards', 'low wall', 'none'], wash: PLA
 /** Tidy, and overlooked from finer houses. */
 const NEAT: Ways = { fence: ['wall', 'wall', 'low wall'], wash: PLAIN, keeps: { privy: 0.6, hens: 0.15, hives: 0.08, wash: 0.35, greens: 0.5, poles: 0.25, wood: 0.35, butt: 0.45, jars: 0.1, shed: 0.3 } };
 const BY: Record<string, Ways> = {
-  'two-rivers': WOODS, andor: STONE, maerone: WOODS, murandian: STONE, ghealdanin: STONE, amadician: STONE, 'altaran-inland': STONE, 'toman-head': STONE, 'almoth-plain': WOODS, cairhien: NEAT,
+  // Tabac dries in tall sheds of boards (EotW 5).
+  'two-rivers': { ...WOODS, keeps: { ...WOODS.keeps, curing: 0.14 } }, andor: STONE, maerone: WOODS, murandian: STONE, ghealdanin: STONE, amadician: STONE, 'altaran-inland': STONE, 'toman-head': STONE, 'almoth-plain': WOODS, cairhien: NEAT,
   shienar: NORTH, arafellin: NORTH, kandori: NORTH, saldaean: NORTH, malkieri: NORTH, altaran: WARM, taraboner: WARM, domani: WARM, mayener: WARM, illianer: DELTA, tear: DELTA,
   'far-madding': NEAT, 'tar-valon': NEAT, 'seanchan-home': { ...NEAT, fence: ['boards', 'wall'] }, 'black-tower': NORTH,
 };

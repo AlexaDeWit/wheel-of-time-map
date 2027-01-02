@@ -11,6 +11,7 @@
 import type { Way } from '../../core/ways';
 import type { P2 } from './basics';
 import type { Arm, Builder, Street } from './plan';
+import type { Goods } from './squares';
 
 const TAU = Math.PI * 2;
 
@@ -18,7 +19,7 @@ const TAU = Math.PI * 2;
 export interface Block { ring: P2[]; wide: number[] }
 /** Open ground where people trade, or a village's green. `turn` is the way its stalls run. */
 export interface Market { ring: P2[]; turn: number; /** The first one, where the roads meet. */ chief: boolean;
-  /** What its ground is, if it isn't that of the town round it. */ way?: Way; stone?: number }
+  /** What its ground is, if it isn't that of the town round it. */ way?: Way; stone?: number; /** What alone is sold there, if it is one of several. */ sells?: Goods; /** Whoever rules here had its rows ruled as well. */ exact?: boolean }
 /** Ground for some houses side by side. The front looks at the street, which is so wide. */
 export interface Frontage { x: number; z: number; turn: number; w: number; d: number; street: number }
 export interface Grown { streets: Street[]; blocks: Block[]; markets: Market[] }

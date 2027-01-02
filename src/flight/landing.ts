@@ -14,9 +14,11 @@ const HOVER = 0.9;    // miles above a town while its streets are laid out
 const PATIENCE = 2.5; // seconds to wait for that
 const ASIDE = 0.1;    // miles that someone may be set down from the point they picked
 
-/** Great buildings, in miles: nobody lands `within` this of the middle, but stands `back` from it to the south, and so far `east`.
+/** Great buildings, in miles: nobody lands `within` this of the middle, but stands `at` a place so far east and north of it, and looks at `facing`, or else at the middle.
  *  The White Tower looks south-east, over the Great Square. */
-const STAND_BACK: Record<string, { within: number; back: number; east?: number }> = { 'white-tower': { within: 0.14, back: 0.17, east: 0.17 }, 'stone-of-tear': { within: 0.8, back: 1 }, 'al-thor-farm': { within: 0.01, back: 0 } };
+export const STAND_BACK: Record<string, { within: number; at: XY; facing?: XY }> = {
+  'shayol-ghul': { within: 0.5, at: [4.216, 0.5024], facing: [4.1, 0.5024] }, // on the flat place before the cave
+  'white-tower': { within: 0.14, at: [0.17, -0.17] }, 'stone-of-tear': { within: 0.8, at: [0, -1] }, 'al-thor-farm': { within: 0.01, at: [0, 0] } };
 
 interface Goal { p: XY; /** Something to look at on arrival. */ facing?: XY; /** Set if a town was asked for and not a certain point. */ town: Place | null }
 
@@ -95,8 +97,8 @@ export class Landing {
   private goalAt(p: XY): Goal {
     const { places } = this.ctx.world;
     const model = places.find((t) => this.miles(p, t.pos) < (STAND_BACK[t.landmark ?? t.id]?.within ?? 0));
-    const { back = 0, east = 0 } = STAND_BACK[model?.landmark ?? model?.id ?? ''] ?? {};
-    if (model) return { p: [model.pos[0] + east, model.pos[1] - back], facing: model.pos, town: this.townNear(p, 1, isTown) };
+    const stand = model && STAND_BACK[model.landmark ?? model.id], from = ([x, y]: XY): XY => [model!.pos[0] + x, model!.pos[1] + y];
+    if (stand) return { p: from(stand.at), facing: from(stand.facing ?? [0, 0]), town: this.townNear(p, 1, isTown) };
     const town = this.townNear(p, 0.01);
     return { p: (town && footprints.get(town.id)?.pos) || p, town }; // a town recorded in the water is drawn on the bank
   }

@@ -48,7 +48,7 @@ describe('trades', () => {
     expect(shapes.has('yards:forge')).toBe(true); expect(shapes.has('yards:sign-shoe')).toBe(true);
   });
   it('leaves an empty town its walls and fences, and no washing', () => {
-    const gone = planTown(place('eianrod', 'town', 'cairhienin', { status: 'abandoned' }), dry);
+    const gone = planTown(place('some-empty-town', 'town', 'cairhienin', { status: 'abandoned' }), dry);
     expect(count(gone.homes)).toEqual({});
     const left = new Set(gone.homes.slice(0, 120).flatMap((h) => near(gone, h)).map((p) => p.shape).filter((s) => s.startsWith('yards:')));
     expect([...left].filter((s) => !/boards|wattle/.test(s))).toEqual([]);

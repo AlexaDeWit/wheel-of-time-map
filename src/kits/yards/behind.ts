@@ -23,17 +23,18 @@ export interface Room { x0: number; x1: number; z0: number; z1: number }
 
 /** `on`: what the ground has to be like for it. */
 const NEEDS: Record<Kept, Need & { on?: readonly Yard['grows'][] }> = {
-  shed: { w: 13, d: 11, at: 'end' }, privy: { w: 5.6, d: 7, at: 'end' }, pigs: { w: 11.6, d: 10, at: 'end', on: ['earth', 'grass'] }, hens: { w: 6, d: 8, at: 'end' }, oven: { w: 7, d: 9, at: 'open' }, hives: { w: 6.4, d: 4, at: 'end', on: ['grass', 'beds'] },
+  curing: { w: 16.5, d: 16.5, at: 'end' }, shed: { w: 13, d: 11, at: 'end' }, privy: { w: 5.6, d: 7, at: 'end' }, pigs: { w: 11.6, d: 10, at: 'end', on: ['earth', 'grass'] }, hens: { w: 6, d: 8, at: 'end' }, oven: { w: 7, d: 9, at: 'open' }, hives: { w: 6.4, d: 4, at: 'end', on: ['grass', 'beds'] },
   wash: { w: 16, d: 5, at: 'open', on: ['grass', 'earth'] }, poles: { w: 10.6, d: 4.4, at: 'open', on: ['beds'] }, greens: { w: 10.4, d: 5, at: 'open', on: ['beds'] }, heap: { w: 7.4, d: 6, at: 'end', on: ['earth', 'beds'] },
   wood: { w: 8.6, d: 2.6, at: 'house' }, chopping: { w: 6, d: 5, at: 'open', on: ['earth', 'grass'] }, tub: { w: 6, d: 4, at: 'house' }, jars: { w: 7.4, d: 3, at: 'house' }, ladder: { w: 2.6, d: 4.4, at: 'house' }, butt: { w: 3, d: 3, at: 'house' },
 };
 /** Large things first, so that the small ones find the gaps. */
-const ORDER: readonly Kept[] = ['shed', 'pigs', 'privy', 'hens', 'oven', 'wash', 'greens', 'poles', 'greens', 'hives', 'heap', 'wood', 'jars', 'tub', 'butt', 'ladder', 'chopping'];
+const ORDER: readonly Kept[] = ['curing', 'shed', 'pigs', 'privy', 'hens', 'oven', 'wash', 'greens', 'poles', 'greens', 'hives', 'heap', 'wood', 'jars', 'tub', 'butt', 'ladder', 'chopping'];
 
 function put(b: Raise, what: Kept, y: Yard) {
   const wood = b.between(0.85, 1.12), timber = (mat: Mat, shade: number) => [mat, shade * wood] as const, [oak, o] = timber(...(b.rng() < 0.5 ? S.OAK : S.OLD));
   switch (what) {
     case 'shed': { const w = b.between(9, 12), h = b.between(6.8, 8); b.put('body', oak, 0, 0, 0, { size: [w, h, 9], shade: o, seen: 9 }).put('gable', y.roof, 0, h, 0, { size: [w, 4, 9], shade: 0.9, seen: 9 }); return void b.put('box', DARK, w * 0.15, 0, 4.5, { size: [3.2, 5.6, 0.14], shade: 0.55 }); }
+    case 'curing': return void b.put('curing-shed', oak, 0, 0, 0, { size: [16, b.between(27, 31), 16], shade: o * 1.1, seen: 9 }).put('barn-door', oak, 0, 0, 7.4, { size: [7.7, 7.8, undefined], shade: o * 0.9 });
     case 'privy': return void b.put('privy', oak, 0, 0, 0, { shade: o });
     case 'hens': return void b.put('henhouse', oak, 0, 0, 0, { shade: o });
     case 'pigs': return void b.put('sty', oak, 0, 0, 0, { shade: o });
@@ -84,6 +85,7 @@ export function behind(b: Raise, y: Yard): { x: number; z: number; wide: number 
   const { w, deep, ways, grows, trade } = y, ground = new Ground(b, y, trade ? 0.66 : 0.5);
   if (trade) for (const [need, put] of WORK[trade].yard) { const spot = ground.spot(need); if (spot) put(spot); }
   for (const what of ORDER) {
+    if (what === 'curing' && !ways.keeps.curing) continue; // so that one people's sheds change nobody else's yards
     const n = NEEDS[what], dice = b.rng();
     if (dice >= (ways.keeps[what] ?? 0) * (trade ? 0.6 : 1) || (n.on && !n.on.includes(grows))) continue;
     const spot = ground.spot(n);

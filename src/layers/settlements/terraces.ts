@@ -4,6 +4,7 @@
 import { Way } from '../../core/ways';
 import { CELL, halfOf, isBroad, levelAt, PITCH, terraceFt, type Terraces } from '../../core/terraces';
 import { Use, type P2 } from './basics';
+import type { Market } from './grown';
 import { GRASS, type Mat } from './kits';
 import type { Builder, Root, Street } from './plan';
 
@@ -27,6 +28,20 @@ export function terracedStreets(t: Terraces, half: number): Street[] {
     out.push({ pts: [[at, -half], [at, half]], width, canal: false, deep }, { pts: [[-half, at], [half, at]], width, canal: false, deep });
   }
   return out;
+}
+
+/** Its markets: whole blocks of level ground, one near the middle of each quarter of the city and farther out on each side. `free` says if a block is. */
+export function* terracedMarkets(t: Terraces, half: number, free: (x: number, z: number, wide: number) => boolean): Generator<Market> {
+  const n = Math.floor(half / PITCH), a = Math.round(n * 0.38), b = Math.round(n * 0.7), had = new Set<string>();
+  const level = (i: number, j: number) => { const h = levelAt(t, i, j); return [[1, 0], [0, 1], [1, 1]].every(([p, q]) => levelAt(t, i + p, j + q) === h); };
+  for (const [u, v] of [[a, a], [-a - 1, a], [a, -a - 1], [-a - 1, -a - 1], [b, 0], [-b - 1, 0], [0, b], [0, -b - 1]]) {
+    const near = Array.from({ length: 121 }, (_, k): P2 => [u + (k % 11) - 5, v + Math.floor(k / 11) - 5]).sort((p, q) => Math.hypot(p[0] - u, p[1] - v) - Math.hypot(q[0] - u, q[1] - v));
+    const at = near.find(([i, j]) => !had.has(`${i}/${j}`) && level(i, j) && free((i + 0.5) * PITCH, (j + 0.5) * PITCH, PITCH - 48));
+    if (!at) continue;
+    had.add(at.join('/'));
+    const from = (k: number) => k * PITCH + WIDE(t, k) / 2 + 4, to = (k: number) => (k + 1) * PITCH - WIDE(t, k + 1) / 2 - 4, [i, j] = at;
+    yield { ring: [[from(i), from(j)], [to(i), from(j)], [to(i), to(j)], [from(i), to(j)]], turn: 0, chief: false, exact: true };
+  }
 }
 
 /** Ground for houses along a street, with its front at the street. */
