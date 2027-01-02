@@ -4,9 +4,10 @@
 // and how each spends its day and night.
 import { streamAt } from '../settlements/stream';
 import { FOLD, MEADOWS } from '../settlements/waygate-folds';
+import type { Air } from './air';
 import type { Habits, Patch } from './mind';
 
-export interface Kept { beast: string; many: number; /** Feet between two of them. */ gap: number; patch: Patch; habits: Habits; night: Habits; /** Pieces left off. */ bare?: readonly string[]; /** Which coat, or any. */ coat?: number; /** The way it looks, for one on guard. */ yaw?: number }
+export interface Kept { beast: string; many: number; /** Feet between two of them. */ gap: number; patch: Patch; habits: Habits; night: Habits; /** Pieces left off. */ bare?: readonly string[]; /** Which coat, or any. */ coat?: number; /** The way it looks, for one on guard. */ yaw?: number; /** Times its full size. */ size?: number; /** Feet at which it makes off from the camera, and the gait it does that in. */ shy?: readonly [near: number, gait: string]; /** On the wing, and how. */ air?: Air }
 export interface Home extends Kept { /** Its place on the map. */ at: string; /** Only for a while: a subject of src/story/changes.ts, as for the parts of a building. */ when?: string }
 
 export const GRAZING: Habits = { graze: [6, 2, 7], stand: [2, 1, 2], walk: [3, 3, 9], lie: [0.5, 5, 14] }, ASLEEP: Habits = { lie: [6, 8, 30], stand: [1, 1, 3], graze: [0.4, 1, 2] };

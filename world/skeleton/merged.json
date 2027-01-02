@@ -320,6 +320,36 @@
    ]
   },
   {
+   "id": "abila-camp",
+   "name": "Perrin’s camp near Abila",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "There is a hill with a flat, rocky top, and the Wise Ones have put their low tents on it. The others camp in the snow under the trees below, and by now there are four camps. The Ghealdanin have laid theirs out just like the Mayeners’. The men of the Two Rivers are half a mile off and have laid out nothing at all.",
+   "terrain": "Forest under deep snow, with a frozen stream at the foot of the hill.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 2
+    },
+    {
+     "book": "WH",
+     "ch": 5
+    },
+    {
+     "book": "WH",
+     "ch": 6
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "abunai",
    "name": "Abunai",
    "kind": "place",
@@ -4445,6 +4475,36 @@
    ]
   },
   {
+   "id": "bethal-camp",
+   "name": "Perrin’s camp near Bethal",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Three camps keep to the sides of one wooded hill and have as little to do with each other as they can. In the meadow the lancers of Mayene have tied their horses in lines that a mason could have laid out. Farmers from the Two Rivers sprawl among the trees round the bend, where the only tent is striped red and white. The Aiel have gone to the top.",
+   "terrain": "Low wooded hills, well back from the road. The drought has left the stream a broad strip of stones with a little water down the middle.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 8
+    },
+    {
+     "book": "TPoD",
+     "ch": 9
+    },
+    {
+     "book": "TPoD",
+     "ch": 10
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "black-hills",
    "name": "Black Hills",
    "kind": "range",
@@ -5318,6 +5378,36 @@
     }
    ],
    "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "brytan-camp",
+   "name": "Perrin’s camp at Brytan",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "In what were the fields of a very small village, an army has shut itself in behind a belt of sharp stakes, ten paces from its outer edge to its inner one. Carts and horses are in the middle, where a thief would have to pass everybody to reach them. Each people has its own slice of the ring round them, and the Aiel’s is the thinnest.",
+   "terrain": "A clearing in old forest, where the nearest trees are a hundred paces from the stakes.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 5
+    },
+    {
+     "book": "CoT",
+     "ch": 25
+    },
+    {
+     "book": "CoT",
+     "ch": 27
+    }
+   ],
+   "confidence": "medium",
    "stated": true,
    "files": [
     "heartlands-south"
@@ -15345,6 +15435,32 @@
    ]
   },
   {
+   "id": "jehannah-road-camp",
+   "name": "The camp of those from Malden",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Many thousands of people are on the move with Perrin, and every evening they have to be fed. So the food wagons stop in the middle. Round them the tents go up, tall and bright if they belong to Cairhienin, low and tan where the Aiel are, and no two camps quite touch.",
+   "terrain": "Open country and scattered woods, beside a stream that runs down to the Jehannah Road.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 17
+    },
+    {
+     "book": "TGS",
+     "ch": 21
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "jeramel",
    "name": "Jeramel",
    "kind": "place",
@@ -19806,6 +19922,40 @@
    "stated": true,
    "files": [
     "heartlands-north"
+   ]
+  },
+  {
+   "id": "mist-camp",
+   "name": "The camp in the mountains",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "Smoke gives it away before the huts do. They are low things of logs with the bark still on, set down wherever the trees left room, and the fires where everybody eats are at the bottom by the stream. The largest hut isn’t large. It sits by itself, highest up the slope at the far end.",
+   "terrain": "Steep mountains close round a deep oval hollow. The one way in follows the stream through a gorge so narrow that its trees seem about to fall on the rider, and the water comes from a small spring at the other end.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 1
+    },
+    {
+     "book": "TDR",
+     "ch": 2
+    },
+    {
+     "book": "TDR",
+     "ch": 3
+    },
+    {
+     "book": "TDR",
+     "ch": 5
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -32466,6 +32616,44 @@
    "stated": true,
    "files": [
     "far-lands"
+   ]
+  },
+  {
+   "id": "sword-arm-camp",
+   "name": "Perrin’s camp by the stone sword",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "An arm of stone as thick as a tower comes up out of the ground at the edge of the camp and drives a sword into the earth. Tens of thousands live beside it in tents and have got used to it. They drill and mend harness and quarrel over the cook pits, while lichen in three colors goes on growing over the stone.",
+   "terrain": "Open grassland off the Jehannah Road. A stream runs behind the camp, and to the west a steep hill looks out over everything.",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": 2
+    },
+    {
+     "book": "ToM",
+     "ch": 6
+    },
+    {
+     "book": "ToM",
+     "ch": 16
+    },
+    {
+     "book": "ToM",
+     "ch": 18
+    },
+    {
+     "book": "ToM",
+     "ch": 24
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {

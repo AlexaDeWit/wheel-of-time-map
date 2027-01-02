@@ -19,7 +19,7 @@ const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in CAMPERS ? ((p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met') || stateOf(p.id, now) === 'left' ? undefined : CAMPERS[p.id].folk) : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -48,13 +48,22 @@ const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
 // There are more Falmen than soldiers in the streets (TGH 29). On the last day the townsfolk are behind their shutters (TGH 46), and after it
 // they stand about dazed (TGH 48).
 const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
-/** In the camps of the sisters nobody is a townsman. Novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
+/** In a camp nobody is a townsman. In those of the sisters novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
  *  more novices than sisters, with soldiers all round them (TPoD 16, 19), and near Salidar there are hardly any but soldiers. */
 const CAMPERS: Record<string, Held> = {
   'rebel-siege-camp': { folk: 'tar-valon', looks: { novice: 0.55, sister: 0.14, accepted: 0.03, townswoman: 0.1, townsman: 0.08, warder: 0.1 }, share: 1, locals: 0 },
   'rebel-snow-camp': { folk: 'tar-valon', looks: { soldier: 0.38, novice: 0.24, sister: 0.16, accepted: 0.02, warder: 0.1, townswoman: 0.1 }, share: 1, locals: 0 },
   'rebel-lake': { folk: 'tar-valon', looks: { sister: 0.5, warder: 0.5 }, share: 1, locals: 0 },
   'salidar-camp': { folk: 'tar-valon', looks: { soldier: 0.94, warder: 0.03, sister: 0.03 }, share: 1, locals: 0 },
+  // Some twenty Shienarans, and a few others the map leaves out (TDR 1 and 2).
+  'mist-camp': { folk: 'shienar', looks: { soldier: 1 }, share: 1, locals: 0 },
+  // Nine hundred Mayeners, three hundred from the Two Rivers, servants and a few Aiel (TPoD 8). Then as many Ghealdanin again (WH 2).
+  'bethal-camp': { folk: 'perrins-camp', looks: { guardsman: 0.48, bowman: 0.3, servant: 0.12, maiden: 0.05, gaishain: 0.05 }, share: 1, locals: 0 },
+  'abila-camp': { folk: 'perrins-camp', looks: { guardsman: 0.34, lancer: 0.34, bowman: 0.18, servant: 0.06, maiden: 0.04, gaishain: 0.04 }, share: 1, locals: 0 },
+  'brytan-camp': { folk: 'perrins-camp', looks: { guardsman: 0.27, lancer: 0.27, bowman: 0.28, servant: 0.14, maiden: 0.02, gaishain: 0.02 }, share: 1, locals: 0 },
+  // Far more now are people who were prisoners in Malden than are soldiers (TGS 17, ToM 29).
+  'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
+  'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
 };
 /** Once the army has moved up round the sisters. */
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };

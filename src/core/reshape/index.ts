@@ -7,6 +7,7 @@ import { FEET_PER_MILE } from '../../contracts';
 import type { State } from '../../story/when';
 import { tileSize, type TileId } from '../tiles';
 import { emondsField } from './emonds-field';
+import { mistHollow } from './mist-hollow';
 import { natrinsBarrow } from './natrins-barrow';
 import { eyeOfTheWorld } from './eye-of-the-world';
 import { rebelLake } from './rebel-lake';
@@ -40,7 +41,7 @@ export interface Basin {
   levelFt: number; bedFt: number;
   full(state: State): boolean;
 }
-export const FORMS: Record<string, Form> = { rhuidean, 'emonds-field': emondsField, 'natrins-barrow': natrinsBarrow, 'eye-of-the-world': eyeOfTheWorld, 'rebel-lake': rebelLake, 'field-of-merrilor': merrilor };
+export const FORMS: Record<string, Form> = { rhuidean, 'emonds-field': emondsField, 'mist-camp': mistHollow, 'natrins-barrow': natrinsBarrow, 'eye-of-the-world': eyeOfTheWorld, 'rebel-lake': rebelLake, 'field-of-merrilor': merrilor };
 
 /** A form on the map, in miles, as a worker can be told of it. */
 export interface Shaped { place: string; x: number; y: number; baseFt: number; state: State }
