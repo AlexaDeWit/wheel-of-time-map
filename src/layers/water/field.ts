@@ -1,6 +1,7 @@
 // Depth and distance to the shore around the camera, sampled from the ground a little each frame.
 import { DataTexture, DataUtils, HalfFloatType, LinearFilter, RGFormat, Vector3 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
+import { floorFt } from '../../core/hollows';
 import type { Space, Terrain, XY } from '../../contracts';
 
 /** Signed miles to the shore for a square grid of heights: positive on land. Capped at `cap`. Pauses after each row. */
@@ -87,7 +88,8 @@ export class Field {
   private *sample(terrain: Terrain, [x, y]: XY, half: number): Generator<void, void> {
     const { n, ft } = this, cell = (2 * half) / (n - 1);
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      ft[r * n + c] = terrain.elevFt([x - half + c * cell, y + half - r * cell]);
+      const p: XY = [x - half + c * cell, y + half - r * cell], own = terrain.elevFt(p);
+      ft[r * n + c] = floorFt(p, own) < 0 ? 1 : own; // a hole deeper than the sea is no part of it
       if (c % 16 === 15) yield;
     }
     const shore = yield* shoreDistance(ft, n, cell, half), out = this.texture.image.data as unknown as Uint16Array;

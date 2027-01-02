@@ -5,7 +5,7 @@ import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink }
 import { capital, subtitle, type Feature } from './feature';
 import { goTo, hasStreets } from './goto';
 import { newsOf } from './news';
-import { mayTell } from '../../story/changes';
+import { goneOf, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
 import { mayRead, NOVELS, readUpTo, titleOf as novel } from './reading';
 import type { People } from './peoples';
@@ -63,6 +63,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
   const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
   const state = place && !['inhabited', 'unknown'].includes(place.status) ? place.status : '';
   const news = place && mayTell(place.id, story.limit) ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
+  const gone = place && goneOf(place.id, story.now);
   return [
     h('header', {},
       h('div', {}, h('h2', { tabindex: '-1' }, f.data.name), h('p', { class: 'quiet' }, [subtitle(f, ctx.world), state].filter(Boolean).join(', '))),
@@ -71,10 +72,11 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
       h('div', { class: 'actions' },
         h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
         // The card goes, so that it doesn't hide the street.
-        place && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
+        place && !gone && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
           place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : 'Stand in the streets')),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
-      block(basis ?? 'unsorted', basis ? HEADINGS[basis] : 'What we know',
+      gone && block(gone.basis, HEADINGS[gone.basis], h('p', {}, gone.what!), !!gone.why && h('p', { class: 'quiet' }, gone.why), sources(gone.src)),
+      block(basis ?? 'unsorted', gone ? 'As it was before' : basis ? HEADINGS[basis] : 'What we know',
         look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'No description found yet.'),
         place && place.terrain ? h('p', {}, /[.!?]$/.test(place.terrain) ? capital(place.terrain) : `${capital(place.terrain)}.`) : null,
         h('p', { class: 'quiet' }, evidence(f.data.confidence, basis)),

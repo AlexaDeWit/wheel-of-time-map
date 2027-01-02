@@ -68,6 +68,14 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 3), is: 'walled', what: 'The black wall stands round the whole of the Black Tower.', basis: 'book', why: 'The date is a guess: it is told of as finished later in the book.', src: book('AMoL', 3, 21) },
   ] },
 
+  'shadar-logoth': { place: 'shadar-logoth', turns: [
+    { from: at('WH', 35), is: 'gone', what: 'Shadar Logoth is gone. Where the city stood there is now a vast, perfectly round hole in the forest.', basis: 'book', src: book('WH', 35) },
+    { from: at('CoT', 19), is: 'gone', what: 'The hole where Shadar Logoth stood has been measured: about three miles across and perhaps half as deep, with water and ice at the bottom. Its sides have begun to fall in.', basis: 'book', why: 'Where they have fallen, and how much of the water is frozen, are guesses.', src: book('CoT', 19) },
+  ] },
+  'shadar-logoth-waygate': { place: 'shadar-logoth-waygate', turns: [
+    { from: at('WH', 35), is: 'gone', basis: 'inferred', why: 'It stood in the city.', src: book('WH', 35) },
+  ] },
+
   // ---------- Elsewhere in the Westlands
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
@@ -96,10 +104,14 @@ export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).m
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
 const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42) };
-export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now;
+/** Places that leave not even a name behind when they go. */
+const FORGOTTEN = new Set(['shadar-logoth-waygate']);
+export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && !(FORGOTTEN.has(place) && stateOf(place, now) === 'gone');
 /** May someone who has opened the books up to this date read what we did on such a place? It tells how the place ends up. */
 export const mayTell = (place: string, limit: When) => !(place in NAMED) || Math.max(...Object.values(SUBJECTS).filter((s) => s.place === place).flatMap((s) => s.turns.map((t) => t.from))) <= limit;
 
 export interface Told { when: When; place: string; turn: Turn; /** When it is no longer so. */ until: When }
 /** Every change that readers are told of, in order. */
 export const told: readonly Told[] = Object.values(SUBJECTS).flatMap(({ place, turns }) => turns.flatMap((turn, i) => (turn.what ? [{ when: turn.from, place, turn, until: turns[i + 1]?.from ?? Infinity }] : []))).sort((a, b) => a.when - b.when);
+/** What readers are told of a place that is gone at a date, or null while it stands. */
+export const goneOf = (place: string, now: When): Turn | null => (stateOf(place, now) === 'gone' ? SUBJECTS[place].turns.filter((t) => t.from <= now && t.what).at(-1) ?? null : null);
