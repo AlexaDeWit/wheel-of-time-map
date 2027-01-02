@@ -18,10 +18,11 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/ships/` | Every ship and boat (`vessels.ts`, put on the water by `afloat.ts`), docks and piers (`harbour.ts`), and whole ports for the map (`port.ts`). `hulls.ts` and `moor.ts` are an older set that Falme's and Bandar Eban's docks in the gallery use. A kit with a harbour spreads the parts into its own |
 | `src/kits/beasts/` | Every animal and creature, each pose a part. `place` and `herd` put them into any recipe. See [BEASTS.md](BEASTS.md) |
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
+| `src/kits/furniture/` | What stands in rooms, for every people: hearths, tables, beds, lamps, crockery. Part of `common` |
 | `src/kits/yards/` | What stands behind a house, for every people: privies, hens, washing, kitchen beds, fences, and the wings that houses grow. Also nine trades with their workshops and signs, and the market hall. Its buildings are samples. See "Yards and wings" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
-| `src/kits/toman-head/rooms.ts` | A room by itself, with its ceiling and one wall left off: Turak's, with the Horn. It waits in the gallery until visitors can go indoors |
+| `src/kits/toman-head/rooms.ts` | A room by itself, with its ceiling and one wall left off: Turak's, with the Horn. It waits in the gallery for its building to be opened, as [ROOMS.md](ROOMS.md) explains |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
 | `src/kits/roofs.ts` | Makes roof parts of tile or slate in any size, for a pitched or a hip roof |
 | `src/kits/ruin.ts` | Turns any finished building into a ruin |
@@ -44,7 +45,7 @@ window: {
 - **One material for each part.** Shade within it by `m.at(brightness)`, near 1 on average. Something in another material, such as the light in a lantern, is a part of its own.
 - **No colours.** A recipe picks a material from `settlements/kits.ts`, and the style gives it its dye.
 - **Nothing reads as loose cubes.** Close the shapes, join them, and lay them in broad layers, as the thatch does. Don't give neighbours strongly different tones: it breaks up the cloth.
-- **You can't cut a hole in a wall.** Frame the opening and put a dark pane just proud of the wall. It reads as deep.
+- **You can't cut a hole in a wall.** Frame the opening and put a dark pane just proud of the wall. It reads as deep. A building that people can walk into is the same outside, and has its rooms in a file of its own: [ROOMS.md](ROOMS.md).
 - **Two faces in one plane don't flicker**, so you needn't keep them apart by hundredths. The smaller part shows, of two about as large the one you put there later, and within one part what you model later: `docs/ENGINE.md`, "Depth". For a large thing to show over a small one, give it 0.05 ft of room or more.
 - Bays that stand side by side must meet: nothing may waver at their edges.
 - Faces wind anticlockwise as seen from outside. `box`, `slab`, `beam`, `lathe`, `plate` and `stone` see to that.
@@ -243,6 +244,7 @@ The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall.
 - **Stone that looks grown** (`stone.ts`): `ring()` frames any opening, and `water()` wears a surface in layers.
 - **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for the stedding. Other kits use `b.tree()`.
 - **On the map** every stedding is laid out by `src/layers/settlements/stedding.ts` out of this kit: `living()`, `left()` for an abandoned one, and `fallen()` for the one with Hawkwing's statue. The plants between the houses come from the vegetation layer.
+- **More than houses** (`own/places.ts`): eight places that no book tells of, such as a mason's yard, an orchard and a pond with a bridge of living roots. `PLACES` says how much ground each needs and how many homes share one, and `living()` finds room for them before the plain mounds.
 - **Hawkwing's statue** (`giant.ts`, `left.ts`): an eye, a hand, three plain lumps, brambles and a small pool.
 
 ## Ruins
@@ -267,7 +269,7 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 ## Fields of battle
 
-`src/kits/war` has what a battle leaves behind: burnt wagons and flames, banks of torn earth, arrows, dropped spears, graves. `scenes.ts` puts them together, and `settlements/fields-of-battle.ts` lays out Dumai's Wells with them, a different field at each date. For the next field, add its parts and scenes to the kit and its ground to `world/hills.json`. Nothing of a battle may show before its chapter, not even a word on the card (`docs/TIME.md`). The dead are never drawn, only their graves. Smoke that should be seen from miles off goes in `src/layers/sky/fires.ts`.
+`src/kits/war` has what a battle leaves behind: burnt wagons and flames, banks of torn earth, arrows, dropped spears, graves. `scenes.ts` puts them together, and `settlements/fields-of-battle.ts` lays out Dumai's Wells with them, a different field at each date. Merrilor has its own `merrilor.ts` in both folders, and the kit's camps, palisade, stakes and dragons came with it. `tents()` pitches an army's camp of any size anywhere. For the next field, add its parts and scenes to the kit and its ground to `world/hills.json`, or to `src/core/reshape/` if round hills won't do. Nothing of a battle may show before its chapter, not even a word on the card (`docs/TIME.md`). The dead are never drawn, only their graves. Smoke that should be seen from miles off goes in `src/layers/sky/fires.ts`.
 
 ## Limits the tests hold
 

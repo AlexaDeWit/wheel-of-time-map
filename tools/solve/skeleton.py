@@ -532,9 +532,9 @@ class Skeleton:
             if f["type"] != "stedding" or i in D.LEFT_OUT or self.f.get(f.get("region"), {}).get("type") == "blight":
                 continue
             g, lived, (x, y) = rnd(f"{i} wood"), f.get("status") == "inhabited", self.pos[i]
-            far = 4.6 if lived else 3
+            far = D.WOOD_MILES.get(i, 4.6 if lived else 3)
             ring = [r1([x + far * k * math.cos(a), y + far * k * math.sin(a)]) for a, k in ((n * math.pi / 6, .86 + .28 * g.random()) for n in range(12))]
-            self.geo(f"{i}-wood", "ground", ring=ring, biome="Forest", trees=.85 if lived else .7, edgeMiles=1, guess=.6)
+            self.geo(f"{i}-wood", "ground", ring=ring, biome="Forest", trees=.85 if lived else .7, edgeMiles=.4 if i in D.WOOD_MILES else 1, guess=.6)
 
     # ---- world.json parts
     def culture(self, i):

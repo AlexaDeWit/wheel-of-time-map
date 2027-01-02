@@ -42,9 +42,9 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'tear-portal-stones': { radius: 160, stands: [['portal-stone-tear', 0, 0, 0]] },
   // On the lower slope that looks down into Rhuidean's valley (TSR 23). The place itself is the mountain's top.
   chaendaer: { radius: 150, from: [12000, 4000], stands: [['portal-stone-chaendaer', 0, 0, -1.4]] },
-  // Along the north side of the field (ToM 56).
-  // Egwene's crystal is on the slopes south-west of it (AMoL 37). How far off is a guess.
-  'field-of-merrilor': { radius: 1900, from: [3600, -9000], stands: [['merrilor-fortress', 0, 0, 0], ['egwene-crystal', -1500, 1700, 0.4]] },
+  // Two miles and more across, with Polov Heights beyond the river. What stands on it, and when, is in merrilor.ts, which measures
+  // from the place itself; this is the middle of it all.
+  'field-of-merrilor': { radius: 18_000, from: [-7000, -8500], stands: [], visit: 'Stand on the field' },
   'coremanda-arch': { radius: 130, stands: [['coremanda-arch', 0, 0, 0.5]] },
   'mountains-of-mist-ruins': { radius: 200, stands: [['mountains-of-mist-remains', 0, 0, 0.3]] },
   'shiotan-queen': { radius: 160, stands: [['shiotan-queen', 0, 0, 0]] },
@@ -59,6 +59,8 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // Just off the road, on the right of whoever goes to Tar Valon (LoC 55): the map's road runs through the place itself. What
   // stands round the wells, and when, is in fields-of-battle.ts.
   'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
+  // The clearing in the Green Man's garden, with a hill north of it that ends in a cliff. All of it is in green-mans-garden.ts.
+  'eye-of-the-world': { radius: 950, stands: [], visit: 'Stand before the arch' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
   'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
   'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },

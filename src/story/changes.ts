@@ -62,6 +62,33 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 7), is: 'green', what: 'On the Field of Merrilor the grass has come up thick and green, in the middle of a dead land.', basis: 'book', why: 'How far the green reaches is a guess.', src: book('AMoL', 7, 16) },
     { from: at('AMoL', 37), is: 'gone', basis: 'book', src: book('AMoL', 37, 'epilogue') },
   ] },
+  // Winter storms of the south, and single storms that the books tell of.
+  cemaros: { place: 'illian-city', first: 'gone', weather: true, turns: [
+    { from: at('TPoD', 21), is: 'storm', what: 'The cemaros is months late this winter, and people say it is making up for lost time. One storm after another drives in off the sea, and the country round Illian has turned to mud.', basis: 'book', why: 'That these storms lash the whole southern coast, and that few ships put out while they last, is inferred.', src: book('TPoD', 21, 22) },
+    { from: at('WH', 15), is: 'storm', place: 'ebou-dar', what: 'No snow falls on Ebou Dar. Winter there is thunder and icy rain from the sea, and in between a dampness that gets into the bones.', basis: 'book', src: book('WH', 15, 29) },
+    { from: at('CoT', 24), is: 'storm', place: 'tear-city', what: 'A storm has come down on Tear, off the Dragonwall this time. In a manor house far out in the country the lamps are burning by midafternoon, and the windows shake with every clap.', basis: 'book', why: 'This one came from inland. That gales still blow in from the sea as well is inferred.', src: book('CoT', 24) },
+    { from: at('KoD', 0), is: 'gone', basis: 'guess', why: 'No book says when the last of them blew over. In the north the snow is melting by then.', src: [] },
+  ] },
+  'storm-four-kings': { place: 'four-kings', first: 'gone', weather: true, turns: [
+    { from: at('EotW', 32), is: 'storm', what: 'It has been muttering over Four Kings since before dark. Once the storm breaks there is nothing to see of the town but what the lightning shows.', basis: 'book', why: 'Nobody says how far it reached, so we guessed.', src: book('EotW', 32, 33) },
+    { from: at('EotW', 34), is: 'gone', basis: 'inferred', why: 'It doesn’t rain again on the way to Caemlyn.', src: book('EotW', 34) },
+  ] },
+  'storm-toman-head': { place: 'falme', first: 'gone', weather: true, turns: [
+    { from: at('TGH', 41), is: 'storm', what: 'A cold rain has settled on the hills of Toman Head, and the thunder goes on into the night. In one village nobody is left to hear it.', basis: 'book', why: 'How far the storm reaches is a guess.', src: book('TGH', 41) },
+    { from: at('TGH', 42), is: 'gone', basis: 'inferred', why: 'The next chapter has no rain.', src: book('TGH', 42) },
+  ] },
+  'storm-illian': { place: 'illian-city', first: 'gone', weather: true, turns: [
+    { from: at('TDR', 43), is: 'storm', what: 'Clouds have come over Illian so thick that evening falls early, and everybody with a roof has gone under it. Then comes the rain, and the thunder with it.', basis: 'book', why: 'The books follow it in the city alone. Its edges are ours.', src: book('TDR', 43, 44) },
+    { from: at('TDR', 45), is: 'gone', basis: 'inferred', why: 'It dies down in the same night.', src: book('TDR', 44) },
+  ] },
+  'storm-tear': { place: 'tear-city', first: 'gone', weather: true, turns: [
+    { from: at('TDR', 49), is: 'storm', what: 'It has rained on Tear for three days and as many nights, some of them with thunder. Outside the walls a street is as deep in mud as a field.', basis: 'book', why: 'How far the rain reaches is a guess.', src: book('TDR', 49) },
+    { from: at('TDR', 50), is: 'gone', basis: 'book', src: book('TDR', 50, 52) },
+  ] },
+  'storm-two-rivers': { place: 'emonds-field', first: 'gone', weather: true, turns: [
+    { from: at('TSR', 40), is: 'storm', what: 'The Waterwood drips from end to end. It has poured four times in a week, and one of those evenings the clouds were black and full of lightning.', basis: 'book', why: 'How far the storms reach is a guess. An Aes Sedai had called up the first of them.', src: book('TSR', 40) },
+    { from: at('TSR', 41), is: 'gone', basis: 'guess', why: 'No book says when the weather cleared.', src: [] },
+  ] },
   'hunger-cairhien': { place: 'cairhien-city', first: 'gone', weather: true, turns: [
     { from: at('TDR', 37), is: 'idle', what: 'Cairhien is at war with itself. Villages along the Erinin lie empty, and the smoke of others can be seen from the river.', basis: 'book', why: 'That the fields lie idle too, and how far, is inferred.', src: book('TDR', 37) },
     { from: at('KoD', 0), is: 'gone', basis: 'guess', why: 'New farmers were to be settled there by the next year.', src: book('LoC', 17) },
@@ -95,6 +122,30 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   'al-thor-farm': { place: 'al-thor-farm', turns: [
     { from: at('TSR', 29), is: 'burnt', what: 'The al’Thor farm has burned. A chimney is still standing, and so is the stone sheep pen.', basis: 'book', src: book('TSR', 29) },
+  ] },
+  'aybara-farm': { place: 'aybara-farm', turns: [
+    { from: at('TSR', 29), is: 'burnt', what: 'The Aybara farm has burned, and nobody who lived there is left. Men from Emond’s Field have buried all fourteen on the low hill, among the apple trees.', basis: 'book', src: book('TSR', 29, 40) },
+  ] },
+  'aybara-graves-new': { place: 'aybara-farm', first: 'gone', turns: [{ from: at('TSR', 29), is: 'as-drawn', basis: 'book', src: book('TSR', 29, 40) }] },
+  'al-seen-kin': { place: 'al-seen-farm', first: 'gone', turns: [
+    { from: at('TSR', 32), is: 'as-drawn', what: 'Kin and neighbours have moved in with Jac al’Seen, away from the woods, and their carts fill his yard. Boys with bows keep watch from the thatch.', basis: 'book', src: book('TSR', 32) },
+    { from: at('TSR', 33), is: 'gone', basis: 'book', src: book('TSR', 33) },
+  ] },
+  'al-seen-farm': { place: 'al-seen-farm', turns: [
+    { from: at('TSR', 33), is: 'empty', what: 'Jac al’Seen has hitched up every wagon and gone off to the village with his whole household. The flock and the cattle went along.', basis: 'book', src: book('TSR', 33) },
+    { from: at('LoC', 0), is: 'as-drawn', basis: 'guess', why: 'No book says when he went home.', src: [] },
+  ] },
+  'whitecloak-camp-watch-hill': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 29), is: 'as-drawn', what: 'The Children of the Light have come to the Two Rivers. Their white tents lie below Watch Hill in long straight rows, enough of them for a second village.', basis: 'book', src: book('TSR', 29, 31, 33) },
+    { from: at('TSR', 45), is: 'gone', what: 'The Whitecloaks’ camp below Watch Hill is empty.', basis: 'inferred', why: 'They ride down to Emond’s Field and are still there when the fighting ends. Nobody sees a camp when Watch Hill is next described.', src: book('TSR', 45, 53, 56) },
+  ] },
+  'watch-hill-ringed': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Watch Hill has shut itself in behind a ring of wagons and carts. On a tall pole before the White Boar flies the Red Eagle of old Manetheren.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
+  ] },
+  'deven-ride-ringed': { place: 'deven-ride', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Wagons and carts block every way into Deven Ride. Trollocs are camped round about, and the village waits for them.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
   ] },
   'thanes-mill': { place: 'emonds-field', turns: [
     { from: at('TSR', 56), is: 'burnt', what: 'Master Thane’s mill has burned in the fight for the Two Rivers.', basis: 'book', src: book('TSR', 56) },
@@ -282,6 +333,14 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('ToM', 48), is: 'clean', what: 'The great plaza of Rhuidean has been swept clean. Families have cleared much of the rubble out of the streets round it too, though a large part of the city still shows its scars.', basis: 'book', src: book('ToM', 48) },
   ] },
 
+  // ---------- The garden in the Blight. The land follows this one too: src/core/reshape/eye-of-the-world.ts.
+  'green-mans-garden': { place: 'eye-of-the-world', turns: [
+    { from: at('EotW', 51), is: 'oak', what: 'The Green Man is gone. Where he fell an oak spreads over half the clearing, as thick as if it had been growing for five centuries, and not far from it a blackened pit gapes in the grass.', basis: 'book', why: 'Where in the clearing each of them is, is a guess.', src: book('EotW', 50, 52) },
+    { from: at('EotW', 52), is: 'shedding', what: 'The Green Man’s oak has begun to drop its leaves. They lie brown in the grass of the clearing, with petals from the flowers among them.', basis: 'book', src: book('EotW', 52) },
+    { from: at('EotW', 53), is: 'fallen', what: 'With the Green Man dead his garden is dying. By morning the trees are all but bare, and their leaves lie almost knee-deep. Only the oak has kept half of its own, and the flowers round its foot are fresh, for Loial has sung to it.', basis: 'book', src: book('EotW', 53) },
+    { from: at('TGH', 0), is: 'lost', what: 'The Blight has closed over the Green Man’s garden. His oak is still green, with a ring of grass and flowers at its foot.', basis: 'inferred', why: 'The travellers see the Blight where the garden was as soon as they are over the hill, and Loial has made the oak safe from it. No one in the books comes back to look.', src: book('EotW', 53) },
+  ] },
+
   // ---------- Elsewhere in the Westlands
   'dumais-wells': { place: 'dumais-wells', turns: [
     { from: at('LoC', 55), is: 'battle', what: 'Aes Sedai have drawn up their wagons round the copse at Dumai’s Wells, and the Shaido come at them from every side. Many of the wagons are burning, and outside their ring the ground has been torn open.', basis: 'book', why: 'How many wagons there are, and which of them burn, is a guess.', src: book('LoC', 55) },
@@ -315,6 +374,36 @@ export const SUBJECTS: Record<string, Subject> = {
   'cairhien-granaries': { place: 'cairhien-city', turns: [
     { from: at('TGH', 34), is: 'burnt', what: 'Fires have broken out in Cairhien, and the granaries over the river are burning.', basis: 'book', why: 'The book tells of it here. What is left of them is from a later book.', src: book('TGH', 34) },
     { from: at('LoC', 54), is: 'mending', what: 'Scaffolds stand round the burned granaries of Cairhien. They are being built up again, though hardly anyone seems to be at work.', basis: 'book', why: 'Which of them come first is a guess.', src: book('LoC', 54) },
+  ] },
+
+  // ---------- The Field of Merrilor, where the last book begins and nearly ends
+  'merrilor-heights': { place: 'field-of-merrilor', turns: [
+    { from: at('AMoL', 37), is: 'scarred', basis: 'book', why: 'The book tells of craters and torn earth on the western slope, and of a part of Dashar Knob’s top that was sheared off. Which pieces are gone is a guess.', src: book('AMoL', 37) },
+    { from: at('AMoL', 48), is: 'fallen', what: 'Across the river from Merrilor, Polov Heights has caved in on itself. Where a whole plateau was there is a wide bed of broken ground, and those who died up there are buried under it.', basis: 'book', why: 'How deep it sank, and that some of its edge still holds, is a guess.', src: book('AMoL', 48) },
+  ] },
+  'mora-dammed': { place: 'field-of-merrilor', first: 'gone', weather: true, turns: [
+    { from: at('AMoL', 37), is: 'dry', what: 'Somebody has dammed the Mora a few leagues above Merrilor. Little is left of it but mud, and the Trollocs can walk across.', basis: 'book', src: book('AMoL', 36, 37) },
+    { from: at('AMoL', 43), is: 'gone', what: 'The dam upstream has burst, and the Mora comes down on Merrilor in one brown wave.', basis: 'book', src: book('AMoL', 43) },
+  ] },
+  'merrilor-camps': { place: 'field-of-merrilor', first: 'gone', turns: [
+    { from: at('ToM', 53), is: 'gathering', what: 'Rand wants to meet Egwene on the Field of Merrilor, and Egwene has asked one ruler after another to be there and to bring an army. The White Tower’s soldiers hold the east side, behind a new palisade, and nobody has pitched a tent too close to an old enemy.', basis: 'book', why: 'The book places the Tower’s camp, the Dragonsworn, the Illianers and the Tairens. The others stand where we found room.', src: book('ToM', 27, 53, 56) },
+    { from: at('ToM', 'epilogue'), is: 'arrived', what: 'Rand has come to Merrilor with the Borderlanders, and he sleeps in a new camp on the field.', basis: 'book', why: 'Where on the field he camps is a guess.', src: book('ToM', 56, 'epilogue') },
+    { from: at('AMoL', 'prologue'), is: 'crowded', what: 'Tens of thousands of Aiel are camping on the open ground near the middle of the Field of Merrilor, in low tents.', basis: 'book', why: 'We draw far fewer tents than they would need.', src: book('AMoL', 'prologue') },
+    { from: at('AMoL', 5), is: 'meeting', what: 'The Murandians have turned up at Merrilor after all, and the Tairens and the Illianers are camping close together. Rand has put up a huge pavilion on the ground he kept empty in the middle of the field. Where he walks, the brown grass turns green.', basis: 'book', why: 'The camps stand on the sides that the armies come from. How far out they are is a guess.', src: book('AMoL', 5) },
+    { from: at('AMoL', 8), is: 'few', what: 'The armies have left Merrilor for the war. Rand still has his tents there, and wagons come and go with stores.', basis: 'inferred', why: 'The armies leave in this chapter and the next. Rand keeps returning to the field in the chapters after it, and later we hear that it has been used for supplies. His camp is in the north of the field by then, but just where is a guess.', src: book('AMoL', 8, 9, 16, 32) },
+    { from: at('AMoL', 24), is: 'stores', basis: 'inferred', why: 'By now Rand has gone north.', src: book('AMoL', 23, 32) },
+    { from: at('AMoL', 36), is: 'host', what: 'Every army that can still fight has come back to Merrilor. Farmers cut stakes for the palisade, and the Seanchan have pitched their tents below Dashar Knob. Mat has chosen this field, and he means to fight on it.', basis: 'book', why: 'Which camp is where, and the lines of stakes along the river, are guesses.', src: book('AMoL', 32, 36, 37) },
+    { from: at('AMoL', 37), is: 'battle', what: 'The Last Battle has come to Merrilor. Fires burn on the slope of Polov Heights and along the bogs, and the house that Mat gave his orders from is in flames.', basis: 'book', why: 'The fight is told in one long chapter and the map has one date for it, so it shows things together that happened hours apart. The Seanchan have left their camp, and that the tents still stand is a guess. So is the fire at the palisade.', src: book('AMoL', 37) },
+    { from: at('AMoL', 44), is: 'won', what: 'The fighting at Merrilor is over. People walk over the field looking for the living, and many of the carts that carried the dragons are broken.', basis: 'book', why: 'The gaps in the palisade are ours, and so are the empty tents below Dashar Knob.', src: book('AMoL', 41, 44, 48) },
+    { from: at('AMoL', 'epilogue'), is: 'after', what: 'On the south side of Merrilor the Seanchan have made a new camp. Fireworks burst over it in the evening.', basis: 'book', why: 'The rows of graves are ours. In the book many of the dead are still unburied that evening, and we don’t draw them.', src: book('AMoL', 'epilogue') },
+  ] },
+  'merrilor-pavilion': { place: 'field-of-merrilor', first: 'gone', turns: [
+    { from: at('AMoL', 5), is: 'as-drawn', basis: 'book', src: book('AMoL', 5) },
+    { from: at('AMoL', 7), is: 'open', basis: 'book', src: book('AMoL', 7) },
+    { from: at('AMoL', 8), is: 'gone', basis: 'guess', why: 'No book says when it was taken down.', src: [] },
+  ] },
+  'merrilor-grove': { place: 'field-of-merrilor', first: 'gone', turns: [
+    { from: at('AMoL', 7), is: 'as-drawn', what: 'While the rulers argued in the pavilion, a dozen huge trees grew up round it, each of them hundreds of feet tall.', basis: 'book', why: 'How they stand round the pavilion is a guess.', src: book('AMoL', 7) },
   ] },
 
   // ---------- Falme: how it was held, the day that ended it, and a meeting there much later

@@ -48,6 +48,8 @@ MOVE = {
     "maredo-stone-face": ([-417, -1813], "In the hills past the marsh, some hours' ride by night from Illian.", 20),
     "shadar-logoth-waygate": ([-1047.8, -444.4], "On one of the great squares of Shadar Logoth."),
     "al-thor-farm": ([-1228.3, -602], "The farm lies in the Westwood, a cart ride west of Emond's Field, among woods not far off the Quarry Road. Perrin, riding north, crosses the road before he reaches it, so it should stand on the north side. No distance from the village is told. About six miles fits Rand dragging his father to the village within one night.", 5),
+    "aybara-farm": ([-1212.6, -604.3], "East of Emond's Field and almost at the Waterwood, more than half a day from the village on foot. Nearly ten miles of farm tracks is our reading of that. Whether it lies north or south of due east isn't told.", 6),
+    "al-seen-farm": ([-1225.3, -591.9], "Riders who leave the Westwood four or five miles north of Emond's Field in the early morning, and keep clear of the North Road, are here about midday. They reach Watch Hill before dark.", 4),
     "maerone": ([29.3, -743], "On the Cairhienin bank, facing Aringill, at the mouth of the Alguenya."),
     "aringill": ([25, -742], "On the Andoran bank of the Erinin, facing Maerone."),
     # Bridge towns, where the bridges of the Tar Valon model end.
@@ -128,7 +130,8 @@ MOVE = {
     # Places that only the characters' journeys need.
     "worlds-end-cliff-top": ([-1226, 532], "Somewhere along the sea cliffs of Saldaea. The book doesn't say where on them.", 150),
     "blood-springs": ([377, 525.4], "On the Mora, some way above Merrilor. The army falls back along that river from Tarwin's Gap, so we take its river to be the Mora. The book doesn't say how far down it is.", 80),
-    "hawal-ford": ([154.5, 422.7], "On the Mora just below Polov Heights, close to where it meets the Erinin.", 2),
+    "hawal-ford": ([156.5, 418.55], "On the Mora just below the south end of Polov Heights, a mile or two above the place where it meets the Erinin.", 1),
+    "stedding-sholoon": ([161.9, 420.5], "In the woods on the eastern side of the Field of Merrilor, across from the old ruins. How far in among the trees is our guess.", 2),
     "kandor-ford": ([-71.1, 428], "On the border river where the hills of southern Kandor reach it.", 30),
     "algarins-manor": ([540, -1390], "Just inside Tear, about a day's fast ride west of the Spine and a few days from Stedding Shangtai.", 60),
     "kings-crossing": ([-835, -862], "In the north of Altara, a few miles from Andor and a hundred and fifty leagues west of Caemlyn.", 50),
@@ -319,13 +322,15 @@ PASS_PATHS = {"tarwins-gap": [[690, 722], [689, 772], [694, 810], [703, 848], [7
 # ---- Water: x, y, width in miles ---------------------------------------------------------------
 # The Erinin splits round the island of Tar Valon. banks.json says which bank a town belongs on.
 RIVERS = {
-    "river-erinin": (None, [P("niamh-passes", -20, -12, .02), [560, 395, .08], [350, 372, .12], P("field-of-merrilor", 0, -6, .15), P("field-of-merrilor", -6, 4, .2), [30, 408, .25], [-69.7, 385, .3], [-78, 235, .4], [-28, 60, .55], [.3, 7, 1.7],
+    "river-erinin": (None, [P("niamh-passes", -20, -12, .02), [560, 395, .08], [350, 372, .12], P("field-of-merrilor", 9, -7, .16), P("field-of-merrilor", .75, -2.8, .18), P("field-of-merrilor", -.75, -1.85, .18), P("field-of-merrilor", -1.95, -1.35, .19),
+                            P("field-of-merrilor", -2.95, -.5, .2), P("field-of-merrilor", -4.6, -.4, .22), [30, 408, .25], [-69.7, 385, .3], [-78, 235, .4], [-28, 60, .55], [.3, 7, 1.7],
                             [1.5, 3.1, .6], [2.1, .4, .6], [2.2, -1.9, .6], [.7, -6.2, 1.8], [36, -60, .8], [52, -130, .75], [-29.5, -295, .8], [-18.8, -480, .85], [-8, -600, .85], P("jurene", -.8, 0, .88), [27.2, -743, .9], [58, -900, 1.1], [98, -1130, 1.2],
                             [118, -1330, 1.3], P("tear-city", -1.2, 0, 1.4), [127, -1560, 1.4], [128, -1662, 1.2]]),
     "river-erinin-west-channel": ("river-erinin", [[.3, 7, 1], [-1.7, 2.6, .6], [-2.1, 0, .6], [-1.7, -2.7, .6], [.7, -6.2, 1]]),
     "fingers-of-dragon-west": (None, [[127, -1560, .6], [114, -1570, .57], [102, -1600, .5], [82, -1647, .5]]),
     "fingers-of-dragon-east": (None, [[127, -1560, .6], [165, -1600, .5], [185, -1652, .5]]),
-    "river-mora": ("river-erinin", [[570, 672, .04], P("medo", -.6, 0, .12), [424.1, 550.8, .13], [330, 500, .14], P("field-of-merrilor", -6, 4, .15)]),
+    "river-mora": ("river-erinin", [[570, 672, .04], P("medo", -.6, 0, .12), [424.1, 550.8, .13], [330, 500, .14], P("field-of-merrilor", 10.5, 9.5, .14), P("field-of-merrilor", 4.6, 5.5, .14), P("field-of-merrilor", 1.65, 3.65, .14), P("field-of-merrilor", .75, 2.95, .14),
+                                  P("field-of-merrilor", -.2, 2.1, .14), P("field-of-merrilor", -.95, 1.4, .14), P("hawal-ford", 0, 0, .14), P("field-of-merrilor", -2.45, .35, .14), P("field-of-merrilor", -2.95, -.5, .14)]),
     "kandor-arafel-border-river": ("river-erinin", [[-76, 505, .02], [-72, 455, .04], [-69.7, 385, .06]]),
     "river-luan": ("river-erinin", [[-282, 235, .03], [-176, 0, .08], [-29.5, -295, .15]]),
     "river-alguenya": ("river-erinin", [[250, -30, .03], [236, -180, .1], [241, -262, .2], P("cairhien-city", -1.02, 1.3, .3), P("cairhien-city", -1.02, 0, .3), P("cairhien-city", -1.02, -1.3, .3), [155, -510, .4], [27.2, -743, .5]]),
@@ -551,7 +556,9 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("southern-sea-folk-isles", "Jungle", .7, 10, [[1200, -2800], [1650, -2800], [1650, -3100], [1200, -3100]]),
     ("far-aryth-isles", "Jungle", .6, 10, [[-3500, -3600], [-3100, -3600], [-3100, -4000], [-3500, -4000]]),
     ("southern-isles", "Jungle", .7, 10, [[-1500, -1880], [800, -2000], [800, -2250], [-1500, -2250]]),
-    ("merrilor-grass", "Grassland", .04, 1.5, [[153, 421.8], [157, 424.2], [162, 426.6], [165, 424], [165.5, 418], [164.5, 411], [158.5, 412], [155, 417.5]]),  # a triangle between the Mora and the Erinin, with woods to the east
+    # Open grass between the Mora and the Erinin, and over the river on Polov Heights, with woods to the east (ToM 56, AMoL 5 and 36).
+    ("merrilor-woods", "Forest", .8, .4, [[160.3, 424], [160.45, 420], [160.35, 417], [160.8, 413.6], [166, 411], [169, 416], [168, 423], [164, 426]]),
+    ("merrilor-grass", "Grassland", .02, .3, [[151.5, 424], [156, 426], [161, 424.5], [160.3, 421.5], [160.2, 418.5], [160.1, 416], [160.7, 413.4], [155.5, 414.6], [151.5, 416.5]]),
     ("amayar-fields", "Farmland", .12, 8, [[-2256, -1630], [-2226, -1616], [-2190, -1628], [-2182, -1660], [-2212, -1684], [-2250, -1676]]),  # fields on every hillside round the great hand (WH 35), far inland
 ]
 # Feet from valley floor to crest in low country, and why. Flat land is a finding: what has no entry rolls as its
@@ -564,6 +571,7 @@ RELIEF = {
     "illian-heath": (40, "told: flat heath with a few wooded hills and one long ridge (TPoD 13). Where it lies is inferred"),
     "maredo": (85, "told: rolling, but so low that a rise of fifty feet counts as a tall hill (LoC 4), and flat to the horizon south of Far Madding (WH 23)"),
     "altaran-coast": (130, "told: north of Ebou Dar much flatter than the Rhannon Hills, yet rolling, with rises of a hundred feet (TPoD 3)"),
+    "merrilor-grass": (22, "inferred: from a rock a hundred feet high one sees the whole field, and a hill of forty feet commands it (AMoL 36 and 37)"),
     "shienar-south": (90, "told: gently rolling flatland with shallow streams, and never more than a low rise (TGH 10)"),
     "taraboner-plain": (120, "inferred from the plains named there"),
     "almoth-plain": (110, "inferred from the name. The books never say how flat it is"),
@@ -654,6 +662,8 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
+# How far the wood of a stedding reaches, in miles, where something open lies close by. Merrilor's field is hardly a mile from Sholoon.
+WOOD_MILES = {"stedding-sholoon": 1.6}
 STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
     "inhabited": ("How big its town is, and where each Great Tree, house and path in it stands.",
                   "Only Stedding Tsofu is described. We give the others the same things: a stump in the middle, a hall under a hill, and houses in grassy mounds. Their number fits the Companion's twelve thousand Ogier to a stedding on average, and far fewer in Tsofu. Each has a Waygate just outside, but on which side is ours, and so is the low stone coping round it, which is told of Tsofu's alone.", None),
@@ -694,6 +704,14 @@ FILLS = {
     "al-thor-farm": [
         ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
          "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),
+    ],
+    "aybara-farm": [
+        ("How many buildings there are, where they stand, and how far the hill with the apple trees is from the house.",
+         "The books call the farm sprawling, say who lives on it, and give the hill and its trees. Nothing else about it is described.", None),
+    ],
+    "al-seen-farm": [
+        ("Where each barn and shed stands, which way the house faces, and the shape of the pond and the yards.",
+         "The books count the barns and the curing sheds and name every kind of animal, but give no plan and no measures.", None),
     ],
     "tear-city": [
         ("The city stands on the east bank of the Erinin.",
@@ -744,6 +762,9 @@ FILLS = {
     ],
     "londaren-cor": [
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
+    ],
+    "field-of-merrilor": [
+        ("How far apart its hill, its rock, its ford and its ruins are, to the last few hundred paces, and the shape of each.", "The books say on which side of each other they lie, and roughly how high they are. The outlines are ours.", None),
     ],
     "dumais-wells": [
         ("Which trees grow in the copse, how the wells lie among them, and the heights of the hills round about.", "The books give three wells with low stone copings in a small copse, and ridges that are long and low.", None),

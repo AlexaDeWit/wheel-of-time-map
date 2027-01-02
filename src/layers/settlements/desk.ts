@@ -3,6 +3,7 @@
 import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
 import { carryOut, type FromWorker, type Order, type ToWorker } from './orders';
 import { drawable } from '../../kits/geometry';
+import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import { arrive } from './shapes';
 import DraftWorker from './worker?worker&inline';
 
@@ -23,7 +24,7 @@ export class Desk {
     try {
       this.worker = new DraftWorker();
       this.worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
-        if ('done' in data) this.unpack(data.done as Named); // also when nobody waits any more: each shape comes once
+        if ('done' in data) this.unpack(data.done as Partial<Named>); // also when nobody waits any more: each shape comes once
         const job = this.open.get(data.n);
         if (!job) return;
         if ('error' in data) { this.fallBack(data.error); return; }
@@ -37,6 +38,8 @@ export class Desk {
 
   town(town: TownOrder): Job<TownNumbers> { this.towns.set(town.key, town); return this.ask({ town }) as Job<TownNumbers>; }
   close(close: CloseOrder): Job<CloseNumbers> { return this.ask({ close }) as Job<CloseNumbers>; }
+  /** What is inside a building of a kit. */
+  rooms(id: string): Job<RoomsDrawn> { return this.ask({ rooms: id }) as Job<RoomsDrawn>; }
   private ask(order: Order): Job<unknown> {
     const job: Open = { n: this.count++, order, done: null, steps: null };
     this.open.set(job.n, job);
@@ -48,14 +51,14 @@ export class Desk {
     if (job.done) return false;
     if (this.worker || !this.self) return true;
     const mine = job as Open, step = (mine.steps ??= carryOut(this.self, mine.order, this.towns)).next();
-    if (step.done) { this.unpack(step.value as Named); mine.done = step.value; mine.steps = null; this.open.delete(mine.n); }
+    if (step.done) { this.unpack(step.value as Partial<Named>); mine.done = step.value; mine.steps = null; this.open.delete(mine.n); }
     return false;
   }
   cancel({ n }: Job<unknown>) { if (this.open.delete(n)) this.worker?.postMessage({ cancel: n } satisfies ToWorker); }
   /** Forgets a town. */
   drop(key: number) { this.towns.delete(key); this.self?.drop(key); this.worker?.postMessage({ drop: key } satisfies ToWorker); }
 
-  private unpack({ shapes }: Named) { for (const name in shapes) arrive(name, drawable(shapes[name])); }
+  private unpack({ shapes }: Partial<Named>) { for (const name in shapes) arrive(name, drawable(shapes[name])); }
   private fallBack(why?: string) {
     if (why) console.warn(`Towns are drawn up on the page from now on: ${why}`);
     this.worker?.terminate();

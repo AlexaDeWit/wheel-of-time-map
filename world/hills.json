@@ -176,5 +176,15 @@
     {"at": [2000, -5760], "rise": [[260, 55], [1800, 0]]},
     {"at": [6300, 940], "rise": [[200, 40], [1500, 0]]}
    ]
+  },
+  "watch-hill": {
+   "why": "Watch Hill is a round hill like a dome, and its houses go from the bottom to the top (EotW 11, TSR 31 and 53). Riders on the North Road can stop below it, so the road passes at its foot. How high it is, and that it lies west of the road, are ours.",
+   "level": [1500, 3600],
+   "hills": [{"at": [-680, 0], "rise": [[115, 112], [640, 0]]}]
+  },
+  "aybara-farm": {
+   "why": "The family's apple trees and graves are on a low hill (TSR 29 and 40). How low, and on which side of the house, are ours.",
+   "level": [330, 1100],
+   "hills": [{"at": [60, 430], "rise": [[75, 20], [290, 0]]}]
   }
 }

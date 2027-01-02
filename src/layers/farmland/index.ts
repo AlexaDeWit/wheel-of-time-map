@@ -58,7 +58,7 @@ const rooted = (pool: Picked): Placing => (p) => {
   const t = pool.thing(), { root, stay, size, away, kind } = standing(t), [, b, slope] = t.own, c = cos(b.x), s = sin(b.x);
   const axes: [V3, V3, V3] = [vec3(c.mul(size.x), 0, s.mul(size.x)), vec3(0, size.y, 0), vec3(s.negate().mul(size.x), 0, c.mul(size.x))];
   const { at, tint } = grownTree(p, away, uDetail.y, uDetail.x, b.w), sways = select(kind.lessThan(TREES.length + 0.5), 1, 0) as unknown as F; // trees and hedges
-  const flat = turned(axes, at.add(wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, away)).mul(sways) as F))).toVar() as V3;
+  const flat = turned(axes, at.add(wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, away)).mul(sways) as F, axes))).toVar() as V3;
   // It rises straight up. What runs along the ground lies with the slope, and a tree stands upright.
   return { fromEye: root.add(vec3(flat.x, flat.y.mul(stay).add(flat.x.mul(slope.x).add(flat.z.mul(slope.y)).mul(sceneUniforms.uExaggeration)), flat.z)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };

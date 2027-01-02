@@ -2262,7 +2262,7 @@
     }
    ],
    "status": "abandoned",
-   "terrain": "In the south-west corner of Shienar lies a triangle of grassland. The Mora runs down along its north-west side and the Erinin past its southern one, and in the east it is shut in by woods.",
+   "terrain": "In the south-west corner of Shienar lies a triangle of grassland. The Mora runs down along its north-west side and the Erinin past its southern one, and in the east it is shut in by woods. A crag called Dashar Knob goes up out of the grass, a hundred feet of cliff that nobody climbs. Across the Mora is a wide plateau, Polov Heights.",
    "landmarks": [
     {
      "name": "Dashar Knob",
@@ -8044,6 +8044,87 @@
     }
    ],
    "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "aybara-farm",
+   "name": "The Aybara farm",
+   "aliases": [
+    "Perrin Aybara's home"
+   ],
+   "kind": "place",
+   "type": "farm",
+   "region": "two-rivers",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "E",
+     "note": "more than half a day on foot"
+    },
+    {
+     "to": "waterwood",
+     "how": "near"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "The fields run almost to the Waterwood, and apple trees cover a low hill beside the house.",
+   "look": "Perrin grew up on this rambling farm with his parents, two sisters and a small brother. His uncles live here too, with their families and a great-aunt who knows everybody's business for miles around.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 29,
+     "note": "how far out it lies, who lives there, and the low hill with its apple trees"
+    },
+    {
+     "book": "EotW",
+     "ch": 8,
+     "note": "Lan names it"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "al-seen-farm",
+   "name": "The al'Seen farm",
+   "aliases": [
+    "Jac al'Seen's farm"
+   ],
+   "kind": "place",
+   "type": "farm",
+   "region": "two-rivers",
+   "importance": 4,
+   "rel": [
+    {
+     "to": [
+      "westwood",
+      "watch-hill"
+     ],
+     "how": "between"
+    },
+    {
+     "to": "north-road",
+     "how": "near"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "The farm is out in open country between the Westwood and the North Road.",
+   "look": "Jac al'Seen has about the largest farm there is in the Two Rivers. He has three tall barns and five sheds for curing tabac, black-faced sheep by the flock, and geese on the pond.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 32,
+     "note": "the farm, its buildings and its animals"
+    },
+    {
+     "book": "TSR",
+     "ch": 33,
+     "note": "north of it lie more farms, and then Watch Hill"
+    }
+   ],
+   "confidence": "medium",
    "stated": true
   },
   {
