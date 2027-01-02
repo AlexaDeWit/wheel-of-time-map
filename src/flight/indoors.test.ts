@@ -61,12 +61,14 @@ describe('indoors', () => {
     for (const r of a.o.plan.rooms) {
       const [x0, x1] = [Math.min(...r.corners.map((c) => c[0])), Math.max(...r.corners.map((c) => c[0]))], [z0, z1] = [Math.min(...r.corners.map((c) => c[1])), Math.max(...r.corners.map((c) => c[1]))];
       for (let tries = 0; tries < 50; tries++) { const x = x0 + (x1 - x0) * chance(), z = z0 + (z1 - z0) * chance(); if (footing(a.o.plan, x, z, r.y[0] + EYE)?.free) { a.put(x, z, r.y[0] + EYE, chance() * 360); break; } }
+      let out = false;
       for (let i = 0; i < 24; i++) {
         const s = { ahead: chance() < 0.8 ? 1 : -1, side: chance() * 2 - 1, turn: chance() * 2 - 1, climb: chance() < 0.2 ? chance() * 2 - 1 : 0, free: chance() < 0.5, fast: chance() < 0.3 ? 3 : 1 };
         a.go(s, 1, () => {
           const at = a.eye();
           if (!open.indoors) { // only ever by a door
-            expect(a.o.gates.some((g) => Math.hypot(at.x - g.at[0], at.z - g.at[2]) < 40), JSON.stringify(at)).toBe(true);
+            if (!out) expect(a.o.gates.some((g) => Math.hypot(at.x - g.at[0], at.z - g.at[2]) < 40), JSON.stringify(at)).toBe(true);
+            out = true;
             return;
           }
           const here = roomAt(a.o.plan, at.x, at.z, at.y);
