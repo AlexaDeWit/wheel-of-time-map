@@ -2,12 +2,13 @@
 // as in the layouts under src/layers/settlements. The books tell of the flock, the hens and the shaggy mare on the al'Thor
 // farm, and of sheep, milk cows and geese round Emond's Field. The rooster is ours, and so are how many there are, where they stand,
 // and how each spends its day and night.
-import { streamAt } from '../settlements/emonds-field';
+import { streamAt } from '../settlements/stream';
 import type { Habits, Patch } from './mind';
 
-export interface Home { /** Its place on the map. */ at: string; beast: string; many: number; /** Feet between two of them. */ gap: number; patch: Patch; habits: Habits; night: Habits; /** Pieces left off. */ bare?: readonly string[]; /** Which coat, or any. */ coat?: number }
+export interface Kept { beast: string; many: number; /** Feet between two of them. */ gap: number; patch: Patch; habits: Habits; night: Habits; /** Pieces left off. */ bare?: readonly string[]; /** Which coat, or any. */ coat?: number }
+export interface Home extends Kept { /** Its place on the map. */ at: string }
 
-const GRAZING: Habits = { graze: [6, 2, 7], stand: [2, 1, 2], walk: [3, 3, 9], lie: [0.5, 5, 14] }, ASLEEP: Habits = { lie: [6, 8, 30], stand: [1, 1, 3], graze: [0.4, 1, 2] };
+export const GRAZING: Habits = { graze: [6, 2, 7], stand: [2, 1, 2], walk: [3, 3, 9], lie: [0.5, 5, 14] }, ASLEEP: Habits = { lie: [6, 8, 30], stand: [1, 1, 3], graze: [0.4, 1, 2] };
 const PECKING: Habits = { peck: [6, 1, 5], stand: [1, 1, 1], walk: [4, 2, 8] }, ROOSTING: Habits = { stand: [1, 2, 8] };
 
 /** A rectangle round a point. */

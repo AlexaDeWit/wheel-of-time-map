@@ -125,7 +125,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: site, path: "dist\n!dist/test-world", retention-days: 7 }
       - run: node tools/flight/run.mjs --dir out/release/site --published
+      # The map goes out without the copy to download when that fails: publish.yml makes it again beside the map.
       - run: node tools/release/download.mjs
+        continue-on-error: true
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: pictures, path: out/flight, if-no-files-found: ignore, retention-days: 3 }
