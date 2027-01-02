@@ -19,6 +19,8 @@ const SHORT = 0.35, MARKET = 11;
 const BANK = 0.5;
 /** A stretch shorter than this stays empty. */
 const LEAST = 2.5;
+/** Miles from a town's houses to where those turn who come from a ferry. */
+const GATE = 0.06;
 /** Miles of road that they need beyond the water. */
 const ROOM = 0.45;
 /** Miles between the riders of a ferry and the others, where both turn. */
@@ -47,14 +49,20 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
     if (!road) continue;
     const cuts: Cut[] = [{ from: -1, to: 0, carts: 0 }, { from: road.length, to: road.length + 1, carts: 0 }], taken: XY[] = [];
     // Towns. Their own streets are for those on foot.
-    const reach = towns.map((p) => ({ p, far: radiusFt(p) / FEET_PER_MILE + (p.type === 'city' || p.type === 'town' ? EDGE.town : EDGE.village), from: Infinity, to: -Infinity }));
+    const reach = towns.map((p) => ({ p, far: radiusFt(p) / FEET_PER_MILE + (p.type === 'city' || p.type === 'town' ? EDGE.town : EDGE.village), close: radiusFt(p) / FEET_PER_MILE + GATE, from: Infinity, to: -Infinity, first: Infinity, last: -Infinity }));
     for (let s = 0, n = 0; s <= road.length; s += 0.1) {
       if (++n % 60 === 0) yield;
       const q = road.place(s);
-      for (const o of reach) if (Math.abs(q.y - o.p.pos[1]) < o.far && Math.hypot(apart(q.x, o.p.pos[0]), q.y - o.p.pos[1]) < o.far) { o.from = Math.min(o.from, s); o.to = Math.max(o.to, s); }
+      for (const o of reach) if (Math.abs(q.y - o.p.pos[1]) < o.far) {
+        const away = Math.hypot(apart(q.x, o.p.pos[0]), q.y - o.p.pos[1]);
+        if (away < o.far) { o.from = Math.min(o.from, s); o.to = Math.max(o.to, s); }
+        if (away < o.close) { o.first = Math.min(o.first, s); o.last = Math.max(o.last, s); }
+      }
       const near = [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => cells.get(cell(q.x + i * 0.25, q.y + j * 0.25))?.some(([x, y]) => Math.hypot(apart(q.x, x), q.y - y) < SAME + 0.05)));
       if (near || isFilled(pads, q.x, q.y)) cuts.push({ from: Math.max(0, s - 0.3), to: s + 0.3, carts: 0 }); else taken.push([q.x, q.y]);
     }
+    // Those who cross a river ride on to the houses, as many ferries lie just outside a town.
+    const stops = [...cuts, ...reach.filter((o) => o.last >= o.first).map((o) => ({ from: o.first, to: o.last }))];
     for (const { p, from, to } of reach) if (to >= from) cuts.push({ from, to, carts: CARTS[p.type === 'city' || p.type === 'town' ? 'town' : 'village'][p.importance - 1] });
     for (const [x, y] of taken) { const k = cell(x, y), all = cells.get(k); if (all) all.push([x, y]); else cells.set(k, [[x, y]]); }
     // Water. One goes over it only where there is a bridge to go over.
@@ -71,7 +79,7 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
     const own: { from: number; to: number }[] = [];
     for (const ferry of ferries) {
       yield;
-      const { banks: [low, high] } = ferry.land, far = cuts.find((o) => o.from > high)?.from ?? road.length, near = cuts.filter((o) => o.to < low).reduce((n, o) => Math.max(n, o.to), 0);
+      const { banks: [low, high] } = ferry.land, far = stops.reduce((n, o) => (o.to > high ? Math.min(n, Math.max(high, o.from)) : n), road.length), near = stops.filter((o) => o.from < low).map((o) => ({ to: Math.min(low, o.to) })).reduce((n, o) => Math.max(n, o.to), 0);
       if (Math.min(far - high, low - near) < ROOM) continue; // a town at the landing
       const p = new Passage(ferry, [far - high, low - near], [low - BANK, high + BANK]);
       own.push(p);

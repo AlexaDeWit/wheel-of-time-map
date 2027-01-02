@@ -10,9 +10,11 @@ import { WIDEST } from './span';
 
 const FT = 1 / FEET_PER_MILE;
 /** Feet from the water's edge: how far a jetty goes out over wide water, and how far in over the land. */
-const OUT = 190, IN = 50;
+const HEAD = 190, FOOT = 50;
 /** Feet of its boards above the water. */
 export const BOARDS = 5;
+/** Feet of ramp at its end on land. */
+export const RAMP = 34;
 
 /** Kept without a bridge, so that ships with masts can pass. */
 export const isKeptOpen = (c: Crossing) => trade.unbridged.some((u) => u.river === c.river.line.id && u.road === c.road.line.id);
@@ -51,13 +53,13 @@ export interface Landing {
   banks: readonly [number, number]; ends: readonly [XY, XY];
   /** From the first to the second, east and north, and how far that is. */
   dir: XY; long: number;
-  /** Feet from the water's edge to the head of a jetty, and to its other end on land. Where the water is narrow they lie further back, so that ships can pass. */
+  /** Feet from the water's edge to the head of a jetty, which is shorter where the water is narrow, so that ships can pass, and to its other end on land. */
   head: number; foot: number;
 }
 export function landingOf(c: Crossing, lap: number): Landing {
   const banks = banksOf(c, lap), [a, b] = banks.map((s) => c.road.place(s)), long = Math.hypot(b.x - a.x, b.y - a.y) || FT;
-  const head = Math.min(OUT, 0.13 * long * FEET_PER_MILE);
-  return { c, banks, ends: [[a.x, a.y], [b.x, b.y]], dir: [(b.x - a.x) / long, (b.y - a.y) / long], long, head, foot: IN + OUT - head };
+  const head = Math.min(HEAD, 0.13 * long * FEET_PER_MILE);
+  return { c, banks, ends: [[a.x, a.y], [b.x, b.y]], dir: [(b.x - a.x) / long, (b.y - a.y) / long], long, head, foot: FOOT };
 }
 /** All there are, a little at a time. */
 export function* landings(world: World, flat: { elevFt(p: XY): number }): Generator<void, Landing[]> {

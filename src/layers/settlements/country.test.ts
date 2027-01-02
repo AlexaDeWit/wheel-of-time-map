@@ -70,6 +70,14 @@ describe('a square of open country', () => {
     expect(square('g', { level: 0, near }).homes).toHaveLength(0);
     expect(square('g', { level: 3, near }, {}, Biome.Swamp).homes).toHaveLength(0);
   });
+  it('builds no house where wagons turn round', () => {
+    let once = 0;
+    for (let k = 0; k < 8; k++) for (const h of square(`t${k}`, { level: 4 }).homes.slice(0, 5)) {
+      once++;
+      for (const o of square(`t${k}`, { level: 4, fields: [{ x: h.x, z: h.z, r: 70 }] }).homes) expect(Math.hypot(o.x - h.x, o.z - h.z)).toBeGreaterThan(60);
+    }
+    expect(once).toBeGreaterThan(10);
+  });
   it('keeps out of the water and off barren ground', () => {
     const blocked = (_x: number, z: number) => z < -2000;
     for (let k = 0; k < 8; k++) for (const h of square(`w${k}`, { level: 4 }, { blocked }).homes) expect(h.z).toBeGreaterThan(-2000);

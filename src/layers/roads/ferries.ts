@@ -5,17 +5,19 @@ import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contract
 import { Anchors } from '../../core/anchors';
 import { Instances, seated } from '../../core/shader';
 import type { Crossing } from './crossings';
-import { ferriesAt, landingOf } from './landings';
+import { BOARDS, RAMP, ferriesAt, landingOf } from './landings';
 
 const FT = 1 / FEET_PER_MILE, NEAR = 5, PULL = 0.02;
 /** Boxes of one landing in feet: middle along the road outwards from the bank, middle above the water, middle to the side, then sizes. */
 type Box = readonly [out: number, up: number, side: number, long: number, tall: number, wide: number];
-const JETTY: readonly Box[] = [
-  [70, 4.4, 0, 240, 1.2, 18], ...[-44, -8, 28, 64, 100, 136, 172, 187].flatMap((x) => [-9, 9].map((z): Box => [x, -3, z, 1.6, 20, 1.6])),
-];
+/** A jetty from `foot` feet in over the land to `head` feet out over the water. */
+function jetty(head: number, foot: number): Box[] {
+  const long = head + foot, n = Math.max(1, Math.round((long - 9) / 36));
+  return [[(head - foot) / 2, BOARDS - 0.6, 0, long, 1.2, 18], ...Array.from({ length: n + 1 }, (_, i) => head - 3 - ((long - 9) * i) / n).flatMap((x) => [-9, 9].map((z): Box => [x, -3, z, 1.6, 20, 1.6])), [-foot - RAMP / 2, BOARDS - 0.6, 0, RAMP, 1.2, 18]];
+}
 
 export class Ferries {
-  private readonly groups: { mesh: Instances; c: Crossing; /** Towards the middle of the river, east and north. */ out: XY; /** Feet to draw it back where the water is narrow, so that ships can pass. */ back: number }[] = [];
+  private readonly groups: { mesh: Instances; c: Crossing; /** Towards the middle of the river, east and north. */ out: XY; boxes: readonly Box[]; shore: XY; foot: number }[] = [];
   private readonly anchors = new Anchors();
   private readonly geometry = new BoxGeometry(1, 1, 1);
   private wood: Material;
@@ -29,9 +31,9 @@ export class Ferries {
     for (const c of ferriesAt(ctx, all)) {
       const land = landingOf(c, lap);
       for (const side of [0, 1] as const) {
-        const [x, y] = land.ends[side], on = side ? -1 : 1, mesh = new Instances(this.geometry, this.wood, JETTY.length);
+        const [x, y] = land.ends[side], on = side ? -1 : 1, boxes = jetty(land.head, land.foot), mesh = new Instances(this.geometry, this.wood, boxes.length);
         mesh.visible = false;
-        this.groups.push({ mesh, c, out: [land.dir[0] * on, land.dir[1] * on], back: 190 - land.head });
+        this.groups.push({ mesh, c, out: [land.dir[0] * on, land.dir[1] * on], boxes, shore: [x, y], foot: land.foot });
         this.anchors.add(mesh, [x - Math.floor((x - xMin) / lap) * lap, y], () => 0);
         ctx.scene.add(mesh);
       }
@@ -41,13 +43,15 @@ export class Ferries {
   /** Sets them on the water, whose height comes with the ground. */
   private seat() {
     const m = new Matrix4();
-    for (const { mesh, c, out: [ux, north], back } of this.groups) {
+    for (const { mesh, c, shore: [x, y], foot, out: [ux, north], boxes } of this.groups) {
       const uz = -north, water = c.river.waterFt(c.downstream);
-      JETTY.forEach(([along, up, aside, long, tall, wide], i) => {
-        const out = along - back;
+      // The last box is the ramp, which leads down to the ground there.
+      const end = (foot + RAMP) * FT, down = Math.min(0, this.ctx.terrain.elevFt([x - ux * end, y - north * end]) - water - BOARDS);
+      boxes.forEach(([out, up, aside, long, tall, wide], i) => {
+        const fall = i === boxes.length - 1 ? down : 0;
         m.set(
           long * FT * ux, 0, -wide * FT * uz, (out * ux - aside * uz) * FT,
-          0, tall * FT, 0, (water + up) * FT,
+          -fall * FT, tall * FT, 0, (water + up + fall / 2) * FT,
           long * FT * uz, 0, wide * FT * ux, (out * uz + aside * ux) * FT,
           0, 0, 0, 1);
         mesh.setMatrixAt(i, m);

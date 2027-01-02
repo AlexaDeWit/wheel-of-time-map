@@ -86,7 +86,7 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
     expect(n).toBeGreaterThan(2);
   });
   it('never has two in one place', () => {
-    for (const time of [1.8e9, 1.8e9 + 54321]) {
+    for (const time of Array.from({ length: 40 }, (_, i) => 1.8e9 + i * 5432.1)) {
       const cells = new Map<string, { x: number; y: number; id: string; team: string }[]>();
       let met = 0, n = 0;
       for (const p of all) for (const m of p.members) {
