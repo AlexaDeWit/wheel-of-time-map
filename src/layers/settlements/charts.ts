@@ -24,6 +24,8 @@ export interface Chart {
   belt: number;
   /** All its great streets lead to the wall of its inner city, and its side streets run every which way: see quilt.ts. */
   quilt?: boolean;
+  /** A city of islands. Its great streets keep the course they are given: see ebou-dar.ts. */
+  canals?: boolean;
   /** Its great streets keep their own bends even where a road of the map takes over a gate. */
   bends?: boolean;
   /** Parks within the inner city, in feet. */
@@ -47,6 +49,7 @@ export interface Chart {
 
 /** Caemlyn's radius in world/cities.json, for what is easier to write down in feet. */
 const CAEMLYN = cities.caemlyn.radiusFt, feet = (pts: P2[]): P2[] => pts.map(([x, z]) => [x / CAEMLYN, z / CAEMLYN]);
+const EBOU_DAR = cities['ebou-dar'].radiusFt, ebou = (pts: P2[]): P2[] => pts.map(([x, z]) => [(x * 100) / EBOU_DAR, (z * 100) / EBOU_DAR]);
 /** An oval street round the middle. */
 const round = (rx: number, rz: number): P2[] => Array.from({ length: 49 }, (_, i) => [rx * Math.cos((i / 48) * 2 * Math.PI), rz * Math.sin((i / 48) * 2 * Math.PI)]);
 
@@ -96,18 +99,24 @@ export const charts: Record<string, Chart> = {
     views: [{ eye: [470, -330], up: 37, over: [[1600, -310], [1200, -400], [1050, -560], [960, -760], [780, -930], [580, -1010], [260, -820], [0, -640], [20, -420]] }],
   },
   // A walled oblong on the west bank, its fourth side open to the docks. Roads come to gates in the three
-  // walls. The great square of Mol Hara is in the middle, with the Tarasin Palace on its water side.
+  // walls: the Dal Eira to the north, the Three Towers to the west, and to the south the Moldine. In the middle is the square of the
+  // Mol Hara, with the Tarasin Palace along its whole side towards the water. All between is canals and islands: see ebou-dar.ts.
   'ebou-dar': {
-    turn: 0.61,
-    outline: [[-0.94, -0.6], [-0.3, -0.64], [0.4, -0.64], [0.84, -0.58], [0.8, 0], [0.6, 0.62], [0, 0.66], [-0.9, 0.64], [-0.96, 0]],
+    turn: 0.61, canals: true,
+    outline: [[-0.94, -0.6], [-0.3, -0.64], [0.4, -0.64], [1.02, -0.6], [1.03, 0], [0.86, 0.64], [0, 0.66], [-0.9, 0.64], [-0.96, 0]],
     belt: 0.02,
     avenues: [
-      { pts: [[0.06, -0.64], [0, 0]], gate: true, width: 80 }, { pts: [[-0.96, 0.06], [0, 0]], gate: true, width: 80 }, { pts: [[-0.36, 0.65], [0, 0]], gate: true, width: 80 },
-      { pts: [[0.28, 0], [0.74, 0.04]], width: 70 }, { pts: [[0.04, 0.05], [0.2, 0.6]], width: 60 },
+      { pts: ebou([[8, -86], [5, -58], [2, -24], [-0.3, -2.8]]), gate: true, width: 60 }, { pts: ebou([[-128, 8], [-100, 7], [-60, 4], [-25, -1], [-9, -3], [-2.1, -2.45]]), gate: true, width: 56 },
+      // Over the bridge of shops, and then the right one of two streets.
+      { pts: ebou([[-48, 87], [-42.5, 62], [-41, 55], [-39, 48], [-30, 36], [-17, 17], [-6, 7], [-1.6, 2.8]]), gate: true, width: 56 },
+      // The left one goes by the Chelsaine Palace to the street from the Three Towers Gate.
+      { pts: ebou([[-39, 48], [-52, 36], [-72, 22], [-86, 12], [-94, 6.8]]), width: 46 },
+      // Round the palace to the river, and down to the southern docks.
+      { pts: ebou([[1.7, -2.8], [4, -4.8], [10, -5.6], [30, -4], [60, 0], [104, 4], [127, 5]]), width: 56 }, { pts: ebou([[1.7, 2.8], [4, 12], [6, 40], [14, 82]]), width: 46 },
     ],
     // The Rahad: crumbling brick under flaking plaster, on the far bank.
-    across: { at: [1.72, 0.25], look: { body: [BRICK, BRICK, PLASTER], roof: [BRICK, PLASTER, 'roof'] } },
-    palace: [0.17, 0], squares: [{ at: [0, 0], w: 0.17, d: 0.13 }], water: { facing: 0.35, open: 0.85 },
+    across: { at: [1.7, 0.22], look: { body: [BRICK, BRICK, PLASTER], roof: [BRICK, PLASTER, 'roof'] } },
+    palace: [435 / EBOU_DAR, 0], squares: [{ at: [0, 0], w: 420 / EBOU_DAR, d: 560 / EBOU_DAR }], water: { facing: 0.05, open: 0.62 },
   },
   // Built along the north shore of its bay, with a wall on the land side only. West to east stand the Great
   // Circle, which is the smallest, the King's Circle, which is the largest, and the Panarch's, near her palace.
@@ -126,15 +135,16 @@ export const charts: Record<string, Chart> = {
 
 /** The wall's distance from the centre in any direction. */
 export function rim(pts: P2[]): (a: number) => number {
+  const sides = pts.map(([ax, az], i) => { const [bx, bz] = pts[(i + 1) % pts.length], dx = bx - ax, dz = bz - az; return { ax, az, dx, dz, turn: ax * dz - az * dx }; });
   return (a) => {
     const c = Math.cos(a), s = Math.sin(a);
     let best = 0;
-    pts.forEach(([ax, az], i) => {
-      const [bx, bz] = pts[(i + 1) % pts.length], dx = bx - ax, dz = bz - az, det = c * dz - s * dx;
-      if (Math.abs(det) < 1e-9) return;
-      const far = (ax * dz - az * dx) / det, along = (ax * s - az * c) / det;
-      if (far > 0 && along >= -1e-6 && along <= 1 + 1e-6) best = Math.max(best, far);
-    });
+    for (const { ax, az, dx, dz, turn } of sides) {
+      const det = c * dz - s * dx;
+      if (Math.abs(det) < 1e-9) continue;
+      const far = turn / det, along = (ax * s - az * c) / det;
+      if (far > best && along >= -1e-6 && along <= 1 + 1e-6) best = far;
+    }
     return best || 0.5;
   };
 }
@@ -154,10 +164,10 @@ export function laid(c: Chart, all: number[]): Chart {
   for (const { a, road, off } of pairs.sort((p, q) => p.off - q.off)) {
     if (off > 0.7 || met.has(road) || !free.delete(a)) continue;
     met.add(road);
-    a.pts = [gateAt(road), ...(c.quilt || c.bends ? a.pts.slice(1) : [[0, 0] as P2])];
+    a.pts = [gateAt(road), ...(c.quilt || c.canals || c.bends ? a.pts.slice(1) : [[0, 0] as P2])];
   }
   for (const road of roads) if (!met.has(road)) avenues.push({ pts: [gateAt(road), (c.quilt || c.bends) && c.inner ? [c.inner.rx * 1.04 * Math.cos(road), c.inner.rz * 1.04 * Math.sin(road)] : [0, 0]], gate: true, width: 60 });
-  if (c.quilt || c.bends) for (const a of avenues) a.pts = rounded(a.pts, 0.004) as P2[];
+  if (c.quilt || c.canals || c.bends) for (const a of avenues) a.pts = rounded(a.pts, 0.004) as P2[];
   return {
     ...c, outline, avenues, palace: c.palace && spin(c.palace), squares: c.squares?.map((q) => ({ ...q, at: spin(q.at) })),
     circles: c.circles?.map((q) => ({ ...q, at: spin(q.at) })), water: c.water && { ...c.water, facing: c.water.facing + by },

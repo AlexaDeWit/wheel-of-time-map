@@ -15,12 +15,14 @@ const CITY = 2500;
 /** Ground without houses: all within `r` feet of a line from `a` to `b`. */
 export interface Park { a: P2; b: P2; r: number }
 export const inPark = ({ a: [ax, az], b: [bx, bz], r }: Park, x: number, z: number, more = 0) => {
+  const room = r + more + 1;
+  if (x < Math.min(ax, bx) - room || x > Math.max(ax, bx) + room || z < Math.min(az, bz) - room || z > Math.max(az, bz) + room) return false; // as most are
   const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(x - ax - t * dx, z - az - t * dz) < r + more;
 };
 
 /** The part of a polygon on the near side of the line halfway between its own seed and another. */
-function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: number[]): [P2[], number[]] {
+export function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: number[]): [P2[], number[]] {
   const nx = bx - ax, nz = bz - az, most = (bx * bx + bz * bz - ax * ax - az * az) / 2, out: P2[] = [], from: number[] = [];
   const over = ([x, z]: P2) => x * nx + z * nz - most;
   shape.forEach((p, i) => {

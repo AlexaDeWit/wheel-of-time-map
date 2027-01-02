@@ -8,6 +8,7 @@ import { Frustum, Sphere, Vector3 } from 'three/webgpu';
 import { sightOf } from '../../core/view';
 import { deadline } from '../../core/motion';
 import { bent } from '../../core/globe';
+import { bound, fromThere } from '../../core/bound';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
@@ -22,7 +23,7 @@ import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, STONES_SEEN, Use } from './basics';
 import type { Neighbour } from './country';
 import { drawer, layRooms } from '../../core/rooms';
-import { dropFootprint, setFootprint, setWays } from './footprint';
+import { dropFootprint, planned, setFootprint, setWays } from './footprint';
 import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
@@ -56,7 +57,7 @@ interface District extends Omit<DistrictNumbers, 'far'> {
   town: TownState; /** Its place in the town's list. */ nth: number; /** Its town has been laid out anew, or is far behind. */ gone?: true;
   /** Feet above the sea. */
   elevFt: number; far: Stock;
-  /** Feet from the camera to its nearest part, at the town's own size. */ feet: number; inView: boolean; close: Close | null; /** Its paving, from so near that stones can be told apart. */ stones: Close | null;
+  /** Feet from the camera to its nearest part, at the town's own size. */ feet: number; /** The same from the end of the trip that the camera is on. */ soon: number; inView: boolean; close: Close | null; /** Its paving, from so near that stones can be told apart. */ stones: Close | null;
   /** 1 if its houses may show, and the shares of its fields, ground and walls. */
   row: [houses: number, fields: number, ground: number, walls: number];
 }
@@ -73,7 +74,7 @@ interface TownState {
   wetness: number; wet: number; /** Is there water anywhere about it, where its outer houses may have been put before the shore was known? */ damp: boolean; /** What a town's own plan took for water. */ shores?: Shores;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
-  grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
+  grown: number; /** Its radius in pixels. */ px: number; /** The same from the end of the trip that the camera is on, and 0 without one. */ then: number; /** From 1 in the middle of the view to 0 at its edge. */ mid: number; /** Miles along a side of the finest ground that has come for it, and how many seconds longer it may wait for finer. */ grain: number; patience: number; /** Feet from the camera to its middle. */ away: number; /** The same from the end of the trip that the camera is on. */ soon: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a square of open country: how settled it is, and whether it ever was. */
   country?: { level: number; once: boolean };
   /** What the story had made of it when it was last laid out (story/changes.ts). */
@@ -141,7 +142,7 @@ const dryLand = (t: TownState) => !t.level && !!t.laid && !t.laid.drowned;
 function distant(t: TownState): boolean {
   if (t.port) return false;
   const first = (190 * pixels()) / SMALLEST[ctx.quality.tier];
-  return t.away - t.reach > first * (t.laid && !t.laid.distant ? 8 : 4);
+  return Math.min(t.away, t.soon) - t.reach > first * (t.laid && !t.laid.distant ? 8 : 4);
 }
 /** Gives up a draft that nobody will see. */
 function abandon(t: TownState) {
@@ -169,12 +170,12 @@ function* layOut(t: TownState): Generator<boolean, void> {
   for (const d of districts) { claims.push(pool.claim(names, d.far.uses)); yield false; }
   for (const c of claims) while (!pool.made(c)) yield true;
   for (const [nth, d] of districts.entries()) {
-    list.push({ ...d, town: t, nth, elevFt: 0, far: Object.assign(yield* stocked(d.far, claims[nth].kinds, mats, style), { claim: claims[nth] }), feet: Infinity, inView: false, close: null, stones: null, row: [0, 0, 0, 0] });
+    list.push({ ...d, town: t, nth, elevFt: 0, far: Object.assign(yield* stocked(d.far, claims[nth].kinds, mats, style), { claim: claims[nth] }), feet: Infinity, soon: Infinity, inView: false, close: null, stones: null, row: [0, 0, 0, 0] });
     yield false;
   }
   if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
   claims.length = 0; // the districts have them now
-  } finally { for (const c of claims) c.free(); }
+  } finally { desk.taken(job); for (const c of claims) c.free(); }
   t.reach = reach;
   const was = t.pos;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
@@ -188,6 +189,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   };
   if (!t.port) setWays(t.place.id, {
     streets: { place: t.place, pos: t.pos, reach: built, walkable },
+    built: () => t.ready && !t.laid?.distant && t.grown > 0.5,
     blocked(p) { const [x, z] = from(p); return Math.hypot(x, z) < built && walkable.solid(x, z); },
     spot(p) {
       const [x, z] = from(p), spot = Math.hypot(x, z) < built * 1.2 + 600 ? walkable.spot(x, z, (u, v) => dryLand(t) && isWet(ctx.terrain, [t.pos[0] + u / FEET_PER_MILE, t.pos[1] - v / FEET_PER_MILE])) : null;
@@ -293,6 +295,8 @@ function seat(t: TownState, until: number): boolean {
 
 /** Scene miles to a foot. A town is this size from every height: it must never grow over its river and its fields. */
 const FT = 1 / FEET_PER_MILE;
+/** Miles round the world. */
+const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin;
 /** How many pixels high something is that is as high as it is far away. */
 const pixels = () => ctx.renderer.domElement.clientHeight / 2 / Math.tan((55 / 2) * (Math.PI / 180));
 
@@ -358,10 +362,12 @@ function look(d: District, ahead = false): Show | null {
   d.inView = front || frustum.intersectsSphere(ball);
 
   const reach = SEEN * uSeen.value;
+  d.soon = t.then ? fromThere([t.pos[0] + d.x * k, t.pos[1] - d.z * k], d.elevFt * k, lap()) / k - d.half * 1.45 : Infinity;
+  const feet = Math.min(d.feet, d.soon);
   for (const what of NEARBY) {
     const c = d[what], from = what === 'close' ? reach : STONES_SEEN * uSeen.value;
-    if (c && d.feet > from * (d.inView ? AHEAD + 0.15 : 1.1) && d.feet > (what === 'close' ? BEHIND : from)) leave(d, what);
-    const due = d[what] ? !d[what].ready || d[what].stale || d[what].part < d[what].stock!.n : d.feet < (d.inView ? from * AHEAD : Math.min(from, BEHIND)) && (what === 'close' ? d.lived : d.paved);
+    if (c && feet > from * (d.inView ? AHEAD + 0.15 : 1.1) && feet > (what === 'close' ? BEHIND : from)) leave(d, what);
+    const due = d[what] ? !d[what].ready || d[what].stale || d[what].part < d[what].stock!.n : (d.soon < from || d.feet < (d.inView ? from * AHEAD : Math.min(from, BEHIND))) && (what === 'close' ? d.lived : d.paved);
     if (due && !ahead) near[what].add(d); else near[what].delete(d);
   }
   const s = d.stones?.ready ? d.stones.stock : null;
@@ -419,7 +425,7 @@ const ASKED = 3;
 function comeClose(until: number, what: Nearby) {
   const mine = near[what];
   for (const o of mine) if (!o.town.ready || !o.town.laid) mine.delete(o);
-  const first = [...mine].sort((a, b) => a.feet - b.feet).slice(0, ASKED);
+  const first = [...mine].sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, ASKED);
   let fresh = 0;
   for (const d of first) {
     if (!d[what] && fresh++) continue; // one a frame, as looking at its ground takes a moment
@@ -429,6 +435,7 @@ function comeClose(until: number, what: Nearby) {
       if (!c.job.done) continue;
       const { stock, keys, mats } = c.job.done;
       c.claim ??= pool.claim(keys, stock.uses);
+      desk.taken(c.job);
       if (!pool.made(c.claim)) continue;
       c.taking = stocked(stock, c.claim.kinds, mats, ctx.style);
       c.job = null;
@@ -453,21 +460,24 @@ function comeClose(until: number, what: Nearby) {
 }
 
 /** Does this town need work, and is it close enough to be worth it? */
-const due = (t: TownState) => t.known && (t.stale || t.unseated) && t.px > SPECK * 0.7;
-/** Towns in view come first. */
-/** A town in view comes before all open country, which is large on screen wherever the camera is. */
-const urgency = (t: TownState) => (t.country ? Math.min(t.px, 1000) * (t.inView ? 0.01 : 0.001) : t.inView ? t.px * 10 : t.px);
+const due = (t: TownState) => t.known && (t.stale || t.unseated) && (t.px > SPECK * 0.7 || t.then > SPECK * 0.7) && !(t.stale && !t.draft && waitsForGround(t));
+/** Plans drawn up for the end of a trip on ground too coarse to show a shore would be drawn up again a moment later. */
+const waitsForGround = (t: TownState) => !t.country && !t.level && t.then > SMALL && t.px < SMALL && t.grain > FINE && t.patience > 0;
+const FINE = 40, PATIENCE = 1.5;
+/** A town where a trip ends comes first, and then those in view, above all in the middle of it, as that is where people go. All of them come before open country, which is large on screen
+ *  wherever the camera is. */
+const urgency = (t: TownState) => (t.country ? Math.min(Math.max(t.px, t.then), 1000) * (t.inView ? 0.01 : 0.001) : Math.max(t.inView ? t.px * (1 + 9 * t.mid) : t.px, t.then * 100));
 
 /** Seconds in which a town comes up once it is ready. */
 const COMING = 1.8;
 /** Towns whose draft is with the worker, so that there is nothing to do for them in this frame. */
 const waiting = new Set<TownState>();
-/** Drafts at once: one for the worker, and the next. */
+/** Drafts at once: one for the worker, and the next. Where a trip ends, nobody waits for a place in the line. */
 const DRAFTS = 2;
 function choose(): TownState | undefined {
   let best: TownState | undefined, rank = 0, drafts = 0;
   for (const t of towns) if (t.draft && due(t)) drafts++;
-  for (const t of towns) if (due(t) && !waiting.has(t) && urgency(t) > rank && (!t.stale || t.draft || drafts < DRAFTS)) { rank = urgency(t); best = t; }
+  for (const t of towns) if (due(t) && !waiting.has(t) && urgency(t) > rank && (!t.stale || t.draft || drafts < DRAFTS || (t.then > SMALL && !t.country))) { rank = urgency(t); best = t; }
   return best;
 }
 
@@ -481,14 +491,14 @@ const boxOf = ([x, y]: XY): [number, number, number, number] => { const half = C
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
   place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [], look: lookAt(place, story.now),
+  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, then: 0, mid: 0, grain: Infinity, patience: PATIENCE, away: Infinity, soon: Infinity, hold: 0, shown: false, old: [], look: lookAt(place, story.now),
 });
 /** Lets go of a town's plan and all that came of it. */
 function forget(t: TownState) {
   if (t.draft) abandon(t);
   letGo(t.districts); letGo(t.old);
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
-  t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
+  t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0; t.grain = Infinity;
   setWays(t.place.id, null);
 }
 /** The towns beside a square, as they stand now, and the ground that they and the landmarks keep. */
@@ -508,19 +518,22 @@ function beside(at: XY): [Neighbour[], Clear[]] {
   for (const { pos, r } of models3d) clear.push({ x: (pos[0] - at[0]) * FEET_PER_MILE, z: (at[1] - pos[1]) * FEET_PER_MILE, r });
   return [near, clear];
 }
-/** Lays open country out round the camera while it is low, one new square a frame, and lets go of what is behind. */
+/** Lays open country out round the camera while it is low, and where its trip ends, one new square a frame, and lets go of what is behind. */
 function roam() {
-  const { flight: { pos, altitudeMiles }, world: { meta }, terrain, quality } = ctx, side = COUNTRY / FEET_PER_MILE, up = altitudeMiles - terrain.elevFt(pos) / FEET_PER_MILE, far = OPEN[quality.tier];
-  const lap = meta.xMax - meta.xMin, across = (x: number) => { const d = x - pos[0]; return d - Math.round(d / lap) * lap; };
-  for (const [id, t] of squares) if (Math.hypot(Math.max(0, Math.abs(across(t.place.pos[0])) - side / 2), Math.max(0, Math.abs(t.place.pos[1] - pos[1]) - side / 2), up) > far * 1.25) {
+  const { flight: { pos, altitudeMiles }, world: { meta }, terrain, quality } = ctx, side = COUNTRY / FEET_PER_MILE, far = OPEN[quality.tier], whole = lap();
+  const eyes = [{ pos, up: altitudeMiles }, ...(bound.to ? [bound.to] : [])].map(({ pos, up }) => ({ pos, up: up - terrain.elevFt(pos) / FEET_PER_MILE }));
+  const beyond = ([x0, y0]: XY, [x, y]: XY) => { const d = x0 - x; return Math.hypot(Math.max(0, Math.abs(d - Math.round(d / whole) * whole) - side / 2), Math.max(0, Math.abs(y0 - y) - side / 2)); };
+  for (const [id, t] of squares) if (eyes.every(({ pos, up }) => Math.hypot(beyond(t.place.pos, pos), up) > far * 1.25)) {
     forget(t); dropFootprint(id); squares.delete(id); towns.splice(towns.indexOf(t), 1);
   }
-  const wide = Math.sqrt(Math.max(0, far * far - up * up));
-  if (!wide) return;
   let best: [number, number] | null = null, least = Infinity;
-  for (let i = Math.floor((pos[0] - wide) / side); i <= (pos[0] + wide) / side; i++) for (let j = Math.floor((pos[1] - wide) / side); j <= (pos[1] + wide) / side; j++) {
-    const x = (i + 0.5) * side, y = (j + 0.5) * side, off = Math.hypot(Math.max(0, Math.abs(x - pos[0]) - side / 2), Math.max(0, Math.abs(y - pos[1]) - side / 2));
-    if (off < wide && off < least && x > meta.xMin && x < meta.xMax && !squares.has(`country/${i}/${j}`)) { least = off; best = [i, j]; }
+  for (const { pos, up } of eyes) {
+    const wide = Math.sqrt(Math.max(0, far * far - up * up));
+    if (!wide || best) continue; // what is round the camera itself comes first
+    for (let i = Math.floor((pos[0] - wide) / side); i <= (pos[0] + wide) / side; i++) for (let j = Math.floor((pos[1] - wide) / side); j <= (pos[1] + wide) / side; j++) {
+      const x = (i + 0.5) * side, y = (j + 0.5) * side, off = Math.hypot(Math.max(0, Math.abs(x - pos[0]) - side / 2), Math.max(0, Math.abs(y - pos[1]) - side / 2));
+      if (off < wide && off < least && x > meta.xMin && x < meta.xMax && !squares.has(`country/${i}/${j}`)) { least = off; best = [i, j]; }
+    }
   }
   if (!best) return;
   const [i, j] = best, at: XY = [(i + 0.5) * side, (j + 0.5) * side], id = `country/${i}/${j}`;
@@ -568,6 +581,7 @@ const settlements: Layer = {
       const place = places.find((p) => p.id === port.place);
       if (place) towns.push(Object.assign(fresh({ ...place, id: `harbour/${place.id}`, landmark: undefined }, portFt(port), [], true), { port, level: true }));
     }
+    planned.ids = new Set(towns.map((t) => t.place.id));
     // Tar Valon stands on its landmark's island, which is level.
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
@@ -575,6 +589,7 @@ const settlements: Layer = {
     drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
+    pool.forget = (names) => desk.forget(names); desk.forgot = (names) => pool.forgot(names);
     for (const key of USUAL) pool.kind(key);
     readLines(c);
     const offDate = story.on((now, settled) => {
@@ -596,6 +611,7 @@ const settlements: Layer = {
         if (x < x0 - m || x > x1 + m || y < y0 - m || y > y1 + m) continue;
         const b = t.box;
         t.known = t.unseated = true;
+        t.grain = Math.min(t.grain, x1 - x0);
         t.box = [Math.min(b[0], x0 - x - pad), Math.min(b[1], y0 - y - pad), Math.max(b[2], x1 - x + pad), Math.max(b[3], y1 - y + pad)];
         for (const d of t.districts) for (const what of NEARBY) if (d[what]) { d[what].stale = true; near[what].add(d); }
       }
@@ -605,19 +621,24 @@ const settlements: Layer = {
     for (const t of towns) if (c.terrain.elevFt(t.place.pos) !== 0) t.known = true;
   },
   update(f) {
-    const { camera, space, quality } = ctx, k = pixels();
+    const { camera, space, quality } = ctx, k = pixels(), round = lap();
     roam();
     sightOf(camera, frustum);
+    camera.getWorldDirection(aim);
     for (const t of towns) {
       space.toScene(t.pos, t.elevFt, at);
       bent(at);
       const away = Math.max(1e-3, at.distanceTo(camera.position));
       t.px = ((t.R * FT) / away) * k;
       t.away = away / FT;
+      t.soon = fromThere(t.pos, t.elevFt * FT, round) / FT;
+      t.then = (t.R / Math.max(1, t.soon)) * k;
       if (t.laid && !t.draft && t.ready && distant(t) !== t.laid.distant) t.stale = true;
+      if (!t.then) t.patience = PATIENCE; else if (t.known && t.then > SMALL) t.patience -= f.dt;
+      t.mid = Math.max(0, at.sub(camera.position).dot(aim) / away) ** 24;
+      at.add(camera.position);
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));
-      if (t.px < SPECK / 2 && t.draft) abandon(t);
-      if (t.px < SPECK / 2 && t.laid) forget(t); // far behind
+      if (Math.max(t.px, t.then) < SPECK / 2) { if (t.draft) abandon(t); if (t.laid) forget(t); } // far behind
       // Its blocks stand until its houses are there, and then sink among them.
       if (t.laid?.distant || t.old.length) { if (t.laid?.distant) t.hold = 1; } else if (t.hold && t.ready) t.hold = Math.max(0, t.hold - f.dt / COMING);
       if (t.shown && t.grown < 1) t.grown = Math.min(1, t.grown + f.dt / COMING);
@@ -630,6 +651,9 @@ const settlements: Layer = {
     // few frames a second may take longer, or its towns would never be done.
     const start = performance.now(), until = f.dt > 0.05 ? start + f.dt * 100 : deadline(SLICE_MS[quality.tier]), slice = until - start;
     let next = choose();
+    let lead: TownState | undefined;
+    for (const t of towns) if (t.job && !t.job.done && (!lead || urgency(t) > urgency(lead))) lead = t;
+    if (lead) desk.first(lead.job!);
     comeClose(start + slice * 0.5, 'close'); // the street in front of the eye comes first
     comeClose(start + slice * 0.75, 'stones');
     for (let first = true; next && (first || performance.now() < until); first = false) { // one step at least, or a busy street would hold up every other town
@@ -689,7 +713,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); for (const what of NEARBY) if (d[what]?.taking) leave(d, what); else if (d[what]?.stock) colour(d[what].stock, style); }
     lookAll();
   },
-  dispose() { drawer.of = null; stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { drawer.of = null; planned.ids = null; stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 /** Rivers are drawn a little nearer to the eye than they are (pull() in water/ribbons.ts), and that would fill low boats. So

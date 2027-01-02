@@ -148,7 +148,7 @@ const made = (long: number, wide: number, foul: boolean): Placed[] => {
   return r.parts;
 };
 /** Stands them, and takes their ground. The canals are among the lanes already. `port` is where the harbour lies. */
-export function* bridged(b: Builder, streets: readonly Line[], port: P2 | undefined, free: (x: number, z: number) => boolean): Generator<void, void> {
+export function* bridgeOver(b: Builder, streets: readonly Line[], port: P2 | undefined, free: (x: number, z: number) => boolean): Generator<void, void> {
   const canals = b.lanes.filter((l) => l.way === Way.Water), ways = [...streets, ...b.lanes.filter((l) => l.way === Way.Dirt || l.way === Way.Paved)];
   const all = canalBridges(canals, ways).filter(({ x, z, turn, water }) => [-1, -0.5, 0, 0.5, 1].every((k) => free(x + k * (water / 2 + 20) * Math.cos(turn), z + k * (water / 2 + 20) * Math.sin(turn))));
   yield;

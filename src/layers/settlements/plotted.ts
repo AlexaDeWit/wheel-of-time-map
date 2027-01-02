@@ -2,13 +2,15 @@
 import type { Home } from './plan';
 
 export type Box = Pick<Home, 'x' | 'z' | 'turn' | 'w' | 'd'>;
-/** Feet by which two turned rectangles reach into each other: how far one must move to be clear. Below 0 they are apart. */
-export function into(a: Box, b: Box): number {
+/** Feet by which two turned rectangles reach into each other: how far one must move to be clear. Below 0 they are apart.
+ *  With `more` it stops as soon as it is no more than that, and gives what it has. */
+export function into(a: Box, b: Box, more = -Infinity): number {
   const dx = b.x - a.x, dz = b.z - a.z;
   let least = Infinity;
   for (const turn of [a.turn, a.turn + Math.PI / 2, b.turn, b.turn + Math.PI / 2]) {
     const c = Math.cos(turn), s = Math.sin(turn), half = (o: Box) => (Math.abs(Math.cos(o.turn) * c + Math.sin(o.turn) * s) * o.w + Math.abs(Math.cos(o.turn) * s - Math.sin(o.turn) * c) * o.d) / 2;
     least = Math.min(least, half(a) + half(b) - Math.abs(dx * c + dz * s));
+    if (least <= more) return least;
   }
   return least;
 }
@@ -23,8 +25,14 @@ export class Plotted<T extends Box> {
   /** Those that reach more than `more` feet into it. */
   under(o: Box, more = 1): Map<T, number> {
     const out = new Map<T, number>();
-    for (const k of this.keys(o)) for (const p of this.cells.get(k) ?? []) if (!out.has(p) && (p.x - o.x) ** 2 + (p.z - o.z) ** 2 < (Math.hypot(p.w, p.d) + Math.hypot(o.w, o.d)) ** 2 / 4) { const feet = into(p, o); if (feet > more) out.set(p, feet); }
+    for (const k of this.keys(o)) for (const p of this.cells.get(k) ?? []) if (!out.has(p) && (p.x - o.x) ** 2 + (p.z - o.z) ** 2 < (Math.hypot(p.w, p.d) + Math.hypot(o.w, o.d)) ** 2 / 4) { const feet = into(p, o, more); if (feet > more) out.set(p, feet); }
     return out;
+  }
+  /** Is there any? */
+  isOver(o: Box, more = 1): boolean {
+    const far = Math.hypot(o.w, o.d);
+    for (const k of this.keys(o)) for (const p of this.cells.get(k) ?? []) if ((p.x - o.x) ** 2 + (p.z - o.z) ** 2 < (Math.hypot(p.w, p.d) + far) ** 2 / 4 && into(p, o, more) > more) return true;
+    return false;
   }
 }
 const CELL = 300;

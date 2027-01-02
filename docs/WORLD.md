@@ -67,6 +67,8 @@ Near the drawn line, land is carried on out to sea and worn by rain into ridges 
 
 How far all this goes depends on the kind of coast, in `KINDS`. `COASTS` in `tools/solve/design.py` says where the books call for one: the unbroken cliffs of World's End, the reefs and islets of the Shadow Coast and Windbiter's Finger, the dark cliffs of Toman Head. Each has its basis and reason. Elsewhere mountains by the sea give drowned valleys, or fjords in the far north and south, and low country gives bays and beaches. Every single bay, islet and lagoon is our invention.
 
+Where a city's own plan shows how its harbour lies, draw that stretch of shore point by point in `SHORES` in `tools/solve/design.py`. It takes the place of what was made between its two ends, and the bake hardly roughens it. Ebou Dar's bay is the first. Give such a port `"sea": true` in `world/harbours.json`, so that the town stays where it is and its docks go on that shore.
+
 To look at one land and leave `coasts.json` alone: `python3 tools/solve/coasts.py --only westlands --picture out/coast.png --box -2000 -1950 -900 -1150`. Its rings land beside the picture.
 
 ## Seanchan
@@ -137,7 +139,7 @@ Which places a road joins comes from the books, or from `ROADS` in `tools/solve/
 
 ## Harbours
 
-After the roads, `tools/harbours` lays out the docks and ships of every port, from `world/harbours.json`, and writes them into `world.json`. `npm run harbours` does it again alone, in a minute or two; add `-- --only tear-city` for one place, which then leaves out all others.
+After the roads, `tools/harbours` lays out the docks and ships of every port, from `world/harbours.json`, and writes them into `world.json`. Docks crowd together unless `apart` says how many feet lie from one to the next, and none goes before the canal mouths listed under `mouths`. `npm run harbours` does it again alone, in a minute or two; add `-- --only tear-city` for one place, which then leaves out all others.
 
 - Before the roads, `tools/harbours/ashore.ts` moves each port of the file whose plan puts it a little way from its water: up to 2 miles to a river (`river` names it where the nearest is another), or up to 12 to the sea, behind open water. The plan is only good to some miles, and no place can know where the bake will bend a river. Roads follow. So a port's `pos` in `world.json` may differ from the one in `world/`.
 - It uses the map's own ground. A river town's docks stand on its bank, and a coast town's on the nearest shore with open water before it. Docks grow shorter where the water is narrow.
@@ -146,7 +148,7 @@ After the roads, `tools/harbours` lays out the docks and ships of every port, fr
 - `ashore` names buildings that guard a harbour from dry land, such as the ring forts of Tanchico, each with its spots in feet east and south of the place. Each goes to the highest level ground within 900 ft, and woods, fields and farms keep clear of it. That ground is set aside with the lanes, so after `npm run harbours` also run `node tools/roads/run.mjs --lanes`.
 - It warns if a port of the file has no water, or no room for a dock or one of its works, and goes on without it. Look for `Warning:` in the log after moving a place.
 - `basis` and `src` are about what lies there. `why` says what of it is ours. Falme aside, numbers are far below the hundreds that the books tell of in the great harbours, so say so.
-- The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, for one. What is there for part of the story goes under `dated`, by its subject in `src/story/changes.ts`: Falme has the Seanchan fleet that way, all 210 ships of it. Ships of different dates may lie in the same water.
+- The map shows each port as the books best describe it, not at one date. What is there for part of the story goes under `dated`, by its subject in `src/story/changes.ts`: Falme has the Seanchan fleet that way, all 210 ships of it, and Ebou Dar seven states from the landing to the charred wrecks. Besides `anchor` such a list takes `arriving`, `leaving`, `burning` and `wrecks`. Ships of different dates may lie in the same water.
 
 ## A city on an island
 
