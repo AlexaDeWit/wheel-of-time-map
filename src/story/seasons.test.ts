@@ -1,20 +1,44 @@
 import { expect, it } from 'vitest';
 import places from '../../world/skeleton/places.json';
-import { wintry } from '../core/season';
-import { winterOn } from './seasons';
-import { at, START } from './when';
+import { SUMMER, weatherOver, type Patch } from '../core/season';
+import { SUBJECTS } from './changes';
+import { patchesOn, weatherOn } from './seasons';
+import { ALL, at, START } from './when';
 
-const share = (id: string) => wintry((places as unknown as { id: string; pos: [number, number] }[]).find((p) => p.id === id)!.pos);
+const posOf = (id: string) => (places as unknown as { id: string; pos: [number, number] }[]).find((p) => p.id === id)!.pos;
+const over = (id: string, when: number) => weatherOver(weatherOn(when), posOf(id), patchesOn(when).map((p): Patch => ({ ...p, pos: posOf(p.place) })));
 
 it('opens in winter, and spring breaks at the end of the first book', () => {
-  expect(winterOn(START)).toBe(1);
-  expect(winterOn(at('EotW', 52))).toBe(1);
-  expect(winterOn(at('EotW', 53))).toBe(0);
-  expect(winterOn(at('AMoL', 49))).toBe(0);
+  for (const id of ['emonds-field', 'baerlon', 'caemlyn', 'fal-dara']) expect(over(id, START).dead, id).toBeGreaterThan(0.99);
+  expect(over('caemlyn', at('EotW', 52)).bare).toBeGreaterThan(0.99);
+  expect(over('tear-city', START).dead).toBeLessThan(0.3);
+  expect(weatherOn(at('EotW', 53))).toEqual(SUMMER);
 });
-it('lies where the first book shows it, is milder in the south and leaves unknown lands alone', () => {
-  for (const id of ['emonds-field', 'baerlon', 'caemlyn', 'fal-dara']) expect(share(id), id).toBeGreaterThan(0.99);
-  expect(share('tear-city')).toBeLessThan(0.3);
-  expect(share('illian-city')).toBe(0);
-  for (const id of ['rhuidean', 'seandar']) expect(share(id), id).toBeLessThan(0.3);
+it('goes dry, then snows in the north while it rains in the south', () => {
+  const heat = at('LoC', 20), cold = at('WH', 7);
+  for (const id of ['caemlyn', 'ebou-dar', 'cairhien-city', 'tanchico']) { expect(over(id, heat).dry, id).toBeGreaterThan(0.9); expect(over(id, heat).snow).toBe(0); }
+  for (const id of ['caemlyn', 'tar-valon', 'cairhien-city', 'malden', 'so-habor']) expect(over(id, cold).snow, id).toBeGreaterThan(0.8);
+  for (const id of ['ebou-dar', 'illian-city', 'tear-city', 'jurador']) expect(over(id, cold).snow, id).toBeLessThan(0.05);
+  expect(over('caemlyn', cold).dry).toBe(0);
+  expect(over('caemlyn', at('KoD', 20))).toMatchObject({ dead: 0, snow: 0 });
+});
+it('clouds over before the Last Battle, but for the sky over Caemlyn and the grass at Merrilor', () => {
+  expect(over('tar-valon', at('ToM', 40)).gloom).toBeGreaterThan(0.8);
+  expect(over('caemlyn', at('ToM', 40)).gloom).toBe(0);
+  expect(over('field-of-merrilor', at('AMoL', 10)).dead).toBe(0);
+  expect(over('caemlyn', at('AMoL', 10)).dead).toBe(1);
+  expect(over('tar-valon', at('AMoL', 49))).toMatchObject({ gloom: 0, dead: 1 });
+});
+it('leaves the fields idle where people go hungry', () => {
+  expect(over('cairhien-city', at('TSR', 10)).fields).toBe(1);
+  expect(over('caemlyn', at('TSR', 10)).fields).toBe(0);
+});
+it('leaves lands alone whose weather no book gives, and knows every state of the weather', () => {
+  for (const when of ALL) for (const id of ['rhuidean', 'seandar']) expect(over(id, when).dead, id).toBeLessThan(0.3);
+  // Each thing that weather subjects can stand like does something, or is ordinary weather.
+  for (const [id, s] of Object.entries(SUBJECTS)) if (s.weather) for (const t of s.turns) if (t.is !== 'gone') {
+    const calm = JSON.stringify(weatherOn(t.from)) === JSON.stringify(SUMMER) && !patchesOn(t.from).length;
+    expect(calm, `${id} ${t.is}`).toBe(false);
+  }
+  for (const { place } of ALL.flatMap(patchesOn)) expect(posOf(place), place).toBeDefined();
 });

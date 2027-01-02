@@ -105,10 +105,10 @@ const placing = (pool: Picked): Placing => (p0) => {
   const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come))).sub(select(rises, ax.w.mul(1.05).mul(float(1).sub(size)), 0));
   const local = flat.add(vec3(0, up, 0));
   const packs = abs(paint.w).toVar(), unpack = vec3(mod(packs, 256), mod(floor(packs.div(256)), 256), floor(packs.div(65536))).div(127);
-  const dyed = mix(unpack.mul(unpack), paint.xyz, own).toVar(), wilted = select(paint.w.lessThan(0), uHere, 0);
+  const dyed = mix(unpack.mul(unpack), paint.xyz, own).toVar(), wilted = select(paint.w.lessThan(0), uHere.x, 0);
   return {
     fromEye: root.add(local).mul(float(1).sub(t1.x)), axes, seed,
-    tint: mix(dyed, uTurf.mul(dot(dyed, GREY)), wilted).mul(select(pane, 1, band)),
+    tint: mix(mix(dyed, uTurf.mul(dot(dyed, GREY)), wilted), uSnow.xyz, select(paint.w.lessThan(0), smoothstep(0.14, 0.6, uHere.w).mul(uSnow.w), 0)).mul(select(pane, 1, band)),
   };
 };
 
@@ -142,12 +142,16 @@ const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
 /** What a dyed material is dyed with: a banner's dye by its name, or the colour of a kind of land by its number. */
 export const tint = (style: StylePack, name: string): string => style.dyes?.[name as Dye] ?? style.biomeColor[Number(name) as Biome];
-/** Turf, kitchen gardens and reeds, which a winter turns brown. */
-const wilts = new Set([Biome.Grassland, Biome.Farmland, Biome.Swamp, Biome.Steppe].map((b) => `leaf|${b}`)), GREY = vec3(0.3, 0.6, 0.1);
+/** Turf, kitchen gardens with their bare earth, and reeds, which a winter turns brown and snow covers. */
+const wilts = new Set([Biome.Grassland, Biome.Farmland, Biome.Swamp, Biome.Steppe, Biome.Hills].map((b) => `leaf|${b}`)), GREY = vec3(0.3, 0.6, 0.1);
 /** What dead grass is dyed, for a brightness of 1. */
 const uTurf = uniform(new Vector3(1, 1, 1)).setGroup(renderGroup);
+/** Snow, and how much of it can lie on turf: none in a style without weather. */
+const uSnow = uniform(new Vector4()).setGroup(renderGroup);
 function dyeTurf(style: StylePack) {
   const turf = new Color(style.biomeColor[Biome.Grassland]), dead = new Color(style.winter?.grass?.[0] ?? style.biomeColor[Biome.Grassland]);
+  const snow = new Color(style.weather?.snow ?? style.biomeColor[Biome.Snow]);
+  uSnow.value.set(snow.r, snow.g, snow.b, style.weather ? 0.82 : 0);
   uTurf.value.set(dead.r, dead.g, dead.b).divideScalar(turf.r * 0.3 + turf.g * 0.6 + turf.b * 0.1);
 }
 /** Colours each part: its own brightness, times its dye if it has one. Dyed parts share one white material. */
@@ -231,7 +235,7 @@ export class Pool {
     let m = this.materials.get(mat);
     if (m) { mesh.material = m; return; }
     const place = mat === 'tree' ? planting(this.picked) : placing(this.picked);
-    m = mat === 'tree' ? this.style.material('leaf', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : this.style.material(mat as Role, { place });
+    m = mat === 'tree' ? this.style.material('leaf', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place, snowy: true }) : this.style.material(mat as Role, { place, snowy: true });
     this.materials.set(mat, m);
     mesh.material = m;
     const made = m;
