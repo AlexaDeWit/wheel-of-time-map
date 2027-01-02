@@ -97,7 +97,7 @@ MOVE = {
     "sharan-trade-town-1": ([2197, 650], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-2": ([2107, 470], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-3": ([2057, 320], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-4": ([2016, 170], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-5": ([1914, 20], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-6": ([1795, -130], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
-    "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15520, -6080], "Off the south-west coast."),
+    "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15230, -5840], "Off the south-west coast."),
     "tower-of-ghenjei": ([-925, -505], "On the eastern side of the Arinelle, back from the water."),
     "manetheren-city": ([-1312, -645], "In the Mountains of Mist, at the head of the Manetherendrelle."),
     "manetheren-waygate": ([-1310.5, -643], "By the ruined city, at the head of the Manetherendrelle."),
@@ -107,7 +107,7 @@ MOVE = {
     "shon-kifar": ([-12026, -3340], "At the tip of an eastern cape."),
     "takisrom": ([-13558, -885], "On the dividing channel, east of Imfaral."),
     "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4480], "By the eastern coast of Seanchan."),
-    "maram-kashor": ([-11720, -6000], "An island at the very southeastern tip of Seanchan (TGS prologue). Its size and shape are ours.", 200),
+    "maram-kashor": ([-11920, -5800], "An island at the very southeastern tip of Seanchan (TGS prologue). Its size and shape are ours.", 200),
 }
 
 # ---- Land -------------------------------------------------------------------------------------
@@ -486,6 +486,7 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("seanchan-equator", "Desert", 0, 200, [[-15900, -3400], [-14200, -3300], [-14000, -4000], [-15900, -4100]]),
     ("seanchan-plains", "Grassland", .15, 250, [[-16600, -4100], [-14000, -3400], [-10600, -3700], [-10600, -5600], [-13300, -5600], [-16500, -5500]]),
     ("seanchan-south", "Conifer", .5, 200, [[-16500, -5500], [-13300, -5600], [-10700, -5600], [-12400, -6750], [-13800, -6750], [-16200, -6300]]),
+    ("maram-kashor-ground", "Steppe", .15, 8, [[-12040, -5890], [-11920, -5910], [-11800, -5830], [-11800, -5710], [-11900, -5700], [-12040, -5790]]),  # dry, with towering lumma trees (TGS prologue)
     ("mad-lands", "Steppe", .05, 200, [[-1700, -5000], [-300, -4450], [900, -4850], [1300, -5350], [1000, -5900], [-1550, -5700]]),
     ("mad-lands-ash", "BlastedLands", 0, 150, [[-900, -5000], [1000, -4900], [900, -6050], [-900, -6000]]),
     ("southern-sea-folk-isles", "Jungle", .7, 10, [[1200, -2800], [1650, -2800], [1650, -3100], [1200, -3100]]),
@@ -603,9 +604,11 @@ STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
 REGION_FILLS = {
     "seanchan": [
         {"what": "It is drawn about 7,950 miles from north to south, half of what it is told to be.",
-         "why": "The guide gives about 4,000 leagues, or 16,000 miles. That is further than from pole to pole. So we kept what the figure is there to say: a land much larger than the main continent, taller than it is wide, and on both sides of the equator. "
-                "Its full width of 1,500 leagues is kept. How it narrows in the south is ours, with open sea before the ice as on the guide's world map.",
+         "why": "The guide gives about 4,000 leagues, or 16,000 miles. That is further than from pole to pole. So we kept what the figure is there to say: a land larger than the main continent, taller than it is wide, and on both sides of the equator. "
+                "Its full width of 1,500 leagues is kept, and open sea lies before the ice, as on the guide's world map. The guide calls it much larger than the main continent. Ours is about a fifth larger, south of the Blight.",
          "basis": "inferred", "src": [{"book": "World", "ch": 15}, {"book": "Map", "note": "1997 Guide world map; coarse reading, rounded"}]},
+        {"what": "How the south narrows, and the shape and length of its capes.",
+         "why": "The guide's maps show capes and deep gulfs there, but on a land of another shape. These are our own.", "basis": "guess", "src": []},
     ],
     "southern-ice-cap": [
         {"what": "Every bay and tongue of the ice edge.",

@@ -1,6 +1,6 @@
 # Position report
 
-471 features, 2595 constraints, fit cost 294.0 (starts: 294, 294, 294, 294, 294, 294, 294, 294, 294, 294, 294, 294).
+471 features, 2587 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
 
 ## Statements that cannot all be true
 
@@ -55,6 +55,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **1.4** jangai-pass estimated at [725, -125] by corrections: off by 41 miles, solved 757 miles E. TFoH 20; TFoH 23; Companion; World 15; Map; ACoS 4; World
 - **1.3** caemlyn to altara W leagues 150 (stated): off by 103 miles, solved 649 miles SW. KoD 27
 - **1.3** seanchan-northeast-isles estimated at [-12270, 950] by far-lands: off by 329 miles, solved 12635 miles W. Map
+- **1.3** maram-kashor estimated at [-11720, -6050] by far-lands: off by 394 miles, solved 13209 miles WSW. TGS prologue
 - **1.3** malvide-narrows in altara (stated): off by 104 miles, solved 105 miles ENE. KoD 36
 - **1.3** saldaea passes [-1082.4, 40]: off by 78 miles, solved 1143 miles W. ToM 24; TGS 22; KoD 20; Companion; World 28; Map
 - **1.2** shienar direction dir E of arafel (stated): off by 25 miles, solved 74 miles SSE. EotW 46; EotW 48; TGH 12; Companion; World 28; Map
@@ -89,8 +90,8 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- maram-kashor: 294 miles
-- seanchan-southwestern-island: 247 miles
+- maram-kashor: 258 miles
+- seanchan-southwestern-island: 208 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles

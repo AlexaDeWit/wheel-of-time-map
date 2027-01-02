@@ -24427,76 +24427,60 @@
      -4450
     ],
     [
-     -10970,
-     -5200
+     -11020,
+     -4950
     ],
     [
-     -10770,
-     -5450
+     -11370,
+     -5350
     ],
     [
-     -11270,
-     -5900
-    ],
-    [
-     -12120,
-     -6250
+     -12170,
+     -5780
     ],
     [
      -12470,
-     -5750
+     -5550
+    ],
+    [
+     -13070,
+     -5200
     ],
     [
      -12970,
-     -5300
+     -5900
     ],
     [
-     -12870,
-     -5850
+     -12700,
+     -6660
     ],
     [
-     -12270,
-     -6450
-    ],
-    [
-     -12520,
-     -6700
-    ],
-    [
-     -13720,
+     -13420,
      -6100
     ],
     [
      -14020,
-     -5550
+     -5600
     ],
     [
-     -14270,
-     -5550
+     -14220,
+     -5950
     ],
     [
-     -14170,
-     -6100
+     -14000,
+     -6560
     ],
     [
-     -13770,
-     -6700
+     -14720,
+     -5900
     ],
     [
-     -15220,
-     -6250
+     -15570,
+     -5330
     ],
     [
-     -16120,
-     -6250
-    ],
-    [
-     -16020,
-     -5550
-    ],
-    [
-     -16370,
-     -5350
+     -16320,
+     -4850
     ],
     [
      -16570,
@@ -24557,6 +24541,7 @@
    ],
    "terrain": "A long northeastern arm carrying Seandar, widening south of the equator to the full 1,500 leagues. Deep gulfs on the west, northeast and south coasts, large inland lakes, and one great range running the whole length southwest from Seandar.",
    "look": "Everything is big: the central range alone is far longer than the Spine of the World.",
+   "note": "The southern end was redrawn on 2 January 2027 to the shape Alexandra chose: how it narrows is ours.",
    "src": [
     {
      "book": "World",
@@ -24622,8 +24607,8 @@
    "importance": 4,
    "region": "seanchan",
    "pos": [
-    -15520,
-    -6100
+    -15270,
+    -5900
    ],
    "pos_err": 500,
    "terrain": "Off the southwest coast",
@@ -24642,8 +24627,8 @@
    "estimates": [
     {
      "pos": [
-      -15520,
-      -6100
+      -15270,
+      -5900
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -37571,7 +37556,7 @@
      "note": "1997 Guide world map; coarse reading, rounded"
     }
    ],
-   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
+   "suggest": "Use about 7,850 book miles on the flat map (about 7,950 on the globe), from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
    "file": "far-lands"
   },
   {
@@ -37780,7 +37765,7 @@
      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
     }
    ],
-   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
+   "suggest": "Follow the 1997 maps and Guide text.",
    "file": "far-lands"
   },
   {
