@@ -1,9 +1,9 @@
 // The streets and houses of Tar Valon. Its landmark model brings the island, the Tower and the tall buildings, and
 // white-tower/plan.ts says where the avenues, the Grove and the Tower grounds lie. This file fills what is between
-// them, and shining-walls.ts puts the wall, the bridges and the harbors round it.
+// them. shining-walls.ts puts the wall, the bridges and the harbors round it, and tower-grounds.ts the Tower, its grounds and the Grove inside.
 // From the books: a city of white stone and slender towers, laid out by Ogier, with broad avenues and crowded
 // side streets, busy with trade from the harbours. That the lanes follow the shore, and every house here, is ours.
-import { east, GROUNDS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, STREETS, TOWERS, west } from '../../landmarks/white-tower/plan';
+import { east, GROUNDS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, SQUARES, SQUARE_FT, STREETS, TOWERS, west } from '../../landmarks/white-tower/plan';
 import { Way } from '../../core/ways';
 import { type Kit } from './kits';
 import { house, type Builder, type P2, type Street } from './plan';
@@ -11,6 +11,7 @@ import { addressed } from './addresses';
 import { clear as cut, seatOnStreets, type Plot } from './plots';
 import { Plotted, type Box } from './plotted';
 import { shiningWalls } from './shining-walls';
+import { BAND, green, towerGrounds } from './tower-grounds';
 
 const MILE = 6000;
 /** Feet: how deep a terrace is with its yards, a lane's width, the strip along the wall, half an avenue. */
@@ -21,11 +22,11 @@ const CROSS = 1100;
 /** Is this inside the walls and outside the Grove and the Tower grounds? */
 export function built(x: number, z: number): boolean {
   const X = x / MILE, Z = z / MILE, off = QUAY / MILE;
-  return Z > NORTH + 0.06 && Z < SOUTH - 0.05 && X < east(Z) - off && X > west(Z) + off && !inGrounds(X, Z, 0.012) && !inGrove(X, Z, 1.03) && !inHarbour(X, Z, off);
+  return Z > NORTH + 0.06 && Z < SOUTH - 0.05 && X < east(Z) - off && X > west(Z) + off && !inGrounds(X, Z, (BAND + 72) / MILE) && !inGrove(X, Z, 1.035) && !inHarbour(X, Z, off);
 }
 /** The landmark's own buildings, as boxes in feet. */
 const GREAT = [...TOWERS.map((t) => ({ x: t.x * MILE, z: t.z * MILE, turn: 0, w: t.w * 2.5, d: t.w * 2.5 })), ...SHELLS.map((s) => ({ x: s.x * MILE, z: s.z * MILE, turn: 0, w: 400, d: 400 }))];
-const clear = (x: number, z: number, more: number) => built(x, z) && GREAT.every((g) => Math.hypot(g.x - x, g.z - z) > g.w / 2 + more) && !onStreet(x / MILE, z / MILE, (AVENUE + more) / MILE);
+const clear = (x: number, z: number, more: number) => built(x, z) && GREAT.every((g) => Math.hypot(g.x - x, g.z - z) > g.w / 2 + more) && SQUARES.every((s) => Math.max(Math.abs(s.x * MILE - x), Math.abs(s.z * MILE - z)) > SQUARE_FT + more) && !onStreet(x / MILE, z / MILE, (AVENUE + more) / MILE);
 
 export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT }> {
   const streets: Street[] = [], lanes: { side: number; line(z: number): number; mid(z: number): number }[] = [], from = NORTH * MILE, to = SOUTH * MILE, step = 2 * DEEP + LANE + 8;
@@ -79,9 +80,14 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
       }
     }
   }
-  for (const [ax, az, bx, bz] of STREETS) b.lane([[ax * MILE, az * MILE], [bx * MILE, bz * MILE]], AVENUE * 2.6, Way.Trodden, false, true);
+  // Some avenues of the plan end inside the Tower grounds. Here each stops under the paving that goes round them.
+  for (const [ax, az, bx, bz] of STREETS) {
+    const pts = Array.from({ length: 65 }, (_, i): P2 => [(ax + ((bx - ax) * i) / 64) * MILE, (az + ((bz - az) * i) / 64) * MILE]).filter(([x, z]) => !inGrounds(x / MILE, z / MILE, BAND / 2 / MILE) && !inGrove(x / MILE, z / MILE));
+    if (pts.length > 1) b.lane([pts[0], pts[pts.length - 1]], AVENUE * 2.6, Way.Trodden, false, true);
+  }
   yield* shiningWalls(b);
-  return { streets: yield* cut(streets, plots), floored: built, solid: GREAT };
+  yield* towerGrounds(b);
+  return { streets: yield* cut(streets, plots), floored: (x, z) => built(x, z) || green(x, z), solid: GREAT };
 }
 
 /** The pieces of a terrace that stand clear of avenues, walls and gardens: how wide, and how far from its middle. */

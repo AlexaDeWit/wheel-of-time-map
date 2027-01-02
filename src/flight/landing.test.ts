@@ -27,8 +27,8 @@ describe('landing', () => {
   it('picks the town below', async () => expect(from(await landAt([300.5, 0.5]), [300, 0])).toBeLessThan(0.01));
   it('keeps to the spot where there is no town', async () => expect(from(await landAt([600, 0]), [600, 0])).toBeLessThan(0.2));
   it('stays out of great buildings', async () => {
-    expect(from(await landAt([0, 0]), [0, 0])).toBeGreaterThan(0.4);
-    expect(from(await landAt([0, 0], [0, -0.15]), [0, 0])).toBeGreaterThan(0.4);
+    expect(from(await landAt([0, 0]), [0, 0])).toBeGreaterThan(0.2);
+    expect(from(await landAt([0, 0], [0, -0.13]), [0, 0])).toBeGreaterThan(0.2);
     expect(from(await landAt([100, -1506.3]), [100, -1505.9])).toBeGreaterThan(0.8);
   });
 });

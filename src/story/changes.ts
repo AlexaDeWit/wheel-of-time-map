@@ -148,6 +148,18 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
   ] },
 
+  // ---------- The White Tower
+  'student-quarters': { place: 'tar-valon', turns: [
+    { from: at('TSR', 47), is: 'burnt', place: 'white-tower', what: 'Smoke is rising over the grounds of the White Tower. It comes from near the quarters of the young men who trained there with the Warders.', basis: 'book', why: 'That the building itself burned down is a guess.', src: book('TSR', 47) },
+    { from: at('LoC', 0), is: 'as-drawn', basis: 'guess', why: 'No book says whether it was built again.', src: [] },
+  ] },
+  'warders-yard': { place: 'tar-valon', turns: [
+    { from: at('ACoS', 0), is: 'dug-up', place: 'white-tower', what: 'The Warders have lost their practice yard. Where they used to train there are ditches now, and cranes, because the Amyrlin wants a palace of her own.', basis: 'book', why: 'That the Warders got a new yard somewhere else at the same time is inferred.', src: book('ACoS', 'prologue') },
+  ] },
+  'white-tower': { place: 'tar-valon', turns: [
+    { from: at('TGS', 40), is: 'holed', place: 'white-tower', what: 'The Seanchan have struck the White Tower by night. Its sides are full of black holes, and a great part of the east wing has come down.', basis: 'book', why: 'The book shows it all by daylight a little later. Which floors were hit is a guess.', src: book('TGS', 40, 41, 45, 46) },
+  ] },
+
   // ---------- The Aiel Waste
   // The land itself follows this one: src/core/reshape/rhuidean.ts.
   rhuidean: { place: 'rhuidean', first: 'fog', turns: [
