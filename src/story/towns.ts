@@ -1,6 +1,7 @@
 // What the story does to towns: how much of one has burned, whether anybody is left, and whether it still smokes. When each of
 // these begins is in changes.ts, under the id of the place. The towns, their streets and their cards ask here.
 import type { Place, XY } from '../contracts';
+import { hasFallen, isSignalTower } from '../layers/settlements/signal-places';
 import { lookOf, stateOf } from './changes';
 import type { State, When } from './when';
 
@@ -60,7 +61,7 @@ export function ravagedAt(at: XY, now?: When): Fate | null {
   return null;
 }
 /** What the story has made of a place, or of a square of open country, in one word: it is laid out anew when this changes. */
-export const lookAt = ({ id, type, pos }: Pick<Place, 'id' | 'type' | 'pos'>, now: When): string => (type === 'country' ? (ravagedAt(pos, now) ? 'burnt' : '') : lookOf(id, now));
+export const lookAt = ({ id, type, pos }: Pick<Place, 'id' | 'type' | 'pos'>, now: When): string => (isSignalTower(id) ? (hasFallen(id, now) ? 'fallen' : '') : type === 'country' ? (ravagedAt(pos, now) ? 'burnt' : '') : lookOf(id, now));
 const WHOLE: Fate = {}, ASHES: Fate = { burnt: 1, is: 'destroyed' };
 export function fateOf(place: string, now?: When): Fate {
   const is = stateOf(place, now);
@@ -74,7 +75,7 @@ export function burnsAt({ burnt = 0, where }: Fate, [x, z]: XY, off = Infinity):
   return where === 'square' && off > 0.04 ? 0 : burnt;
 }
 /** Great halls, keeps, walls and gates that outlast the fire, or of which no book says that they burned. */
-const OUTLASTS = new Set(['fal-dara-keep', 'malden-fortress', 'heeth-tower', 'royal-palace-caemlyn', 'aesdaishar-palace', 'maradon-hill-fort', 'maradon-avenue']), STURDY = /gate|wall|bridge|dock/;
+const OUTLASTS = new Set(['fal-dara-keep', 'malden-fortress', 'heeth-tower', 'royal-palace-caemlyn', 'aesdaishar-palace', 'maradon-hill-fort', 'maradon-avenue']), STURDY = /gate|wall|bridge|dock|signal-tower/;
 /** Has a named building burned with its town? `chance` is its own, 0 to 1. */
 export const burnsWith = (building: string, place: string, now: When | undefined, chance: number): Fate | null => {
   const fate = fateOf(place, now);

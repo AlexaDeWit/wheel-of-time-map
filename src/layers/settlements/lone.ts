@@ -4,6 +4,7 @@ import kit from '../../kits/old-stones';
 import { Raise, type Placed } from '../../kits/format';
 import { common } from '../../kits/common';
 import { allKits } from '../../kits/found';
+import { burnt, isStony, SOOT, SOOTY } from '../../kits/burnt';
 import { ruin, type Decay } from '../../kits/ruin';
 import { BARE, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Way } from '../../core/ways';
@@ -19,6 +20,7 @@ import { PITCHES, lucasShow } from './show';
 import { sistersCamp } from './sisters-camps';
 import type { Builder, P2, Street } from './plan';
 import { hashText } from './random';
+import { hasFallen } from './signal-places';
 import { isWaygate, waygate } from './waygates';
 
 const HILL = /:(wild-hill|wild-rim|wild-slope|wild-cliff|terrace-)/;
@@ -78,7 +80,8 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
     if (by) { const d = Math.hypot(...by), [u, v] = [by[0] / d, by[1] / d]; x = by[0] - u * road; z = by[1] - v * road; turn = Math.atan2(-u, v); }
     if (open !== undefined && !ruins.has(id)) { // somebody's home
       floors(b, id, x, z, turn, !!road);
-      b.build(settled(standing(id, b.set.now).filter((p) => !onFloor(p))), x, z, turn);
+      const whole = standing(id, b.set.now).filter((p) => !onFloor(p));
+      b.build(settled(hasFallen(place, b.set.now) ? sacked(whole, hashText(place)) : whole), x, z, turn);
       clear.push({ x, z, r: open });
       continue;
     }
@@ -104,6 +107,12 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
 export function wrecked(id: string, left: Decay, seed: number): Placed[] {
   const of = allKits.find((k) => k.buildings.some((b) => b.id === id))!;
   return ruin(of, standing(id).filter(only), left, seed).map((p) => ({ ...p, shade: p.shade * 0.72 })); // and darker, for the rain of all those years
+}
+
+/** A signal tower that the Trollocs have taken: its houses are burned, and the shaft stands black and empty, without its mirror. */
+function sacked(parts: readonly Placed[], seed: number): Placed[] {
+  const shaft = (p: Placed) => Math.hypot(p.x, p.z) < 17, holes = /door|arrowslit/, loose = /mirror|kettle|lamp|lantern|stair/;
+  return [...burnt(parts.filter((p) => !shaft(p)), seed, 0.45), ...parts.filter((p) => shaft(p) && !loose.test(p.shape) && (isStony(p.mat) || holes.test(p.shape))).map((p) => (/door/.test(p.shape) ? { ...p, mat: SOOT, shade: 0.05 } : { ...p, shade: p.shade * SOOTY }))];
 }
 
 /** The carved rulers, side by side along both banks, all looking over the water. Those upriver are the older and the more worn. */

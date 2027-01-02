@@ -2,6 +2,7 @@
 // page reads this before any plan or kit is loaded. The models are in src/kits, and lone.ts puts them on the ground. The hills
 // that some of them stand on, and the level ground that the large ones need, are in world/hills.json.
 import type { P2 } from './basics';
+import { TOWERS } from './signal-places';
 
 /** A building of the kits: where its middle is, in feet from the place, and its turn. */
 type Stand = readonly [id: string, x: number, z: number, turn: number];
@@ -118,4 +119,6 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'new-braem-waygate': { radius: 300, stands: [] },
   // So that the gate in its garden is where the map has it.
   'cairhien-waygate': { radius: 1000, open: 460, stands: [['barthanes-estate', 60, 192, 0]] },
+  // The lines of signal towers in the Borderlands.
+  ...Object.fromEntries(TOWERS.map(({ id, land, turn }) => [id, { radius: 150, open: 95, stands: [[`${land}-signal-tower`, 0, 0, turn] as const] }])),
 };

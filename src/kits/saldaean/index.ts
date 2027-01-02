@@ -12,8 +12,10 @@ import { farm } from './farm';
 import { hillFort } from './hill-fort';
 import { avenue } from './avenue';
 import { council } from './council-hall';
+import { signals } from '../borderland/signal-parts';
+import { signal } from './signal-tower';
 import { war } from './war-parts';
 import { COPPER, SILVER, STONE } from './stuffs';
 
-const kit: CultureKit = { id: 'saldaean', name: 'Saldaea', people: 'saldaean', lasts: ['stone', STONE, COPPER, SILVER], parts: { ...parts, ...war, ...ownParts }, houses: [...houses, ...range], buildings: [queensLance, torkumens, wall, cordamora, farm, hillFort, council, avenue] };
+const kit: CultureKit = { id: 'saldaean', name: 'Saldaea', people: 'saldaean', lasts: ['stone', STONE, COPPER, SILVER], parts: { ...parts, ...war, ...signals, ...ownParts }, houses: [...houses, ...range], buildings: [queensLance, torkumens, wall, cordamora, farm, signal, hillFort, council, avenue] };
 export default kit;

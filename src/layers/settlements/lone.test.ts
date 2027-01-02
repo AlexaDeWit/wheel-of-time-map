@@ -6,6 +6,7 @@ import { at } from '../../story/when';
 import { dugAt } from './dig';
 import { bareFt } from './lived';
 import { LONE } from './lone-places';
+import { isSignalTower, TOWERS, towerPlaces } from './signal-places';
 import { planTown, type Setting } from './plan';
 import { isDrawn, isTown, radiusFt } from './size';
 
@@ -14,7 +15,7 @@ const plan = (id: string, set = open) => planTown(places.find((p) => p.id === id
 
 /** Camps that are not there yet when the story opens. */
 const CAMPED = { 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'salidar-camp': at('LoC', 8), 'rebel-snow-camp': at('TPoD', 19), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TGS', 8) } as Record<string, number>, stood = (id: string) => plan(id, id in CAMPED ? { ...open, now: CAMPED[id] } : open);
-it.each(Object.keys(LONE))('%s stands on the map, where its building says that it belongs', (id) => {
+it.each(Object.keys(LONE).filter((id) => !isSignalTower(id)))('%s stands on the map, where its building says that it belongs', (id) => {
   const place = places.find((p) => p.id === id)!;
   expect(place).toBeDefined();
   expect(isTown(place) && isDrawn(place)).toBe(true);
@@ -24,6 +25,18 @@ it.each(Object.keys(LONE))('%s stands on the map, where its building says that i
   expect(t.parts.length + t.details.length).toBeGreaterThan(3);
   for (const p of [...t.parts, ...t.details]) expect(Math.hypot(p.x, p.z), p.shape).toBeLessThan(radiusFt(place) * 1.35);
   expect(JSON.stringify(stood(id).parts)).toBe(JSON.stringify(t.parts));
+});
+it('raises a signal tower of each land, which looks along its line, and leaves it black once it has fallen', () => {
+  const all = towerPlaces(() => 900);
+  for (const land of ['saldaea', 'kandor', 'arafel', 'shienar'] as const) {
+    const tower = TOWERS.find((t) => t.land === land && t.falls < Infinity)!, place = all.find((p) => p.id === tower.id)!;
+    expect(isTown(place) && isDrawn(place)).toBe(true);
+    const whole = planTown(place, { ...open, now: tower.falls - 1 }), fallen = planTown(place, { ...open, now: tower.falls }), shapes = (t: typeof whole) => [...t.parts, ...t.details].map((p) => p.shape.replace(/.*:/, ''));
+    expect(shapes(whole)).toEqual(expect.arrayContaining(['mirror', 'mirror-frame', 'tower-stair', 'barn-door']));
+    for (const gone of ['mirror', 'mirror-frame', 'tower-stair', 'flag-cloth']) expect(shapes(fallen)).not.toContain(gone);
+    expect(Math.max(...[...fallen.parts, ...fallen.details].map((p) => p.up + p.h))).toBeGreaterThan(50);
+    for (const t of [whole, fallen]) for (const p of [...t.parts, ...t.details]) expect(Math.hypot(p.x, p.z), p.shape).toBeLessThan(150);
+  }
 });
 it('a house on a road turns its front to it, whichever side the road passes', () => {
   for (const id of Object.keys(LONE).filter((k) => LONE[k].road)) for (const side of [-1, 1]) {
