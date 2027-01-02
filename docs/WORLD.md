@@ -97,7 +97,7 @@ Which places a road joins comes from the books, or from `ROADS` in `tools/solve/
 
 ### Sea lanes
 
-`tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that, in some seconds. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
+`tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that and the fields where wagons turn round, in some seconds. Those come from the traffic layer's own code (`clearings`), and no tree or house stands there. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
 
 ## Rules for changing `tools/bake`
 

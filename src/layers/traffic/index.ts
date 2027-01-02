@@ -8,7 +8,9 @@ import { isFilled } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type F, type V3 } from '../../core/shader';
 import trade from '../../../world/trade.json';
+import { landings } from '../roads/landings';
 import { Course } from '../water/course';
+import { Ferry } from './ferries';
 import { Fishing } from './fishing';
 import type { Cut } from './cut';
 import type { Cuts } from './hulls';
@@ -79,7 +81,9 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
     if (by) legs.unshift({ course: by, from: clear(by, (yield* nearest(by, a.pos, lap)).s, by.length, a.pos), to: by.length });
     yield* sail(new Track(legs, lap), r, 0);
   }
+  for (const land of yield* landings(world, flat)) yield* new Ferry(land, lap, flat).fleets();
   for (const f of trade.ferries) {
+    if ('road' in f) continue; // above
     const c = river(f.river), at = place(f.near);
     if (!c || !at) continue;
     const { s } = yield* nearest(c, at.pos, lap), p = c.place(s), out = p.halfWidth - 70 * FT;
