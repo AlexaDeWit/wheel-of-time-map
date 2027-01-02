@@ -149,7 +149,7 @@
    },
    "climate": "Extreme dry heat by day, freezing nights, almost no rain.",
    "ground": "Cracked yellow and brown clay, stony flats, sudden gullies and hollows, gray and brown rock streaked with red and ochre. Thorny scrub, segade cactus, tough grass, rare stunted trees. At the holds: zemai, t'mat and other crops on hand-watered terraces and rooftops; goats and sheep.",
-   "look": "Rough open flats broken by stone spires, flat-topped buttes, balanced slabs and the odd natural arch, with jagged mountains somewhere on nearly every horizon. No roads or rivers.",
+   "look": "There are no roads here, and no rivers. The land is rough and open, with spires of stone breaking out of it, buttes with flat tops, slabs that balance, and now and then a natural arch. On nearly every horizon there are jagged mountains somewhere.",
    "architecture": "Each sept keeps its own hold, hidden among cliffs, hills and canyons: flat-roofed houses of gray stone or yellow clay brick with roof gardens, usually running back into the rock. Stands are small outposts by water. Indoors is bright: rugs, tapestries, cushions, no chairs.",
    "towns": [
     "rhuidean",
@@ -451,7 +451,7 @@
      "note": "at the foot of the carved cliff, eastern mouth"
     }
    ],
-   "terrain": "At the eastern mouth of the pass, under the carved cliff",
+   "terrain": "It is at the eastern mouth of the pass, under the carved cliff.",
    "look": "A moderate walled town with high gray stone walls.",
    "changes": [
     {
@@ -512,7 +512,7 @@
     }
    ],
    "status": "abandoned",
-   "character": "A route, not a built road; barely used in the twenty years since the Aiel War",
+   "character": "Nobody ever built a road here, for it is only a way that people went. In the twenty years since the Aiel War they have hardly used it.",
    "note": "The end points are stated. The course between them is a guess."
   },
   {
@@ -611,8 +611,8 @@
     -450
    ],
    "pos_err": 250,
-   "terrain": "Floor of a long, deep, barren valley between rugged slab-sided mountains",
-   "look": "At the start of the series a dense bank of fog, cliff-high and more than a mile across, fills the middle of the valley. Tower tops stick out of it, some spired, some ending abruptly. Under the fog is a glowing blue dome of light with no shadows, and an unfinished city nobody ever lived in: slab-sided palaces of marble, crystal and cut glass, eight or ten storeys high and more, many ending in ragged masonry; taller fluted and spiralling towers; dry fountains with statues; very broad streets with a bare strip of earth down the middle where trees were never planted.",
+   "terrain": "Rugged mountains with sides like slabs shut in a long, deep valley, and nothing grows on its floor.",
+   "look": "When the story begins a bank of fog fills the middle of the valley, as high as a cliff and more than a mile across, with the tops of towers sticking out of it. Under the fog is a dome of blue light that throws no shadows, and under the dome is a city. It was never finished, and nobody has ever lived in it. Its palaces are slabs of marble, crystal and cut glass, eight or ten storeys high and more, and many of them end in ragged masonry. The towers are taller still, and fluted, or spiralling. There are dry fountains with statues. The streets are very broad, and down the middle of each runs a strip of bare earth, where somebody meant to plant trees.",
    "landmarks": [
     {
      "name": "great plaza",
@@ -748,8 +748,8 @@
      ]
     }
    ],
-   "terrain": "Bare mountain on the west side of the Rhuidean valley",
-   "look": "Wide barren slopes with a steep view down onto the fog. Two camps of low Aiel tents stand on the slope half a mile to either side of the Portal Stone, one twice the size of the other.",
+   "terrain": "This is the mountain on the west side of Rhuidean's valley, and it is bare.",
+   "look": "The slopes are wide and barren, and from them one looks steeply down on the fog. There are two camps of low Aiel tents, one twice the size of the other. The Portal Stone is between them, half a mile from each.",
    "landmarks": [
     {
      "name": "Portal Stone",
@@ -880,8 +880,8 @@
      "mode": "wagon"
     }
    ],
-   "terrain": "Water and grazing for goats",
-   "look": "A tiny spring feeding a pool about two paces across, with a few crude stone buildings."
+   "terrain": "Goats can find water here, and something to graze on.",
+   "look": "A tiny spring feeds a pool about two paces across. Beside it are a few crude buildings of stone."
   },
   {
    "id": "cold-rocks-hold",
@@ -946,8 +946,8 @@
      "mode": "wagon"
     }
    ],
-   "terrain": "A tight cluster of tall sheer buttes, or one great fissured butte. Coming from the south there are dry hills and mountains to the left, flatter yellow clay and nearer mountains to the right.",
-   "look": "The widest fissure, ten or twelve paces across, winds in dark and cool and opens into a long, wide, almost straight canyon. Narrow green terraces step up both sides, stacked with small flat-roofed houses of gray stone or yellow clay whose roofs are gardens.",
+   "terrain": "These are either several buttes, tall and sheer and close together, or one great butte with cracks in it. If you come from the south there are dry hills and mountains on your left hand. On your right the yellow clay is flatter, and the mountains are nearer.",
+   "look": "Of all the cracks in the rock this is the widest, ten or twelve paces across. It winds inward, dark and cool, and then it opens, and there is a canyon, long and wide and almost straight. Green terraces climb both sides in narrow steps, and houses are stacked on them, small and flat-roofed, in gray stone or yellow clay. Every roof is a garden.",
    "landmarks": [
     {
      "name": "the cold rocks",
@@ -1011,7 +1011,7 @@
      "note": "running distance"
     }
    ],
-   "look": "A rock formation; the name suggests a spire"
+   "look": "It is a formation of rock, and by its name it ought to be a spire."
   },
   {
    "id": "alcair-dal",
@@ -1083,8 +1083,8 @@
      ]
     }
    ],
-   "terrain": "In low jagged mountains, brown and gray banded with yellow and red, with a long hollow below where the fair is held. Reached through a winding, steep-walled gorge.",
-   "look": "An almost round canyon with sloping gray walls that curl inward at the far end like a breaking wave. A ledge there carries a voice to everyone. Neutral ground, empty between meetings."
+   "terrain": "Around it are low, jagged mountains, brown and gray with bands of yellow and red. The way in is a winding gorge with steep walls. Below there is a long hollow, where the fair is held.",
+   "look": "The canyon is almost round. Its gray walls slope, and at the far end they curl inward like a wave about to break, and a voice from the ledge there reaches everyone. The ground is neutral. Between meetings it is empty."
   },
   {
    "id": "comarda-hold",
@@ -1477,7 +1477,7 @@
      "stated": true
     }
    ],
-   "look": "A water hole",
+   "look": "There is water here, in a hole.",
    "note": "Position unknown"
   },
   {
@@ -1584,7 +1584,7 @@
    "pos_err": 250,
    "climate": "No water, no life. Fierce windstorms rise suddenly and blow for days, remaking the land.",
    "ground": "Drifting sand",
-   "look": "A dune sea with crests of 200 to 300 feet, running down to the coast. Even the Aiel keep out."
+   "look": "Dune follows dune down to the coast, like a sea, and their crests are two and three hundred feet high. Not even the Aiel go in."
   },
   {
    "id": "cliffs-of-dawn",
@@ -1969,7 +1969,7 @@
    "climate": "Not described. The land east of the Rift has much more water than the Waste (Guide).",
    "ground": "Mostly unknown. The Mountains of Dhoom and the Blight cross its north and bend south toward the east coast.",
    "architecture": "Six trading towns on the Cliffs of Dawn and five southern ports, all behind stout walls that block every view in or out. Ayyad villages are sealed behind high walls too.",
-   "look": "From outside you see walls, cloaked and veiled traders, and mountains behind. Exports silk and ivory.",
+   "look": "What an outsider sees of it is walls, and traders in cloaks and veils, and mountains behind. Silk comes out of it, and ivory.",
    "guess": "Fill: cloud forest on the western ranges, terraces and mulberry groves in the middle, warm forest at the southern tip near the equator, cold steppe toward the Blight. A light mist veil would express 'nobody knows'.",
    "note": "Outline is a coarse shape of my own, narrowed to Jordan's 2,000-mile width; the Guide's maps draw it wider."
   },
@@ -2027,7 +2027,7 @@
     ]
    ],
    "pos_err": 300,
-   "look": "Mountains and badlands above the Cliffs, along the whole eastern lip of the Rift, and on down the southwest coast.",
+   "look": "Above the Cliffs there are mountains and badlands. They run along the whole eastern lip of the Rift, and then on down the southwest coast.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -2056,7 +2056,7 @@
     ]
    ],
    "pos_err": 500,
-   "look": "A short coastal range on the Morenal.",
+   "look": "It is a short range, beside the Morenal.",
    "note": "Descriptive label"
   },
   {
@@ -2095,7 +2095,7 @@
      "stated": true
     }
    ],
-   "look": "Stoutly walled, with no building tall enough to show above the wall.",
+   "look": "There is a stout wall, and no building behind it is tall enough to show.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess."
@@ -2136,7 +2136,7 @@
      "stated": true
     }
    ],
-   "look": "Stoutly walled, with no building tall enough to show above the wall.",
+   "look": "The wall is stout. Whatever is behind it isn't tall enough to be seen.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess."
@@ -2177,7 +2177,7 @@
      "stated": true
     }
    ],
-   "look": "Stoutly walled, with no building tall enough to show above the wall.",
+   "look": "Behind a stout wall lies a town, or so one must suppose, for none of its buildings shows over the top.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess."
@@ -2218,7 +2218,7 @@
      "stated": true
     }
    ],
-   "look": "Stoutly walled, with no building tall enough to show above the wall.",
+   "look": "Nothing in this town is tall enough to look out over its wall, which is a stout one.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess."
@@ -2259,7 +2259,7 @@
      "stated": true
     }
    ],
-   "look": "Stoutly walled, with no building tall enough to show above the wall.",
+   "look": "From outside one sees a stout wall, and no roof above it.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess."
@@ -2300,7 +2300,7 @@
      "stated": true
     }
    ],
-   "look": "Stoutly walled, with no building tall enough to show above the wall.",
+   "look": "It has a stout wall, and keeps all its buildings lower than that.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess."
@@ -2347,8 +2347,8 @@
      "stated": true
     }
    ],
-   "terrain": "southwest shoulder",
-   "look": "Harbour city behind massive walls that run right out into the harbour; nothing inside shows above them.",
+   "terrain": "It is on the southwest shoulder of Shara.",
+   "look": "This is a harbour city, and its massive walls run right out into the harbour. Nothing inside shows above them.",
    "note": "Unnamed in the books."
   },
   {
@@ -2393,8 +2393,8 @@
      "stated": true
     }
    ],
-   "terrain": "southern tip",
-   "look": "Harbour city behind massive walls that run right out into the harbour; nothing inside shows above them.",
+   "terrain": "It is at the southern tip of Shara.",
+   "look": "Even in the harbour there are walls, for the massive ones around the city run right out into the water. Whatever is inside doesn't show.",
    "note": "Unnamed in the books."
   },
   {
@@ -2439,8 +2439,8 @@
      "stated": true
     }
    ],
-   "terrain": "mouth of the southern gulf",
-   "look": "Harbour city behind massive walls that run right out into the harbour; nothing inside shows above them.",
+   "terrain": "It is at the mouth of the southern gulf.",
+   "look": "The city's walls are massive, and don't stop at the shore, but run on into the harbour. They are higher than anything inside.",
    "note": "Unnamed in the books."
   },
   {
@@ -2485,8 +2485,8 @@
      "stated": true
     }
    ],
-   "terrain": "southeast coast",
-   "look": "Harbour city behind massive walls that run right out into the harbour; nothing inside shows above them.",
+   "terrain": "It is on the southeast coast of Shara.",
+   "look": "A ship that puts in here comes between massive walls, which run out into the harbour from the city. It sees nothing over the top of them.",
    "note": "Unnamed in the books."
   },
   {
@@ -2531,8 +2531,8 @@
      "stated": true
     }
    ],
-   "terrain": "southeast corner",
-   "look": "Harbour city behind massive walls that run right out into the harbour; nothing inside shows above them.",
+   "terrain": "It is at the southeast corner of Shara.",
+   "look": "Massive walls run out into the harbour, and hide the city as well from the water as they do from the land.",
    "note": "Unnamed in the books."
   },
   {
@@ -2558,7 +2558,7 @@
      "stated": true
     }
    ],
-   "look": "A chasm with a wild, whispering river at the bottom, running into a cavern.",
+   "look": "At the bottom of the chasm runs a wild river, and whispers. Then it goes into a cavern.",
    "note": "Position unknown. Deleted-scene material: optional easter egg."
   },
   {
@@ -2659,7 +2659,7 @@
     "seanchan-north",
     "seanchan-south"
    ],
-   "look": "Crossed by many rivers and mountain ranges and split by a long sea channel. Four major islands lie off the south, east and west coasts and three more in the channel.",
+   "look": "Many rivers cross it, and many ranges of mountains, and a long channel of the sea splits it in two. There are three large islands in that channel, and four more off the south, east and west coasts.",
    "architecture": "City looks are hardly described. The Towers of Midnight at Imfaral are the exception.",
    "note": "Outlines are my own simple shapes from measured widths, bays and capes; roughen them."
   },
@@ -2797,7 +2797,7 @@
      "stated": true
     }
    ],
-   "terrain": "Joined to the Blight in the north; two long mountainous peninsulas reach southwest, with a deep gulf between them. Qirat sits at the tip of the western one.",
+   "terrain": "In the north it is joined to the Blight. Two long peninsulas full of mountains reach out to the southwest, with a deep gulf between them, and Qirat is at the tip of the western one.",
    "guess": "Fjord coasts, dark conifer slopes and snow in the north, warmer and drier toward Qirat."
   },
   {
@@ -3016,7 +3016,7 @@
     ]
    ],
    "terrain": "A long northeastern arm carrying Seandar, widening south of the equator to the full 1,500 leagues. Deep gulfs on the west, northeast and south coasts, large inland lakes, and one great range running the whole length southwest from Seandar.",
-   "look": "Everything is big: the central range alone is far longer than the Spine of the World."
+   "look": "Everything here is big. The range in the middle is by itself far longer than the Spine of the World."
   },
   {
    "id": "seanchan-dividing-channel",
@@ -3073,7 +3073,7 @@
      "note": "western mouth, on the Morenal"
     }
    ],
-   "look": "A long sea strait, from Qirat on the Morenal northeast to the Aryth just below the Mountains of Dhoom.",
+   "look": "The sea runs in at Qirat, on the Morenal, and goes on toward the northeast. It comes out into the Aryth just below the Mountains of Dhoom.",
    "note": "Descriptive label; no canon name"
   },
   {
@@ -3122,7 +3122,7 @@
     ]
    ],
    "pos_err": 500,
-   "look": "The same corruption as the Great Blight but far less virulent. No Trollocs or Myrddraal; a few creatures such as Draghkar remain."
+   "look": "It is the same corruption as the Great Blight, yet far less virulent. There are no Trollocs in it and no Myrddraal, though a few creatures are left, and Draghkar are among them."
   },
   {
    "id": "mountains-of-dhoom-seanchan",
@@ -3166,7 +3166,7 @@
     ]
    ],
    "pos_err": 400,
-   "look": "Named by Luthair's men for its likeness to the range at home. The range probably circles the whole world, partly under the sea."
+   "look": "Luthair's men named the range, because it was so like the one at home. Probably it is the same one, and goes around the whole world, in places under the sea."
   },
   {
    "id": "seanchan-great-range",
@@ -3210,7 +3210,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "The backbone of the south, running southwest from just south of Seandar",
+   "terrain": "This is the backbone of the south. It starts just below Seandar and runs to the southwest.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3243,7 +3243,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "A spur leaving the great range near the equator, toward Shon Kifar",
+   "terrain": "Near the equator a spur leaves the great range, and heads for Shon Kifar.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3280,7 +3280,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "Follows the southwest coast",
+   "terrain": "These mountains keep to the southwest coast.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3313,7 +3313,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "Runs south-southeast from near Rampore",
+   "terrain": "It begins near Rampore, and runs to the south-southeast.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3346,7 +3346,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "South of Noren M'Shar",
+   "terrain": "It lies to the south of Noren M'Shar.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3379,7 +3379,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "Feeds the river that runs down to Seandar",
+   "terrain": "From these highlands comes the river that runs down to Seandar.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3412,7 +3412,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "Along the western peninsula above Sohima",
+   "terrain": "The mountains follow the western peninsula, above Sohima.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3450,7 +3450,7 @@
     ]
    ],
    "pos_err": 500,
-   "terrain": "Misty peaks north of Imfaral",
+   "terrain": "The peaks rise to the north of Imfaral, and there is mist on them.",
    "note": "Descriptive label, not a canon name"
   },
   {
@@ -3588,7 +3588,7 @@
     -4700
    ],
    "pos_err": 500,
-   "terrain": "Large three-armed inland water northwest of T'zura",
+   "terrain": "Northwest of T'zura is a large inland water, with three arms.",
    "note": "Descriptive label, no canon name"
   },
   {
@@ -3611,7 +3611,7 @@
     -5100
    ],
    "pos_err": 500,
-   "terrain": "Long narrow lake below the great range",
+   "terrain": "The lake is long and narrow, and lies below the great range.",
    "note": "Descriptive label, no canon name"
   },
   {
@@ -3639,7 +3639,7 @@
     -1550
    ],
    "pos_err": 500,
-   "terrain": "Long mountainous island off Sohima, in the Morenal",
+   "terrain": "Off Sohima, in the Morenal, lies an island that is long and full of mountains.",
    "note": "Descriptive label, no canon name"
   },
   {
@@ -3667,7 +3667,7 @@
     -6450
    ],
    "pos_err": 500,
-   "terrain": "Off the southwest coast",
+   "terrain": "It lies off the southwest coast.",
    "note": "Descriptive label, no canon name"
   },
   {
@@ -3695,7 +3695,7 @@
     -2400
    ],
    "pos_err": 500,
-   "terrain": "Three islands near the bend of the channel",
+   "terrain": "Near the bend in the channel there are three islands.",
    "note": "Descriptive label, no canon name"
   },
   {
@@ -3718,7 +3718,7 @@
     50
    ],
    "pos_err": 500,
-   "terrain": "A crowd of small broken islands where the Mountains of Dhoom run into the sea",
+   "terrain": "The Mountains of Dhoom meet the sea on this side as well, and break up into a crowd of small islands.",
    "note": "Descriptive label"
   },
   {
@@ -3741,7 +3741,7 @@
     950
    ],
    "pos_err": 500,
-   "terrain": "A crowd of small broken islands where the Mountains of Dhoom run into the sea",
+   "terrain": "Here the Mountains of Dhoom run down into the sea, and a crowd of small, broken islands is where they end.",
    "note": "Descriptive label"
   },
   {
@@ -3792,8 +3792,8 @@
     -1600
    ],
    "pos_err": 500,
-   "terrain": "Where rivers meet in the northeast of the continent, at the northern end of the great range",
-   "look": "Imperial capital and the Empire's largest city: the Court of the Nine Moons with the Crystal Throne, and the forbidding Tower of Ravens. No street-level description exists.",
+   "terrain": "At the northern end of the great range rivers meet, in the northeast of the continent.",
+   "look": "The Empire is ruled from here, and has no larger city. In it are the Court of the Nine Moons, where the Crystal Throne is, and the Tower of Ravens, which is forbidding. Nobody has written down what it is like in the streets.",
    "changes": [
     {
      "what": "The Imperial family murdered; the city in rioters' hands and a dozen others with it, war across the continent",
@@ -3853,8 +3853,8 @@
     -3200
    ],
    "pos_err": 500,
-   "terrain": "On a river that cuts the great range, just south of the equator",
-   "look": "Number 2 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "A river cuts through the great range here, just south of the equator.",
+   "look": "Seandar is the only city in the Empire that is larger."
   },
   {
    "id": "noren-mshar",
@@ -3891,8 +3891,8 @@
     -5450
    ],
    "pos_err": 500,
-   "terrain": "River mouth at the head of a long southern gulf",
-   "look": "Number 3 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "A long gulf reaches up from the south, and a river comes out at the head of it.",
+   "look": "By size it is the third of the Empire's cities, according to the guide."
   },
   {
    "id": "asinbayar",
@@ -3933,8 +3933,8 @@
     -1600
    ],
    "pos_err": 500,
-   "terrain": "On the eastern peninsula, south of Imfaral",
-   "look": "Number 4 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "It is on the eastern peninsula, and Imfaral lies to the north.",
+   "look": "The guide lists the Empire's cities by size, and this is the fourth."
   },
   {
    "id": "qirat",
@@ -3971,8 +3971,8 @@
     -3200
    ],
    "pos_err": 500,
-   "terrain": "Tip of the western peninsula, just south of the equator, at the channel's western mouth",
-   "look": "Number 5 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "Here the channel opens to the west, at the tip of a peninsula and just south of the equator.",
+   "look": "Of all the Empire's cities only four are larger, if the guide has it right."
   },
   {
    "id": "imfaral",
@@ -4030,8 +4030,8 @@
     -750
    ],
    "pos_err": 500,
-   "terrain": "In foothills south of misty peaks, near the channel shore",
-   "look": "Known for the Towers of Midnight: thirteen tall fortresses cut from unpolished black marble with rough-hewn blocks, standing empty in a plain kept bare of trees as a killing ground. Pine-like mura trees on the slopes. Number 6 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "Peaks in mist rise to the north. The city is in the foothills, near the shore of the channel.",
+   "look": "People know it for the Towers of Midnight, thirteen tall fortresses of black marble, unpolished and in rough-hewn blocks. They are empty. The plain around them is kept bare of trees, so that anyone who crosses it can be killed there. On the slopes grow mura trees, which are something like pines. It is the sixth of the Empire's cities by size, says the guide."
   },
   {
    "id": "towers-of-midnight",
@@ -4072,8 +4072,8 @@
      "note": "The books put them at Imfaral, on open ground. How far from its streets is not told."
     }
    ],
-   "terrain": "An open plain at the foot of misty foothills, where trees and scrub are cut down so that nobody can come near unseen",
-   "look": "Thirteen tall fortresses of rough, unpolished black marble. They were the heart of the army that conquered Seanchan, and by tradition nobody has lived in them since."
+   "terrain": "Below misty foothills lies an open plain. Trees and scrub are cut down on it, so that nobody comes near without being seen.",
+   "look": "There are thirteen of them, tall fortresses in rough black marble that nobody has polished. The army that conquered Seanchan had its heart here. Since then, by tradition, no one has lived in them."
   },
   {
    "id": "sohima",
@@ -4119,8 +4119,8 @@
     -1400
    ],
    "pos_err": 500,
-   "terrain": "At the foot of the mountains on the western peninsula",
-   "look": "Number 7 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "It is at the foot of the mountains, on the western peninsula.",
+   "look": "It comes seventh among the cities of the Empire, when the guide puts them in order of size."
   },
   {
    "id": "tzura",
@@ -4157,8 +4157,8 @@
     -5000
    ],
    "pos_err": 500,
-   "terrain": "At the inland end of a chain of waters reaching up from the southern sea",
-   "look": "Number 8 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "From the southern sea a chain of waters reaches far inland, and the city is at the end of it.",
+   "look": "The guide makes it the eighth city of the Empire by size."
   },
   {
    "id": "anangore",
@@ -4195,8 +4195,8 @@
     -3500
    ],
    "pos_err": 500,
-   "terrain": "In the west, below the equator; the Guide's map gives a name but no dot",
-   "look": "Number 9 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "It is in the west, below the equator. The guide's map has its name, but no dot to go with it.",
+   "look": "In the guide's list of the Empire's cities, which goes by size, it is the ninth."
   },
   {
    "id": "shon-kifar",
@@ -4244,8 +4244,8 @@
     -3350
    ],
    "pos_err": 500,
-   "terrain": "Seaport at the tip of an eastern cape, just south of the equator",
-   "look": "Number 10 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "The port is at the tip of a cape in the east, just south of the equator.",
+   "look": "There are nine larger cities in the Empire, by the guide's count."
   },
   {
    "id": "rampore",
@@ -4282,8 +4282,8 @@
     -4550
    ],
    "pos_err": 500,
-   "terrain": "Just inland of the head of a northeastern gulf",
-   "look": "Number 11 among the Empire's cities by size (Guide ch. 17)."
+   "terrain": "In the northeast there is a gulf, and the city is a little way inland of its head.",
+   "look": "Of the Empire's great cities the guide puts it eleventh by size."
   },
   {
    "id": "takisrom",
@@ -4336,7 +4336,7 @@
    ],
    "pos_err": 500,
    "position": "inferred",
-   "look": "A port with docks",
+   "look": "It is a port, and has docks.",
    "changes": [
     {
      "what": "Docks and ships burned in the civil war",
@@ -5117,7 +5117,7 @@
    ],
    "pos_err": 800,
    "position": "guess",
-   "terrain": "An island whose rebellion took two years to crush",
+   "terrain": "The island rebelled once, and it took two years to crush it.",
    "rel": [
     {
      "to": "seanchan-south",
@@ -5155,8 +5155,8 @@
    ],
    "pos_err": 600,
    "position": "inferred",
-   "terrain": "Dry island at the very southeastern tip of the continent",
-   "look": "Towering lumma trees with great fronds",
+   "terrain": "This is a dry island, at the very southeastern tip of the continent.",
+   "look": "The lumma trees are towering, and have great fronds.",
    "rel": [
     {
      "to": "seanchan-south",
@@ -5279,7 +5279,7 @@
    },
    "climate": "Large storms are common in its seas, with icebergs south of its northern edge.",
    "ground": "Many active volcanoes stand along the coast, easily seen from the sea. Constant earthquakes.",
-   "look": "Small primitive villages of wretched hovels. No order was ever restored after the Breaking; villagers mob strangers, and channelers of both sexes are common and dangerous.",
+   "look": "Since the Breaking there has never been order here. The villages are small and primitive, and the hovels in them are wretched. Strangers are mobbed. Many people can channel, men and women both, and they are dangerous.",
    "guess": "Fill: ash plains, lava fields, shattered ranges, steam and red-lit smoke, no roads or cities.",
    "note": "Not in the novels. Known only from Sea Folk reports. Unnamed by its people."
   },
@@ -5348,8 +5348,8 @@
      ]
     }
    ],
-   "terrain": "Large and mountainous",
-   "look": "Settled by the Amayar, fair-haired farmers who make the famous glass and porcelain and graze sheep, goats and small black or black-and-white cattle.",
+   "terrain": "The island is large, and full of mountains.",
+   "look": "The Amayar settled it. They are farmers, with fair hair, and make the glass and the porcelain that everyone knows. They graze sheep and goats, and small cattle that are black, or black and white.",
    "landmarks": [
     {
      "name": "the stone hand",
@@ -5415,7 +5415,7 @@
     "aile-jafar"
    ],
    "note": "Only the Sea Folk know the true number. Scattered unnamed islets are legitimate fill.",
-   "look": "Harbours with a dry dock for each clan, shipyards and ropewalks; quiet Amayar villages inland."
+   "look": "In the harbours every clan has a dry dock, and there are shipyards and ropewalks. Inland it is quiet, and the villages are Amayar."
   },
   {
    "id": "aile-dashar",
@@ -5450,7 +5450,7 @@
      ]
     }
    ],
-   "terrain": "Northern chain"
+   "terrain": "This is the chain in the north."
   },
   {
    "id": "aile-somera",
@@ -5496,7 +5496,7 @@
      ]
     }
    ],
-   "terrain": "Central chain",
+   "terrain": "This is the chain in the middle.",
    "changes": [
     {
      "what": "All held by the Seanchan",
@@ -5548,7 +5548,7 @@
      ]
     }
    ],
-   "terrain": "Southern chain"
+   "terrain": "This is the chain in the south."
   },
   {
    "id": "qaim",
@@ -5583,7 +5583,7 @@
      ]
     }
    ],
-   "terrain": "A small island"
+   "terrain": "It is a small island."
   },
   {
    "id": "cindaking",
@@ -5618,7 +5618,7 @@
      ]
     }
    ],
-   "terrain": "Off the Tear and Mayene peninsulas"
+   "terrain": "It lies off the peninsulas of Tear and Mayene."
   },
   {
    "id": "southern-sea-folk-isles",
@@ -5658,7 +5658,7 @@
      "stated": true
     }
    ],
-   "terrain": "Two or three islands alone in the ocean, almost on the equator",
+   "terrain": "Two islands, or perhaps three, lie almost on the equator with nothing around them but ocean.",
    "note": "Descriptive label; unnamed in the books"
   },
   {
@@ -5687,7 +5687,7 @@
      "stated": true
     }
    ],
-   "terrain": "A small lonely group southwest of the Westlands, south of the equator",
+   "terrain": "To the southwest of the Westlands, and south of the equator, a few small islands lie all alone.",
    "note": "Descriptive label; unnamed in the books"
   },
   {
@@ -5716,7 +5716,7 @@
      "stated": true
     }
    ],
-   "look": "Wide, lopsided bowl of a harbour with the town around it and the governor's house on a terraced hilltop",
+   "look": "The harbour is like a wide bowl, and a lopsided one. Around it is the town, and above the town, on a hill cut into terraces, is the governor's house.",
    "changes": [
     {
      "what": "Seized by the Seanchan after their defeat at Falme",
@@ -5848,7 +5848,7 @@
      ]
     }
    ],
-   "look": "By far the largest ocean. The Sea Folk say the Islands of the Dead lie beyond it."
+   "look": "No other ocean is nearly as large. Beyond it, say the Sea Folk, lie the Islands of the Dead."
   },
   {
    "id": "islands-of-the-dead",
@@ -5932,7 +5932,7 @@
     ]
    ],
    "pos_err": 400,
-   "look": "Water off the Blight's west coast, north of the headland where the Mountains of Dhoom meet the ocean. Broken islands along its northeast shore.",
+   "look": "Where the Mountains of Dhoom meet the ocean there is a headland, and this water lies to the north of it, off the Blight's west coast. Along its northeast shore the islands are broken.",
    "guess": "Lifeless, oily, sick-coloured."
   },
   {
@@ -6004,7 +6004,7 @@
     "NE": "shara",
     "S": "land-of-the-madmen"
    },
-   "look": "The sea south of the main continent",
+   "look": "This is the sea to the south of the main continent.",
    "guess": "Frequent storm cells and heavy swell"
   },
   {
@@ -6028,7 +6028,7 @@
    "importance": 2,
    "edge_y": -6890,
    "pos_err": 400,
-   "look": "Massive ice that may hide a fourth continent.",
+   "look": "The ice is massive. There may be a fourth continent under it.",
    "rel": [
     {
      "to": "land-of-the-madmen",
@@ -6070,7 +6070,7 @@
    "importance": 3,
    "edge_y": 1700,
    "pos_err": 400,
-   "look": "Frozen northern ocean beyond the Blasted Lands. Ice lies only a few hundred leagues north of Thakan'dar.",
+   "look": "Beyond the Blasted Lands is an ocean, and it is frozen. From Thakan'dar it is only a few hundred leagues north to the ice.",
    "rel": [
     {
      "to": "blasted-lands",

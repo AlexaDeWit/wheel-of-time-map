@@ -25,8 +25,8 @@
      "how": "near"
     }
    ],
-   "terrain": "Level ground that stops at a sea cliff.",
-   "look": "The land simply ends. Past the cliff's edge there is nothing but ocean. Lan starts his ride across the Borderlands here.",
+   "terrain": "The ground is level right up to the cliff, and then it is gone.",
+   "look": "Here the land simply ends, and past the edge of the cliff there is nothing but ocean.",
    "src": [
     {
      "book": "KoD",
@@ -54,8 +54,8 @@
      "how": "upstream"
     }
    ],
-   "terrain": "A river running over red rocks, with hills beside it and rough land to the east.",
-   "look": "The rocks under the water are red, so the river seems to run with blood.",
+   "terrain": "A river runs over red rocks here, with hills beside it and rough land to the east.",
+   "look": "The rocks under the water are red, and so the river seems to run with blood.",
    "src": [
     {
      "book": "AMoL",
@@ -92,8 +92,8 @@
      "how": "near"
     }
    ],
-   "terrain": "River shallows just below the south end of Polov Heights, with bogs on the Arafellin side.",
-   "look": "The only good crossing of the Mora near Merrilor, between Arafel and Shienar.",
+   "terrain": "The river runs shallow just below the south end of Polov Heights. On the Arafellin side there are bogs.",
+   "look": "Between Arafel and Shienar this is the only good place to cross the Mora for anybody near Merrilor.",
    "src": [
     {
      "book": "AMoL",
@@ -124,8 +124,8 @@
      "how": "on"
     }
    ],
-   "terrain": "A ford in a deep river, less than a quarter of a mile from hills that run east and west along Kandor's southern edge.",
-   "look": "Crossing at the south-eastern tip of Kandor. The book gives the ford no name; ours only says what it is.",
+   "terrain": "Elsewhere the river is deep. Less than a quarter of a mile from the ford the hills begin, and run east and west along the southern edge of Kandor.",
+   "look": "At the south-eastern tip of Kandor the river can be crossed. The book gives this ford no name, so the one here is ours, and says only what it is.",
    "src": [
     {
      "book": "AMoL",
@@ -174,7 +174,7 @@
    ],
    "climate": "Unnaturally hot, damp and rotting even beside wintry Borderlands; heat eases only on the mountain heights.",
    "terrain": "Past the border posts comes about an hour of ordinary leafless forest and rising hills, then warmth, damp and rot. It thickens into steaming forest and lakes, and lies on both sides of the Mountains of Dhoom.",
-   "look": "Leaves blotched with yellow, black and livid red; fat, pulpy flowers; a sweetish stench of decay. Farther in the trees are twisted and ooze, and many of them move.",
+   "look": "The leaves are blotched with yellow and black and a livid red, the flowers are fat and pulpy, and over everything hangs a sweetish stench of decay. Farther in, the trees are twisted, and ooze. A good many of them move.",
    "ground": "Rotting leaf litter, sinkholes, tainted water.",
    "creatures": [
     "Trollocs",
@@ -401,7 +401,7 @@
    "passes": [
     "tarwins-gap"
    ],
-   "look": "Black, lifeless, toothed peaks standing like a wall across the whole northern horizon.",
+   "look": "Black and lifeless, their peaks stand up like teeth, and they wall off the north from one end of the horizon to the other.",
    "terrain": "East-west range from the sea across the north of the Westlands, with the Blight on both sides. The high pass used by the party in the first book is a narrow notch, as if cut with an axe.",
    "src": [
     {
@@ -452,7 +452,7 @@
     }
    ],
    "climate": "Dead and dry; cold near Shayol Ghul.",
-   "look": "Lifeless broken rock and dust ringing Shayol Ghul. Even creatures of the Blight avoid it.",
+   "look": "Around Shayol Ghul lies a ring of broken rock and dust in which nothing lives. Even the creatures of the Blight keep out of it.",
    "src": [
     {
      "book": "EotW",
@@ -518,8 +518,8 @@
      ]
     }
    ],
-   "look": "A black, dagger-sharp peak, taller in the dream than any of the Mountains of Mist, with sheer serrated slopes. Gashes in its sides breathe steam. Churning grey cloud hides the summit, and dull red and blue flashes light the valley below.",
-   "terrain": "Volcanic. Stands over a range of lesser mountains at the west end of its valley. Bitterly cold and as dry as desert, with open ice only some hundreds of leagues farther north. In the Age of Legends it was an island in a cool sea.",
+   "look": "The peak is black and as sharp as a dagger, with sheer, serrated slopes, and in the dream it is taller than any of the Mountains of Mist. Steam breathes from the gashes in its sides. Gray cloud churns around the summit and hides it, and flashes of dull red and blue light the valley below.",
+   "terrain": "It is a volcano, and has a range of lesser mountains at its feet, at the west end of its valley. The air is bitterly cold and as dry as any desert's, though the open ice is still some hundreds of leagues farther north. In the Age of Legends this was an island, and the sea around it was cool.",
    "height_note": "No figure is given. The first book compares it only with the Mountains of Mist.",
    "landmarks": [
     {
@@ -589,8 +589,8 @@
    "aliases": [
     "Valley of Thakan'dar"
    ],
-   "terrain": "Lifeless valley running east to west under Shayol Ghul, entered from the east by a narrow pass. Vents in the floor range from hand-sized to large enough to swallow ten men.",
-   "look": "Fog fills it to the brim like liquid in a cup, lit red by scattered hearths and washed with dim lightning that strikes upward.",
+   "terrain": "Nothing lives in this valley, which runs from east to west under Shayol Ghul. The way in is a narrow pass at the eastern end. There are vents in the floor, some no larger than a hand, and some that could swallow ten men.",
+   "look": "Fog fills the valley to the brim, as liquid fills a cup. Scattered hearths light it red from within, and dim lightning washes over it, striking upward.",
    "landmarks": [
     {
      "name": "the forge",
@@ -668,7 +668,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "A dusty village of dirt streets, an inn and a few rusty lanterns, with Shayol Ghul standing over it. Home of the Aiel men turned to the Shadow.",
+   "look": "It is a dusty village with dirt streets, an inn and a few rusty lanterns, and Shayol Ghul towers over it. The Aiel men who were turned to the Shadow have their homes here.",
    "src": [
     {
      "book": "AMoL",
@@ -691,7 +691,7 @@
      "how": "in"
     }
    ],
-   "look": "Fortress of charcoal-black rock, hot and airless.",
+   "look": "The fortress is of rock as black as charcoal. Inside it is hot, and there is hardly any air.",
    "src": [
     {
      "book": "TGS",
@@ -727,8 +727,8 @@
      "stated": false
     }
    ],
-   "terrain": "A pocket of clean spring at the foot of the Mountains of Dhoom. Earlier seekers always met it past the high passes; this party came on it before the peaks.",
-   "look": "Flowers, butterflies and mild air inside the ruin of the Blight. A stone arch in a hillside bears the ancient Aes Sedai symbol; inside, a crystal-lit dome holds a perfectly clear pool.",
+   "terrain": "It is a pocket of clean spring at the foot of the Mountains of Dhoom. Those who looked for it in earlier days always met with it beyond the high passes, but it can also be found before the peaks begin.",
+   "look": "All around is the ruin of the Blight, and yet here there are flowers and butterflies, and the air is mild. In the side of a hill is a stone arch, and the Aes Sedai's old sign is on it. Inside, crystals light a dome, and under the dome lies a pool that is perfectly clear.",
    "note": "Not a fixed site. This marks where the party of the first book found it.",
    "changes": [
     {
@@ -805,8 +805,8 @@
      ]
     }
    ],
-   "terrain": "Long, rocky corridor between craggy heights, wide enough for an army but narrow enough to hold. It opens south into a valley and was once Malkieri land.",
-   "look": "Bare stone and blighted knife-grass between steep dark walls.",
+   "terrain": "The pass is a long and rocky corridor between craggy heights. An army can march through it, but it is narrow enough to be held against one. To the south it opens into a valley, which once belonged to Malkier.",
+   "look": "Between steep, dark walls there is bare stone, and knife-grass that the Blight has touched.",
    "changes": [
     {
      "what": "Rand breaks a Trolloc army here and brings down nearby slopes.",
@@ -883,7 +883,7 @@
    "status": "destroyed",
    "terrain": "Lake country below and among the Mountains of Dhoom, beside Tarwin's Gap, now swallowed by the Blight.",
    "banner": "A golden crane in flight. Field colour is disputed: see conflicts.",
-   "look": "Once clear lakes among peaks; now fouled water with things moving under it, and stumps of towers.",
+   "look": "Once there were clear lakes here, among the peaks. Now the water is foul and things move under it, and of the towers only stumps are left.",
    "ground": "Overrun by the Blight since 953 NE.",
    "towns": [
     "seven-towers",
@@ -962,8 +962,8 @@
    "aliases": [
     "Malkier (city)"
    ],
-   "terrain": "Among lakes, within sight of the Mountains of Dhoom.",
-   "look": "Seven shattered stumps, so big they pass at first for broken hills, ringed by lakes like beads on strings. In their day they outreached every tower in Cairhien.",
+   "terrain": "They stand among lakes, and from here you can see the Mountains of Dhoom.",
+   "look": "There are seven of them still, though they are only shattered stumps, and so big that at first a traveller takes them for broken hills. Lakes ring them like beads on strings. In their day they rose higher than any tower in Cairhien.",
    "src": [
     {
      "book": "EotW",
@@ -1005,7 +1005,7 @@
      "how": "near"
     }
    ],
-   "look": "A chain of lakes, once compared to a necklace. Now foul, with huge many-limbed things living in them.",
+   "look": "Lake follows lake in a chain, and people used to compare them to a necklace. Now they are foul, and huge things with many limbs live in them.",
    "src": [
     {
      "book": "NS",
@@ -1053,7 +1053,7 @@
    ],
    "confidence": "medium",
    "stated": true,
-   "look": "Where the last king of Malkier fell with his army."
+   "look": "Here the last king of Malkier fell, and his army with him."
   },
   {
    "id": "jehaan",
@@ -1097,7 +1097,7 @@
      "how": "in"
     }
    ],
-   "look": "Ground where Shienar, Arafel and Kandor together halted the Shadow after Malkier fell.",
+   "look": "After Malkier had fallen it was on this ground that Shienar, Arafel and Kandor together brought the Shadow to a halt.",
    "src": [
     {
      "book": "EotW",
@@ -1169,7 +1169,7 @@
     ]
    ],
    "outline_err": 50,
-   "terrain": "Rolling, heavily wooded hills; open farmland and plains in the west; mountains in the east.",
+   "terrain": "Most of the country is rolling hills with heavy forest on them. In the west it opens out into farmland and plains, and in the east are the mountains.",
    "climate": "Winters cold enough to burst trees; short summers.",
    "ground": "Timber, farmland and mines. Everything taller than cut grass is cleared for half a mile or more round each town, a full mile at Fal Dara.",
    "architecture": "City-fortresses on high hills. Plain, strong stone walls with many towers; steep shingled roofs that nearly reach the ground to shed snow. Little ornament.",
@@ -1259,8 +1259,8 @@
    "aliases": [
     "Mafal Dadaranell (Ogier city once on the site)"
    ],
-   "terrain": "On high hills, with a full mile of bare ground all round. Farms and villages lie outside.",
-   "look": "A grim grey wall about fifty feet high, set with tall towers topped by timber hoardings. Inside, stone streets, tall stone chimneys and steep wood-shingled roofs that come nearly to the ground.",
+   "terrain": "The town lies on high hills, and for a full mile around it the ground is kept bare. Beyond that come the farms and the villages.",
+   "look": "A grim gray wall goes around the town, about fifty feet high and set with tall towers, which have timber hoardings on top. Within it the streets are stone. The chimneys are tall and of stone as well, and the steep roofs, shingled in wood, come down nearly to the ground.",
    "landmarks": [
     {
      "name": "the keep",
@@ -1378,7 +1378,7 @@
      "note": "a few miles"
     }
    ],
-   "look": "Standing slab carved with dense leaves and vines, alone in the woods where the Ogier city once stood.",
+   "look": "A slab stands alone in the woods, carved all over with leaves and vines. Once there was an Ogier city around it.",
    "src": [
     {
      "book": "EotW",
@@ -1428,7 +1428,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Capital, and the heart of the country. No book describes it. What can be said is general to Shienar: a towered wall on high ground, cleared fields of fire, iron-bound gates, streets lit all night. It holds a Royal Palace.",
+   "look": "This is the capital, and the heart of Shienar, yet no book describes it. What is true of the whole country can be said of it too. There will be a towered wall on high ground, with cleared land before it and iron-bound gates, and streets that are lit all night. It has a Royal Palace.",
    "src": [
     {
      "book": "EotW",
@@ -1505,7 +1505,7 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Riverbank village on the border with Arafel.",
+   "terrain": "The village lies on the river bank, and over the water is Arafel.",
    "src": [
     {
      "book": "TGH",
@@ -1519,7 +1519,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Narrow streets and about as many houses as Emond's Field, with two stone docks reaching into the Mora."
+   "look": "The streets are narrow, and there are about as many houses as in Emond's Field. Two stone docks reach out into the Mora."
   },
   {
    "id": "fal-eisen",
@@ -1535,7 +1535,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "City-fortress of Lord Kayen Yokata. Position not given.",
+   "look": "Lord Kayen Yokata holds this city and its fortress. The books don't say where it is.",
    "src": [
     {
      "book": "Companion",
@@ -1663,7 +1663,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Fortress guarding the Eastern Marches against Aiel.",
+   "look": "From this fortress the Eastern Marches are guarded against the Aiel.",
    "src": [
     {
      "book": "EotW",
@@ -1710,7 +1710,7 @@
      ]
     }
    ],
-   "terrain": "Several footpaths through the Spine between eastern Shienar and the Aiel Waste.",
+   "terrain": "Between the east of Shienar and the Aiel Waste there are several ways through the Spine, and all of them are footpaths.",
    "src": [
     {
      "book": "TFoH",
@@ -1759,7 +1759,7 @@
     }
    ],
    "status": "abandoned",
-   "terrain": "Triangle of grassland at the south-west corner of Shienar. The Mora runs down its north-west side, the Erinin along the south, and woods close the east.",
+   "terrain": "In the south-west corner of Shienar lies a triangle of grassland. The Mora runs down along its north-west side and the Erinin past its southern one, and in the east it is shut in by woods.",
    "landmarks": [
     {
      "name": "Dashar Knob",
@@ -1863,7 +1863,7 @@
     }
    ],
    "status": "abandoned",
-   "terrain": "Empty former farmland and forest between the Erinin and Kinslayer's Dagger; faint old roads.",
+   "terrain": "Between the Erinin and Kinslayer's Dagger there was farmland once. It is empty now, and much of it is forest, and only faintly can you still make out the old roads.",
    "note": "Its ruined capital is Harad Dakar.",
    "src": [
     {
@@ -1916,7 +1916,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Hardly anything left: the city was carted off stone by stone for other buildings."
+   "look": "Hardly anything is left of it. People who wanted to build elsewhere carted the city off, stone by stone."
   },
   {
    "id": "arafel",
@@ -1974,7 +1974,7 @@
     ]
    ],
    "outline_err": 50,
-   "terrain": "Wide grassy plains, with narrow rocky canyons on the Kandori side.",
+   "terrain": "Most of it is wide, grassy plain. Over on the Kandori side there are canyons, which are narrow and full of rock.",
    "climate": "Cold northern winters, short summers.",
    "architecture": "Bells are the national motif.",
    "towns": [
@@ -2052,7 +2052,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Capital of Arafel, known everywhere for its ten thousand bells. No book describes its streets, walls or palace.",
+   "look": "Everybody has heard of the ten thousand bells of Arafel's capital. Its streets, its walls and its palace are another matter, for no book describes them.",
    "src": [
     {
      "book": "KoD",
@@ -2104,7 +2104,7 @@
      "how": "borders"
     }
    ],
-   "look": "Two keeps facing each other, one built up each sheer wall of a narrow pass, so together they look like the posts of a giant doorway.",
+   "look": "There are two keeps, and they face each other across a narrow pass, each built up against its own sheer wall. Together they look like the posts of some giant's doorway.",
    "src": [
     {
      "book": "ToM",
@@ -2139,7 +2139,7 @@
      "how": "borders"
     }
    ],
-   "terrain": "Narrow canyon with sheer sides on the border of Kandor and Arafel. Whoever holds it blocks the road to Shol Arbela.",
+   "terrain": "On the border between Kandor and Arafel runs a narrow canyon with sheer sides, and whoever holds it holds the road to Shol Arbela.",
    "src": [
     {
      "book": "ToM",
@@ -2169,7 +2169,7 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Small farming place deep in the grassy plains; home of two retired Aes Sedai.",
+   "terrain": "Out in the grassy plains, a long way from anything, a few people farm here. Two Aes Sedai have retired to the place.",
    "src": [
     {
      "book": "TGH",
@@ -2201,7 +2201,7 @@
    ],
    "confidence": "low",
    "stated": true,
-   "look": "Known for silver bells."
+   "look": "People know of it for its silver bells."
   },
   {
    "id": "kandor",
@@ -2243,7 +2243,7 @@
     ]
    ],
    "outline_err": 60,
-   "terrain": "Grassy highland and hills, mountains round Chachin, plains toward Saldaea. A line of hills follows the southern border, and a deep north-south river the eastern one.",
+   "terrain": "Kandor is a highland of grass and hills. Mountains surround Chachin, and toward Saldaea the land goes down into plains. A line of hills makes the southern border, and a deep river flowing from north to south makes the eastern one.",
    "climate": "Harsh winters. Chachin's altitude is enough to leave newcomers short of breath.",
    "architecture": "Stone buildings under colourful glazed roof tiles.",
    "banner": "Red horse on pale green",
@@ -2310,8 +2310,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "A city of mountains. The three highest within the walls rise nearly a mile and have been sheared off flat.",
-   "look": "Three towered ringwalls inside a dry moat a hundred paces wide, crossed by two dozen bridges with a fortress at the mouth of each. Glazed tile roofs of every colour climb terraced slopes planted with trees and orchards.",
+   "terrain": "The city is built on mountains. The three highest inside the walls rise nearly a mile, and their tops have been sheared off flat.",
+   "look": "First comes a dry moat, a hundred paces wide, with two dozen bridges over it and a fortress at the mouth of every one. Then come three walls, one within the other, and all of them have towers. Behind those the slopes climb in terraces, planted with trees and orchards, and glazed tiles in every colour roof the houses.",
    "landmarks": [
     {
      "name": "Aesdaishar Palace",
@@ -2396,8 +2396,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Spread over hills.",
-   "look": "High grey walls behind a dry moat fifty paces wide and ten deep, crossed by five stone bridges with towers at each end. Stone houses and terraced market squares climb the hills.",
+   "terrain": "The city spreads over hills.",
+   "look": "The walls are high and gray, behind a dry moat fifty paces across and ten down. Five stone bridges cross it, and each has towers at both ends. Inside, stone houses and terraced market squares climb the hills.",
    "landmarks": [
     {
      "name": "Stag's Stand",
@@ -2461,7 +2461,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Fortified watchtower with signal fires and mirrors, on a chain running back to Chachin.",
+   "look": "The watchtower is fortified, and sends word by fire and by mirror. From here a chain of such towers runs back to Chachin.",
    "changes": [
     {
      "what": "Falls to Shadowspawn at the start of the Last Battle.",
@@ -2485,7 +2485,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Kandori highland, unnaturally hot and damp when the Blight presses close."
+   "terrain": "This is the highland of Kandor. When the Blight presses close it turns hot and damp, which is not natural to it."
   },
   {
    "id": "barklan-tower",
@@ -2623,7 +2623,7 @@
     540
    ],
    "pos_err": 60,
-   "look": "Thriving village, smaller than Manala, with a wide field of packed dirt for its market."
+   "look": "The village is thriving, though Manala is larger. Its market is held on a wide field of packed dirt."
   },
   {
    "id": "manala",
@@ -2664,7 +2664,7 @@
     505
    ],
    "pos_err": 70,
-   "look": "Large village of more than twenty streets over two low hills, under red and green tile roofs."
+   "look": "It is a large village, with more than twenty streets spread over two low hills, and the roofs are of red and green tile."
   },
   {
    "id": "plain-of-lances",
@@ -2687,7 +2687,7 @@
     }
    ],
    "terrain": "Plain across the Saldaea-Kandor border. Where the story sees it, steep weathered hills like natural fortresses stand round about.",
-   "look": "Open grass broken by towering, steep-sided hills.",
+   "look": "Towering hills with steep sides break out of the open grass.",
    "src": [
     {
      "book": "ToM",
@@ -2769,7 +2769,7 @@
    ],
    "outline_err": 70,
    "climate": "Cold northern winters; the Banikhan range blocks ocean weather.",
-   "terrain": "Forest and farmland in the south, hills rising to coastal mountains in the west, plains in the east, rocky barrens by the Blight.",
+   "terrain": "In the south there are forests and farms. Westward hills rise into mountains along the coast, eastward there are plains, and up by the Blight the land is rock, and barren.",
    "architecture": "Fortress towns, signal towers and beacons along the north.",
    "banner": "Three silver fish on dark blue",
    "regions": [
@@ -2857,8 +2857,8 @@
    "aliases": [
     "Deranbar (older city on the site)"
    ],
-   "terrain": "Level ground just below a pass out of the Blight. The river comes from the east past a fortified hill, then bends south along the city's west wall.",
-   "look": "A dark stone rectangle, taller than it is wide, inside a water-filled moat fed by the Arinelle. Square houses like small forts, with little windows and slate roofs, crowd narrow winding streets.",
+   "terrain": "Just to the north a pass comes down out of the Blight. Here the ground is level. The river comes from the east, past a fortified hill, and then bends south along the city's western wall.",
+   "look": "Around the city lies a moat full of water, which the Arinelle feeds. The city itself is a dark rectangle of stone that is taller than it is wide. Its houses are square, like small forts with little windows, and have slate on their roofs. They crowd in on streets that are narrow, and wind.",
    "landmarks": [
     {
      "name": "Cordamora Palace",
@@ -3040,7 +3040,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Busy merchant town dealing in ice peppers and gems."
+   "look": "Merchants keep the town busy, with ice peppers and with gems."
   },
   {
    "id": "mehar",
@@ -3092,7 +3092,7 @@
    "path_err": 80,
    "spread_miles": 80,
    "snowline": "winter",
-   "look": "Coastal range that many Saldaeans call the Sea Wall. Ice peppers grow in the landward foothills, and gems are mined.",
+   "look": "A good many Saldaeans call this coastal range the Sea Wall. On the landward side ice peppers grow in the foothills, and there are mines for gems.",
    "src": [
     {
      "book": "KoD",
@@ -3175,7 +3175,7 @@
      "dir": "N"
     }
    ],
-   "look": "Flat, stony ground where nothing grows, close to the Blight.",
+   "look": "Close to the Blight the ground turns flat and stony, and nothing grows on it.",
    "src": [
     {
      "book": "ToM",
@@ -3192,7 +3192,7 @@
    "type": "road",
    "region": "saldaea",
    "importance": 4,
-   "character": "Major east-west road, south of the Proska Flats. End points not given.",
+   "character": "A major road, it runs from east to west on the south side of the Proska Flats. No book says where it begins, or where it ends.",
    "src": [
     {
      "book": "ToM",
@@ -3221,14 +3221,14 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Island shaped like a long spindle, splitting the Erinin in two. The land round it is flat, with marshy banks.",
+   "terrain": "The island is shaped like a long spindle, and splits the Erinin in two. On both sides the land is flat and the banks are marshy.",
    "size": {
     "miles_ns": 10,
     "miles_ew": 3.5,
     "note": "Length nearly ten miles in New Spring 4; width from the 1997 guide."
    },
    "population": "500,000 to 700,000 (Companion)",
-   "look": "A white walled city filling its island. The Shining Walls, white streaked with silver, stand with their feet in the river. Spiral, fluted and strangely shaped towers rise everywhere, many joined by bridges one or two hundred feet up.",
+   "look": "The city is white, and fills its island from shore to shore. Its Shining Walls are streaked with silver, and stand with their feet in the river. Above them rise towers everywhere, some fluted, some spiralling, some of shapes stranger than that, and many are joined by bridges one or two hundred feet up.",
    "landmarks": [
     {
      "name": "White Tower",
@@ -3357,7 +3357,7 @@
     }
    ],
    "height_ft": 600,
-   "look": "A thick, smooth shaft of bone white, taller than anything else in the city.",
+   "look": "It is a thick, smooth shaft the white of bone, and nothing else in the city is as tall.",
    "src": [
     {
      "book": "NS",
@@ -3397,7 +3397,7 @@
      "note": "in or beside the Ogier Grove"
     }
    ],
-   "look": "Leaf-carved stone slab deep in the Ogier Grove.",
+   "look": "Deep in the Ogier Grove is a slab of stone, carved with leaves.",
    "src": [
     {
      "book": "LoC",
@@ -3432,7 +3432,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Bridge village on the east bank.",
+   "look": "It is the village at the end of a bridge, on the east bank.",
    "src": [
     {
      "book": "Companion"
@@ -3444,7 +3444,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Bank of the Erinin, at the start of the road to Chachin and Shol Arbela."
+   "terrain": "Here on the bank of the Erinin begins the road to Chachin and Shol Arbela."
   },
   {
    "id": "daghain",
@@ -3466,7 +3466,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Bridge village on the east bank.",
+   "look": "One of the bridges comes down in this village, on the east bank.",
    "src": [
     {
      "book": "Companion"
@@ -3478,7 +3478,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Bank of the Erinin, at the start of the road to Shol Arbela and Fal Moran."
+   "terrain": "From the bank of the Erinin the road sets out here for Shol Arbela and Fal Moran."
   },
   {
    "id": "osenrein",
@@ -3500,7 +3500,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Bridge village on the east bank.",
+   "look": "On the east bank this village keeps the end of its bridge.",
    "src": [
     {
      "book": "Companion"
@@ -3512,7 +3512,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Bank of the Erinin, at the start of the Cairhien road."
+   "terrain": "The Cairhien road starts here, on the bank of the Erinin."
   },
   {
    "id": "alindaer",
@@ -3534,7 +3534,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Brick houses of two and three storeys under blue tile roofs.",
+   "look": "The houses are brick, two and three storeys high, and roofed with blue tile.",
    "src": [
     {
      "book": "NS",
@@ -3554,7 +3554,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Bank of the Erinin, at the start of the Caemlyn road."
+   "terrain": "Anyone bound for Caemlyn starts here, on the bank of the Erinin."
   },
   {
    "id": "darein",
@@ -3576,7 +3576,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Red and brown brick village at the foot of the west bridge.",
+   "look": "At the foot of the west bridge the village is built of brick, some of it red and some of it brown.",
    "src": [
     {
      "book": "TDR",
@@ -3600,7 +3600,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Bank of the Erinin, at the start of the road toward Dragonmount."
+   "terrain": "A road sets out from here, on the bank of the Erinin, toward Dragonmount."
   },
   {
    "id": "jualdhe",
@@ -3622,7 +3622,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Brick bridge village on the west bank.",
+   "look": "It is a brick village on the west bank, with a bridge of its own.",
    "src": [
     {
      "book": "TSR",
@@ -3642,7 +3642,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Bank of the Erinin, at the start of the Maradon road."
+   "terrain": "The Maradon road begins here, on the bank of the Erinin."
   },
   {
    "id": "dorlan",
@@ -3665,7 +3665,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "About fifteen slate-roofed houses with cow barns, making cheese.",
+   "look": "There are about fifteen houses, with slate roofs, and barns for the cows. The village makes cheese.",
    "src": [
     {
      "book": "TGS",
@@ -3734,8 +3734,8 @@
     }
    ],
    "height_note": "No figure exists in the novels. It rises higher above the clouds than most mountains stand below them, and would be a giant even in the Spine. Suggested display height 25,000 to 30,000 feet.",
-   "terrain": "Lone volcano on a flat plain.",
-   "look": "A lone, vast mountain with a jagged broken top and one side blasted open, never without a streamer of smoke. Clouds ring it less than halfway up. The ground is warm, so snow keeps only near the summit. Its evening shadow sometimes reaches the city.",
+   "terrain": "All around the volcano the plain is flat.",
+   "look": "One vast mountain rises alone. Its top is broken and jagged and one of its sides has been blasted open, and a streamer of smoke is always blowing from it. Clouds ring it less than halfway up. The ground is warm, so snow keeps only near the summit. In the evening its shadow sometimes reaches the city.",
    "src": [
     {
      "book": "NS",
@@ -4436,7 +4436,7 @@
    "spread_miles": 130,
    "snowline": "winter",
    "terrain": "Low, lopsided heaps of half-buried boulders cut by steep, twisting passes. Runs north-west to south-east, and a rider can go days without seeing a house.",
-   "look": "Rough stony hills with thin forest and small meadows. The name has nothing to do with great height.",
+   "look": "The hills are rough and stony, with thin forest on them and small meadows in between. It was not for their height that anybody named them.",
    "src": [
     {
      "book": "TPoD",
@@ -4501,7 +4501,7 @@
    "terrain": "Rolling grass without end, with thickets few and far apart.",
    "climate": "Temperate; dry grass and strong wind, cold winters.",
    "ground": "Unfarmed grassland, once settled under vanished kingdoms.",
-   "look": "Empty grass to every horizon; now and then a copse, a ruin, or a line of bright Tinker wagons.",
+   "look": "The grass is empty to every horizon. Now and then there is a copse, or a ruin, or the bright wagons of the Traveling People in a line.",
    "src": [
     {
      "book": "TSR",
@@ -4547,8 +4547,8 @@
     }
    ],
    "status": "ruined",
-   "terrain": "Hollow with a pool, inside a stedding empty of Ogier for three thousand years.",
-   "look": "Huge weathered fragments of a toppled statue. One boulder is an eye of the High King, large enough for people to shelter against.",
+   "terrain": "In the hollow there is a pool. This was a stedding, but for three thousand years no Ogier has lived in it.",
+   "look": "A statue lies toppled here, in huge and weathered pieces. One boulder is an eye of the High King, and people can shelter against it.",
    "src": [
     {
      "book": "EotW",
@@ -4603,7 +4603,7 @@
     }
    ],
    "terrain": "Thick forest with occasional broad meadows, straddling Andor's northern border east of the Tar Valon road.",
-   "look": "Tall pine, leatherleaf and oak mixed with grey-branched trees.",
+   "look": "Tall pine, leatherleaf and oak grow here, and among them are trees with gray branches.",
    "src": [
     {
      "book": "WH",
@@ -4681,7 +4681,7 @@
     "maradon"
    ],
    "path_err": 60,
-   "character": "Tar Valon to Maradon, passing north-east of the Black Hills.",
+   "character": "From Tar Valon it goes to Maradon, and passes to the north-east of the Black Hills.",
    "src": [
     {
      "book": "TSR",
@@ -4764,7 +4764,7 @@
    ],
    "outline_err": 50,
    "climate": "Temperate, with snowy winters.",
-   "terrain": "Hills in the middle, mountains north and east. The east has been nearly empty since the Aiel War.",
+   "terrain": "The middle of the country is hills, and there are mountains to the north and the east. Since the Aiel War hardly anyone has lived in the eastern part.",
    "ground": "Terraced, tidily squared farms; land near the Spine largely deserted since the Aiel War.",
    "architecture": "Severe and geometric: straight lines, right angles, exact proportion, dark plain colours with little ornament.",
    "banner": "Many-rayed golden sun rising on blue",
@@ -4849,8 +4849,8 @@
    "aliases": [
     "Al'cair'rahienallen"
    ],
-   "terrain": "Hills cut and terraced into straight lines.",
-   "look": "High grey walls with square towers, set as an exact square against the river. Every hill inside is cut into straight terraces, and paved streets cross only at right angles. Broken-topped towers many times the height of the walls stand wrapped in scaffolding.",
+   "terrain": "Even the hills have been cut and terraced into straight lines.",
+   "look": "The walls are high and gray with square towers, and they make an exact square against the river. Inside, every hill has been cut into straight terraces, and where paved streets cross, they cross at right angles. Many times as high as the walls are the towers, and their tops are broken off. Scaffolding wraps them.",
    "landmarks": [
     {
      "name": "Sun Palace",
@@ -5003,7 +5003,7 @@
      "note": "grounds of Lord Barthanes' manor"
     }
    ],
-   "look": "Thick square slab taller than a man, plain at the back and carved with vines on the front, standing on cropped grass inside its own wall.",
+   "look": "Behind a wall of its own, on cropped grass, there is a thick square slab that is taller than a man. Its back is plain. Its front is carved with vines.",
    "src": [
     {
      "book": "TGH",
@@ -5049,7 +5049,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Village on a hill cut into terraces, with square stone houses along straight streets and an inn called The Nine Rings.",
+   "look": "The hill under the village has been cut into terraces. Square stone houses line its straight streets, and there is an inn called The Nine Rings.",
    "landmarks": [
     {
      "name": "male Choedan Kal statue",
@@ -5101,7 +5101,7 @@
     }
    ],
    "status": "abandoned",
-   "look": "Slate-roofed, angular stone houses on terraced hills along dead-straight streets. Marble merchants' halls, two squares, and a broad flat bridge over a small river that runs north through the middle.",
+   "look": "The streets run dead straight over terraced hills, between angular houses of stone under slate. There are two squares and merchants' halls of marble, and through the middle a small river flows north, with a broad flat bridge over it.",
    "src": [
     {
      "book": "TFoH",
@@ -5169,7 +5169,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "High grey walls on hills beside the western mouth of the pass. Far bigger than Taien."
+   "look": "Where the pass opens to the west, the town lies on hills beside it, behind high gray walls. Taien is far smaller."
   },
   {
    "id": "taien",
@@ -5195,7 +5195,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "High grey walls and stone houses at the foot of the winding eastern approach to the pass.",
+   "look": "The eastern road winds up to the pass, and at the foot of it stands this town. It has high gray walls and houses of stone.",
    "changes": [
     {
      "what": "Destroyed by the Shaido. Soot streaks the houses and the dead hang from the walls.",
@@ -5259,8 +5259,8 @@
      "how": "source"
     }
    ],
-   "terrain": "Main pass through the Spine, winding, with narrows a hundred men could hold.",
-   "look": "Wide, bare, winding valley between snow-capped walls. Remains that may be ancient docks stand strangely high and dry on the slopes.",
+   "terrain": "This is the main way through the Spine. It winds, and in its narrows a hundred men could hold it.",
+   "look": "The valley is wide and bare, and winds between walls with snow on top. High and dry on the slopes there are strange remains, which may once have been docks.",
    "src": [
     {
      "book": "TFoH",
@@ -5340,7 +5340,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Dusty, unwalled river place, mostly single-storey brick and stone, with a dock nearly the twin of Aringill's.",
+   "look": "The town lies by the river, dusty and without a wall. Most of it is a single storey high, in brick and stone. Its dock could nearly be the twin of the one in Aringill.",
    "src": [
     {
      "book": "LoC",
@@ -5377,7 +5377,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "One-storey timber houses on dirt streets by the river.",
+   "look": "By the river there are dirt streets, and along them houses of timber, one storey high.",
    "src": [
     {
      "book": "TDR",
@@ -5420,7 +5420,7 @@
      ]
     }
    ],
-   "look": "Three stone wells in a small copse just off the road.",
+   "look": "Just off the road there is a small copse, and in it are three wells lined in stone.",
    "src": [
     {
      "book": "LoC",
@@ -5433,7 +5433,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Rolling plain whose low ridges hide more than they seem to."
+   "terrain": "The plain rolls, and its low ridges hide more than they seem to."
   },
   {
    "id": "kinslayers-dagger",
@@ -5471,7 +5471,7 @@
    "path_err": 45,
    "spread_miles": 70,
    "snowline": "year-round",
-   "look": "Saw-edged, snow-capped peaks above rolling foothills.",
+   "look": "Over the rolling foothills rise peaks like the teeth of a saw, with snow on them.",
    "terrain": "Mines and foothills on the south side; hard to cross.",
    "src": [
     {
@@ -5530,7 +5530,7 @@
     "jangai-pass",
     "tarwins-gap"
    ],
-   "look": "A wall of mountains that dwarfs every other range, snow-capped even in unnatural heat, its tallest peaks well above the clouds.",
+   "look": "Beside this wall of mountains every other range is small. Its tallest peaks rise well above the clouds, and even when the heat is not natural there is snow on them.",
    "terrain": "North-south barrier between the Westlands and the Aiel Waste, crossed by only a handful of passes.",
    "peak_note": "No height given in the books. All peaks are lower than Dragonmount.",
    "src": [
@@ -5617,7 +5617,7 @@
    ],
    "outline_err": 50,
    "climate": "Temperate: warm summers, snowy winters.",
-   "terrain": "Fertile flat or rolling farmland in the east; rough, thinly peopled hills west of Whitebridge.",
+   "terrain": "In the east lies farmland, fertile, and flat or gently rolling. West of Whitebridge the hills are rough, and few people live in them.",
    "ground": "Hedged or stone-walled fields, orchards, lumber woods.",
    "architecture": "Brick, stone and timber; slate, tile or thatched roofs. Pale Ogier stone in Inner Caemlyn.",
    "banner": "White Lion rampant on red",
@@ -5686,8 +5686,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Gentle hills rising to a high centre; no major river.",
-   "look": "Outer walls of grey stone streaked silver and white, with tall round towers. Within, streets wander in every direction, climbing to the Inner City: its own white wall, purple, white and gold domes, and towers of glittering tile.",
+   "terrain": "Gentle hills rise toward a high centre. No great river comes here.",
+   "look": "The outer walls are of gray stone with silver and white running through it, and their towers are tall and round. Inside them the streets wander off in every direction. They climb at last to the Inner City, which has a white wall of its own, and domes of purple, white and gold, and towers that glitter with tile.",
    "population": "about 300,000",
    "size": {
     "wall_miles": 24,
@@ -5831,7 +5831,7 @@
      "how": "in"
     }
    ],
-   "look": "Pale carved stone built into the brick wall of a disused cellar under a shop. The cellar is a maze of flared brick columns.",
+   "look": "Under a shop is a cellar that nobody uses, a maze of brick columns that flare toward the top. One of its brick walls has a piece of pale, carved stone built into it.",
    "src": [
     {
      "book": "EotW",
@@ -5874,7 +5874,7 @@
     }
    ],
    "status": "unknown",
-   "look": "At the series' start only a farm.",
+   "look": "When the story begins there is only a farm here.",
    "changes": [
     {
      "what": "Becomes the Asha'man village, with a black wall enclosing four square miles.",
@@ -5929,8 +5929,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "River port on the Caemlyn Road.",
-   "look": "Walled town of tall brick and stone houses, with wooden docks thin as fingers. The bridge comes down in a stone-paved square at its centre.",
+   "terrain": "The Caemlyn Road meets the river here, and the town is a port.",
+   "look": "The town has a wall, and tall houses of brick and stone, and wooden docks as thin as fingers. In the middle of it is a square paved in stone, and there the bridge comes down.",
    "landmarks": [
     {
      "name": "White Bridge",
@@ -5994,8 +5994,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Forest and farms under the Mountains of Mist.",
-   "look": "Log wall nearly twenty feet high with timber watchtowers, enclosing stone and wood houses under slate and tile. No thatch. One wide road leaves east and another west.",
+   "terrain": "Around it are farms and forest, and over it the Mountains of Mist.",
+   "look": "The wall is made of logs and nearly twenty feet high, with watchtowers of timber. Behind it are houses of stone and wood under slate and tile, and not one has a roof of thatch. Two wide roads leave the town, one to the east and the other to the west.",
    "landmarks": [
     {
      "name": "The Stag and Lion",
@@ -6065,8 +6065,8 @@
    "aliases": [
     "Aridhol"
    ],
-   "terrain": "Forest beside the river, with a thinly wooded hill to the north.",
-   "look": "Enormous vine-covered walls with rubble slopes under every breach. Inside are pale marble palaces, a dome on almost every building, columned walks, dry bronze fountains and broken towers. After dark a faintly glowing silver-grey fog, Mashadar, creeps through the streets.",
+   "terrain": "The ruins lie in forest beside the river. To the north is a hill with few trees on it.",
+   "look": "The walls are enormous. Vines cover them, and under every breach there is a slope of rubble. Inside are palaces of pale marble, and walks between columns, and bronze fountains that have run dry. Nearly every building has a dome, and the towers are broken. When night falls a fog creeps through the streets, silver-gray and faintly glowing, and its name is Mashadar.",
    "changes": [
     {
      "what": "Destroyed when saidin is cleansed, leaving a vast smooth pit.",
@@ -6157,8 +6157,8 @@
      ]
     }
    ],
-   "terrain": "Flat grassland with a few thickets, set back from the river.",
-   "look": "Plain cylinder of burnished steel, seamless, with no door or window, flashing in the sun.",
+   "terrain": "The land is flat grass with a few thickets, and the river runs some way off.",
+   "look": "It is a plain cylinder of burnished steel, flashing in the sun. There is no seam in it, and no window, and no door.",
    "height_ft": 200,
    "src": [
     {
@@ -6208,8 +6208,8 @@
      ]
     }
    ],
-   "terrain": "Half-mile stretch where the Arinelle runs between high bluffs.",
-   "look": "Both bluffs are cut into a procession of crowned men and women a hundred feet tall, no two alike. Those at the north end are worn almost blank. The river washes round their feet.",
+   "terrain": "For half a mile the Arinelle runs between high bluffs.",
+   "look": "Both bluffs have been carved into a procession of men and women, crowned and a hundred feet tall, and no two are alike. At the north end their faces are worn almost blank. The river washes around their feet.",
    "src": [
     {
      "book": "EotW",
@@ -6249,7 +6249,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Walled town with long docks of tarred timber behind high stone wing-walls. Flat grey paving and a mix of roofs.",
+   "look": "Behind high wing-walls of stone lie the docks, which are long and made of tarred timber. The town has a wall, flat gray paving, and roofs of every kind.",
    "src": [
     {
      "book": "TDR",
@@ -6311,7 +6311,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Middling border town.",
+   "look": "It is a town on the border, and of a middling size.",
    "src": [
     {
      "book": "Companion",
@@ -6372,7 +6372,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "One street, with a red-brick, thatched inn.",
+   "look": "There is only one street. The inn on it is of red brick, and thatched.",
    "src": [
     {
      "book": "TFoH",
@@ -6441,7 +6441,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Neat, vine-covered brick houses and narrow lanes.",
+   "look": "Vines grow over the brick of its houses, which are neat, and its lanes are narrow.",
    "src": [
     {
      "book": "EotW",
@@ -6481,7 +6481,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Roadside farming village.",
+   "look": "The village farms the land beside the road.",
    "note": "Order along the road uncertain, except that Market Sheran is east and Arien west of Four Kings.",
    "src": [
     {
@@ -6519,7 +6519,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Roadside farming village.",
+   "look": "Farms, and a village among them, and the road going by.",
    "src": [
     {
      "book": "EotW",
@@ -6557,7 +6557,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Big, scruffy place, bigger than most villages, where a heavily used road from the south meets the Caemlyn Road. It lives off wagon trains, and few farms lie near it.",
+   "look": "A road from the south meets the Caemlyn Road here, and it is heavily used. Bigger than most villages and scruffier too, the place lives off the wagon trains. There are few farms near it.",
    "src": [
     {
      "book": "EotW",
@@ -6601,7 +6601,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Roadside farming village.",
+   "look": "It is a small farming place, with the road running through.",
    "src": [
     {
      "book": "EotW",
@@ -6637,7 +6637,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Little village.",
+   "look": "It is only a little village.",
    "src": [
     {
      "book": "TDR",
@@ -6674,7 +6674,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Mountain estates with rich alum beds."
+   "look": "These are estates in the mountains, and under them lie rich beds of alum."
   },
   {
    "id": "damelien",
@@ -6704,7 +6704,7 @@
    ],
    "confidence": "medium",
    "stated": true,
-   "look": "Three watermills on a small river."
+   "look": "The river is small, yet it turns three watermills."
   },
   {
    "id": "buryhill",
@@ -6734,7 +6734,7 @@
    ],
    "confidence": "medium",
    "stated": true,
-   "look": "Dry farms with low stone field walls."
+   "look": "The farms are dry, and low stone walls run around the fields."
   },
   {
    "id": "forel-market",
@@ -6813,7 +6813,7 @@
     -732
    ],
    "pos_err": 36,
-   "look": "Moderate village with three inns."
+   "look": "The village is neither large nor small, but it has three inns."
   },
   {
    "id": "cullens-crossing",
@@ -6925,7 +6925,7 @@
    "path_err": 60,
    "spread_miles": 90,
    "snowline": "winter",
-   "look": "Barren, dead-looking hills, bad going for horses. The Caemlyn Road bends round them.",
+   "look": "The hills are barren and look dead, and horses go badly on them. The Caemlyn Road bends around.",
    "src": [
     {
      "book": "EotW",
@@ -7003,7 +7003,7 @@
     "caemlyn"
    ],
    "path_err": 35,
-   "character": "Main east-west highway of Andor, packed earth, wider than the North Road. From Baerlon it runs two days through low hills, in cuttings where needed, curving slowly south through empty forest to Whitebridge.",
+   "character": "This is Andor's great highway from east to west. It is of packed earth, and wider than the North Road. From Baerlon it goes for two days through low hills, with cuttings where it needs them, and then bends slowly south through empty forest to Whitebridge.",
    "src": [
     {
      "book": "EotW",
@@ -7095,7 +7095,7 @@
     "jangai-pass",
     "taien"
    ],
-   "character": "Broad and paved with stone.",
+   "character": "The road is broad, and paved with stone.",
    "src": [
     {
      "book": "TFoH",
@@ -7127,7 +7127,7 @@
     "fal-moran"
    ],
    "path_err": 50,
-   "character": "Links the four Borderland capitals.",
+   "character": "It joins the capitals of all four Borderlands.",
    "src": [
     {
      "book": "Map",
@@ -7318,7 +7318,7 @@
    ],
    "outline_err": 40,
    "climate": "Temperate, wet springs, real snow in winter; winter hangs on late in 998 NE.",
-   "terrain": "Rolling pasture and thick woods between two rivers, shut in by mountains and bog.",
+   "terrain": "Between two rivers lie rolling pastures and thick woods, and mountains and bog shut them in.",
    "ground": "Sheep pasture, tabac fields, apple orchards, stony farmland.",
    "architecture": "Thatched village houses, brick or stone foundations, no walls.",
    "towns": [
@@ -7379,8 +7379,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "The Westwood comes almost up to the houses on the west. The land falls gently east through hedged fields toward the Waterwood.",
-   "look": "Frame houses, mostly thatched, round a broad Green. The Winespring bursts from a low stone outcrop at the Green's west end and runs off east between willows.",
+   "terrain": "In the west the Westwood comes almost up to the houses. Eastward the land falls away gently, through fields with hedges around them, toward the Waterwood.",
+   "look": "Around a broad Green are the houses, built on wooden frames and for the most part thatched. The Winespring bursts out of a low outcrop of stone where the Green ends in the west, and runs off eastward between willows.",
    "landmarks": [
     {
      "name": "Winespring Inn",
@@ -7487,8 +7487,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "clearing in the Westwood, with fields between the yard and the trees",
-   "look": "Home of Tam al'Thor and his son Rand. A plain wooden farmhouse under steep thatch, a barn and a stone sheep pen stand in a triangle round the yard, with a tall conical shed for curing tabac by the fields. The nearest neighbours, the Dautrys, are an hour away.",
+   "terrain": "The farm is a clearing in the Westwood, with its fields between the yard and the trees.",
+   "look": "Tam al'Thor lives here with his son Rand. Around the yard stand a plain wooden farmhouse under steep thatch, a barn, and a stone pen for the sheep, and by the fields there is a tall shed shaped like a cone, where tabac is cured. Their nearest neighbours are the Dautrys, an hour away.",
    "src": [
     {
      "book": "EotW",
@@ -7540,7 +7540,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Thatched houses gathered on and around a domed hill.",
+   "look": "The hill is like a dome, and there are thatched houses on it and all around it.",
    "src": [
     {
      "book": "EotW",
@@ -7584,8 +7584,8 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Foggy riverbank.",
-   "look": "Tall, close-set houses on redstone foundations against floods. The ferry is a barge hauled along ropes.",
+   "terrain": "The riverbank is often in fog.",
+   "look": "The river floods, and so the houses, which are tall and close together, stand on foundations of redstone. The ferry is a barge, and it is hauled along ropes.",
    "src": [
     {
      "book": "EotW",
@@ -7639,7 +7639,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Thatched village the size of Emond's Field, round a green with a stone-walled spring pond and an inn called The Goose and Pipe."
+   "look": "It is as big as Emond's Field, and thatched like it. On the green there is a spring, with a pond that has a stone wall around it, and an inn called The Goose and Pipe."
   },
   {
    "id": "westwood",
@@ -7665,7 +7665,7 @@
      "dir": "E"
     }
    ],
-   "look": "Dense old woodland. The al'Thor farm lies inside it.",
+   "look": "The wood is old and dense, and the al'Thor farm lies inside it.",
    "src": [
     {
      "book": "EotW",
@@ -7707,7 +7707,7 @@
      "dir": "W"
     }
    ],
-   "look": "Wet woodland of streams and ponds.",
+   "look": "This is a wet wood, full of streams and ponds.",
    "src": [
     {
      "book": "EotW",
@@ -7747,7 +7747,7 @@
      "how": "between"
     }
    ],
-   "look": "Trackless bog closing off the Two Rivers from the east.",
+   "look": "On the east a bog without any path through it shuts off the Two Rivers.",
    "src": [
     {
      "book": "EotW",
@@ -7792,7 +7792,7 @@
    ],
    "path_err": 50,
    "spread_miles": 20,
-   "look": "Dry, sparse foothills.",
+   "look": "The foothills here are dry, and not much grows on them.",
    "src": [
     {
      "book": "EotW",
@@ -7837,7 +7837,7 @@
    "path_err": 60,
    "spread_miles": 140,
    "snowline": "year-round",
-   "look": "Long chain of high, cloud-wrapped, snow-topped peaks. Folk think them unlucky.",
+   "look": "Peak after peak, the chain runs on, high and wrapped in cloud and with snow on top. Folk think them unlucky.",
    "terrain": "Runs north to south, dividing Arad Doman and Tarabon from Andor and Ghealdan. Rich mines of iron, copper, silver and gold near Baerlon. Passes are few and hard.",
    "src": [
     {
@@ -7901,8 +7901,8 @@
    "aliases": [
     "the Mountain Home"
    ],
-   "terrain": "Mountainside above a long, narrow valley with the headwater of the White River on its floor.",
-   "look": "Nothing stands. Lumps and glazed shards of melted stone lie among stunted, wind-bent trees less than thirty feet tall.",
+   "terrain": "It was built on the side of a mountain. Below is a long and narrow valley, and on its floor is the headwater of the White River.",
+   "look": "Nothing is left standing. Among stunted trees, bent by the wind and less than thirty feet tall, lie lumps and glazed shards of stone that has melted.",
    "src": [
     {
      "book": "TSR",
@@ -7942,7 +7942,7 @@
      "how": "source"
     }
    ],
-   "look": "Carved slab standing alone on a bare mountainside among stunted trees.",
+   "look": "On a bare mountainside, among stunted trees, one carved slab stands by itself.",
    "src": [
     {
      "book": "TSR",
@@ -7990,7 +7990,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Great Trees set wide apart. In the town's middle a single stump nearly a hundred paces across serves as a meeting floor. Ogier mound-houses are grown over with grass and flowers.",
+   "look": "The Great Trees grow wide apart. In the middle of the town is the stump of one, nearly a hundred paces across, and people meet on it. The Ogier live in mounds, and grass and flowers have grown over those.",
    "src": [
     {
      "book": "TGH",
@@ -8103,7 +8103,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Woodland along the eastern edge of the field."
+   "look": "Along the eastern edge of the field there is woodland."
   },
   {
    "id": "stedding-qichen",
@@ -8829,7 +8829,7 @@
      "how": "in"
     }
    ],
-   "look": "A leaning golden spire of something like metal lace, standing about seventy paces above the trees. The people of the hills fear it, and no village lies within four days of it.",
+   "look": "Some seventy paces above the trees leans a golden spire, made of something like metal lace. The people of the hills are afraid of it, and there is no village within four days.",
    "src": [
     {
      "book": "TPoD",
