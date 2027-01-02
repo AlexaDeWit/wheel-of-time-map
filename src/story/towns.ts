@@ -31,6 +31,7 @@ const FATES: Record<string, Partial<Record<State, Fate>>> = {
   caemlyn: { burning: { burnt: 0.15, walls: true, smoke: [3, 260] }, lost: { burnt: 0.6, walls: true, is: 'ruined', smoke: [3, 260] }, ruined: { burnt: 0.6, walls: true, is: 'ruined' } },
   chachin: { rubble: { burnt: 0.95, is: 'destroyed' } },
   'fal-dara': { burning: torched, burnt: gutted }, 'fal-moran': { burning: torched, burnt: gutted }, 'ankor-dail': { burning: torched, burnt: gutted },
+  'al-seen-farm': { empty: { is: 'abandoned' } },
   medo: { burning: { ...torched, smoke: [1, 40] }, burnt: gutted },
 };
 const WHOLE: Fate = {}, ASHES: Fate = { burnt: 1, is: 'destroyed' };

@@ -62,6 +62,33 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 7), is: 'green', what: 'On the Field of Merrilor the grass has come up thick and green, in the middle of a dead land.', basis: 'book', why: 'How far the green reaches is a guess.', src: book('AMoL', 7, 16) },
     { from: at('AMoL', 37), is: 'gone', basis: 'book', src: book('AMoL', 37, 'epilogue') },
   ] },
+  // Winter storms of the south, and single storms that the books tell of.
+  cemaros: { place: 'illian-city', first: 'gone', weather: true, turns: [
+    { from: at('TPoD', 21), is: 'storm', what: 'The cemaros is months late this winter, and people say it is making up for lost time. One storm after another drives in off the sea, and the country round Illian has turned to mud.', basis: 'book', why: 'That these storms lash the whole southern coast, and that few ships put out while they last, is inferred.', src: book('TPoD', 21, 22) },
+    { from: at('WH', 15), is: 'storm', place: 'ebou-dar', what: 'No snow falls on Ebou Dar. Winter there is thunder and icy rain from the sea, and in between a dampness that gets into the bones.', basis: 'book', src: book('WH', 15, 29) },
+    { from: at('CoT', 24), is: 'storm', place: 'tear-city', what: 'A storm has come down on Tear, off the Dragonwall this time. In a manor house far out in the country the lamps are burning by midafternoon, and the windows shake with every clap.', basis: 'book', why: 'This one came from inland. That gales still blow in from the sea as well is inferred.', src: book('CoT', 24) },
+    { from: at('KoD', 0), is: 'gone', basis: 'guess', why: 'No book says when the last of them blew over. In the north the snow is melting by then.', src: [] },
+  ] },
+  'storm-four-kings': { place: 'four-kings', first: 'gone', weather: true, turns: [
+    { from: at('EotW', 32), is: 'storm', what: 'It has been muttering over Four Kings since before dark. Once the storm breaks there is nothing to see of the town but what the lightning shows.', basis: 'book', why: 'Nobody says how far it reached, so we guessed.', src: book('EotW', 32, 33) },
+    { from: at('EotW', 34), is: 'gone', basis: 'inferred', why: 'It doesn’t rain again on the way to Caemlyn.', src: book('EotW', 34) },
+  ] },
+  'storm-toman-head': { place: 'falme', first: 'gone', weather: true, turns: [
+    { from: at('TGH', 41), is: 'storm', what: 'A cold rain has settled on the hills of Toman Head, and the thunder goes on into the night. In one village nobody is left to hear it.', basis: 'book', why: 'How far the storm reaches is a guess.', src: book('TGH', 41) },
+    { from: at('TGH', 42), is: 'gone', basis: 'inferred', why: 'The next chapter has no rain.', src: book('TGH', 42) },
+  ] },
+  'storm-illian': { place: 'illian-city', first: 'gone', weather: true, turns: [
+    { from: at('TDR', 43), is: 'storm', what: 'Clouds have come over Illian so thick that evening falls early, and everybody with a roof has gone under it. Then comes the rain, and the thunder with it.', basis: 'book', why: 'The books follow it in the city alone. Its edges are ours.', src: book('TDR', 43, 44) },
+    { from: at('TDR', 45), is: 'gone', basis: 'inferred', why: 'It dies down in the same night.', src: book('TDR', 44) },
+  ] },
+  'storm-tear': { place: 'tear-city', first: 'gone', weather: true, turns: [
+    { from: at('TDR', 49), is: 'storm', what: 'It has rained on Tear for three days and as many nights, some of them with thunder. Outside the walls a street is as deep in mud as a field.', basis: 'book', why: 'How far the rain reaches is a guess.', src: book('TDR', 49) },
+    { from: at('TDR', 50), is: 'gone', basis: 'book', src: book('TDR', 50, 52) },
+  ] },
+  'storm-two-rivers': { place: 'emonds-field', first: 'gone', weather: true, turns: [
+    { from: at('TSR', 40), is: 'storm', what: 'The Waterwood drips from end to end. It has poured four times in a week, and one of those evenings the clouds were black and full of lightning.', basis: 'book', why: 'How far the storms reach is a guess. An Aes Sedai had called up the first of them.', src: book('TSR', 40) },
+    { from: at('TSR', 41), is: 'gone', basis: 'guess', why: 'No book says when the weather cleared.', src: [] },
+  ] },
   'hunger-cairhien': { place: 'cairhien-city', first: 'gone', weather: true, turns: [
     { from: at('TDR', 37), is: 'idle', what: 'Cairhien is at war with itself. Villages along the Erinin lie empty, and the smoke of others can be seen from the river.', basis: 'book', why: 'That the fields lie idle too, and how far, is inferred.', src: book('TDR', 37) },
     { from: at('KoD', 0), is: 'gone', basis: 'guess', why: 'New farmers were to be settled there by the next year.', src: book('LoC', 17) },
@@ -95,6 +122,30 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   'al-thor-farm': { place: 'al-thor-farm', turns: [
     { from: at('TSR', 29), is: 'burnt', what: 'The al’Thor farm has burned. A chimney is still standing, and so is the stone sheep pen.', basis: 'book', src: book('TSR', 29) },
+  ] },
+  'aybara-farm': { place: 'aybara-farm', turns: [
+    { from: at('TSR', 29), is: 'burnt', what: 'The Aybara farm has burned, and nobody who lived there is left. Men from Emond’s Field have buried all fourteen on the low hill, among the apple trees.', basis: 'book', src: book('TSR', 29, 40) },
+  ] },
+  'aybara-graves-new': { place: 'aybara-farm', first: 'gone', turns: [{ from: at('TSR', 29), is: 'as-drawn', basis: 'book', src: book('TSR', 29, 40) }] },
+  'al-seen-kin': { place: 'al-seen-farm', first: 'gone', turns: [
+    { from: at('TSR', 32), is: 'as-drawn', what: 'Kin and neighbours have moved in with Jac al’Seen, away from the woods, and their carts fill his yard. Boys with bows keep watch from the thatch.', basis: 'book', src: book('TSR', 32) },
+    { from: at('TSR', 33), is: 'gone', basis: 'book', src: book('TSR', 33) },
+  ] },
+  'al-seen-farm': { place: 'al-seen-farm', turns: [
+    { from: at('TSR', 33), is: 'empty', what: 'Jac al’Seen has hitched up every wagon and gone off to the village with his whole household. The flock and the cattle went along.', basis: 'book', src: book('TSR', 33) },
+    { from: at('LoC', 0), is: 'as-drawn', basis: 'guess', why: 'No book says when he went home.', src: [] },
+  ] },
+  'whitecloak-camp-watch-hill': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 29), is: 'as-drawn', what: 'The Children of the Light have come to the Two Rivers. Their white tents lie below Watch Hill in long straight rows, enough of them for a second village.', basis: 'book', src: book('TSR', 29, 31, 33) },
+    { from: at('TSR', 45), is: 'gone', what: 'The Whitecloaks’ camp below Watch Hill is empty.', basis: 'inferred', why: 'They ride down to Emond’s Field and are still there when the fighting ends. Nobody sees a camp when Watch Hill is next described.', src: book('TSR', 45, 53, 56) },
+  ] },
+  'watch-hill-ringed': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Watch Hill has shut itself in behind a ring of wagons and carts. On a tall pole before the White Boar flies the Red Eagle of old Manetheren.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
+  ] },
+  'deven-ride-ringed': { place: 'deven-ride', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Wagons and carts block every way into Deven Ride. Trollocs are camped round about, and the village waits for them.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
   ] },
   'thanes-mill': { place: 'emonds-field', turns: [
     { from: at('TSR', 56), is: 'burnt', what: 'Master Thane’s mill has burned in the fight for the Two Rivers.', basis: 'book', src: book('TSR', 56) },
