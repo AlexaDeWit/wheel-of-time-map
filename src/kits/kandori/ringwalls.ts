@@ -1,5 +1,6 @@
 // The three walls of Chachin, where the Bridge of Sunrise comes in. +z is outside. Lan rides in here behind the merchants' wagons.
-// The bottom of the moat is at y = 0, because a hole can't be dug. The ground on both sides is raised.
+// The bottom of the moat is at y = 0, and the ground on both sides is raised. On the map the moat is dug, and the first wall with its
+// bridge and fortress stands at each of the two dozen gates: see `moat` in format.ts.
 import { GRASS } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { curtain, gateway, parapet, steps } from '../shienar/forts';
@@ -18,7 +19,7 @@ const WALLS = [
   { z: 300 - APART, walk: 64, thick: 24, gate: 80, tower: 98, wide: 40, roof: BLUE },
   { z: 300 - 2 * APART, walk: 82, thick: 30, gate: 100, tower: 120, wide: 46, roof: RED },
 ] as const;
-const FACE = WALLS[0].z, LIP = FACE + MOAT, FORT = 130, END = LIP + FORT, SLOPE = 60, BACK = WALLS[2].z - 110;
+const FACE = WALLS[0].z, LIP = FACE + MOAT, FORT = 130, END = LIP + FORT, SLOPE = 60, BACK = WALLS[2].z - 110, MIDDLE = (END + BACK) / 2;
 const N = book('NS', 22);
 
 /** A wall with its gate in the middle, a tower on each side of that, and one more near each end. */
@@ -38,7 +39,7 @@ function ring(b: Raise, { z, walk, thick, gate, tower: high, wide, roof }: (type
 }
 
 export const ringwalls: Building = {
-  id: 'chachin-ringwalls', name: 'The three walls of Chachin', place: 'chachin', ground: [466, 1300], sign: null,
+  id: 'chachin-ringwalls', name: 'The three walls of Chachin', place: 'chachin', ground: [466, 1300], sign: null, moat: { deep: DEEP, near: FACE - MIDDLE, far: LIP - MIDDLE, wall: FACE - WALLS[0].thick / 2 - MIDDLE, back: FACE - MIDDLE - 100 },
   says: [
     { what: 'Three walls with towers ring the city, each higher than the one outside it.', basis: 'book', src: N },
     { what: 'A deep dry moat, a hundred paces wide, lies round them. Two dozen bridges cross it, each with a fortress at its mouth.', basis: 'book', src: N },
@@ -53,7 +54,7 @@ export const ringwalls: Building = {
     { what: 'Six arches carry the bridge.', basis: 'guess', why: 'It has to cross three hundred feet.' },
   ],
   build(whole) {
-    const b = whole.from(0, 0, -(END + BACK) / 2), city = b.from(0, DEEP, 0);
+    const b = whole.from(0, 0, -MIDDLE), city = b.from(0, DEEP, 0);
     b.put('strip', GROUND, 0, 0, FACE + MOAT / 2, { size: [X * 2 - 2, 0.15, MOAT], seen: 0, shade: 0.72 });
     // Ground on both sides, and the slopes at the ends.
     for (const [z0, z1] of [[BACK, FACE], [LIP, END]] as const) b.put('terrace', STONE, 0, 0, (z0 + z1) / 2, { size: [X * 2, DEEP, z1 - z0], seen: 0, shade: GRAY });

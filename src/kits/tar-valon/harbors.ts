@@ -8,26 +8,28 @@ import { MOUTH, QUAY, RING, STREET, THICK, WALL, WHARF } from './harbor-parts';
 import { BRONZE, BROWN, DARK, PAVING, REDSTONE, SACK, SILVER, WHITE } from './mats';
 
 const TAU = Math.PI * 2;
-export interface Basin { /** From the middle of the basin to the face of its wall, in feet. */ r: number; chain: 'up' | 'down'; /** Ways through to the city. */ ways: number; ships: number }
+export interface Basin { /** From the middle of the basin to the face of its wall, in feet. */ r: number; chain: 'up' | 'down'; /** Ways through to the city. */ ways: number; ships: number; /** On the map: the walls are so high over the water, and the city lies behind. */ top?: number }
 /** The river is y = 0. The mouth is at +z, and the city behind -z. */
-export function harbor(b: Raise, { r, chain, ways, ships }: Basin) {
+export function harbor(b: Raise, { r, chain, ways, ships, top }: Basin) {
+  const high = top ?? WALL, more = high - WALL;
   const R = r + THICK / 2, K = 0.78, off = MOUTH + 64 * K, a0 = Math.asin(off / R), n = Math.round(((TAU - 2 * a0) * R) / RING), step = (TAU - 2 * a0) / n;
   const wide = 2 * (R + THICK / 2) * Math.tan(step / 2) + 0.4, inner = 2 * r * Math.tan(step / 2);
   /** In the frame of stretch i, +z looks to the middle of the basin, and z = 0 is the middle of the wall. */
   const at = (a: number, out = 0) => b.from((R + out) * Math.sin(a), 0, (R + out) * Math.cos(a), Math.PI - a);
-  const arches = new Set(Array.from({ length: ways }, (_, k) => Math.round(n * (0.5 + 0.34 * (ways > 1 ? k / (ways - 1) - 0.5 : 0)))));
+  const arches = new Set(Array.from({ length: ways }, (_, k) => Math.round(n * (0.5 + (top ? 0.26 : 0.34) * (ways > 1 ? k / (ways - 1) - 0.5 : 0)))));
   for (let i = 0; i < n; i++) {
     const a = a0 + (i + 0.5) * step, q = at(a), gateSide = i < 1 || i >= n - 1;
     if (arches.has(i)) {
       q.put('box', WHITE, 0, -10, 0, { size: [wide, STREET + 10, THICK], seen: 0 }).put('ring-arch', WHITE, 0, STREET, 0, { size: [wide, undefined, undefined], seen: 0 });
+      if (more) q.put('box', WHITE, 0, WALL, 0, { size: [wide, more, THICK], seen: 0 });
       for (const y of [110.4, 158.4]) q.put('box', WHITE, 0, y, 0, { size: [wide, 4.8, THICK + 4.4], seen: 4, shade: 1.02 });
       for (const s of [1, -1]) q.put('redstone-arch', REDSTONE, 0, STREET, s * (THICK / 2 + 0.6), { seen: 0, shade: 1.15 });
-      for (const [turn, out] of [[0, THICK / 2], [Math.PI, THICK / 2]]) q.from(0, WALL, 0, turn).from(0, 0, out - 1.6).bays('battlement', WHITE, wide, 0, { seen: 0 });
+      for (const [turn, out] of [[0, THICK / 2], [Math.PI, THICK / 2]]) q.from(0, high, 0, turn).from(0, 0, out - 1.6).bays('battlement', WHITE, wide, 0, { seen: 0 });
       q.put('steps-harbor', WHITE, 0, QUAY, THICK / 2 + 3, { seen: 0 });
-      q.put('terrace', WHITE, 0, 0, -THICK / 2 - 42, { size: [130, STREET, 84], seen: 0, shade: 0.9 }).put('strip', PAVING, 0, STREET, -THICK / 2 - 42, { size: [60, 0.14, 84], seen: 0 });
-    } else q.put('ring-wall', WHITE, 0, 0, 0, { size: [wide, undefined, undefined], seen: 0 });
+      if (!top) q.put('terrace', WHITE, 0, 0, -THICK / 2 - 42, { size: [130, STREET, 84], seen: 0, shade: 0.9 }).put('strip', PAVING, 0, STREET, -THICK / 2 - 42, { size: [60, 0.14, 84], seen: 0 });
+    } else q.put('ring-wall', WHITE, 0, 0, 0, { size: [wide, high, undefined], seen: 0 });
     for (const [turn, y] of [[0, 40], [Math.PI, 30]]) q.from(0, 0, 0, turn).put('veins', SILVER, b.between(-22, 22), y + (arches.has(i) ? 62 : b.between(0, 66)), THICK / 2 + 1.1, { size: [76 * b.between(0.9, 1.3), 52, undefined], seen: 2 });
-    if (i % 11 === 5 && !arches.has(i)) riverTower(b, (R + 8) * Math.sin(a), (R + 8) * Math.cos(a), 0.6, 0.92);
+    if (i % 11 === 5 && !arches.has(i)) riverTower(b, (R + 8) * Math.sin(a), (R + 8) * Math.cos(a), 0.6, (0.92 * high) / WALL);
     if (gateSide) continue;
     // The wharf goes all the way round but for the mouth. One shed in seven is missing, and none stands over the stairs.
     const Z = THICK / 2 + WHARF / 2; q.put('terrace-quay', WHITE, 0, 0, Z, { size: [inner, undefined, undefined], seen: 0 });
@@ -36,7 +38,7 @@ export function harbor(b: Raise, { r, chain, ways, ships }: Basin) {
     for (let k = 0; k < 3; k++) { const x = b.between(-60, 60), z = Z + b.between(-9, 12), turn = b.rng() * 6; if (arches.has(i) && Math.abs(x) < 30) continue; if (k === 0) q.put('grain-cart', 'wood', x, QUAY, z, { turn, seen: 3 }); else if (k === 1) q.put('sacks', SACK, x, QUAY, z, { turn, seen: 3 }); else for (const d of [0, 2.5, 5]) q.put('barrel', 'wood', x + d, QUAY, z, { shade: b.between(0.88, 1.12) }); }
   }
   for (const s of [-1, 1]) { // the two towers of the mouth, with the chain and the water gates
-    const x = s * off, z = R * Math.cos(a0); riverTower(b, x, z, K, 1.1); banner(b, x, 1.1 * 204 + 13, z, -0.35);
+    const x = s * off, z = R * Math.cos(a0); riverTower(b, x, z, K, (1.1 * high) / WALL); banner(b, x, (1.1 * 204 * high) / WALL + 13, z, -0.35);
     const face = b.from(s * (off - 48), 0, z, s > 0 ? Math.PI / 2 : -Math.PI / 2); face.put('chain-port', WHITE, 0, 0, 0, { seen: 0 });
     if (chain === 'down') b.from(s * (off - 51), 0, z, s > 0 ? Math.PI : 0).put('chain-slack', DARK, 4, -2, 0, { seen: 2, shade: 1.3 }); else b.from(0, 0, z, s > 0 ? Math.PI : 0).put('harbor-chain', DARK, -(MOUTH + 6) / 2, 3.2, 0, { seen: 0, shade: 1.25 });
     const a = s * (a0 + step * 0.52), leaf = at(a); for (const k of [-0.5, 0.5]) leaf.put('water-gate', 'wood', k * 51, 0, THICK / 2 + 9, { seen: 0 }).put('water-gate-straps', BRONZE, k * 51, 0, THICK / 2 + 9, { seen: 0, shade: 0.75 });
@@ -46,7 +48,7 @@ export function harbor(b: Raise, { r, chain, ways, ships }: Basin) {
     const a = a0 + (TAU - 2 * a0) * (0.04 + (0.92 * (i + b.between(0.15, 0.85))) / ships), [name, long] = b.pick(kinds), look: Look = { wood: b.pick(bands), shade: b.between(0.8, 1.15), sails: 'furled' };
     afloat(at(a), name, b.between(-8, 8), THICK / 2 + WHARF + 6 + long / 2, Math.PI / 2, look);
   }
-  for (let i = 0; i < 14; i++) { const a = b.rng() * TAU, q = r * b.between(0.15, 0.82); afloat(b, 'twelve', q * Math.sin(a), q * Math.cos(a), b.rng() * TAU, { wood: b.pick(bands), oars: true }); }
+  if (ships) for (let i = 0; i < 14; i++) { const a = b.rng() * TAU, q = r * b.between(0.15, 0.82); afloat(b, 'twelve', q * Math.sin(a), q * Math.cos(a), b.rng() * TAU, { wood: b.pick(bands), oars: true }); }
 }
 
 const SHARED = 'It is told of the other harbor. Both lie inside such a ring, and serve the same river trade.';

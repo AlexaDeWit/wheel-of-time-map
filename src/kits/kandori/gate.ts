@@ -1,5 +1,5 @@
 // A gate of Canluum: the wall, the dry moat in front of it, and one of the five bridges.
-// The bottom of the moat is at y = 0, because a hole can't be dug. The ground on both sides is raised.
+// The bottom of the moat is at y = 0, and the ground on both sides is raised. On the map the moat is dug: see `moat` in format.ts.
 import { GRASS, type Mat } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { curtain, gateway, parapet, roundTower, steps } from '../shienar/forts';
@@ -25,7 +25,7 @@ export function tower(b: Raise, x: number, z: number, thick: number, high: numbe
 }
 
 export const gate: Building = {
-  id: 'canluum-gate', name: 'A gate of Canluum', place: 'canluum', ground: [412, 470], sign: null,
+  id: 'canluum-gate', name: 'A gate of Canluum', place: 'canluum', ground: [412, 470], sign: null, moat: { deep: DEEP, near: FACE, far: LIP, wall: FACE - 13 },
   says: [
     { what: 'High gray walls with towers, and a dry moat round them, fifty paces wide and ten deep.', basis: 'book', src: book('NS', 15) },
     { what: 'Five broad bridges of stone cross it. Each has towers at both ends, as tall as the towers of the wall.', basis: 'book', src: book('NS', 15) },

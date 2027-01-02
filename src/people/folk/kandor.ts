@@ -18,19 +18,19 @@ const folk: Folk = {
       says: [book('Women on the farms wear wide trousers, embroidered like the men\'s, with ribbons.', 'NS 15', 'NS 20'), book('Some wear colored ribbons in their hair.', 'NS 15')],
     },
     {
-      id: 'merchant', name: 'A merchant of the guild', build: { frame: 'man', girth: 1.14, belly: 0.5 }, tall: [5.5, 6], weight: 1, moves: ['listen', 'talk', 'walk'],
+      id: 'merchant', name: 'A merchant of the guild', build: { frame: 'man', girth: 1.14, belly: 0.5 }, tall: [5.5, 6], weight: 1, where: 'town', moves: ['listen', 'talk', 'walk'],
       dyes: { a: ['navy', 'darkgreen', 'plum', 'charcoal'], c: ['charcoal', 'darkbrown'] },
       wear: (t) => t.flesh().breeches('c', { to: 0.62 }).boots('black').coat({ hem: 0.3 }).furCollar('black').chains('silver', { n: 3 }).hair('back').beard('forked'),
       says: [book('Silver chains across the chest are the sign of the merchants\' guild. Many wear earrings too.', 'NS 4', 'NS 15', 'LoC 5', 'WH 26'), book('Three chains mark a master merchant. Others wear two.', 'TSR 13', 'NS 24')],
     },
     {
-      id: 'merchantwoman', name: 'A woman of the guild', build: { frame: 'woman', girth: 1.1 }, tall: [5.1, 5.6], weight: 1, moves: ['stand', 'talk', 'walk'],
+      id: 'merchantwoman', name: 'A woman of the guild', build: { frame: 'woman', girth: 1.1 }, tall: [5.1, 5.6], weight: 1, where: 'town', moves: ['stand', 'talk', 'walk'],
       dyes: { a: ['crimson', 'navy', 'darkgreen', 'plum'] },
       wear: (t) => t.flesh().shoes('black').dress({ hem: 0.045, trim: 'silver' }).furCollar('black').chains('silver', { n: 2 }).hair('back').bun(),
       says: [book('Women trade here as men do, and wear the guild\'s chains.', 'NS 23', 'NS 24', 'WH 16'), guess('The dress under the chains.', 'The books show the chains more than the cloth.')],
     },
     {
-      id: 'guard', name: 'A guard of the palace', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.3, moves: ['guard'],
+      id: 'guard', name: 'A guard of the palace', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.3, where: 'city', moves: ['guard'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('red', { to: 0.62 }).boots('green', { to: 0.26 }).shirt('red').plate('steel', { low: 0.6 }).surcoat('green', { badge: 'red', device: 'horse', hem: 0.36 }).belt('leather', { off: 0.23 }).hair('cropped').helmet('barred', 'red').halberd(7.5, ['red', 'green']),
       says: [book('At the Aesdaishar Palace they wear a green tabard with the Red Horse over a breastplate, a red helmet, red breeches and high green boots, and carry halberds with red and green streamers.', 'NS 22')],
