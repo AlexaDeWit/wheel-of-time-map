@@ -4,7 +4,7 @@
     "Wood": {"herbs": {"leaves": 0.4, "fern": 0.24, "bramble": 0.05, "bush": 0.02, "grass": 0.14, "flowers": 0.03}, "basis": "book", "why": "Ferns on a leaf-covered forest floor, tangles of brambles, and a few flowers pushing through the leaves. Under the largest oaks hardly anything grows.", "src": [{"book": "TFoH", "ch": 26}, {"book": "TGH", "ch": 37}, {"book": "KoD", "ch": 8}]},
     "Edge": {"herbs": {"grass": 0.38, "bramble": 0.08, "bush": 0.07, "fern": 0.12, "flowers": 0.1, "tallgrass": 0.06}, "basis": "guess", "why": "Where there is light and no plough, thickets grow.", "src": []},
     "Grassland": {"herbs": {"grass": 0.62, "flowers": 0.16, "tallgrass": 0.1, "bush": 0.012}, "basis": "book", "why": "Meadows of grass and wildflowers, high enough for a man to crawl through unseen.", "src": [{"book": "TSR", "ch": 33}]},
-    "Farmland": {"herbs": {}, "basis": "guess", "why": "Crops and hedges have a layer of their own.", "src": []},
+    "Farmland": {"herbs": {}, "basis": "guess", "why": "Crops follow world/farming.json.", "src": []},
     "Hills": {"herbs": {"grass": 0.5, "tallgrass": 0.14, "flowers": 0.05, "bush": 0.03, "bramble": 0.02}, "basis": "book", "why": "Knee-high grass and nothing else on the hills outside Cairhien, whose trees went for firewood.", "src": [{"book": "TGH", "ch": 27}]},
     "Steppe": {"herbs": {"tallgrass": 0.55, "grass": 0.2}, "basis": "guess", "why": "Dry grass.", "src": []},
     "Conifer": {"herbs": {"leaves": 0.3, "fern": 0.16, "bramble": 0.05, "bush": 0.03}, "basis": "guess", "why": "As in other woods, with less light.", "src": []},

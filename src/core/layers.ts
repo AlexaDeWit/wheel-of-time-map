@@ -1,6 +1,7 @@
 // The one list of layers, in start and update order. Adding work to a layer never edits this file.
 import type { Layer } from '../contracts';
 import blight from '../layers/blight';
+import farmland from '../layers/farmland';
 import journeys from '../layers/journeys';
 import labels from '../layers/labels';
 import landmarks from '../layers/landmarks';
@@ -18,4 +19,4 @@ import water from '../layers/water';
 
 export { terrain };
 // Sky comes after landmarks because smoke rises from where they stand this frame.
-export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, blight, settlements, landmarks, sky, labels, ui, journeys, story];
+export const layers: Layer[] = [terrain, water, roads, traffic, wayfarers, vegetation, undergrowth, farmland, blight, settlements, landmarks, sky, labels, ui, journeys, story];
