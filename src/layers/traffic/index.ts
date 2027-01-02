@@ -243,7 +243,7 @@ function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
   counts.set(mesh, n + 1);
 }
 /** One vessel: where it stands from the eye, its bow, and how much of it there is. */
-function draw(kind: Kind, seed: number, grown: number, plain: boolean, night: number, spread: number, gale: number, crew?: string) {
+function draw(kind: Kind, seed: number, grown: number, plain: boolean, night: number, spread: number, gale: number, crew?: string, sea = false) {
   const { x, y, z } = at, far = Math.hypot(x, y, z), { long, beam } = SIZE[kind], hook = hookOf(kind), c = Math.cos(pose.heading), s = Math.sin(pose.heading);
   const swell = 1 + 3 * gale, roll = (Math.sin(now * 0.7 + seed * 40) * 0.012 + Math.sin(now * 0.43 + seed * 90) * 0.008) * swell, pitch = Math.sin(now * 0.55 + seed * 70) * 0.004 * swell, up = Math.sin(now * 0.62 + seed * 20) * 0.12 * FT * swell;
   const k = FT * grown * (1 - PULL), rise = LIFT * far;
@@ -251,7 +251,7 @@ function draw(kind: Kind, seed: number, grown: number, plain: boolean, night: nu
   const X = x * (1 - PULL), Y = (y + rise + up) * (1 - PULL), Z = z * (1 - PULL), m = [...fore.map((v) => v * k), 0, ...mast.map((v) => v * k), 0, ...side.map((v) => v * k), 0, X, Y, Z, 1];
   const crowd = crowds.get(kind)!;
   if (grown > 0.01) for (const { mesh } of plain ? crowd.plain : crowd.rich) write(mesh, m, own);
-  if (crew && grown > 0.5) { const near = (v: number[]) => v.map((e) => e * (1 - PULL)); crews!.show(crew, [pose.x, pose.y], seed, { x: X * FEET_PER_MILE, y: Y * FEET_PER_MILE, z: Z * FEET_PER_MILE, fore: near(fore), mast: near(mast), side: near(side) }, (pose.work ?? 1) / 0.04); }
+  if (crew && grown > 0.5) { const near = (v: number[]) => v.map((e) => e * (1 - PULL)); crews!.show(crew, [pose.x, pose.y], seed, { x: X * FEET_PER_MILE, y: Y * FEET_PER_MILE, z: Z * FEET_PER_MILE, fore: near(fore), mast: near(mast), side: near(side) }, sea ? ((pose.work ?? 1) - 0.5) / 0.5 : (pose.work ?? 1) / 0.04); }
   const put = (i: number) => (fore[i] * hook.x + mast[i] * hook.y) * FT * (1 - PULL), light = lightOf(grown, night, spread, hook.big);
   lamps!.hang([X + put(0), Y + put(1), Z + put(2)], c, -s, (0.05 * Math.sin(now * 1.3 + seed * 30) + pitch) * swell, grown > 0.01 ? k * hook.big : 0, night > 0.01 && light > 0.01 ? FT * light * (1 - PULL) : 0, own);
   if (pose.way < 0.02 || grown <= 0.01) return;
@@ -306,7 +306,7 @@ const traffic: Layer = {
         at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
         const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, open = atSea(fleet, pose), gale = open && galeAt([pose.x, pose.y]), out = trips.work ? (fleet.sea ? pose.work : 1) : 1 - open * (1 - putsOut(seed, gale)), grown = come * out * ease(t);
         const lit = trips.work ? pose.work : 1, spread = come * out * lit * night * spreadOf(far, dot);
-        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, night * lit, spread, gale, trips.work && far < aboard ? `${all.indexOf(one)} ${i}` : undefined);
+        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, night * lit, spread, gale, trips.work && far < aboard ? `${all.indexOf(one)} ${i}` : undefined, fleet.sea);
       }
     }
     for (const { rich, plain } of crowds.values()) for (const { mesh } of [...rich, ...plain]) mesh.show(counts.get(mesh) ?? 0);

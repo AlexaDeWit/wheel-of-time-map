@@ -105,7 +105,7 @@ export class Fishing implements Mover {
   roughly(i: number): number { return this.boats[i].s; }
   row(i: number, time: number): void {
     const { s, off } = this.boats[i];
-    this.oars.row(i, time, ROWED / Math.max(20, this.fleet.track.at(s).half * FEET_PER_MILE * (1 - Math.abs(off)) - ASHORE));
+    this.oars.row(i, time, ROWED / Math.max(60, this.fleet.track.at(s).half * FEET_PER_MILE * (1 - Math.abs(off)) - ASHORE));
   }
   pose(i: number, time: number, out: Pose): Pose {
     const { seed, track } = this.fleet, { s, off, group } = this.boats[i], turn = (time / ROUND + chance(group, 0.3)) * 2 * Math.PI, work = this.oars.work(i);
