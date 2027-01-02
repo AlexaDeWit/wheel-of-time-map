@@ -1,0 +1,33 @@
+// Where animals live that move about: herds at places that are laid out by hand. Feet from the place's middle, x east and z south,
+// as in the layouts under src/layers/settlements. The books tell of the flock, the hens and the shaggy mare on the al'Thor
+// farm, and of sheep, milk cows and geese round Emond's Field. The rooster is ours, and so are how many there are, where they stand,
+// and how each spends its day and night.
+import { streamAt } from '../settlements/emonds-field';
+import type { Habits, Patch } from './mind';
+
+export interface Home { /** Its place on the map. */ at: string; beast: string; many: number; /** Feet between two of them. */ gap: number; patch: Patch; habits: Habits; night: Habits; /** Pieces left off. */ bare?: readonly string[]; /** Which coat, or any. */ coat?: number }
+
+const GRAZING: Habits = { graze: [6, 2, 7], stand: [2, 1, 2], walk: [3, 3, 9], lie: [0.5, 5, 14] }, ASLEEP: Habits = { lie: [6, 8, 30], stand: [1, 1, 3], graze: [0.4, 1, 2] };
+const PECKING: Habits = { peck: [6, 1, 5], stand: [1, 1, 1], walk: [4, 2, 8] }, ROOSTING: Habits = { stand: [1, 2, 8] };
+
+/** A rectangle round a point. */
+const pen = (x: number, z: number, w: number, d: number, but: (x: number, z: number) => boolean = () => false): Patch => ({
+  spot: (rng) => [x + (rng() - 0.5) * w, z + (rng() - 0.5) * d], free: (px, pz) => Math.abs(px - x) < w / 2 && Math.abs(pz - z) < d / 2 && !but(px, pz),
+});
+/** Open ground by a stream, longer from west to east, thickest in the middle. */
+const common = (x: number, z: number, wide: number): Patch => ({
+  spot: (rng) => { const a = rng() * Math.PI * 2, r = wide * Math.sqrt(rng()); return [x + r * 1.5 * Math.cos(a), z + r * Math.sin(a)]; },
+  free: (px, pz) => { const s = streamAt(px); return Math.hypot((px - x) / 1.5, pz - z) < wide && Math.abs(pz - s.z) > s.wide / 2 + 8; },
+});
+
+const farm = { at: 'al-thor-farm' }, village = { at: 'emonds-field' };
+export const homes: readonly Home[] = [
+  { ...farm, beast: 'sheep', many: 16, gap: 4.5, patch: pen(62, 36, 40, 32), habits: GRAZING, night: ASLEEP, coat: 0 },
+  { ...farm, beast: 'bela', many: 1, gap: 8, patch: pen(-18, 64, 30, 26), habits: GRAZING, night: { stand: [5, 3, 8], lie: [1, 8, 20] }, bare: ['saddle'], coat: 0 },
+  { ...farm, beast: 'hen', many: 6, gap: 1.8, patch: pen(-6, 12, 46, 34), habits: PECKING, night: ROOSTING },
+  { ...farm, beast: 'rooster', many: 1, gap: 1.8, patch: pen(2, 10, 30, 24), habits: PECKING, night: ROOSTING },
+  { ...village, beast: 'sheep', many: 22, gap: 5, patch: common(-430, 96, 58), habits: GRAZING, night: ASLEEP, coat: 0 },
+  { ...village, beast: 'sheep', many: 46, gap: 5, patch: common(420, 250, 110), habits: GRAZING, night: ASLEEP, coat: 0 },
+  { ...village, beast: 'cow', many: 9, gap: 10, patch: common(-640, -100, 40), habits: GRAZING, night: ASLEEP },
+  { ...village, beast: 'goose', many: 14, gap: 2.6, patch: common(-190, 48, 23), habits: PECKING, night: ROOSTING },
+];
