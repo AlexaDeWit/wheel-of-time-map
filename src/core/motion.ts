@@ -29,14 +29,18 @@ export class Clock {
 
 /** What the layers may take in a frame together, in ms, and the least share of its own time that each keeps. */
 const ALL_MS = 9, LEAST = 0.35;
-let share = 1, usual = 0;
+/** ms between frames from which there is no smooth flight to save. Then a layer's own time is little beside the frame, and
+ *  with less of it towns and trees would take minutes to come. */
+const SLOW = 45;
+let share = 1, usual = 0, apart = 1000 / 60;
 /** When to stop building in this frame, by performance.now(): after `ms`, or sooner while the layers together take too long.
  *  Low and fast over a rich country all of them have things to build at once, and each alone would keep to its time. */
 export const deadline = (ms: number): number => performance.now() + ms * share;
-/** Hears once a frame how long the layers took. */
-export function took(ms: number) {
+/** Hears once a frame how long the layers took, and how long ago the last frame was by a real clock, both in ms. */
+export function took(ms: number, gap: number) {
   usual += (Math.min(ms, 4 * ALL_MS) - usual) * 0.2; // one stall says little
-  share = Math.min(1, Math.max(LEAST, share * Math.min(1.05, Math.max(0.9, ALL_MS / (usual || 1)))));
+  apart += (Math.min(gap, 4 * SLOW) - apart) * 0.2;
+  share = apart > SLOW ? 1 : Math.min(1, Math.max(LEAST, share * Math.min(1.05, Math.max(0.9, ALL_MS / (usual || 1)))));
 }
 
 /** Work that can wait, such as building things that will be needed soon. It may take until `until`, by
