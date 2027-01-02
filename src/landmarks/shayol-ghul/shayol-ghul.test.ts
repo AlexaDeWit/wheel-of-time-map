@@ -117,7 +117,7 @@ describe('the way into the Pit of Doom', () => {
     expect(cave!(-100, middle(100), FOOT + m.ft + floorOf(100) + 8)!.floorFt).toBeCloseTo(FOOT + m.ft + 5 + floorOf(100));
   });
   it('sets a visitor down on the flat place before it', () => {
-    const [x, y] = STAND_BACK['shayol-ghul'].at!, out = (x - m.x) * MILE;
+    const [x, y] = STAND_BACK['shayol-ghul'].at, out = (x - m.x) * MILE;
     expect(out).toBeGreaterThan(20);
     expect(out).toBeLessThan(90);
     expect(Math.abs(y + m.z) * MILE).toBeLessThan(10);
