@@ -1,8 +1,9 @@
-// Where a lone ruin, statue or stone of the books stands, with no town round it. Only numbers: the page reads this before any
-// plan or kit is loaded. The models are in src/kits/old-stones, and lone.ts puts them on the ground.
+// Where a building of the books stands with no town round it: a ruin, a statue, a lord's house, a farm, an inn. Only numbers: the
+// page reads this before any plan or kit is loaded. The models are in src/kits, and lone.ts puts them on the ground. The hills
+// that some of them stand on, and the level ground that the large ones need, are in world/hills.json.
 import type { P2 } from './basics';
 
-/** A building of the old-stones kit: where its middle is, in feet from the place, and its turn. */
+/** A building of the kits: where its middle is, in feet from the place, and its turn. */
 type Stand = readonly [id: string, x: number, z: number, turn: number];
 export interface Lone {
   /** Feet to its outermost thing, or nearly. */
@@ -12,6 +13,10 @@ export interface Lone {
   left?: 'fallen' | 'buried';
   /** Feet east and south from the place to where it stands, if the map knows the place as something wider. */
   from?: P2;
+  /** Feet round each that woods and fields keep clear of. Without it that is the whole radius. */
+  open?: number;
+  /** Feet from its middle to the middle of the road it stands on: it turns its front to the one that comes nearest, if that is within half the radius. */
+  road?: number;
   /** What the button on its card says, where people are invited to stand in it. */
   visit?: string;
   /** A hole in the ground round it, in feet: see dig.ts. */
@@ -66,4 +71,24 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // A slab by itself among brush (TSR 18), and one alone in the woods (EotW 45).
   'tear-waygate': { radius: 60, stands: [['waygate', 0, 0, 0.8]] },
   'fal-dara-waygate': { radius: 60, stands: [['waygate', 0, 0, -0.6]] },
+  'kinslayers-dagger-portal-stone': { radius: 160, stands: [['portal-stone-rockfall', 0, 0, 2.9]] }, // the mountain goes up to the south of it
+  'two-rivers-sickhouse': { radius: 120, open: 62, stands: [['two-rivers-sickhouse', 0, 0, 0.7]] }, // the forest presses close on it
+  // Lords' houses, and a king's.
+  'tellaens-manor': { radius: 300, open: 215, stands: [['tellaens-manor', 0, 0, 0.35]] },
+  'osanas-hunting-lodge': { radius: 300, open: 205, stands: [['osanas-lodge', 0, 0, -0.3]] },
+  'algarins-manor': { radius: 300, open: 215, stands: [['algarins-manor', 0, 0, 0.15]] },
+  'amadician-royal-lodge': { radius: 420, open: 340, stands: [['amadician-royal-lodge', 0, 0, 0.5]] }, // in a wide clearing (KoD prologue)
+  'amadician-manor': { radius: 260, open: 180, stands: [['amadician-manor', 0, 0, 0]] },
+  'jumai-estate': { radius: 380, open: 280, stands: [['jumai-estate', 0, 0, -0.2]] },
+  // Farms, a hamlet, and an inn on the open road.
+  'grinwell-farm': { radius: 240, open: 145, stands: [['grinwell-farm', 0, 0, 0.3]] },
+  'caemlyn-road-farm': { radius: 900, open: 190, road: 130, stands: [['andor-road-farm', 0, 0, 0]] },
+  'shienar-farm': { radius: 240, open: 165, stands: [['shienar-farm', 0, 0, 0.2]] },
+  'saldaea-farm': { radius: 280, open: 205, stands: [['saldaea-farm', 0, 0, -0.25]] },
+  'tar-valon-farm': { radius: 320, open: 230, stands: [['tar-valon-farm', 0, 0, 0.1]] },
+  'erinin-hamlet': { radius: 260, open: 175, stands: [['shienar-hamlet', 0, 0, 0.15]] },
+  'marriage-knife': { radius: 900, open: 110, road: 88, stands: [['marriage-knife', 0, 0, 0]] },
+  'imre-stand': { radius: 240, open: 190, stands: [['aiel-stand', 0, 0, 0]] },
+  // Half a mile apart on their hilltops, with the post that marked the end of Shienar in sight of them (EotW 48).
+  'blight-border-towers': { radius: 6300, open: 260, stands: [...[0, -3000, 3000, -6000, 6000].map((x): Stand => ['blight-border-tower', x, 260 * Math.sin(x / 2100), x / 4000]), ['blight-borderpost', 420, -1300, 0.3]] },
 };

@@ -60,7 +60,7 @@ export const longMan: Building = {
 };
 
 export const nineRings: Building = {
-  id: 'nine-rings', name: 'The Nine Rings', place: 'tremonsien-village', ground: [130, 160],
+  id: 'nine-rings', name: 'The Nine Rings', place: 'tremonsien', ground: [130, 160],
   sign: { what: 'Nine rings are painted on the board over its doors.', basis: 'inferred', src: [{ book: 'TGH', ch: 20 }], why: 'The book gives a painted sign over the doors, and the name. What was painted there is not told.' },
   says: [
     say('The inn of Tremonsien crowns the village’s hill. It is of stone, with its painted sign above the entrance and posts in front to tie horses to.', 'TGH', 20),
@@ -85,7 +85,7 @@ export const nineRings: Building = {
 };
 
 export const eianrod: Building = {
-  id: 'eianrod-merchant-house', name: 'A merchant’s house in Eianrod', place: 'eianrod-town', ground: [120, 150],
+  id: 'eianrod-merchant-house', name: 'A merchant’s house in Eianrod', place: 'eianrod', ground: [120, 150],
   sign: null,
   says: [
     say('Gray marble, three storeys, as square as a box. Its balconies are heavy, and its broad steps climb between massive stone rails with sharp corners.', 'TFoH', 31),

@@ -20,7 +20,7 @@ The whole map has one date, and it opens on the morning when Rand and Tam take t
 Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in the novel. Each turn has the date `from` which it holds, how it stands (`is`), a sentence for readers (`what`) and its `basis`. Leave `what` out where the change itself is a guess. No sentence may give away a later book.
 
 - **A named building of a kit**: use its id. `gone` and `burnt` work by themselves (`src/kits/burnt.ts`), and the streets stay as they are.
-- **A part of one**: `when: '<subject>'` on the part. The gallery always shows it.
+- **A part of one**: `when: '<subject>'` on the part. The gallery shows all of them but those with a `!` (see below).
 - **A share of a town's houses** that burns: set `b.burning` while they are added, as in `emonds-field.ts`.
 - **A whole village that burns**: use the place's id. Nobody walks its streets then.
 - **Anything else in a town**: ask `stateOf('<subject>', b.set.now)` in its plan. Draw on every chance number as before, so that nothing else moves.
