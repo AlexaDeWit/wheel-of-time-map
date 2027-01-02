@@ -34,7 +34,7 @@ export const keep: Building = {
     { what: 'Polished stone faces the dry moat, which is ten paces deep and twenty wide. Steel spikes crowd its bottom, sharp and as tall as a man. A low slanted wall runs round it.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'TGH', ch: 3 }] },
     { what: 'A timber drawbridge leads to gates with a portcullis, between towers.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
     { what: 'The square outside is paved, and a hundred paces wide from the wall to the first streets.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] },
-    { what: 'Half a dozen smithies work in the outer courtyard, a huge square under big paving blocks. Archers’ balconies look down on it.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'TGH', ch: 2 }] },
+    { what: 'Half a dozen smithies work in the outer courtyard, a huge square laid with big paving blocks. Archers’ balconies look down on it.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'TGH', ch: 2 }] },
     { what: 'The tower where Lan taught Rand the sword is ten paces across on top, behind a chest-high crenellated wall.', basis: 'book', src: [{ book: 'TGH', ch: 1 }] },
     { what: 'The Lord’s Stable, tall and long, is built into the wall on the north side. It keeps horses on two floors, big windows face the yard, and there is a smithy across from it.', basis: 'book', src: [{ book: 'TGH', ch: 2 }] },
     { what: 'At the back is the Dog Gate, where one man on foot can just get through. Trollocs came in and left by it.', basis: 'book', src: [{ book: 'TGH', ch: 3 }, { book: 'TGH', ch: 6 }] },

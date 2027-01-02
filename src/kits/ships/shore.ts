@@ -40,7 +40,7 @@ export const shore: Building[] = [
   {
     id: 'round-river-trader', name: 'The Darter of Jurene', place: null, ground: [130, 100], sign: null,
     says: [
-      { what: 'She is no darter but for her name. The Blue Crane, the last ship the three women took, is half as wide, and this one’s bow is as round as her captain.', basis: 'book', src: [{ book: 'TDR', ch: 39 }] },
+      { what: 'She is no darter but for her name. She has double the width of the Blue Crane, the last ship the three women took, and her bow is as round as her captain.', basis: 'book', src: [{ book: 'TDR', ch: 39 }] },
       { what: 'One square sail hangs from her one mast.', basis: 'inferred', src: [{ book: 'TDR', ch: 40 }, { book: 'TDR', ch: 33 }, { book: 'LoC', ch: 5 }], why: 'Wide ships with bluff bows carry square sails on the rivers, and many have one mast or two. Hers is not described.' },
       { what: 'She measures seventy feet from end to end.', basis: 'guess', why: 'No measure is given.' }, OURS,
     ],

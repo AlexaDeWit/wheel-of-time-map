@@ -74,7 +74,7 @@ export const roundDome: Building = {
 export const halfDome: Building = {
   id: 'shadar-logoth-half-dome', name: 'The half dome', place: 'shadar-logoth', ground: [300, 300], sign: null,
   says: [
-    { what: 'Half of a pale dome hangs over a street full of rubble, broken off two hundred feet up or more.', basis: 'book', src: src(['WH', 35]) },
+    { what: 'Over a street full of rubble rises half of a pale dome, its broken edge at least two hundred feet up.', basis: 'book', src: src(['WH', 35]) },
     { what: 'Above the broken rim the sky holds the light of morning. Below it the air is dark, as if night were falling.', basis: 'book', src: src(['WH', 35]) },
     { what: 'This is the street that Demandred steps into, and leaves at once, on the day that the taint is cleansed.', basis: 'book', src: src(['WH', 35]) }, SAYS.shells, SAYS.brick, SAYS.gone, SAYS.plan,
   ],

@@ -15,7 +15,7 @@ const gelding: Building = {
   id: 'tipsy-gelding', name: 'The Tipsy Gelding', place: 'hinderstap', ground: [96, 84],
   sign: { what: 'No sign hangs outside. A board carved with a drunken horse is in one of the windows.', basis: 'book', src: book('TGS', 27) },
   says: [
-    { what: 'Low-roofed, and more like a tavern, it lies three streets from the centre, in the west corner at the back of the town.', basis: 'book', src: book('TGS', 27) },
+    { what: 'Low-roofed, it is closer to a tavern than to an inn, and lies three streets from the centre, in the town’s back west corner.', basis: 'book', src: book('TGS', 27) },
     { what: 'There is no glass in any window and no lantern outside. There is a post to tie a horse to.', basis: 'book', src: book('TGS', 27) },
     { what: 'A wagon waits in the street before it, and casks of ale are rolled out to fill it.', basis: 'book', src: book('TGS', 27) },
     CHIMNEY,

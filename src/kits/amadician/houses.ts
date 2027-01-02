@@ -80,7 +80,7 @@ function carved(b: Raise, p: Plot) {
 const PLAIN: Say[] = [
   { what: 'Simple houses of stone, under thatch more often than not, line narrow winding streets. The farmhouses are of stone and thatch too.', basis: 'book', src: book('TFoH', 17, ['TFoH', 8], ['ToM', 12]) },
   { what: 'A man keeps pigeons in a cote on his roof, and reaches them through a trapdoor.', basis: 'book', src: book('TFoH', 17) },
-  { what: 'The roofs that are not thatch are slate.', basis: 'inferred', src: book('TFoH', 8, ['TFoH', 17]), why: 'Half the roofs of Mardecin are slate, and the stable of an inn in Sienda is slated.' },
+  { what: 'The roofs that are not thatch are slate.', basis: 'inferred', src: book('TFoH', 8, ['TFoH', 17]), why: 'Slate and thatch share the roofs of Mardecin about equally, and an inn’s stable in Sienda has a slate roof.' },
   { what: 'Unworked stone, long lintels, shutters, benches and firewood.', basis: 'guess', why: 'Only the stone, the roofs and the simplicity are told.' },
 ];
 const MARDECIN: Say[] = [

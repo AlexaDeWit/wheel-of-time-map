@@ -198,7 +198,7 @@ export const lodge: Building = {
   id: 'osanas-lodge', name: 'Lady Osana’s lodge', place: null, ground: [330, 330],
   sign: null,
   says: [
-    { what: 'Pale towers crowd together and slender domes come to a point, looming up out of the forest. It is a hunting lodge like a palace.', basis: 'book', src: book(['CoT', 'prologue']) },
+    { what: 'This hunting lodge is like a palace. Its pale towers and pointed domes, all of them slender, crowd up out of the forest.', basis: 'book', src: book(['CoT', 'prologue']) },
     { what: 'The ground is cleared all round it, and the rooms are empty. Some windows are broken.', basis: 'book', src: book(['CoT', 'prologue']) },
     { what: 'Ornate gates bound in brass stand open on a paved court.', basis: 'book', src: book(['CoT', 'prologue']) },
     { what: 'Marble balconies and wide windows look down on the court from every side.', basis: 'book', src: book(['CoT', 'prologue']) },

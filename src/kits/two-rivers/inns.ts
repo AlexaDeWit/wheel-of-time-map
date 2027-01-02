@@ -43,7 +43,7 @@ export const goose: Building = {
   sign: unsigned('A goose that smokes a long pipe.'),
   says: [
     { what: 'It is at the head of the green in Deven Ride, under thatch like every house there.', basis: 'book', src: book('TSR', 53) },
-    { what: 'The inn is slightly larger than Emond’s Field’s, though Perrin supposes that even fewer strangers come by.', basis: 'book', src: book('TSR', 53) },
+    { what: 'This inn is slightly bigger than the Winespring Inn, though Perrin supposes that even fewer strangers come by.', basis: 'book', src: book('TSR', 53) },
     { what: 'On the green is a pond, and a spring with a stone wall round it that feeds it. The overflow has run so long that it has deepened the cuts made for it.', basis: 'book', src: book('TSR', 53) },
     { what: 'Its two ranges were built at different times, and have bare dark beams.', basis: 'guess', why: 'So that it is not the Winespring Inn again. The book tells its roof and its size, and no more.' },
     { what: 'The spring and the pond lie right before the door.', basis: 'guess', why: 'All are at the green, but the book does not say how far apart.' },

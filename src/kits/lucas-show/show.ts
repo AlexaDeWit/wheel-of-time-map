@@ -54,7 +54,7 @@ export const show: Building = {
   sign: { what: 'A wide blue banner hangs between two tall poles, and gives the name of the show in red, each letter a pace high.', basis: 'book', src: [{ book: 'WH', ch: 15 }, { book: 'CoT', ch: 2 }] },
   says: [
     { what: 'A good-sized village would fit inside the canvas wall, which is ten feet high and pegged tight.', basis: 'book', src: [{ book: 'CoT', ch: 2 }] },
-    { what: 'Thick ropes on posts lead the crowd past the banner to an entrance with a wide arch.', basis: 'book', src: [{ book: 'CoT', ch: 2 }] },
+    { what: 'Thick ropes on posts steer the crowd to a wide, arched way in, right behind the banner.', basis: 'book', src: [{ book: 'CoT', ch: 2 }] },
     { what: 'The main street, nearly thirty paces wide, winds among little houses on wheels and walled tents, some of them striped. The wagons’ shafts are lifted against the drivers’ seats.', basis: 'book', src: [{ book: 'CoT', ch: 2 }] },
     { what: 'Wooden platforms with colored bunting line the street, for the performers.', basis: 'book', src: [{ book: 'CoT', ch: 2 }] },
     { what: 'Luca’s wagon, in the very middle, is red and blue, with golden stars and comets all over it. The moon’s phases run round it in silver, below the roofline, and its tin chimney has red and blue rings.', basis: 'book', src: [{ book: 'CoT', ch: 2 }] },

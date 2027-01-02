@@ -320,7 +320,7 @@ const SAYS: readonly Say[] = [
   { what: 'Fifty hides of domes and high balconies, like a small city, fill the whole flattened top of the tallest mountain in Chachin, and every surface is in patterns of red and green.', basis: 'book', src: book('NS', 22) },
   { what: 'The Red Horse of Kandor, prancing, flies over its largest dome, on a banner of pale green.', basis: 'book', src: book('NS', 22, ['EotW', 'glossary']) },
   { what: 'Great bronze gates with the Red Horse in lacquer stand open under an arch of red tile. They lead into the Visitor’s Yard, paved smooth, with open balconies of stone fretwork looking down on it.', basis: 'book', src: book('NS', 22) },
-  { what: 'A formal hall has thin white fluted columns and a floor of red and white tile. Its ceiling is high, and the dome in the middle has been painted to look like sky.', basis: 'book', src: book('NS', 22) },
+  { what: 'Thin white fluted columns carry the high ceiling of a formal hall, with a dome in the middle painted to look like sky. The floor is tiled in red and white.', basis: 'book', src: book('NS', 22) },
   { what: 'On the west side a long walk with a stone rail, twenty paces wide, looks out over the roofs of the city far below. Three people fall from it to their deaths, two of them thrown.', basis: 'book', src: book('NS', 26) },
   { what: 'For privacy Prince Brys has a long walk with a stone rail, two hundred feet above the roofs, with one door and no window over it.', basis: 'book', src: book('NS', 22) },
   { what: 'Those two are one and the same walk.', basis: 'inferred', src: book('NS', 22, ['NS', 26]), why: 'Asked where Brys would go to be quite alone, Lan names the walk on the west side.' },

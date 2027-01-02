@@ -14,7 +14,7 @@ export const inn: Building = {
     { what: 'The common room has a high ceiling and broad arched windows, behind shutters of wood pierced all over with winding patterns.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 17 }] },
     { what: 'Mat’s room was at the front and looked over the square.', basis: 'book', src: [{ book: 'ACoS', ch: 17 }] },
     { what: 'Behind it lie a yard of hard-packed earth and a stable plastered white, with wide doors.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] },
-    { what: 'A narrow alley leads to a small gate, past the stable on one side and on the other a high garden wall with trees above it.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] },
+    { what: 'A narrow alley, with the stable on one side and a high garden wall with trees above it on the other, leads to a small gate.', basis: 'book', src: [{ book: 'ACoS', ch: 23 }] },
     { what: 'It has four storeys, with balconies at the better rooms, and washing dries on its flat roof.', basis: 'guess', why: 'The books give no height. Houses in the city reach four storeys, and the roofs that are described are flat.' },
     { what: 'All sizes, and how the yard is laid out.', basis: 'guess', why: 'No measures are told.' },
   ],

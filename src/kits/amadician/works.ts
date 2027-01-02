@@ -12,7 +12,7 @@ const slabs = (b: Raise, x: number, z: number, nx: number, nz: number) => { for 
 const tower: Building = {
   id: 'abila-watchtower', name: 'A watchtower of Abila', place: 'abila', ground: [90, 100], sign: null,
   says: [
-    { what: 'Abila has no wall, though it is a good-sized town, but several tall watchtowers keep an eye on the country.', basis: 'book', src: book('TPoD', 30) },
+    { what: 'Abila, a good-sized town, has several tall watchtowers but no wall.', basis: 'book', src: book('TPoD', 30) },
     { what: 'The law of Amadicia forbids a wall to every town but Amador, so towers have to do. Almizar has six, round its edge.', basis: 'book', src: book('KoD', 12) },
     { what: 'No banner flies from them.', basis: 'book', src: book('WH', 1) },
     { what: 'It is gray stone under a roof of slate.', basis: 'inferred', src: book('TPoD', 30, ['WH', 1]), why: 'A merchant’s house here is gray stone, its marketplaces are stone, and every roof is slate.' },

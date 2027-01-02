@@ -9,7 +9,7 @@ const PLOT: Plot = { w: 50, deep: 44, h: 57, rise: 0, storeys: 6, place: 'alone'
 export const bowlHouse: Building = {
   id: 'bowl-house', name: 'The house that hid the Bowl of the Winds', place: 'ebou-dar', ground: [110, 110], sign: null,
   says: [
-    { what: 'Six floors rise to a flat roof, with plaster and brick in as poor a state as its neighbours’. One stair could never serve a house so deep and so wide.', basis: 'book', src: [{ book: 'ACoS', ch: 38 }] },
+    { what: 'Six floors rise to a flat roof, with plaster and brick in as poor a state as its neighbours’. One stair could never serve a building so deep and so wide.', basis: 'book', src: [{ book: 'ACoS', ch: 38 }] },
     { what: 'Nobody lives there, so no laundry is out.', basis: 'book', src: [{ book: 'ACoS', ch: 38 }] },
     { what: 'Mud has filled about half of the Rahad’s canals. Its bridges are plain, with dirty and broken parapets.', basis: 'book', src: [{ book: 'ACoS', ch: 38 }] },
     { what: 'That a canal and a bridge lie right beside this house, and all sizes.', basis: 'guess', why: 'To show the quarter round it. Canals run everywhere there.' },

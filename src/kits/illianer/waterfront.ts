@@ -21,7 +21,7 @@ const W = 620, D = 470, EDGE = 90;
 const shipyards: Building = {
   id: 'illian-shipyards', name: 'The shipyards of Illian', place: 'illian-city', ground: [W + 6, D + 6], sign: null,
   says: [
-    { what: 'Shipyards fill the end of the city. Great ships are there in every stage, some of them bare ribs of thick timber, and some all but ready for the harbour.', basis: 'book', src: [src('TDR', 41)] },
+    { what: 'Shipyards fill the city’s far end. Great ships are there in every stage, some of them bare ribs of thick timber, and some all but ready for the harbour.', basis: 'book', src: [src('TDR', 41)] },
     { what: 'A smell of hemp and pitch hangs over the yards and docks.', basis: 'book', src: [src('TGH', 9)] },
     { what: 'They rest on timber ways that run down into the water, held up by rows of props.', basis: 'history', read: [HARD], why: 'Such ways were dug up at an English yard. The book only says that the ships will slide into the harbour.' },
     { what: 'There is a rope shed, and there are pans of pitch.', basis: 'inferred', src: [src('TGH', 9)], why: 'The smells are in the book. The work behind them must be near.' },
@@ -77,7 +77,7 @@ const ROAD = 720, MARSH = 300, GAPS = [-170, 150] as const;
 const causeway: Building = {
   id: 'causeway-northern-star', name: 'The Causeway of the Northern Star', place: 'illian-city', ground: [ROAD + 4, MARSH + 4], sign: null,
   says: [
-    { what: 'Mile after mile of brown marsh lies before Illian, and a wide dirt road, packed hard, goes straight as an arrow through it. Flat bridges of stone break it here and there.', basis: 'book', src: [src('TPoD', 21)] },
+    { what: 'A wide dirt road, packed hard, goes straight as an arrow to Illian across mile after mile of brown marsh. Flat bridges of stone break it here and there.', basis: 'book', src: [src('TPoD', 21)] },
     { what: 'The Maredo Causeway, on the other way north, is such a road of dirt too, some two miles long.', basis: 'book', src: [src('TDR', 44)] },
     { what: 'The city at its end has no walls.', basis: 'book', src: [src('TDR', 41), src('TPoD', 21)] },
     BIRDS,

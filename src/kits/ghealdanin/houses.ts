@@ -95,7 +95,7 @@ export const houses: House[] = [
   },
   {
     id: 'samara-warehouse', name: 'Warehouse by the docks', weight: 1, quarter: ['outer'], bodies: ['stone'], roofs: [SLATE], w: [38, 52], deep: [26, 32], storeys: [1, 2], pitch: [0.56, 0.66], build: store,
-    says: [{ what: 'Behind Samara’s three stone docks are some small warehouses, slate over stone.', basis: 'book', src: book('TFoH', 48) }, { what: 'Wide doors, high narrow windows and a hoist.', basis: 'guess', why: 'Goods need a way in, and thieves should not have one.' }],
+    says: [{ what: 'Samara has three stone docks, and behind them a few small warehouses, also of stone, with slate roofs.', basis: 'book', src: book('TFoH', 48) }, { what: 'Wide doors, high narrow windows and a hoist.', basis: 'guess', why: 'Goods need a way in, and thieves should not have one.' }],
   },
   {
     id: 'bethal-mansion', name: 'Merchant’s house in Bethal', weight: 3, quarter: ['inner'], bodies: ['stone'], roofs: [SLATE], w: [48, 60], deep: [30, 38], storeys: [3, 3], pitch: [0.58, 0.68], build: mansion,

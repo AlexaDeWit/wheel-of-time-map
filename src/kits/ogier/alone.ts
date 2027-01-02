@@ -19,7 +19,7 @@ export const guestHouse: Building = {
   id: 'tsofu-guest-house', name: 'The house for human guests', place: 'stedding-tsofu', ground: [250, 160], sign: null,
   says: [
     { what: 'Human guests are given a house covered in wildflowers, with steps down to its door.', basis: 'book', src: T35 },
-    { what: 'The rooms inside are twenty paces across and the painted ceilings two spans up or more. A man could walk upright into the stone fireplace, which looks worn by water.', basis: 'book', src: T35 },
+    { what: 'The rooms inside are twenty paces across, with painted ceilings fully two spans high. A man could walk into the stone fireplace, which looks worn by water.', basis: 'book', src: T35 },
     { what: 'The chairs lift a man’s heels from the floor and the table comes higher than his waist, though the Ogier did their best to make them small.', basis: 'book', src: T35 },
     SAYS.frames, { what: 'A larger mound has a lower one on either side.', basis: 'guess', why: 'Rooms of sixty feet need more than one ordinary mound would hold.' }, SAYS.glass, SAYS.door, SAYS.bank, SAYS.size,
   ],
@@ -57,7 +57,7 @@ export const greatStump: Building = {
   id: 'tsofu-great-stump', name: 'The stump in the middle of the town', place: 'stedding-tsofu', ground: [360, 360], sign: null,
   says: [
     { what: 'What can only be the stump of a Great Tree, nearly a hundred paces across, in the middle of a large open space.', basis: 'book', src: T35 },
-    { what: 'The top has been polished like a floor, and here and there steps lead up to it.', basis: 'book', src: T35 },
+    { what: 'The top has been polished floor-smooth, and here and there steps lead up to it.', basis: 'book', src: T35 },
     { what: 'The town meets here.', basis: 'inferred', src: [...T35, ...src('KoD', 19)], why: 'The assembly of a stedding is called the Stump, and Loial pictures speaking there with a crowd standing all round him.' },
     { what: 'How high it stands, and its five flights of wooden steps.', basis: 'guess', why: 'Only the steps themselves are told.' },
   ],

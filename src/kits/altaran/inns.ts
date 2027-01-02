@@ -181,7 +181,7 @@ const swans: Building = {
   id: 'golden-swans-inn', name: 'The Golden Swans of Heaven', place: 'ebou-dar', ground: [130, 110],
   sign: ours('Two golden swans among clouds.', 'The books never describe this sign. The picture comes from the name.'),
   says: [
-    { what: 'A tiny inn is squeezed in beside a public stable, with a shop that sells lacquered ware on its other side. Stairs without a rail climb the side of its common room.', basis: 'book', src: [{ book: 'WH', ch: 20 }] },
+    { what: 'A tiny inn is squeezed in between a public stable on one side and a lacquerware shop on the other. Inside, stairs without a rail climb one wall of the common room.', basis: 'book', src: [{ book: 'WH', ch: 20 }] },
     PLASTERED, FLAT, ours('Three narrow storeys, and all sizes.', 'A place so tight can only grow upwards.'),
   ],
   build(b) {

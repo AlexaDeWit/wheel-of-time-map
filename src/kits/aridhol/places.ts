@@ -10,11 +10,11 @@ const E19 = src(['EotW', 19]), E20 = src(['EotW', 20]), A41 = src(['ACoS', 41]),
 export const shelter: Building = {
   id: 'shadar-logoth-shelter', name: 'The white building where they slept', place: 'shadar-logoth', ground: [230, 190], sign: null,
   says: [
-    { what: 'This white stone building may have been an inn. In its day two of the Stag and Lion in Baerlon would have fitted into it.', basis: 'book', src: E19 },
+    { what: 'This white stone building may have been an inn. In its day it was double the size of Baerlon’s Stag and Lion.', basis: 'book', src: E19 },
     { what: 'Its upper floors are a hollow shell. The sky shows through empty window frames, but the ground floor is sound.', basis: 'book', src: E19 },
     { what: 'A doorway without a door, wide enough for two horses side by side, leads into one huge room with a dirty floor of tiles. Behind it is another as large, where the horses stood.', basis: 'book', src: E19 },
     { what: 'From the back room one way leads to an alley, and another into a dark place full of cobwebs.', basis: 'book', src: E19 }, SAYS.hollow, SAYS.weeds,
-    { what: 'The broken dome at one end.', basis: 'inferred', src: E19, why: 'Hardly a building in the city seemed to lack a dome.' }, SAYS.plan,
+    { what: 'The broken dome at one end.', basis: 'inferred', src: E19, why: 'No building in the city seemed to be without a dome or more.' }, SAYS.plan,
   ],
   build(b) {
     street(b, 230, 190, { clear: (_, z) => z > 50 || z < -70 }); const c = b.from(0, 0, -8), up = fell(3 * STOREY, 0.72, 4), sound: Fate = (x, z) => Math.max(30, up(x, z)); hall(c, 6, 4, 3, sound, { doors: [2], roof: false, inner: false, within: false });
@@ -81,7 +81,7 @@ export const arena: Building = {
   id: 'shadar-logoth-benches', name: 'The walled place with the benches', place: 'shadar-logoth', ground: [680, 680], sign: null,
   says: [
     { what: 'All of Emond’s Field would fit within its walls, under the open sky. Rows upon rows of stone benches go round it.', basis: 'book', src: E19 },
-    { what: 'Rand can almost feel an audience still there, staring at three boys who disturb their rest.', basis: 'book', src: E19 },
+    { what: 'To Rand it is almost as if he can make out an audience in the shadows, staring at three boys who disturb their rest.', basis: 'book', src: E19 },
     { what: 'Nobody in the story knows what it was for.', basis: 'book', src: E19 },
     { what: 'A round floor of nearly four hundred feet, twenty rows, and a wall of arches outside.', basis: 'history', why: 'The measures fit a village green with houses round it. Real places of this kind carry their benches on arches, which let a crowd in and out.', read: [{ work: 'Roman Amphitheatres: From Their Origins to the Colosseum', author: 'Katherine E. Welch', note: 'Seats in rings on vaults, and many ways in through the arches below.' }] },
     { what: 'The sand, the trees and the fallen stretch.', basis: 'guess', why: 'Nothing is told of what it looks like up close.' }, SAYS.gone,
@@ -148,7 +148,7 @@ export const street1: Building = {
 export const night: Building = {
   id: 'shadar-logoth-mashadar', name: 'The same street after sunset, with Mashadar', place: 'shadar-logoth', ground: [460, 320], sign: null,
   says: [
-    { what: 'After dark a fog comes out of the ground and the windows, silver-gray and glowing like a full moon. Its arms grow thick as horses, and feel the air for what they want.', basis: 'book', src: src(['EotW', 20], ['ACoS', 41]) },
+    { what: 'After dark a silver-gray fog, glowing like a full moon, comes out of the ground and the windows. Its arms grow thick as horses, and feel the air for what they want.', basis: 'book', src: src(['EotW', 20], ['ACoS', 41]) },
     { what: 'It is Mashadar, made from the hate and suspicion that killed the city. To touch it is death, for Trollocs and Halfmen too.', basis: 'book', src: src(['EotW', 19], ['EotW', 20]) },
     { what: 'It doesn’t come out everywhere at once. Other streets stay clear.', basis: 'book', src: E20 }, NEEDLE, SAYS.hollow, SAYS.plan,
   ],

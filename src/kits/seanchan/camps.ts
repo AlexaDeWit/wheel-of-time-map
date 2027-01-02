@@ -38,7 +38,7 @@ function strip(b: Raise, z: number) {
 export const camp: Building = {
   id: 'seanchan-camp', name: 'A camp of the Ever Victorious Army', place: null, ground: [780, 640], sign: null,
   says: [
-    { what: 'Pale tents in neat rows, and horselines, for about a thousand men, cover open ground with room enough for raken to land.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
+    { what: 'For about a thousand men there are horselines and tidy rows of pale tents, on open ground roomy enough for raken to land.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
     { what: 'The command tent is tall and walled, of pale canvas. Vents along its peak also let out smoke.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
     { what: 'Three flagstaffs mark it. The tallest flies the Imperial Banner, a golden hawk with lightning in its claws and a blue border. The others fly the banners of two regiments.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
     { what: 'A long red strip flies from the top of a tall message pole.', basis: 'book', src: [{ book: 'KoD', ch: 34 }, { book: 'TPoD', ch: 22 }] },

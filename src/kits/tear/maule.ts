@@ -82,7 +82,7 @@ export const smithy: Building = {
   sign: { what: 'The sign is a hammer.', basis: 'guess', why: 'The book tells of no sign. The picture comes from the trade.' },
   says: [
     { what: 'It is of undressed gray stone, beside the Star.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
-    { what: 'The ground floor is one large room. Its back is two long doors that open on a yard where horses and oxen are shod, with a sling to hold an ox.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
+    { what: 'The ground floor is one large room. Two long doors make up its back, left open to a yard where horses and oxen are shod, with a sling to hold an ox.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
     { what: 'It has three forges.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
     { what: 'A floor above for the smith’s own rooms.', basis: 'inferred', src: [{ book: 'TDR', ch: 50 }], why: 'The book speaks of a ground floor, so there is another.' },
     { what: 'Each forge has a chimney, and cane fences close in the yard.', basis: 'guess', why: 'Three fires need three flues. The pale ridged cane is what Tairen staves are cut from.' },

@@ -37,7 +37,7 @@ export const palace: Building = {
     { what: 'A flat-sided palace of marble, crystal and cut glass that goes up hundreds of feet in steps and sheer walls.', basis: 'book', src: TSR24 },
     { what: 'It stops after ten storeys. There is no roof, only the ragged edge of a floor half built.', basis: 'book', src: TFOH2 },
     { what: 'Gleaming columns fifty feet thick climb a hundred paces, in red, white or blue.', basis: 'book', src: TSR24 },
-    { what: 'In the great windows of coloured glass are serene people thirty feet high and more, and sunrises, and starry skies. Others are empty.', basis: 'book', src: TSR24 },
+    { what: 'The great windows of coloured glass picture serene men and women, thirty feet and more in height, as well as sunrises and starry skies. Some windows are empty.', basis: 'book', src: TSR24 },
     { what: 'Its towers are fluted in spirals, and as often as not they stop short too.', basis: 'book', src: [...TSR24, ...TFOH2] },
     { what: 'A dry fountain with a white rim as high as a man’s waist, where three women twice his height hold up a wide-mouthed fish.', basis: 'book', src: TSR24 },
     STREET,

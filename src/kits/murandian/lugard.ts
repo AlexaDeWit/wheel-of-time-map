@@ -83,7 +83,7 @@ export const inLugard: Building[] = [
   from(kiss, {
     id: 'domani-wenchs-kiss', name: 'The Domani Wench’s Kiss',
     sign: { what: 'The woman on the sign has coppery skin and puckered lips. Ours shows her face, where the book’s shows her to the waist.', basis: 'book', src: book('TFoH', 11) },
-    says: [{ what: 'Plenty of inns in this town have names that no one should have allowed, and this is the mildest.', basis: 'book', src: book('TFoH', 11) }, GRAY_WALLS, YARD, PAINT, SIZES],
+    says: [{ what: 'Of all the names that no one should have allowed, this one is the mildest.', basis: 'book', src: book('TFoH', 11) }, GRAY_WALLS, YARD, PAINT, SIZES],
   }),
   from(hammer, { id: 'farriers-hammer', name: 'The Farrier’s Hammer', sign: named('A hammer and a horseshoe.'), says: [TAVERN, GRAY_WALLS, YARD, PAINT, SIZES] }),
   from(bear, { id: 'dancing-bear', name: 'The Dancing Bear', sign: named('A bear dancing on its hind legs.'), says: [TAVERN, GRAY_WALLS, YARD, PAINT, SIZES] }),

@@ -46,7 +46,7 @@ function tower(b: Raise, x: number, z: number, thick: number, high: number, face
 export const fort: Building = {
   id: 'tanchico-ring-fort', name: 'A ring fort of Tanchico', place: 'tanchico', ground: [300, 310], sign: null,
   says: [
-    { what: 'Tanchico spreads over three hilly peninsulas, and a dozen fortresses ring the harbour to guard it.', basis: 'book', src: book(['TSR', 11]) },
+    { what: 'Tanchico spreads over three hilly peninsulas, with a dozen fortresses ringing the harbour to protect the city.', basis: 'book', src: book(['TSR', 11]) },
     { what: 'People call them the ring forts.', basis: 'book', src: book(['TSR', 51], ['TSR', 54]) },
     { what: 'Most of the Panarch’s Legion has been sent to them.', basis: 'book', src: book(['TSR', 54]) },
     { what: 'The fortress is a ring, a round wall with a yard in it.', basis: 'inferred', src: book(['TSR', 51]), why: 'The name could also mean that the forts make a ring round the harbour. We take it both ways.' },

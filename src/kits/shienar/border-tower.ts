@@ -38,7 +38,7 @@ export const tower: Building = {
 export const post: Building = {
   id: 'blight-borderpost', name: 'The borderpost', place: null, ground: [12, 12], sign: null,
   says: [
-    { what: 'A plain post of stone, which the towers can see, marks where Shienar ended and Malkier began.', basis: 'book', src: [{ book: 'EotW', ch: 48 }] },
+    { what: 'Within sight of the towers, a plain post of stone marks where Shienar ended and Malkier began.', basis: 'book', src: [{ book: 'EotW', ch: 48 }] },
     { what: 'After the Eye of the World was found, a climbing wildrose grew round it.', basis: 'book', src: [{ book: 'EotW', ch: 53 }] },
     { what: 'How tall it is, and that it was built up in drums.', basis: 'guess', why: 'Tall enough to find in snow.' },
   ],

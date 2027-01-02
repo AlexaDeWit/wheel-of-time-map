@@ -109,7 +109,7 @@ export function fountain(b: Raise, x: number, z: number, across = 40, bronze: Ma
 const E19 = src(['EotW', 19]);
 export const SAYS = {
   domes: { what: 'Huge domes crown the palaces of pale marble. Every building seems to have at least one, and some have four or five, each of another shape.', basis: 'book', src: E19 },
-  shells: { what: 'For every dome still whole there are ten like broken eggshells, the crown gone, or one side.', basis: 'book', src: src(['ACoS', 41]) },
+  shells: { what: 'For each dome still whole, ten others look like broken eggshells, missing either the crown or a side.', basis: 'book', src: src(['ACoS', 41]) },
   onion: { what: 'Some of the white domes are shaped like onions, big enough to shelter a village.', basis: 'book', src: src(['WH', 35]) },
   brick: { what: 'Fallen walls lie in fans of brick and stone across the broken paving.', basis: 'book', src: src(['EotW', 19], ['LoC', 21]) },
   weeds: { what: 'Old, dead weeds fill the cracks of walls and paving. Nothing else lives here, not a bird and not a rat.', basis: 'book', src: src(['EotW', 19], ['LoC', 21]) },
