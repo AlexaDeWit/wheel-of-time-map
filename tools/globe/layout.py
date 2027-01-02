@@ -215,7 +215,7 @@ def voyages(g, a, b):
     X, Y = grid(cols, rows)
     _, land = masks(cols, rows)
     P = g.at(X, Y)
-    ice = (Y > 1450) | (Y < -6850)
+    ice = (Y > 1450) | (Y < -6900)
     seas, _ = label(~land & ~ice)
     sea = seas == np.bincount(seas[seas > 0]).argmax()
 

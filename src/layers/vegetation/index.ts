@@ -8,6 +8,7 @@
 import { Frustum, Matrix4, Sphere, Vector2, Vector3, Vector4, Color, type BufferGeometry, type Material } from 'three/webgpu';
 import { Loop, clamp, cos, float, int, length, log2, max, min, mod, pow, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePack } from '../../contracts';
+import { deadline } from '../../core/motion';
 import { bent, globe } from '../../core/globe';
 import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
@@ -300,7 +301,7 @@ const vegetation: Layer = {
     const edge = Math.min(FARTHEST, near * REACH), up = Math.min(1, Math.max(0, heightOver() / edge / 0.22 - 1));
     uCut.value = edge * (1 - 0.8 * up * up * (3 - 2 * up));
     // A machine that draws only a few frames a second may take longer, or its trees would never be done.
-    const until = performance.now() + (f.dt > 0.05 ? f.dt * 100 : SLICE_MS[quality.tier]), low = heightOver() < uCut.value;
+    const until = f.dt > 0.05 ? performance.now() + f.dt * 100 : deadline(SLICE_MS[quality.tier]), low = heightOver() < uCut.value;
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     if (low) {
       if (!todo.length) { begin(); if (!asked) weigh(); }
@@ -323,7 +324,7 @@ const vegetation: Layer = {
     uGrow.value.x = near;
     uDetail.value.fromArray(DETAIL[quality.tier]);
     frustum.planes.forEach(({ normal: n, constant }, i) => sides[i].set(n.x, n.y, n.z, constant + n.dot(camera.position)));
-    if (some) { pool.flush(renderer); pool.meshes.forEach((m, i) => { m.visible = held[Math.floor(i / SHAPES)] > 0; }); } else pool.rest();
+    if (some) { pool.flush(renderer); pool.only((k) => held[Math.floor(k / SHAPES)] > 0); } else pool.rest();
   },
   restyle: dress,
   dispose() {

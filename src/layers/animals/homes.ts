@@ -30,5 +30,5 @@ export const homes: readonly Home[] = [
   { ...village, beast: 'sheep', many: 22, gap: 5, patch: common(-430, 96, 58), habits: GRAZING, night: ASLEEP, coat: 0 },
   { ...village, beast: 'sheep', many: 46, gap: 5, patch: common(420, 250, 110), habits: GRAZING, night: ASLEEP, coat: 0 },
   { ...village, beast: 'cow', many: 9, gap: 10, patch: common(-640, -100, 40), habits: GRAZING, night: ASLEEP },
-  { ...village, beast: 'goose', many: 14, gap: 2.6, patch: common(-190, 48, 23), habits: PECKING, night: ROOSTING },
+  { ...village, beast: 'goose', many: 14, gap: 4, patch: common(-190, 48, 23), habits: PECKING, night: ROOSTING },
 ];

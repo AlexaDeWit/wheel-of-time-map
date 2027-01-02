@@ -51,9 +51,11 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - **Changing detail never moves or resizes a thing, it only simplifies it.** What is beside the river stays beside the river from any height, at its true size.
 - Something that arrives late, because it was loading or being built, comes in over about a third of a second. What it replaces stays on screen until it is complete.
 - Get things ready before they are needed: further out than they are drawn, and in the direction of flight.
-- Work that takes over a millisecond here (four on a phone) is cut into pieces. Write it as a generator that yields every half millisecond or so. Work for this very view runs in `update()` with a small limit of its own, as in `water/ribbons.ts`. Everything else goes to `wake()` in `src/core/motion.ts`, which runs it between frames and shares the time out among the layers, as in `layers/landmarks`. Work on plain numbers that takes longer than about 50 ms in all belongs in a worker, as in `layers/terrain`.
+- Work that takes over a millisecond here (four on a phone) is cut into pieces. Write it as a generator that yields every half millisecond or so. Work for this very view runs in `update()` with a small limit of its own, as in `water/ribbons.ts`. A layer that builds much as one flies takes that limit from `deadline(ms)` in `src/core/motion.ts`, which shortens it while all layers together take too long. Everything else goes to `wake()` in `src/core/motion.ts`, which runs it between frames and shares the time out among the layers, as in `layers/landmarks`. Work on plain numbers that takes longer than about 50 ms in all belongs in a worker, as in `layers/terrain`.
 - Don't start over when the camera moves on: finish the piece in hand, then do the next.
 - Prepare shaders with `warm()` before something is shown.
+- Each shape of a `Picked` costs a draw call, also when the card picks nothing in it. After `flush()`, leave out with `only()` the shapes that nothing in reach can need.
+- `cover()` and `plotAt()` are asked thousands of times a frame. Keep them free of new objects and of sines.
 - `f.dt` is evened out (`Clock`), so move things by it and not by your own clock.
 
 ## Placing things

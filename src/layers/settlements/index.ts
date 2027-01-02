@@ -5,6 +5,7 @@
 // A town is split into districts, and each picks its own detail. Far off, a few big shapes stand for many
 // houses. Nearer, every terrace is there at its own size. Within a short walk, close.ts builds the real thing.
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
+import { deadline } from '../../core/motion';
 import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
@@ -601,11 +602,11 @@ const settlements: Layer = {
     uSeen.value = (k / BEGINS[quality.tier]) * (finer += (wanted - finer) * Math.min(1, f.dt * 3));
     // Lay out and seat towns a few milliseconds at a time, the largest on screen first. A machine that draws only a
     // few frames a second may take longer, or its towns would never be done.
-    const start = performance.now(), slice = f.dt > 0.05 ? f.dt * 100 : SLICE_MS[quality.tier], until = start + slice;
+    const start = performance.now(), until = f.dt > 0.05 ? start + f.dt * 100 : deadline(SLICE_MS[quality.tier]), slice = until - start;
     let next = choose();
     comeClose(start + slice * 0.5, 'close'); // the street in front of the eye comes first
     comeClose(start + slice * 0.75, 'stones');
-    while (next && performance.now() < until) {
+    for (let first = true; next && (first || performance.now() < until); first = false) { // one step at least, or a busy street would hold up every other town
       if (next.stale) {
         next.draft ??= layOut(next);
         let step = next.draft.next();
